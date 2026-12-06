@@ -1,0 +1,60 @@
+pack: gst.state_codes
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://einvoice1.gst.gov.in/Others/MasterCodes
+  citation: GSTN e-Invoice portal, Master Codes, State Code table (snapshot fetched 2026-12-06; the source
+    prints codes without a leading zero, padded here to two characters because CGST Rule 10(1) assigns
+    two characters to the State code). Historical code changes are not tracked. A CA must confirm the
+    list against the GST portal before this pack is VERIFIED.
+  fetched_at: '2026-12-06'
+  sha256: ef97ab81285947d9eb415d7b72a29d83f3d31d1be668d9de3278688473f01fd5
+verified_by: null
+value:
+  states:
+    '01': JAMMU AND KASHMIR
+    '02': HIMACHAL PRADESH
+    '03': PUNJAB
+    '04': CHANDIGARH
+    '05': UTTARAKHAND
+    '06': HARYANA
+    '07': DELHI
+    08: RAJASTHAN
+    09: UTTAR PRADESH
+    '10': BIHAR
+    '11': SIKKIM
+    '12': ARUNACHAL PRADESH
+    '13': NAGALAND
+    '14': MANIPUR
+    '15': MIZORAM
+    '16': TRIPURA
+    '17': MEGHALAYA
+    '18': ASSAM
+    '19': WEST BENGAL
+    '20': JHARKHAND
+    '21': ODISHA
+    '22': CHHATTISGARH
+    '23': MADHYA PRADESH
+    '24': GUJARAT
+    '25': DAMAN AND DIU
+    '26': DADRA AND NAGAR HAVELI
+    '27': MAHARASHTRA
+    '29': KARNATAKA
+    '30': GOA
+    '31': LAKSHADWEEP
+    '32': KERALA
+    '33': TAMIL NADU
+    '34': PUDUCHERRY
+    '35': ANDAMAN AND NICOBAR
+    '36': TELANGANA
+    '37': ANDHRA PRADESH
+    '38': LADAKH
+    '96': OTHER COUNTRIES
+    '97': Other Territory
+    '99': OTHER COUNTRIES
+golden_tests:
+- gst.state_codes.v1.yaml

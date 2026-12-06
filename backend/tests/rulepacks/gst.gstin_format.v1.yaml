@@ -1,0 +1,16 @@
+cases:
+- name: GSTIN has 15 characters
+  get: total_length
+  equals: 15
+- name: four parts per Rule 10(1)
+  get: parts
+  length: 4
+- name: checksum algorithm is named
+  get: checksum_algorithm.algorithm
+  equals: LUHN_MOD_36
+- name: checksum algorithm stays unverified
+  get: checksum_algorithm.status
+  equals: UNVERIFIED
+- name: mod 36
+  get: checksum_algorithm.base
+  equals: 36

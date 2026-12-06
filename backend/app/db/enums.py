@@ -135,6 +135,8 @@ class ActorType(StrEnum):
 class AuditEventType(StrEnum):
     """Known event types. No DB CHECK: the set grows every slice, so new types need no migration."""
 
+    DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED"  # first event of a doc:<id> chain
+    DOCUMENT_DUPLICATE_RECEIVED = "DOCUMENT_DUPLICATE_RECEIVED"  # same bytes uploaded again
     LINKS_CHAIN = "LINKS_CHAIN"  # first event of a passport chain; points at its doc:<id> chain
 
 

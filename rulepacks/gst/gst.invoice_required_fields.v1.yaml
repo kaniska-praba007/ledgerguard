@@ -1,0 +1,263 @@
+pack: gst.invoice_required_fields
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/documents/Central_Goods_and_Services_Tax_Rules__2017_26-December-2022.html
+  citation: CGST Rules, 2017, Rule 46 (tax invoice), Rule 49 (bill of supply) and Rule 53(1A) (credit
+    or debit note), CBIC consolidated text dated 26-Dec-2022; later amendments and the provisos (e.g.
+    HSN digit counts, consolidated invoices, export endorsement) are not modelled. `text` is quoted from
+    the source (trimmed where marked); `fields` are PROPOSED canonical extraction field names (ASSUMED,
+    lane A to confirm), and `applies`/`condition` are our reading of the clause wording.
+  fetched_at: '2026-12-06'
+  sha256: 25841eff676b458ccfd2535f221ebf65a0138a111bfd13c3059965bc0f2f6d36
+verified_by: null
+value:
+  doc_types:
+    INVOICE:
+      rule: '46'
+      particulars:
+      - clause: 46(a)
+        text: name, address and Goods and Services Tax Identification Number of the supplier
+        fields:
+        - supplier_name
+        - supplier_address
+        - supplier_gstin
+        applies: ALWAYS
+      - clause: 46(b)
+        text: a consecutive serial number not exceeding sixteen characters, in one or multiple series,
+          containing alphabets or numerals or special characters- hyphen or dash and slash symbolised
+          as "-'' and "/" respectively, and any combination thereof, unique for a financial year
+        fields:
+        - invoice_number
+        applies: ALWAYS
+      - clause: 46(c)
+        text: date of its issue
+        fields:
+        - invoice_date
+        applies: ALWAYS
+      - clause: 46(d)
+        text: name, address and Goods and Services Tax Identification Number or Unique Identity Number,
+          if registered, of the recipient
+        fields:
+        - recipient_name
+        - recipient_address
+        - recipient_gstin
+        applies: CONDITIONAL
+        condition: recipient GSTIN or UIN only if the recipient is registered
+      - clause: 46(e)
+        text: name and address of the recipient and the address of delivery, along with the name of the
+          State and its code, if such recipient is un-registered and where the value of the taxable supply
+          is fifty thousand rupees or more
+        fields:
+        - recipient_name
+        - recipient_address
+        - delivery_address
+        - recipient_state
+        applies: CONDITIONAL
+        condition: recipient is un-registered and value of taxable supply is fifty thousand rupees or
+          more
+      - clause: 46(f)
+        text: name and address of the recipient and the address of delivery, along with the name of the
+          State and its code, if such recipient is un-registered and where the value of the taxable supply
+          is less than fifty thousand rupees and the recipient requests that such details be recorded
+          in the tax invoice 8 [ Provided that where any […]
+        fields:
+        - recipient_name
+        - recipient_address
+        - delivery_address
+        - recipient_state
+        applies: CONDITIONAL
+        condition: recipient is un-registered, value is less than fifty thousand rupees and the recipient
+          requests the details
+      - clause: 46(g)
+        text: Harmonised System of Nomenclature code for goods or services
+        fields:
+        - hsn_code
+        applies: ALWAYS
+      - clause: 46(h)
+        text: description of goods or services
+        fields:
+        - description
+        applies: ALWAYS
+      - clause: 46(i)
+        text: quantity in case of goods and unit or Unique Quantity Code thereof
+        fields:
+        - quantity
+        - unit
+        applies: CONDITIONAL
+        condition: quantity and unit in case of goods
+      - clause: 46(j)
+        text: total value of supply of goods or services or both
+        fields:
+        - total_value
+        applies: ALWAYS
+      - clause: 46(k)
+        text: taxable value of the supply of goods or services or both taking into account discount or
+          abatement, if any
+        fields:
+        - taxable_value
+        applies: ALWAYS
+      - clause: 46(l)
+        text: rate of tax (central tax, State tax, integrated tax, Union territory tax or cess )
+        fields:
+        - tax_rate
+        applies: ALWAYS
+      - clause: 46(m)
+        text: amount of tax charged in respect of taxable goods or services (central tax, State tax, integrated
+          tax, Union territory tax or cess )
+        fields:
+        - tax_amount
+        applies: ALWAYS
+      - clause: 46(n)
+        text: place of supply along with the name of the State, in the case of a supply in the course
+          of inter-State trade or commerce
+        fields:
+        - place_of_supply
+        applies: CONDITIONAL
+        condition: supply in the course of inter-State trade or commerce
+      - clause: 46(o)
+        text: address of delivery where the same is different from the place of supply
+        fields:
+        - delivery_address
+        applies: CONDITIONAL
+        condition: address of delivery is different from the place of supply
+      - clause: 46(p)
+        text: whether the tax is payable on reverse charge basis;
+        fields:
+        - reverse_charge
+        applies: ALWAYS
+      - clause: 46(q)
+        text: signature or digital signature of the supplier or his authorised representative; and 1 [
+        fields: []
+        applies: ALWAYS
+        condition: signature is not an extractable text field; recorded for completeness
+      - clause: 46(r)
+        text: Quick Response code, having embedded Invoice Reference Number (IRN) in it, in case invoice
+          has been issued in the manner prescribed under […]
+        fields:
+        - irn
+        applies: CONDITIONAL
+        condition: invoice issued in the manner prescribed under sub-rule (4) of rule 48 (e-invoice)
+    BILL_OF_SUPPLY:
+      rule: '49'
+      particulars:
+      - clause: 49(a)
+        text: name, address and Goods and Services Tax Identification Number of the supplier
+        fields:
+        - supplier_name
+        - supplier_address
+        - supplier_gstin
+        applies: ALWAYS
+      - clause: 49(b)
+        text: a consecutive serial number not exceeding sixteen characters, in one or multiple series,
+          containing alphabets or numerals or special characters - hyphen or dash and slash symbolised
+          as "-'' and "/" respectively, and any combination thereof, unique for a financial year
+        fields:
+        - invoice_number
+        applies: ALWAYS
+      - clause: 49(c)
+        text: date of its issue
+        fields:
+        - invoice_date
+        applies: ALWAYS
+      - clause: 49(d)
+        text: name, address and Goods and Services Tax Identification Number or Unique Identity Number,
+          if registered, of the recipient
+        fields:
+        - recipient_name
+        - recipient_address
+        - recipient_gstin
+        applies: CONDITIONAL
+        condition: recipient GSTIN or UIN only if the recipient is registered
+      - clause: 49(e)
+        text: Harmonised System of Nomenclature Code for goods or services
+        fields:
+        - hsn_code
+        applies: ALWAYS
+      - clause: 49(f)
+        text: description of goods or services or both
+        fields:
+        - description
+        applies: ALWAYS
+      - clause: 49(g)
+        text: value of supply of goods or services or both taking into account discount or abatement,
+          if any;
+        fields:
+        - taxable_value
+        applies: ALWAYS
+      - clause: 49(h)
+        text: 'signature or digital signature of the supplier or his authorised representative:'
+        fields: []
+        applies: ALWAYS
+        condition: signature is not an extractable text field; recorded for completeness
+    CREDIT_NOTE:
+      rule: 53(1A)
+      particulars:
+      - clause: 53(1A)(a)
+        text: name, address and Goods and Services Tax Identification Number of the supplier
+        fields:
+        - supplier_name
+        - supplier_address
+        - supplier_gstin
+        applies: ALWAYS
+      - clause: 53(1A)(b)
+        text: nature of the document
+        fields:
+        - document_nature
+        applies: ALWAYS
+      - clause: 53(1A)(c)
+        text: a consecutive serial number not exceeding sixteen characters, in one or multiple series,
+          containing alphabets or numerals or special characters-hyphen or dash and slash symbolised as
+          " - '' and " / " respectively, and any combination thereof, unique for a financial year
+        fields:
+        - invoice_number
+        applies: ALWAYS
+      - clause: 53(1A)(d)
+        text: date of issue of the document
+        fields:
+        - invoice_date
+        applies: ALWAYS
+      - clause: 53(1A)(e)
+        text: name, address and Goods and Services Tax Identification Number or Unique Identity Number,
+          if registered, of the recipient
+        fields:
+        - recipient_name
+        - recipient_address
+        - recipient_gstin
+        applies: CONDITIONAL
+        condition: recipient GSTIN or UIN only if the recipient is registered
+      - clause: 53(1A)(f)
+        text: name and address of the recipient and the address of delivery, along with the name of State
+          and its code, if such recipient is un- registered
+        fields:
+        - recipient_name
+        - recipient_address
+        - delivery_address
+        - recipient_state
+        applies: CONDITIONAL
+        condition: recipient is un-registered
+      - clause: 53(1A)(g)
+        text: serial number(s)and date
+        fields:
+        - original_invoice_number
+        - original_invoice_date
+        applies: ALWAYS
+      - clause: 53(1A)(h)
+        text: value of taxable supply of goods or services, rate of tax and the amount of the tax credited
+          or , as the case may be, debited to the recipient;
+        fields:
+        - taxable_value
+        - tax_rate
+        - tax_amount
+        applies: ALWAYS
+      - clause: 53(1A)(i)
+        text: signature or digital signature of the supplier or his authorised representative.]
+        fields: []
+        applies: ALWAYS
+        condition: signature is not an extractable text field; recorded for completeness
+golden_tests:
+- gst.invoice_required_fields.v1.yaml

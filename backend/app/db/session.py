@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
+from sqlalchemy.engine import make_url
 from sqlmodel import Session
 
 
@@ -11,7 +12,18 @@ def get_engine() -> Engine:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is not set (see .env.example)")
-    return create_engine(url)
+    if make_url(url).get_backend_name() != "postgresql":
+        return create_engine(url)  # SQLite tests: no extra arguments
+    return create_engine(
+        url,
+        pool_pre_ping=True,  # Neon suspends idle computes; drop dead pooled connections
+        pool_size=5,
+        max_overflow=5,
+        connect_args={
+            "prepare_threshold": None,  # no server-side prepared statements (pooled endpoints)
+            "connect_timeout": 30,  # cold start of a suspended Neon compute
+        },
+    )
 
 
 def get_session() -> Iterator[Session]:

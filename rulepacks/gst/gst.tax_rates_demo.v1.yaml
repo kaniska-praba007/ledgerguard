@@ -1,0 +1,20 @@
+pack: gst.tax_rates_demo
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://cbic-gst.gov.in/gst-goods-services-rates.html
+  citation: STUB. The rate schedule must come from the CBIC Central Tax (Rate) notifications as amended
+    (notification text, in force on the invoice date). The CBIC rates page fetched on 2026-12-06 returned
+    no rate table, so no rate is recorded. Fill a small demo HSN subset from the notification text, with
+    the notification number and date, then have a CA confirm it.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  stub: true
+  hsn_rates: {}
+golden_tests: []

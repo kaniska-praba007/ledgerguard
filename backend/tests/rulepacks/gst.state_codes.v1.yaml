@@ -1,0 +1,13 @@
+cases:
+- name: source table lists 40 entries
+  get: states
+  length: 40
+- name: 27 is Maharashtra
+  get: states.27
+  equals: MAHARASHTRA
+- name: 01 is Jammu and Kashmir
+  get: states.01
+  equals: JAMMU AND KASHMIR
+- name: 38 is Ladakh
+  get: states.38
+  equals: LADAKH
