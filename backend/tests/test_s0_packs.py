@@ -244,7 +244,7 @@ RULE_ID = re.compile(r"^[A-Z][A-Z0-9_]*$")
 # not regulation. Upper-case names that merely identify an algorithm this code implements or a
 # part defined by a pack are listed explicitly, so a state name or code can never slip through.
 FIELD_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
-IMPLEMENTED_NAMES = {"LUHN_MOD_36", "STATE_CODE"}
+IMPLEMENTED_NAMES = {"LUHN_MOD_36", "STATE_CODE", "ALWAYS"}
 
 
 def _leaf_strings(obj) -> set[str]:
