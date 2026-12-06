@@ -64,7 +64,8 @@ value:
       sha256:
         gstin.py: 6a9cf713b8cfb9ef5b962353dcfe3527031dd253a28c6c58bff75a98fdf7c34a
         luhn.py: 1ee6c812e3e153ce1bc25e6f3d6e50bcec9fc645505ce315e4c22b2fed974790
-      note: Only the method was taken; no code was copied and no example GSTIN from that page is stored.
+      note: Method as described in python-stdnum (LGPL-2.1+); no code copied. No example GSTIN from that
+        page is stored.
     verification:
       status: NOT_VERIFIED
       how: Run the local check against GSTINs from the team's own purchase bills (data/private/gstins.txt,
