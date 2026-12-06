@@ -186,13 +186,10 @@ def _two_versions(tmp_path, status):
 
 
 def test_k2_regulatory_pack_ignores_evaluation_date(tmp_path):
-    for status in ("UNVERIFIED",):
-        reg = _two_versions(tmp_path, status)
-        # invoice dated before v2, evaluated after v2 came into force: still v1
-        assert (
-            reg.resolve("gst.example", date(2026, 11, 5), evaluated_on=date(2027, 1, 1)).version
-            == 1
-        )
+    reg = _two_versions(tmp_path, "UNVERIFIED")
+    # invoice dated before v2, evaluated after v2 came into force: still v1
+    got = reg.resolve("gst.example", date(2026, 11, 5), evaluated_on=date(2027, 1, 1))
+    assert got.version == 1
 
 
 def test_k2_design_choice_pack_resolves_by_evaluation_date(tmp_path):

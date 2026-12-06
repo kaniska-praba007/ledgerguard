@@ -26,7 +26,8 @@ Starter packs to create on Day 1 (lane B): `gst.tolerances` (DESIGN_CHOICE), `gs
 The app validates every pack at startup and refuses to start on any problem.
 - File name must be `<pack>.v<version>.yaml`. Versions run 1..N with no gap; v1 has `supersedes: null`, vN has `supersedes: N-1`.
 - `effective_to` is inclusive; null means "until superseded". A new version must start after its predecessor starts, and after the predecessor's `effective_to` if set, so a released version is never edited when its successor is added.
-- `released_at` (system time) is the pack's `learned_at`. `resolve(pack_id, on_date)` picks the version in force on the valid date.
+- `released_at` (system time) is the pack's `learned_at`.
+- **Which date picks the version** (`resolve(pack_id, on_date, evaluated_on=None)`): regulatory packs (`UNVERIFIED`, `VERIFIED`) resolve by the invoice or tax-period date (`on_date`). `DESIGN_CHOICE` packs are our own settings, not law, so they resolve by the evaluation date (`evaluated_on`, default today UTC) and ignore the invoice date. A pack never mixes `DESIGN_CHOICE` with regulatory versions. We do not back-date a new DESIGN_CHOICE version.
 - Dates must be quoted strings. `value` may not contain floats: write decimals as quoted strings (`"0.80"`).
 - `golden_tests` lists files in `backend/tests/rulepacks/`: `cases: [{name, get: "dotted.path", equals | contains | length}]`, run at load time. Use the source's own worked examples where they exist.
 - `RULEPACKS_DIR` (optional env var) points the loader at another folder.
