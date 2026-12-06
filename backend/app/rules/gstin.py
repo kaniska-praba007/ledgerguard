@@ -25,6 +25,13 @@ def luhn_mod_n_check_character(payload: str, algo: dict) -> str:
 ALGORITHMS = {"LUHN_MOD_36": luhn_mod_n_check_character}
 
 
+def state_code_of(gstin: str, fmt_pack) -> str:
+    """The State-code part of a GSTIN, positions taken from the pack's `parts`."""
+    part = next(p for p in fmt_pack.value["parts"] if p["name"] == "STATE_CODE")
+    start = part["start"] - 1
+    return gstin[start : start + part["length"]]
+
+
 def _uncertain(rule_id: str, ctx: RuleContext, packs, why: str, **ev) -> RuleOutcome:
     return RuleOutcome(
         rule_id, RuleStatus.UNCERTAIN, f"Could not check the GSTIN: {why}.",
@@ -51,8 +58,7 @@ def check_gstin(ctx: RuleContext, field_name: str = "supplier_gstin") -> list[Ru
     gstin = gstin.upper()
     algo = fmt.value["checksum_algorithm"]
     length = fmt.value["total_length"]
-    state_part = next(p for p in fmt.value["parts"] if p["name"] == "STATE_CODE")
-    state = gstin[state_part["start"] - 1 : state_part["start"] - 1 + state_part["length"]]
+    state = state_code_of(gstin, fmt)
     known_states = {str(k) for k in states.value["states"]}
     bad_chars = sorted({c for c in gstin if c not in algo["alphabet"]})
 
