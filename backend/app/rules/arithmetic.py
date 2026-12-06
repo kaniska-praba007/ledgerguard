@@ -1,5 +1,5 @@
 """ARITHMETIC_LINE and ARITHMETIC_TOTAL (NS-13). Tolerances come from `gst.tolerances`
-(DESIGN_CHOICE, resolved by evaluation date). Amounts are `Decimal`; the result stores them as plain strings.
+(DESIGN_CHOICE, resolved by evaluation date). Amounts are `Decimal`, stored as plain strings.
 
 A figure the extractor was unsure about (below `field_confidence_min`, or flagged uncertain) never
 produces PASS or FAIL: the rule returns UNCERTAIN and lists the field in `evidence_refs`."""
@@ -46,7 +46,7 @@ def check_total(ctx: RuleContext) -> RuleOutcome:
         TOTAL_RULE,
         RuleStatus.PASS if ok else RuleStatus.FAIL,
         ("Taxable value plus tax equals the invoice total." if ok else
-         "Potential reconciliation issue: taxable value plus tax does not equal the invoice total."),
+         "Potential reconciliation issue: taxable value plus tax does not equal the total."),
         expected=_plain(expected), actual=_plain(total),
         evidence_refs=ctx.evidence(
             fields=TOTAL_FIELDS, difference=_plain(diff), tolerance=_plain(limit)
