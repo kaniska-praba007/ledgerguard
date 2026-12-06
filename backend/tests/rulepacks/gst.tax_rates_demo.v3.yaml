@@ -1,0 +1,16 @@
+cases:
+- name: demo subset has 10 HSN codes
+  get: hsn_rates
+  length: 10
+- name: cement is 18% from 22 Sep 2025
+  get: hsn_rates.2523.igst_rate_percent
+  equals: '18'
+- name: screws and bolts stay 18%
+  get: hsn_rates.7318.igst_rate_percent
+  equals: '18'
+- name: toothpaste is 5%
+  get: hsn_rates.3306.igst_rate_percent
+  equals: '5'
+- name: toilet soap in bars is 5%
+  get: hsn_rates.3401.igst_rate_percent
+  equals: '5'

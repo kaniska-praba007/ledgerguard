@@ -1,0 +1,13 @@
+cases:
+- name: demo subset has 10 HSN codes
+  get: hsn_rates
+  length: 10
+- name: cement was 28% before the reform
+  get: hsn_rates.2523.igst_rate_percent
+  equals: '28'
+- name: screws and bolts were 18%
+  get: hsn_rates.7318.igst_rate_percent
+  equals: '18'
+- name: tooth powder was 12%
+  get: hsn_rates.33061010.igst_rate_percent
+  equals: '12'
