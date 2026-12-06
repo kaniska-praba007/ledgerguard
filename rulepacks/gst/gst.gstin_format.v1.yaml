@@ -7,10 +7,11 @@ released_at: '2026-12-06'
 status: UNVERIFIED
 source:
   url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/documents/Central_Goods_and_Services_Tax_Rules__2017_26-December-2022.html
-  citation: CGST Rules, 2017, Rule 10(1) (CBIC consolidated text dated 26-Dec-2022; later amendments not
-    checked). The 15-digit length also appears in the CBIC GST FAQs on Registration, 2.1 (https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf).
-    Check-character algorithm and character sets are NOT stated in these sources; they stay STUB until
-    checked against GSTINs from the team's own bills (plan risk 7) and confirmed by a CA.
+  citation: 'CGST Rules, 2017, Rule 10(1) (CBIC consolidated text dated 26-Dec-2022; later amendments
+    not checked). The 15-digit length also appears in the CBIC GST FAQs on Registration, 2.1 (https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf).
+    The check-character algorithm is NOT in these official sources: it comes from a SECONDARY source (python-stdnum,
+    see value.checksum_algorithm.secondary_source) and is UNVERIFIED until checked locally against GSTINs
+    from the team''s own bills (plan risk 7, none stored) and confirmed by a CA. Character sets stay STUB.'
   fetched_at: '2026-12-06'
   sha256: 25841eff676b458ccfd2535f221ebf65a0138a111bfd13c3059965bc0f2f6d36
 verified_by: null
@@ -38,9 +39,46 @@ value:
     length: 1
     meaning: checksum character
   checksum_algorithm:
-    status: STUB
-    algorithm: null
-    note: Not stated in the fetched official text.
+    status: UNVERIFIED
+    algorithm: LUHN_MOD_36
+    alphabet: 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ
+    base: 36
+    payload_length: 14
+    weights_from_right_of_payload:
+    - 2
+    - 1
+    per_character: value = index of the character in the alphabet; product = value * weight; add the base-36
+      digits of the product, i.e. product // 36 + product % 36
+    check_value: (36 - (sum % 36)) % 36; the check character is alphabet[check_value]
+    full_number_valid_when: the same sum taken over all 15 characters, with weight 1 on the check character,
+      is 0 modulo 36
+    secondary_source:
+      label: 'SECONDARY, NOT OFFICIAL: a third-party library''s documented implementation; the CGST Rules
+        text does not publish this algorithm'
+      citation: 'python-stdnum, stdnum/in_/gstin.py (states: last character is an alphanumeric check digit
+        calculated using the Luhn mod 36 algorithm) and stdnum/luhn.py (checksum and calc_check_digit)'
+      urls:
+      - https://arthurdejong.org/git/python-stdnum/plain/stdnum/in_/gstin.py
+      - https://arthurdejong.org/git/python-stdnum/plain/stdnum/luhn.py
+      fetched_at: '2026-12-06'
+      sha256:
+        gstin.py: 6a9cf713b8cfb9ef5b962353dcfe3527031dd253a28c6c58bff75a98fdf7c34a
+        luhn.py: 1ee6c812e3e153ce1bc25e6f3d6e50bcec9fc645505ce315e4c22b2fed974790
+      note: Only the method was taken; no code was copied and no example GSTIN from that page is stored.
+    verification:
+      status: NOT_VERIFIED
+      how: Run the local check against GSTINs from the team's own purchase bills (data/private/gstins.txt,
+        gitignored, none stored in the repo). A CA confirms before this pack is VERIFIED.
+    synthetic_examples:
+    - payload: 27AAAAA0000A1Z
+      check_character: '2'
+      note: 'SYNTHETIC: computed by this algorithm; not evidence that it matches GSTN'
+    - payload: 29BBBBB1111B2Z
+      check_character: I
+      note: 'SYNTHETIC: computed by this algorithm; not evidence that it matches GSTN'
+    - payload: 07ZZZZZ9999Z1Z
+      check_character: A
+      note: 'SYNTHETIC: computed by this algorithm; not evidence that it matches GSTN'
   character_sets:
     status: STUB
     note: PAN pattern and entity-code characters not stated in the fetched official text.

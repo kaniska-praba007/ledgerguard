@@ -332,8 +332,7 @@ def test_k1_unfetchable_values_stay_labelled_stubs():
     assert rates.value == {"stub": True, "hsn_rates": {}}
     assert rates.source["sha256"] is None and "STUB" in rates.source["citation"]
     gstin = reg.get("gst.gstin_format", 1).value
-    assert gstin["checksum_algorithm"]["status"] == "STUB"
-    assert gstin["checksum_algorithm"]["algorithm"] is None
+    assert gstin["character_sets"]["status"] == "STUB"
 
 
 def test_k2_tolerances_v2_adds_field_confidence_min_and_v1_is_unchanged():
@@ -349,3 +348,42 @@ def test_k2_tolerances_v2_adds_field_confidence_min_and_v1_is_unchanged():
     assert reg.resolve("gst.tolerances", nov_invoice, evaluated_on=date(2026, 12, 6)).version == 2
     # regulatory packs resolve by the invoice date
     assert reg.basis("gst.timing_windows") == "VALID_DATE"
+
+
+def _pack_driven_check(payload: str, algo: dict) -> str:
+    """Luhn mod N from the pack's own parameters (what the PR-2 rule will do)."""
+    alphabet, base = algo["alphabet"], algo["base"]
+    weights = algo["weights_from_right_of_payload"]
+    total = 0
+    for i, ch in enumerate(reversed(payload)):
+        product = alphabet.index(ch) * weights[i % len(weights)]
+        total += product // base + product % base
+    return alphabet[(base - total % base) % base]
+
+
+def _stdnum_style_checksum(number: str, alphabet: str) -> int:
+    """The formulation documented in python-stdnum's luhn.checksum (secondary source)."""
+    n = len(alphabet)
+    values = tuple(alphabet.index(c) for c in reversed(number))
+    return (sum(values[::2]) + sum(sum(divmod(v * 2, n)) for v in values[1::2])) % n
+
+
+def test_k1_gstin_checksum_pack_describes_a_computable_named_algorithm():
+    algo = load_packs().get("gst.gstin_format", 1).value["checksum_algorithm"]
+    assert algo["algorithm"] == "LUHN_MOD_36" and algo["status"] == "UNVERIFIED"
+    assert algo["verification"]["status"] == "NOT_VERIFIED"  # nothing checked against real GSTINs
+    assert "SECONDARY" in algo["secondary_source"]["label"]
+    assert all(h.startswith("https://") for h in algo["secondary_source"]["urls"])
+    assert len(algo["synthetic_examples"]) >= 3
+    for ex in algo["synthetic_examples"]:
+        assert len(ex["payload"]) == algo["payload_length"]
+        assert "SYNTHETIC" in ex["note"]
+        # two independent formulations agree with the pack's recorded check character
+        assert _pack_driven_check(ex["payload"], algo) == ex["check_character"]
+        full = ex["payload"] + ex["check_character"]
+        assert _stdnum_style_checksum(full, algo["alphabet"]) == 0
+        bad = (
+            ex["payload"]
+            + algo["alphabet"][(algo["alphabet"].index(ex["check_character"]) + 1) % algo["base"]]
+        )
+        assert _stdnum_style_checksum(bad, algo["alphabet"]) != 0

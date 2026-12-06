@@ -5,6 +5,12 @@ cases:
 - name: four parts per Rule 10(1)
   get: parts
   length: 4
-- name: checksum algorithm is still a stub
+- name: checksum algorithm is named
+  get: checksum_algorithm.algorithm
+  equals: LUHN_MOD_36
+- name: checksum algorithm stays unverified
   get: checksum_algorithm.status
-  equals: STUB
+  equals: UNVERIFIED
+- name: mod 36
+  get: checksum_algorithm.base
+  equals: 36
