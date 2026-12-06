@@ -240,6 +240,11 @@ def test_k1_loader_runs_in_app_lifespan(tmp_path, monkeypatch):
 # --- K1: no regulatory constants in rule code ---------------------------------------------------
 
 RULE_ID = re.compile(r"^[A-Z][A-Z0-9_]*$")
+# Lowercase snake_case strings are extraction field names and dict keys (the contract with lane A),
+# not regulation. Upper-case names that merely identify an algorithm this code implements or a
+# part defined by a pack are listed explicitly, so a state name or code can never slip through.
+FIELD_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+IMPLEMENTED_NAMES = {"LUHN_MOD_36", "STATE_CODE"}
 
 
 def _leaf_strings(obj) -> set[str]:
@@ -269,6 +274,8 @@ def find_constants(source: str, pack_values: set[str]) -> list[str]:
         if isinstance(v, int | float | complex) and v not in (0, 1):
             found.append(f"line {n.lineno}: number {v!r}")
         elif isinstance(v, str) and v != "":
+            if FIELD_NAME.match(v) or v in IMPLEMENTED_NAMES:
+                continue
             if v in pack_values:
                 found.append(f"line {n.lineno}: string {v!r} equals a pack value")
             elif not RULE_ID.match(v) and v.strip() in pack_values:
@@ -293,6 +300,10 @@ def test_k1_constants_scanner_detects_leaks():
     assert any("number 18" in m for m in found)
     assert any("'27'" in m for m in found)
     assert not any("GSTIN_CHECKSUM" in m or m.endswith("number 1") for m in found)
+    # field names pass, but a state name that is also upper snake does not
+    src2 = 'a = "supplier_gstin"\nb = "KARNATAKA"\n'
+    found2 = find_constants(src2, {"supplier_gstin", "KARNATAKA"})
+    assert len(found2) == 1 and "KARNATAKA" in found2[0]
 
 
 def test_k1_all_starter_packs_load_with_expected_status():

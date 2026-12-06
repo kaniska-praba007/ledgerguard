@@ -137,6 +137,7 @@ class AuditEventType(StrEnum):
 
     DOCUMENT_UPLOADED = "DOCUMENT_UPLOADED"  # first event of a doc:<id> chain
     DOCUMENT_DUPLICATE_RECEIVED = "DOCUMENT_DUPLICATE_RECEIVED"  # same bytes uploaded again
+    RULE_EVALUATED = "RULE_EVALUATED"  # one per rule-service run (PR-2)
     LINKS_CHAIN = "LINKS_CHAIN"  # first event of a passport chain; points at its doc:<id> chain
 
 
