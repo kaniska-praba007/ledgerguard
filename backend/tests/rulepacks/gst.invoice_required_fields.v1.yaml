@@ -1,0 +1,18 @@
+cases:
+- name: Rule 46 lists clauses (a) to (r)
+  get: doc_types.INVOICE.particulars
+  length: 18
+- name: Rule 49 lists clauses (a) to (h)
+  get: doc_types.BILL_OF_SUPPLY.particulars
+  length: 8
+- name: Rule 53(1A) lists clauses (a) to (i)
+  get: doc_types.CREDIT_NOTE.particulars
+  length: 9
+- name: Rule 46(c) is the date of issue
+  get: doc_types.INVOICE.particulars
+  contains:
+    clause: 46(c)
+    text: date of its issue
+    fields:
+    - invoice_date
+    applies: ALWAYS

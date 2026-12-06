@@ -1,0 +1,48 @@
+pack: gst.gstin_format
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/documents/Central_Goods_and_Services_Tax_Rules__2017_26-December-2022.html
+  citation: CGST Rules, 2017, Rule 10(1) (CBIC consolidated text dated 26-Dec-2022; later amendments not
+    checked). The 15-digit length also appears in the CBIC GST FAQs on Registration, 2.1 (https://cbic-gst.gov.in/pdf/faq-manual/faqs-registration.pdf).
+    Check-character algorithm and character sets are NOT stated in these sources; they stay STUB until
+    checked against GSTINs from the team's own bills (plan risk 7) and confirmed by a CA.
+  fetched_at: '2026-12-06'
+  sha256: 25841eff676b458ccfd2535f221ebf65a0138a111bfd13c3059965bc0f2f6d36
+verified_by: null
+value:
+  source_text: (a) two characters for the State code; (b) ten characters for the Permanent Account Number
+    or the Tax Deduction and Collection Account Number; (c) two characters for the entity code; and (d)
+    one checksum character.
+  total_length: 15
+  total_length_basis: 2 + 10 + 2 + 1 characters per Rule 10(1); also stated in the CBIC FAQ
+  parts:
+  - name: STATE_CODE
+    start: 1
+    length: 2
+    meaning: State code (see gst.state_codes)
+  - name: PAN_OR_TAN
+    start: 3
+    length: 10
+    meaning: Permanent Account Number or Tax Deduction and Collection Account Number
+  - name: ENTITY_CODE
+    start: 13
+    length: 2
+    meaning: entity code
+  - name: CHECKSUM
+    start: 15
+    length: 1
+    meaning: checksum character
+  checksum_algorithm:
+    status: STUB
+    algorithm: null
+    note: Not stated in the fetched official text.
+  character_sets:
+    status: STUB
+    note: PAN pattern and entity-code characters not stated in the fetched official text.
+golden_tests:
+- gst.gstin_format.v1.yaml

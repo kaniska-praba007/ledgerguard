@@ -1,0 +1,13 @@
+cases:
+- name: section 16(4) names the 30th of November
+  get: itc_claim_time_limit.day_of_month
+  equals: 30
+- name: section 16(4) month
+  get: itc_claim_time_limit.month
+  equals: NOVEMBER
+- name: monthly GSTR-3B is due on the twentieth
+  get: gstr3b_monthly_due_day_of_month.day
+  equals: 20
+- name: IFF is open from the 1st to the 13th
+  get: iff_window.to_day
+  equals: 13

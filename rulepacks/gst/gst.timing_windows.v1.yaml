@@ -1,0 +1,59 @@
+pack: gst.timing_windows
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/documents/Central_Goods_and_Services_Tax_Rules__2017_26-December-2022.html
+  citation: CGST Rules, 2017, Rules 59(2), 60(8) and 61(1)(i) (CBIC consolidated text dated 26-Dec-2022)
+    and CGST Act, 2017, section 16(4) (CBIC page, see value.itc_claim_time_limit.url). Only what the fetched
+    text states is recorded; GSTR-1 due date (section 37), quarterly GSTR-3B due dates (Rule 61 table)
+    and any later notifications are STUB. This pack holds time windows only; it does not decide ITC eligibility.
+  fetched_at: '2026-12-06'
+  sha256: 25841eff676b458ccfd2535f221ebf65a0138a111bfd13c3059965bc0f2f6d36
+verified_by: null
+value:
+  itc_claim_time_limit:
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter5/section16_v1.00.html
+    fetched_at: '2026-12-06'
+    sha256: 163f378a0e82dbef9a61c6429a85bbc8203fa414b9af4034ac0748ea950a8e26
+    citation: CGST Act, 2017, section 16(4)
+    day_of_month: 30
+    month: NOVEMBER
+    relative_to: following the end of the financial year to which the invoice or debit note pertains
+    or_earlier: furnishing of the relevant annual return
+    source_text: (4) A registered person shall not be entitled to take input tax credit in respect of
+      any invoice or debit note for supply of goods or services or both after the 6 [thirtieth day of
+      November] following the end of financial year to which such invoice or 7 [****] debit note pertains
+      or furnishing of the relevant annual return, whichever is earlier.
+  gstr3b_monthly_due_day_of_month:
+    citation: Rule 61(1)(i)
+    day: 20
+    source_text: 'for each month, or part thereof, on or before the twentieth day of the month succeeding
+      such month:'
+  iff_window:
+    citation: Rule 59(2)
+    from_day: 1
+    to_day: 13
+    source_text: from the 1st day of the month succeeding such month till the 13th day of the said month.
+  gstr2b_availability:
+    citation: Rule 60(8)
+    source_text: (8) The Statement in FORM GSTR-2B for every month shall be made available to the registered
+      person,- ( i ) for the first and second month of a quarter, a day after the due date of furnishing
+      of details of outward supplies for the said month, in the IFF by a registered person required to
+      furnish return for every quarter under proviso to sub-section (1) of section 39 , or in FORM GSTR-1
+      by a registered person, other than those required to furnish return for every quarter under proviso
+      to sub-section (1) of section 39 , whichever is later; (ii) in the third month of the quarter ,
+      a day after the due date of furnishing of details of outward supplies for the said month, in FORM
+      GSTR-1 by a registered person required to furnish return for every quarter under proviso to sub-section
+      (1) of section 39 .]
+  gstr1_due_date:
+    status: STUB
+    note: Section 37 text not retrieved.
+  gstr3b_quarterly_due_dates:
+    status: STUB
+    note: Rule 61 table by State not extracted.
+golden_tests:
+- gst.timing_windows.v1.yaml

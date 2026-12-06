@@ -262,3 +262,54 @@ def test_k1_constants_scanner_detects_leaks():
     assert any("number 18" in m for m in found)
     assert any("'27'" in m for m in found)
     assert not any("GSTIN_CHECKSUM" in m or m.endswith("number 1") for m in found)
+
+
+def test_k1_all_starter_packs_load_with_expected_status():
+    reg = load_packs()
+    status = {pid: reg.versions(pid)[-1].status for pid in reg.ids()}
+    assert status == {
+        "gst.banned_phrases": "DESIGN_CHOICE",
+        "gst.gstin_format": "UNVERIFIED",
+        "gst.invoice_required_fields": "UNVERIFIED",
+        "gst.state_codes": "UNVERIFIED",
+        "gst.tax_rates_demo": "UNVERIFIED",
+        "gst.timing_windows": "UNVERIFIED",
+        "gst.tolerances": "DESIGN_CHOICE",
+    }
+    assert all(p.verified_by is None for p in reg.all())  # nothing is CA-verified yet
+
+
+def test_k1_fetched_packs_record_url_date_and_sha256():
+    reg = load_packs()
+    for pid in ("gst.state_codes", "gst.gstin_format", "gst.invoice_required_fields",
+                "gst.timing_windows"):  # fmt: skip
+        p = reg.get(pid, 1)
+        assert p.source["url"].startswith("https://"), pid
+        assert re.fullmatch(r"[0-9a-f]{64}", p.source["sha256"]), pid
+        assert p.source["fetched_at"] == "2026-12-06", pid
+        assert p.golden_tests, f"{pid} has no golden tests"
+    # official hosts only
+    hosts = ("gst.gov.in", "cbic-gst.gov.in", "cbic.gov.in", "tutorial.gst.gov.in")
+    for p in reg.all():
+        if p.source["url"]:
+            assert p.source["url"].split("/")[2].endswith(hosts), p.pack
+
+
+def test_k1_unfetchable_values_stay_labelled_stubs():
+    reg = load_packs()
+    rates = reg.get("gst.tax_rates_demo", 1)
+    assert rates.value == {"stub": True, "hsn_rates": {}}
+    assert rates.source["sha256"] is None and "STUB" in rates.source["citation"]
+    gstin = reg.get("gst.gstin_format", 1).value
+    assert gstin["checksum_algorithm"]["status"] == "STUB"
+    assert gstin["checksum_algorithm"]["algorithm"] is None
+
+
+def test_k2_tolerances_v2_adds_field_confidence_min_and_v1_is_unchanged():
+    reg = load_packs()
+    v1, v2 = reg.get("gst.tolerances", 1), reg.get("gst.tolerances", 2)
+    assert "field_confidence_min" not in v1.value
+    assert v2.supersedes == 1 and v2.status == "DESIGN_CHOICE"
+    assert v2.value == {**v1.value, "field_confidence_min": "0.80"}
+    assert reg.resolve("gst.tolerances", date(2026, 11, 5)).version == 1
+    assert reg.resolve("gst.tolerances", date(2026, 12, 6)).version == 2
