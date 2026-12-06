@@ -87,6 +87,22 @@ def upload_documents(
                 ) from None
             existing = _find_by_hash(session, client_id, blob.sha256)
             if existing is not None:
+                append_event(
+                    session,
+                    chain_id=doc_chain_id(existing.id),
+                    client_id=client_id,
+                    event_type=AuditEventType.DOCUMENT_DUPLICATE_RECEIVED,
+                    actor_type=ActorType.SYSTEM,
+                    actor_id="api:documents",
+                    payload={
+                        "document_id": existing.id,
+                        "sha256": blob.sha256,
+                        "size": blob.size,
+                        "mime": upload.content_type or "application/octet-stream",
+                        "original_filename": name,  # the name on this repeat upload
+                        "channel": existing.channel,
+                    },
+                )
                 items.append(UploadResponse(document=_doc_out(existing), duplicate_of=existing.id))
                 continue
             doc = Document(

@@ -93,6 +93,57 @@ def test_rq01_reupload_links_to_existing_document(api, engine):
         assert len(s.exec(select(Document)).all()) == 3
 
 
+def test_k6_duplicate_upload_writes_duplicate_received_event(api, engine):
+    client, (cid, _) = api
+    first = _up(client, cid, b"same-bytes", names=["first.jpg"]).json()["items"][0]["document"]
+    again = _up(client, cid, b"same-bytes", names=["second.jpg"]).json()["items"][0]
+    assert again["duplicate_of"] == first["id"]
+    with Session(engine) as s:
+        events = s.exec(
+            select(AuditEvent)
+            .where(AuditEvent.chain_id == f"doc:{first['id']}")
+            .order_by(AuditEvent.seq)
+        ).all()
+        assert [e.event_type for e in events] == [
+            "DOCUMENT_UPLOADED",
+            "DOCUMENT_DUPLICATE_RECEIVED",
+        ]
+        dup = events[1]
+        assert dup.prev_hash == events[0].hash and dup.client_id == cid
+        assert dup.payload["document_id"] == first["id"]
+        assert dup.payload["original_filename"] == "second.jpg"  # who/what sent it again
+        assert verify_chain(events) == []
+        assert len(s.exec(select(Document)).all()) == 1  # still one stored original
+
+
+def test_k6_duplicate_in_same_batch_writes_event_and_rolls_back_with_failure(
+    api, engine, monkeypatch
+):
+    client, (cid, _) = api
+    r = _up(client, cid, b"a-bytes", b"a-bytes", names=["x.jpg", "y.jpg"])
+    assert r.json()["items"][1]["duplicate_of"] == r.json()["items"][0]["document"]["id"]
+    with Session(engine) as s:
+        types = [e.event_type for e in s.exec(select(AuditEvent).order_by(AuditEvent.id)).all()]
+        assert types == ["DOCUMENT_UPLOADED", "DOCUMENT_DUPLICATE_RECEIVED"]
+
+    import app.api.routes as routes
+
+    real = routes.append_event
+    calls = {"n": 0}
+
+    def fail_second(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("audit write failed")
+        return real(*a, **k)
+
+    monkeypatch.setattr(routes, "append_event", fail_second)
+    assert _up(client, cid, b"a-bytes", b"b-bytes").status_code == 500  # dup event, then upload
+    with Session(engine) as s:  # the duplicate event written before the failure is rolled back too
+        assert len(s.exec(select(AuditEvent)).all()) == 2
+        assert len(s.exec(select(Document)).all()) == 1
+
+
 def test_rq01_get_endpoints_return_document_and_file(api):
     client, (cid, other) = api
     pdf = b"%PDF-1.4 synthetic"
