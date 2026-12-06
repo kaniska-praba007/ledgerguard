@@ -11,6 +11,8 @@ Checks beyond schemas/rule_pack.schema.json:
     if the predecessor has an effective_to (inclusive) it ends before the successor starts. A null
     effective_to means "until superseded", so released versions are never edited (v1 stays as is
     when v2 is added);
+  * a pack never mixes DESIGN_CHOICE with regulatory (UNVERIFIED / VERIFIED) versions, because the
+    two kinds resolve by different dates (see `PackRegistry.resolve`);
   * dates parse as ISO dates; `value` holds no floats (write decimals as quoted strings);
   * every listed golden-test file exists and its cases pass (see `run_golden`).
 """
@@ -102,8 +104,17 @@ class PackRegistry:
                 return p
         raise UnknownPack(f"{pack_id} v{version}")
 
-    def resolve(self, pack_id: str, on_date: date) -> Pack:
-        """The version in force on the valid date (invoice / tax-period date), K2."""
+    def basis(self, pack_id: str) -> str:
+        """VALID_DATE for regulatory packs, EVALUATION_DATE for our own DESIGN_CHOICE settings."""
+        status = self.versions(pack_id)[-1].status
+        return "EVALUATION_DATE" if status == "DESIGN_CHOICE" else "VALID_DATE"
+
+    def resolve(self, pack_id: str, on_date: date, *, evaluated_on: date | None = None) -> Pack:
+        """The version in force, K2. Regulatory packs (UNVERIFIED, VERIFIED) resolve by `on_date`,
+        the invoice or tax-period date. DESIGN_CHOICE packs are our own settings, not law, so they
+        resolve by the evaluation date (`evaluated_on`, default today UTC) and ignore `on_date`."""
+        if self.basis(pack_id) == "EVALUATION_DATE":
+            on_date = evaluated_on or datetime.now(UTC).date()
         versions = self.versions(pack_id)
         for i, p in enumerate(versions):
             nxt = versions[i + 1] if i + 1 < len(versions) else None
@@ -240,6 +251,12 @@ def load_packs(
         by_id.setdefault(p.pack, []).append(p)
     for pack_id, versions in sorted(by_id.items()):
         versions.sort(key=lambda p: p.version)
+        kinds = {p.status == "DESIGN_CHOICE" for p in versions}
+        if len(kinds) > 1:
+            problems.append(
+                f"{pack_id}: mixes DESIGN_CHOICE with regulatory (UNVERIFIED/VERIFIED) versions"
+            )
+            continue
         numbers = [p.version for p in versions]
         if len(set(numbers)) != len(numbers):
             problems.append(f"{pack_id}: duplicate version numbers {numbers}")

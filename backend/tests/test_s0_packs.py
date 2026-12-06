@@ -167,9 +167,8 @@ def test_k1_changing_a_value_needs_no_code(tmp_path):
 
 
 def test_k2_resolve_picks_version_by_valid_date(tmp_path):
-    _write(tmp_path, _pack())
-    _write(tmp_path, _pack(version=2, supersedes=1, effective_from="2026-12-06"))
-    reg = _load(tmp_path)
+    reg = _two_versions(tmp_path, status="UNVERIFIED")
+    assert reg.basis("gst.example") == "VALID_DATE"
     assert reg.resolve("gst.example", date(2020, 1, 1)).version == 1
     assert reg.resolve("gst.example", date(2026, 12, 5)).version == 1
     assert reg.resolve("gst.example", date(2026, 12, 6)).version == 2
@@ -180,8 +179,43 @@ def test_k2_resolve_picks_version_by_valid_date(tmp_path):
         reg.resolve("gst.nope", date(2020, 1, 1))
 
 
+def _two_versions(tmp_path, status):
+    _write(tmp_path, _pack(status=status))
+    _write(tmp_path, _pack(status=status, version=2, supersedes=1, effective_from="2026-12-06"))
+    return _load(tmp_path)
+
+
+def test_k2_regulatory_pack_ignores_evaluation_date(tmp_path):
+    for status in ("UNVERIFIED",):
+        reg = _two_versions(tmp_path, status)
+        # invoice dated before v2, evaluated after v2 came into force: still v1
+        assert (
+            reg.resolve("gst.example", date(2026, 11, 5), evaluated_on=date(2027, 1, 1)).version
+            == 1
+        )
+
+
+def test_k2_design_choice_pack_resolves_by_evaluation_date(tmp_path):
+    reg = _two_versions(tmp_path, status="DESIGN_CHOICE")
+    assert reg.basis("gst.example") == "EVALUATION_DATE"
+    old_invoice = date(2026, 11, 5)
+    assert reg.resolve("gst.example", old_invoice, evaluated_on=date(2026, 12, 5)).version == 1
+    assert reg.resolve("gst.example", old_invoice, evaluated_on=date(2026, 12, 6)).version == 2
+    assert reg.resolve("gst.example", old_invoice).version == 2  # default: today (UTC)
+    # the invoice date does not matter for our own settings
+    assert reg.resolve("gst.example", date(2001, 1, 1), evaluated_on=date(2026, 12, 6)).version == 2
+
+
+def test_k1_pack_mixing_design_choice_and_regulatory_fails(tmp_path):
+    _write(tmp_path, _pack(status="DESIGN_CHOICE"))
+    _write(
+        tmp_path, _pack(status="UNVERIFIED", version=2, supersedes=1, effective_from="2026-12-06")
+    )
+    _expect(tmp_path, "mixes DESIGN_CHOICE with regulatory")
+
+
 def test_k2_resolve_respects_effective_to_gap(tmp_path):
-    _write(tmp_path, _pack(effective_to="2020-12-31"))
+    _write(tmp_path, _pack(status="UNVERIFIED", effective_to="2020-12-31"))
     reg = _load(tmp_path)
     assert reg.resolve("gst.example", date(2020, 12, 31)).version == 1  # effective_to inclusive
     with pytest.raises(PackNotInForce):
@@ -311,5 +345,10 @@ def test_k2_tolerances_v2_adds_field_confidence_min_and_v1_is_unchanged():
     assert "field_confidence_min" not in v1.value
     assert v2.supersedes == 1 and v2.status == "DESIGN_CHOICE"
     assert v2.value == {**v1.value, "field_confidence_min": "0.80"}
-    assert reg.resolve("gst.tolerances", date(2026, 11, 5)).version == 1
-    assert reg.resolve("gst.tolerances", date(2026, 12, 6)).version == 2
+    # DESIGN_CHOICE: resolved by evaluation date, so a November invoice evaluated today gets v2
+    assert reg.basis("gst.tolerances") == "EVALUATION_DATE"
+    nov_invoice = date(2026, 11, 5)
+    assert reg.resolve("gst.tolerances", nov_invoice, evaluated_on=date(2026, 12, 5)).version == 1
+    assert reg.resolve("gst.tolerances", nov_invoice, evaluated_on=date(2026, 12, 6)).version == 2
+    # regulatory packs resolve by the invoice date
+    assert reg.basis("gst.timing_windows") == "VALID_DATE"
