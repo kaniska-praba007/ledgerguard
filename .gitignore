@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+CLAUDE.local.md
+.claude/settings.local.json
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+web/src/lib/api-types.ts
+data/uploads/
+eval/runs/
+*.sqlite

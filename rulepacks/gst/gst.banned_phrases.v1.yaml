@@ -1,0 +1,22 @@
+pack: gst.banned_phrases
+version: 1
+supersedes: null
+effective_from: 2017-07-01
+effective_to: null
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: "Non-negotiable 6: no ITC-eligibility conclusions or legal threats in drafts"
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  phrases:
+    - "eligible for ITC"
+    - "ITC allowed"
+    - "ITC is available"
+    - "penalty"
+    - "legal action"
+    - "notice will be issued"
+  rule: "Any rupee figure in a draft must equal a value in a cited rule result"
+golden_tests: []

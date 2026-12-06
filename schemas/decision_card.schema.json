@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DecisionCard",
+  "type": "object",
+  "required": ["decision_id", "passport_id", "ts", "agent", "autonomy_level", "inputs", "proposed_action", "confidence", "verifier", "approval", "model", "prev_hash", "hash"],
+  "properties": {
+    "decision_id": { "type": "string" },
+    "passport_id": { "type": ["string", "null"] },
+    "ts": { "type": "string", "format": "date-time" },
+    "agent": { "enum": ["document", "exception", "resolution", "watcher"] },
+    "autonomy_level": { "enum": ["L0", "L1", "L2"] },
+    "inputs": {
+      "type": "object",
+      "required": ["evidence_ids", "rule_pack_versions"],
+      "properties": {
+        "evidence_ids": { "type": "array", "items": { "type": "string" } },
+        "rule_pack_versions": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "snapshot_as_of": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "tools_called": {
+      "type": "array",
+      "items": { "type": "object", "required": ["tool", "args_hash", "result_ref"], "properties": { "tool": { "type": "string" }, "args_hash": { "type": "string" }, "result_ref": { "type": "string" } } }
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": { "type": "object", "required": ["cause", "supports", "against", "rank"], "properties": { "cause": { "type": "string" }, "supports": { "type": "array", "items": { "type": "string" } }, "against": { "type": "array", "items": { "type": "string" } }, "rank": { "type": "integer", "minimum": 1 } } }
+    },
+    "proposed_action": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["ask_owner", "request_retake", "draft_supplier_query", "route_to_accountant", "suggest_ims_action", "schedule_recheck", "open_passport", "no_action", "abstain"] },
+        "params": { "type": "object" }
+      }
+    },
+    "rationale": {
+      "type": "object",
+      "properties": { "claims": { "type": "array", "items": { "type": "object", "required": ["text", "cites"], "properties": { "text": { "type": "string" }, "cites": { "type": "array", "items": { "type": "string" }, "minItems": 1 } } } } }
+    },
+    "confidence": { "enum": ["rule_verified", "uncertain", "needs_professional_review"] },
+    "verifier": {
+      "type": "object",
+      "required": ["schema_ok", "citations_valid", "action_in_allowed_set", "linter_ok", "arithmetic_recomputed"],
+      "properties": { "schema_ok": { "type": "boolean" }, "citations_valid": { "type": "boolean" }, "action_in_allowed_set": { "type": "boolean" }, "linter_ok": { "type": "boolean" }, "arithmetic_recomputed": { "type": "boolean" } }
+    },
+    "approval": {
+      "type": "object",
+      "required": ["required"],
+      "properties": { "required": { "type": "boolean" }, "by": { "type": ["string", "null"] }, "at": { "type": ["string", "null"] } }
+    },
+    "model": {
+      "type": "object",
+      "required": ["name", "prompt_version"],
+      "properties": { "name": { "type": "string" }, "prompt_version": { "type": "string" }, "temperature": { "type": "number" }, "raw_output_ref": { "type": "string" } }
+    },
+    "prev_hash": { "type": ["string", "null"] },
+    "hash": { "type": "string" }
+  }
+}
