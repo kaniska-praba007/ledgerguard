@@ -12,5 +12,6 @@ node_modules/
 .next/
 web/src/lib/api-types.ts
 data/uploads/
+data/private/
 eval/runs/
 *.sqlite
