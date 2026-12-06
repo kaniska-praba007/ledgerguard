@@ -11,3 +11,8 @@ description: Use when building or changing any agent, the AgentRuntime port, the
 - Explanations shown to users are generated from the card, never from free-text model reasoning.
 - Hypothesis scores are shown as a ranking, not as percentages, until calibrated.
 - Pin model name and prompt ID on every card. Store raw model output for replay-from-record.
+
+## Card contract and audit payloads (pinned in S0, owner-approved)
+- Enum values are UPPER_SNAKE (`agent`, `confidence`, `proposed_action.type`); source of truth is `backend/app/db/enums.py`.
+- `passport_id` is the integer `passports.id` (null before a passport exists) and `approval.by` is the integer `users.id`. Extra properties are forbidden in the model and the schema; a stored card must round-trip exactly. `decision_cards` is append-only: record approvals in `approvals`, never by editing a card.
+- Audit event payloads go through `app.audit.chain.canonical_json`: **floats and naive datetimes are rejected**. Send money, confidences and scores as `Decimal` or `str`, and timezone-aware datetimes. Write events with `append_event` / `link_passport_chain`, which store the payload already normalised so the row re-hashes exactly.
