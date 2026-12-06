@@ -13,7 +13,7 @@ By 11:00 Day 1, A and C can build against merged contracts (DB schema, pack form
 5. `.claude/settings.json` deny rule narrowed so `.env.example` is readable (diff shown before saving).
 6. GSTINs: synthetic only in the repo (see Risk 7).
 7. No branch protection (GitHub Free, private repo). Issues created: 23.
-8. Approved 2026-12-06: `learned_at` defaults to `source.fetched_at` when `released_at` is absent. The `uv add` calls for exactly the dependencies in the Step 1 table need no further approval; anything else is asked first.
+8. Revised 2026-12-06 (owner, after fresh review): `released_at` is REQUIRED in every pack (date the version was released into the repo; system time) and `learned_at` = `released_at` (00:00 UTC). No fallback to `source.fetched_at` or `effective_from`. The `uv add` calls for exactly the dependencies in the Step 1 table need no further approval; anything else is asked first.
 9. `data/private/` is gitignored. GSTIN check-digit verification uses only GSTINs the owner supplies from the team's own purchase bills in `data/private/gstins.txt`; nothing found online. A `just check-gstin-algo` recipe is added in PR-2.
 
 ## Scenarios and requirements covered
@@ -25,7 +25,7 @@ By 11:00 Day 1, A and C can build against merged contracts (DB schema, pack form
 
 ## Contracts touched
 Yes. Contract surface goes first in PR-1a, reviewed by A and C:
-- `schemas/rule_pack.schema.json` (new), including optional `released_at` (system time; defaults to `source.fetched_at`, see Risk 3).
+- `schemas/rule_pack.schema.json` (new), including required `released_at` (system time; `learned_at` = `released_at`, see Risk 3).
 - `schemas/decision_card.schema.json`: no edit. docs/14 §7 says `score`, the schema says `rank`; the schema wins. The docs/14 §7 example is corrected (`score` → `rank`) in PR-1a (owner approved).
 - `backend/app/api/models/` (Pydantic API models), `backend/app/db/` (tables and first migration).
 
@@ -63,19 +63,20 @@ Files: `backend/app/db/models.py`, `backend/alembic/versions/0001_initial.py`. M
 | Table | Key columns and rules |
 | --- | --- |
 | `clients` | id, name, gstin, state_code, default supplier filing frequency |
-| `users` | id, client_id, name, email, `role` ∈ staff / owner / accountant |
-| `documents` | id, client_id, `sha256`, mime, size (≤ 5 MB), original_filename, `content` bytea, channel, uploaded_by, uploaded_at, `perceptual_hash` (nullable, NS-09 later). Immutable: no update or delete path, plus a Postgres trigger raising on `UPDATE`/`DELETE`. Unique (client_id, sha256). |
+| `users` | id, client_id, name, email, `role` ∈ STAFF / OWNER / ACCOUNTANT (all enum values are UPPER_SNAKE, defined once in `app/db/enums.py`; the models and the migration generate their CHECKs from it) |
+| `documents` | id, client_id, `sha256`, mime, size (≤ 5 MB), original_filename, `storage_backend` (POSTGRES), `storage_key`, `content` bytea (nullable; CHECK `storage_backend <> 'POSTGRES' OR content IS NOT NULL`), channel, uploaded_by, uploaded_at. Immutable: no update or delete path, plus Postgres triggers raising on `UPDATE`/`DELETE`/`TRUNCATE`. Unique (client_id, sha256). |
+| `document_fingerprints` | id, document_id, `kind` (PERCEPTUAL_HASH, NS-09), `value`, computed_at. Append-only (trigger); unique (document_id, kind). Replaces the old nullable `documents.perceptual_hash`, which could never be filled on an immutable table. |
 | `passport_documents` | passport_id, document_id, role ∈ ORIGINAL / CORRECTION / CREDIT_NOTE / SUPPLIER_REPLY. Corrections are new documents linked here (non-negotiable 3, RQ-03). |
 | `extractions` | id, document_id, `version`, doc_type, `fields` JSON (value, confidence, UNCERTAIN per field), model_name, prompt_version, decision_card_id. Append-only; unique (document_id, version). |
-| `rule_results` | id, extraction_id, passport_id (nullable), rule_id, status PASS / FAIL / UNCERTAIN, expected, actual (text, Decimal-safe), evidence_refs JSON, `pack_id`, `pack_version`, `pack_status`, `valid_date`, `learned_at`, evaluated_at |
-| `passports` | id (display `LG-0017`), client_id, type (10 types), state, closed_reason, `version` (optimistic lock), attempt_count, opened_at, closed_by, closed_at |
-| `decision_cards` | decision_id, passport_id (nullable), agent, card JSON, verifier_ok, created_at |
-| `audit_events` | id, **`chain_id`**, seq, event_type, actor, payload JSON, `prev_hash`, `hash`, created_at. Unique (chain_id, seq). |
-| `approvals` | id, passport_id, decision_id, action_type, requested_by, approved_by, approved_at, status, reason (role gate is S3) |
+| `rule_results` | id, extraction_id, passport_id (nullable), rule_id, status PASS / FAIL / UNCERTAIN, expected, actual (text, Decimal-safe), evidence_refs JSON, `pack_id`, `pack_version`, `pack_status`, `valid_date`, `learned_at` (= pack `released_at`), evaluated_at |
+| `passports` | id, `ref` (display `LG-0017`, from Postgres sequence `passport_ref_seq` via `lg_next_passport_ref()`), client_id, type (10 types), state, closed_reason, `version` (optimistic lock), attempt_count, opened_at, closed_by, closed_at. CHECK: `CLOSED` needs closed_reason, closed_by and closed_at (non-negotiable 2). |
+| `decision_cards` | decision_id, passport_id (integer id, nullable; the card JSON uses the same integer), agent, card JSON, verifier_ok, created_at. Append-only (trigger). |
+| `audit_events` | id, **`chain_id`**, seq, `client_id`, event_type, `actor_type` (USER / AGENT / SYSTEM), `actor_id`, payload JSON, `prev_hash` ("" at seq 1), `hash`, created_at. Unique (chain_id, seq). Append-only (trigger). |
+| `approvals` | id, passport_id, decision_id, action_type, requested_by, approved_by, approved_at, status, reason (role gate is S3). CHECK: `APPROVED` needs approved_by and approved_at. |
 | `gstr2b_snapshots` | id, client_id, `as_of`, `sha256`, source_filename, imported_at |
-| `gstr2b_records` | id, snapshot_id, supplier_gstin, invoice_no, invoice_no_normalised, invoice_date, taxable, igst, cgst, sgst, `ims_action` ∈ none / accept / reject / pending, filing_period |
+| `gstr2b_records` | id, snapshot_id, supplier_gstin, invoice_no, invoice_no_normalised, invoice_date, taxable, igst, cgst, sgst, `ims_action` ∈ NONE / ACCEPT / REJECT / PENDING, filing_period |
 
-**`chain_id` rule (defined now):** `chain_id` is the passport id (`LG-0017`) once a passport exists. Before that, events use `doc:<document_id>`. When a passport is opened from a document, its first event records `links_chain: doc:<document_id>` with that chain's last hash, so lineage connects without rewriting history. Hash = `sha256(prev_hash + canonical_json(event))`, with `prev_hash` null at seq 1.
+**`chain_id` rule (defined now):** `chain_id` is the passport id (`LG-0017`) once a passport exists. Before that, events use `doc:<document_id>`. When a passport is opened from a document, its first event records `links_chain: doc:<document_id>` with that chain's last hash, so lineage connects without rewriting history. **Pinned encoding (`app/audit/chain.py`, golden-vector tests):** hashed fields are exactly `chain_id, seq, client_id, event_type, actor_type, actor_id, payload, created_at`. `canonical_json` = sorted keys, separators `(",", ":")`, `ensure_ascii=False`, UTF-8; Decimal as a plain string, datetime as UTC ISO 8601 with microseconds and `Z`, date as `YYYY-MM-DD`; floats and naive datetimes are rejected. `hash = sha256_hex(prev_hash_or_"" + canonical_json(event))`, `prev_hash = ""` at seq 1. The `LINKS_CHAIN` event (payload `links_chain: doc:<id>`, last hash and seq of that chain) is implemented by `link_passport_chain`.
 
 Tests:
 - `test_rq03_migration_creates_all_tables` (upgrade on an empty DB, plus a model-vs-migration drift check).
@@ -99,7 +100,7 @@ Test: the PR's own CI run; a deliberate failing test on a throwaway branch prove
 Schema in PR-1a; loader and packs in PR-1b. Files: `schemas/rule_pack.schema.json`, `backend/app/rules/packs.py`, `rulepacks/gst/*.yaml`.
 - Schema per `rulepacks/README.md` plus `released_at`. `status = VERIFIED` requires `verified_by`.
 - Loader runs in the FastAPI lifespan and raises on any failure. Checks beyond the schema: file name matches `pack` + `version`; `supersedes` chain is gap-free; no overlapping effective ranges; listed golden-test files exist; golden tests are executed through a small runner.
-- `resolve(pack_id, on_date)` returns the version in force on the valid date (K2). `learned_at` = `released_at`, else `source.fetched_at`.
+- `resolve(pack_id, on_date)` returns the version in force on the valid date (K2). `learned_at` = `released_at` (required, no fallback).
 - **Existing packs the loader must load:** `gst.tolerances` v1 (holds the ₹1 line and total tolerances `line_amount_inr` and `invoice_total_inr`, and `match_date_window_days`, `max_correction_attempts`) and `gst.banned_phrases` v1 (for the S3 linter).
 - **New packs (UNVERIFIED):** `gst.state_codes`, `gst.gstin_format`, `gst.tax_rates_demo`, `gst.timing_windows`, `gst.invoice_required_fields` (citation to be confirmed at the source). Values are copied from the official source at implementation time with `url`, `citation`, `fetched_at` and `sha256`, never from memory; anything I can't retrieve stays a labelled stub and is listed in the PR.
 - **`gst.tolerances` v2 (DESIGN_CHOICE):** adds `field_confidence_min`; v1 is never edited.
@@ -111,7 +112,7 @@ Tests:
 - `test_k1_existing_starter_packs_load`.
 - `test_k1_changing_a_value_needs_no_code`.
 - `test_k2_resolve_picks_version_by_valid_date`.
-- `test_k2_learned_at_defaults_to_source_fetched_at`.
+- `test_k2_learned_at_equals_released_at`.
 - `test_k1_golden_tests_are_executed`.
 - `test_k1_no_regulatory_constants_in_rule_code` (AST scan of `backend/app/rules/` with a small allowlist limited to 0, 1, empty string and rule-ID constants; string literals that equal a value from any loaded pack fail the test, which closes the leak path).
 
@@ -119,7 +120,7 @@ Tests:
 Models in PR-1a, endpoints in PR-1b. Files: `backend/app/api/models/*.py`, `backend/app/main.py`.
 - Models: `UploadResponse` (document id, sha256, `duplicate_of`), `DocumentOut`, `ExtractionOut` (per-field value, confidence, UNCERTAIN), `RuleResultOut` (rule_id, status, expected, actual, `pack_ref{id, version, status}`, valid_date, learned_at, hedged flag when the pack is UNVERIFIED), `PassportOut`, `LineageOut`, `ApprovalOut`, `DecisionCardOut`.
 - Money is `Decimal`, serialised as a string.
-- `StorageAdapter` interface (`put`, `get`, `sha256`) with a `PostgresBytea` implementation. Upload rejects files over 5 MB with 413.
+- `StorageAdapter` interface (`put` returns a key stored in `documents.storage_key`; `get(key)`; `sha256(key)`) with a `PostgresByteaStorage` implementation (key = SHA-256). Upload rejects files over 5 MB with 413.
 - Endpoints: `POST /documents` (multi-file), `GET /documents`, `GET /documents/{id}`, `GET /documents/{id}/file`. Everything else is model-only so C can run `just types`.
 - Every upload writes an `audit_events` row (`document.uploaded`) in the same transaction as the document row.
 
@@ -164,7 +165,7 @@ Matching, IMS logic, timing rule (S2). State machine, approval gate, autonomy le
 ## Risks / open questions
 1. **Node version.** CI pins Node 22, local is 26. C decides when `web/` exists.
 2. **5 MB cap with bytea.** Fine for synthetic bills. Postgres free-tier size limits apply; revisit if D4 uploads are large.
-3. **`learned_at`.** Uses optional `released_at`, defaulting to `source.fetched_at` (agreed).
+3. **`learned_at`.** Uses required `released_at`; no fallback (revised after review).
 4. **Chain linking.** The `doc:<id>` → passport link event (above) needs A's agreement, because document-agent cards have `passport_id = null`.
 5. **Test databases.** Unit tests on SQLite, trigger and migration tests on the CI Postgres service. Locally those need `DATABASE_URL` pointing at a dev Postgres; I won't assume one.
 6. **Time.** PR-1a is large but contract-only; 1b and 2 are same-day stretch. If 11:00 slips, pack loader and endpoints move later and A and C still get the models.

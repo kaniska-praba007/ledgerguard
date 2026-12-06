@@ -1,18 +1,23 @@
-"""Shared enums. Stored as plain strings with CHECK constraints (no native PG enums)."""
+"""Shared enums: the single source of truth. Values are UPPER_SNAKE everywhere.
+
+Stored as plain strings with CHECK constraints (no native PG enums). Both the models and the
+migration build their CHECKs from here via `check_name` / `check_sql`, so they cannot drift.
+A future migration that adds a value must freeze the literal list instead of importing it.
+"""
 
 from enum import StrEnum
 
 
 class Role(StrEnum):
-    STAFF = "staff"
-    OWNER = "owner"
-    ACCOUNTANT = "accountant"
+    STAFF = "STAFF"
+    OWNER = "OWNER"
+    ACCOUNTANT = "ACCOUNTANT"
 
 
 class FilingFrequency(StrEnum):
-    MONTHLY = "monthly"
-    QRMP = "qrmp"
-    UNKNOWN = "unknown"
+    MONTHLY = "MONTHLY"
+    QRMP = "QRMP"
+    UNKNOWN = "UNKNOWN"
 
 
 class DocType(StrEnum):
@@ -27,6 +32,14 @@ class DocumentRole(StrEnum):
     CORRECTION = "CORRECTION"
     CREDIT_NOTE = "CREDIT_NOTE"
     SUPPLIER_REPLY = "SUPPLIER_REPLY"
+
+
+class StorageBackend(StrEnum):
+    POSTGRES = "POSTGRES"  # bytes live in documents.content (bytea)
+
+
+class FingerprintKind(StrEnum):
+    PERCEPTUAL_HASH = "PERCEPTUAL_HASH"  # NS-09 duplicate detection
 
 
 class RuleStatus(StrEnum):
@@ -70,10 +83,10 @@ class ClosedReason(StrEnum):
 
 
 class ImsAction(StrEnum):
-    NONE = "none"
-    ACCEPT = "accept"
-    REJECT = "reject"
-    PENDING = "pending"
+    NONE = "NONE"
+    ACCEPT = "ACCEPT"
+    REJECT = "REJECT"
+    PENDING = "PENDING"
 
 
 class ApprovalStatus(StrEnum):
@@ -83,7 +96,53 @@ class ApprovalStatus(StrEnum):
 
 
 class Agent(StrEnum):
-    DOCUMENT = "document"
-    EXCEPTION = "exception"
-    RESOLUTION = "resolution"
-    WATCHER = "watcher"
+    DOCUMENT = "DOCUMENT"
+    EXCEPTION = "EXCEPTION"
+    RESOLUTION = "RESOLUTION"
+    WATCHER = "WATCHER"
+
+
+class Confidence(StrEnum):
+    RULE_VERIFIED = "RULE_VERIFIED"
+    UNCERTAIN = "UNCERTAIN"
+    NEEDS_PROFESSIONAL_REVIEW = "NEEDS_PROFESSIONAL_REVIEW"
+
+
+class AutonomyLevel(StrEnum):
+    L0 = "L0"
+    L1 = "L1"
+    L2 = "L2"  # L3 does not exist by design
+
+
+class ActionType(StrEnum):
+    ASK_OWNER = "ASK_OWNER"
+    REQUEST_RETAKE = "REQUEST_RETAKE"
+    DRAFT_SUPPLIER_QUERY = "DRAFT_SUPPLIER_QUERY"
+    ROUTE_TO_ACCOUNTANT = "ROUTE_TO_ACCOUNTANT"
+    SUGGEST_IMS_ACTION = "SUGGEST_IMS_ACTION"
+    SCHEDULE_RECHECK = "SCHEDULE_RECHECK"
+    OPEN_PASSPORT = "OPEN_PASSPORT"
+    NO_ACTION = "NO_ACTION"
+    ABSTAIN = "ABSTAIN"
+
+
+class ActorType(StrEnum):
+    USER = "USER"
+    AGENT = "AGENT"
+    SYSTEM = "SYSTEM"
+
+
+class AuditEventType(StrEnum):
+    """Known event types. No DB CHECK: the set grows every slice, so new types need no migration."""
+
+    LINKS_CHAIN = "LINKS_CHAIN"  # first event of a passport chain; points at its doc:<id> chain
+
+
+def check_name(column: str, enum: type[StrEnum]) -> str:
+    return f"ck_{column}_{enum.__name__.lower()}"
+
+
+def check_sql(column: str, enum: type[StrEnum], *, nullable: bool = False) -> str:
+    values = ", ".join(f"'{m.value}'" for m in enum)
+    prefix = f"{column} IS NULL OR " if nullable else ""
+    return f"{prefix}{column} IN ({values})"

@@ -7,9 +7,12 @@ from sqlalchemy.orm.exc import StaleDataError
 from sqlmodel import Session, select
 
 from app.db.models import (
+    Approval,
     AuditEvent,
     Client,
+    DecisionCard,
     Document,
+    DocumentFingerprint,
     Extraction,
     Gstr2bRecord,
     Gstr2bSnapshot,
@@ -33,6 +36,7 @@ def _doc(s: Session, client_id: int, data: bytes = b"bill-1") -> Document:
         mime="image/jpeg",
         size=len(data),
         original_filename="bill.jpg",
+        storage_key=sha256(data).hexdigest(),
         content=data,
     )
     s.add(d)
@@ -75,6 +79,7 @@ def test_rq01_document_over_5mb_rejected(session):
         mime="application/pdf",
         size=5_242_881,
         original_filename="big.pdf",
+        storage_key="a" * 64,
         content=b"x",
     )
     session.add(big)
@@ -157,7 +162,7 @@ def test_rq07_ims_action_enum(session):
     )
     session.add(ok)
     session.commit()
-    assert session.exec(select(Gstr2bRecord)).one().ims_action == "none"
+    assert session.exec(select(Gstr2bRecord)).one().ims_action == "NONE"
     session.add(
         Gstr2bRecord(
             snapshot_id=snap.id,
@@ -174,7 +179,7 @@ def test_rq07_ims_action_enum(session):
 
 
 def test_rq11_user_role_enum(session):
-    session.add(User(name="A", role="owner"))
+    session.add(User(name="A", role="OWNER"))
     session.commit()
     session.add(User(name="B", role="superuser"))
     with pytest.raises(IntegrityError):
@@ -182,9 +187,11 @@ def test_rq11_user_role_enum(session):
 
 
 def test_k6_audit_unique_chain_seq_and_append_only(session):
+    c = _client(session)
     ev = dict(
-        chain_id="doc:1", event_type="document.uploaded", actor="user:1", payload={}, hash="h" * 64
-    )
+        chain_id="doc:1", client_id=c.id, event_type="DOCUMENT_UPLOADED", actor_type="USER",
+        actor_id="1", payload={}, hash="h" * 64,
+    )  # fmt: skip
     session.add(AuditEvent(seq=1, **ev))
     session.commit()
     session.add(AuditEvent(seq=1, **ev))
@@ -192,6 +199,129 @@ def test_k6_audit_unique_chain_seq_and_append_only(session):
         session.commit()
     session.rollback()
     row = session.exec(select(AuditEvent)).one()
-    row.actor = "tamper"
+    row.actor_id = "tamper"
     with pytest.raises(ImmutableError):
         session.commit()
+
+
+def test_rq01_postgres_backend_requires_content(session):
+    c = _client(session)
+    session.add(
+        Document(client_id=c.id, sha256="c" * 64, mime="x", size=1, original_filename="f",
+                 storage_key="c" * 64, content=None)
+    )  # fmt: skip
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+    session.add(
+        Document(client_id=c.id, sha256="d" * 64, mime="x", size=1, original_filename="f",
+                 storage_backend="S3", storage_key="k", content=None)
+    )  # fmt: skip
+    with pytest.raises(IntegrityError):  # unknown backend value
+        session.commit()
+
+
+def test_ns09_document_fingerprints_are_append_only_and_unique(session):
+    c = _client(session)
+    d = _doc(session, c.id)
+    fp = DocumentFingerprint(document_id=d.id, kind="PERCEPTUAL_HASH", value="f0f0f0f0f0f0f0f0")
+    session.add(fp)
+    session.commit()
+    fp.value = "other"
+    with pytest.raises(ImmutableError):
+        session.commit()
+    session.rollback()
+    session.add(DocumentFingerprint(document_id=d.id, kind="PERCEPTUAL_HASH", value="x"))
+    with pytest.raises(IntegrityError):  # unique (document_id, kind)
+        session.commit()
+    session.rollback()
+    session.add(DocumentFingerprint(document_id=d.id, kind="MD5", value="x"))
+    with pytest.raises(IntegrityError):  # kind enum
+        session.commit()
+
+
+def test_k5_decision_cards_are_append_only(session):
+    card = DecisionCard(decision_id="dc-1", agent="DOCUMENT", card={"decision_id": "dc-1"})
+    session.add(card)
+    session.commit()
+    card.verifier_ok = True
+    with pytest.raises(ImmutableError):
+        session.commit()
+    session.rollback()
+    session.add(DecisionCard(decision_id="dc-2", agent="document", card={}))  # old lower-case
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_nn2_approved_approval_needs_user_and_time(session):
+    c = _client(session)
+    u = User(name="Owner", role="OWNER")
+    session.add(u)
+    p = Passport(ref="LG-0001", client_id=c.id, type="VALUE_MISMATCH")
+    session.add(p)
+    session.commit()
+    base = dict(passport_id=p.id, action_type="OVERRIDE", requested_by="agent:resolution")
+    session.add(Approval(status="APPROVED", **base))
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+    session.add(Approval(status="APPROVED", approved_by=u.id, **base))  # no time
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+    session.add(Approval(status="PENDING", **base))  # pending needs neither
+    session.add(
+        Approval(status="APPROVED", approved_by=u.id, approved_at=datetime.now(UTC), **base)
+    )
+    session.commit()
+
+
+def test_nn2_closed_passport_needs_reason_user_and_time(session):
+    c = _client(session)
+    u = User(name="Accountant", role="ACCOUNTANT")
+    session.add(u)
+    session.commit()
+    session.add(Passport(ref="LG-0001", client_id=c.id, type="TIMING", state="CLOSED"))
+    with pytest.raises(IntegrityError):
+        session.commit()
+    session.rollback()
+    session.add(
+        Passport(
+            ref="LG-0001",
+            client_id=c.id,
+            type="TIMING",
+            state="CLOSED",
+            closed_reason="RESOLVED",
+            closed_by=u.id,
+        )  # fmt: skip
+    )
+    with pytest.raises(IntegrityError):  # no closed_at
+        session.commit()
+    session.rollback()
+    session.add(
+        Passport(
+            ref="LG-0001",
+            client_id=c.id,
+            type="TIMING",
+            state="CLOSED",
+            closed_reason="RESOLVED",
+            closed_by=u.id,
+            closed_at=datetime.now(UTC),
+        )  # fmt: skip
+    )
+    session.commit()
+    session.add(Passport(ref="LG-0002", client_id=c.id, type="TIMING", closed_reason="DONE"))
+    with pytest.raises(IntegrityError):  # closed_reason enum
+        session.commit()
+
+
+def test_k6_next_passport_ref_format_and_sequence(session):
+    from app.passports.refs import format_passport_ref, next_passport_ref
+
+    c = _client(session)
+    assert next_passport_ref(session) == "LG-0001"
+    session.add(Passport(ref="LG-0001", client_id=c.id, type="TIMING"))
+    session.commit()
+    assert next_passport_ref(session) == "LG-0002"
+    assert format_passport_ref(9999) == "LG-9999"
+    assert format_passport_ref(10000) == "LG-10000"

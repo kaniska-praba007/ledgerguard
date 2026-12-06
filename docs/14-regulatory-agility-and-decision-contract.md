@@ -66,14 +66,14 @@ Limit to state honestly: the agent finds and drafts; **it cannot certify**. Huma
 ## 7. Decision Card (every agent step writes one; this is the audit/reasoning record)
 ```json
 {
-  "decision_id": "dc-000123", "passport_id": "LG-0017", "ts": "...", "agent": "resolution", "autonomy_level": "L2",
+  "decision_id": "dc-000123", "passport_id": 17, "ts": "...", "agent": "RESOLUTION", "autonomy_level": "L2",
   "inputs": { "evidence_ids": ["ev-1","ev-2"], "rule_pack_versions": {"gst.match.tolerance": 2}, "snapshot_as_of": {"gstr2b": "..."} },
   "tools_called": [ {"tool": "reconcile", "args_hash": "...", "result_ref": "res-77"} ],
   "hypotheses": [ {"cause": "supplier_reported_wrong_amount", "supports": ["ev-1"], "against": [], "rank": 1},
                   {"cause": "timing_not_yet_reflected", "supports": [], "against": ["ev-2"], "rank": 2} ],
-  "proposed_action": { "type": "draft_supplier_query", "allowed": true },
+  "proposed_action": { "type": "DRAFT_SUPPLIER_QUERY" },
   "rationale": { "claims": [ {"text": "Invoice and supplier record differ by the stated amount", "cites": ["ev-1","ev-2","rule:M-002@v2"]} ] },
-  "confidence": "rule_verified | uncertain | needs_professional_review",
+  "confidence": "RULE_VERIFIED | UNCERTAIN | NEEDS_PROFESSIONAL_REVIEW",
   "verifier": { "schema_ok": true, "citations_valid": true, "action_in_allowed_set": true, "linter_ok": true, "arithmetic_recomputed": true },
   "approval": { "required": true, "by": null, "at": null },
   "model": { "name": "<pinned>", "prompt_version": "p-14", "temperature": 0 },

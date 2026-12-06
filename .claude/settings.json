@@ -19,6 +19,8 @@
       "Read(./.env.development)",
       "Read(./.env.staging)",
       "Read(./.env.test)",
+      "Read(./.env.demo)",
+      "Read(./.env.prod)",
       "Bash(git push --force*)",
       "Bash(pip install *)"
     ]

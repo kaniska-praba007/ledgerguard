@@ -1,7 +1,8 @@
 """LedgerGuard tables (contract: S0). Money is Decimal (Numeric 18,2), never float.
 
-Originals are immutable (non-negotiable 3): `documents` and `extractions` reject ORM
-updates/deletes here, and Postgres has a trigger on `documents` (see migration 0001).
+Originals are immutable (non-negotiable 3): `documents`, `document_fingerprints`, `extractions`,
+`decision_cards` and `audit_events` reject ORM updates/deletes here, and Postgres has triggers on
+the same tables (see migration 0001).
 """
 
 from datetime import UTC, date, datetime
@@ -31,9 +32,10 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-def _in(column: str, enum: type[StrEnum]) -> CheckConstraint:
-    values = ", ".join(f"'{m.value}'" for m in enum)
-    return CheckConstraint(f"{column} IN ({values})", name=f"ck_{column}_{enum.__name__.lower()}")
+def _in(column: str, enum: type[StrEnum], *, nullable: bool = False) -> CheckConstraint:
+    return CheckConstraint(
+        e.check_sql(column, enum, nullable=nullable), name=e.check_name(column, enum)
+    )
 
 
 def _json() -> Any:
@@ -69,6 +71,11 @@ class Document(SQLModel, table=True):
     __table_args__ = (
         UniqueConstraint("client_id", "sha256", name="uq_documents_client_sha256"),
         CheckConstraint("size <= 5242880", name="ck_documents_max_5mb"),
+        _in("storage_backend", e.StorageBackend),
+        CheckConstraint(
+            f"storage_backend <> '{e.StorageBackend.POSTGRES.value}' OR content IS NOT NULL",
+            name="ck_documents_postgres_has_content",
+        ),
     )
 
     id: int | None = Field(default=None, primary_key=True)
@@ -77,14 +84,37 @@ class Document(SQLModel, table=True):
     mime: str
     size: int
     original_filename: str
-    content: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    storage_backend: str = e.StorageBackend.POSTGRES.value
+    storage_key: str  # handed back by StorageAdapter.put(); for POSTGRES it is the sha256
+    content: bytes | None = Field(default=None, sa_column=Column(LargeBinary, nullable=True))
     channel: str = "web"
     uploaded_by: int | None = Field(default=None, foreign_key="users.id")
     uploaded_at: datetime = Field(default_factory=utcnow)
-    perceptual_hash: str | None = None
+
+
+class DocumentFingerprint(SQLModel, table=True):
+    """Derived fingerprints of an original (e.g. perceptual hash, NS-09). Append-only: documents
+    are immutable, so anything computed about them later lives here, never on `documents`."""
+
+    __tablename__ = "document_fingerprints"
+    __table_args__ = (
+        UniqueConstraint("document_id", "kind", name="uq_document_fingerprints_document_kind"),
+        _in("kind", e.FingerprintKind),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    document_id: int = Field(foreign_key="documents.id", index=True)
+    kind: str
+    value: str
+    computed_at: datetime = Field(default_factory=utcnow)
 
 
 class DecisionCard(SQLModel, table=True):
+    """Append-only. `passport_id` is the passport's integer id (card JSON uses the same: K5), so a
+    card written before a passport exists keeps NULL; the LINKS_CHAIN audit event joins the two.
+    Approvals are recorded in `approvals`, never by editing a stored card.
+    `verifier_ok` is derivable: all five `card.verifier` flags true."""
+
     __tablename__ = "decision_cards"
     __table_args__ = (_in("agent", e.Agent),)
 
@@ -124,15 +154,19 @@ class Passport(SQLModel, table=True):
     __table_args__ = (
         _in("type", e.PassportType),
         _in("state", e.PassportState),
-        CheckConstraint(
-            "closed_reason IS NULL OR closed_reason IN ('RESOLVED','OVERRIDDEN','NOT_AN_ISSUE')",
-            name="ck_passports_closed_reason",
+        _in("closed_reason", e.ClosedReason, nullable=True),
+        CheckConstraint(  # non-negotiable 2: only a human closes, with a recorded user + time
+            "state <> 'CLOSED' OR (closed_reason IS NOT NULL AND closed_by IS NOT NULL"
+            " AND closed_at IS NOT NULL)",
+            name="ck_passports_closed_has_reason_user_time",
         ),
     )
     __mapper_args__ = {"version_id_col": _passport_version}
 
     id: int | None = Field(default=None, primary_key=True)
-    ref: str = Field(unique=True, index=True)  # display id, e.g. LG-0017 (also the chain_id)
+    ref: str = Field(
+        unique=True, index=True
+    )  # LG-0017; also the chain_id. From next_passport_ref()
     client_id: int = Field(foreign_key="clients.id", index=True)
     type: str
     state: str = e.PassportState.OPEN.value
@@ -176,26 +210,38 @@ class RuleResult(SQLModel, table=True):
 class AuditEvent(SQLModel, table=True):
     """Hash-chained per chain_id: passport ref, or 'doc:<document_id>' before a passport exists.
 
-    hash = sha256(prev_hash + canonical_json(event)); prev_hash is NULL at seq 1.
+    The hashed fields and the encoding are pinned in app/audit/chain.py (golden-vector tests).
+    prev_hash is "" at seq 1.
     """
 
     __tablename__ = "audit_events"
-    __table_args__ = (UniqueConstraint("chain_id", "seq", name="uq_audit_chain_seq"),)
+    __table_args__ = (
+        UniqueConstraint("chain_id", "seq", name="uq_audit_chain_seq"),
+        _in("actor_type", e.ActorType),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     chain_id: str = Field(index=True)
     seq: int
+    client_id: int = Field(foreign_key="clients.id", index=True)
     event_type: str
-    actor: str
+    actor_type: str
+    actor_id: str
     payload: dict[str, Any] = _json()
-    prev_hash: str | None = None
+    prev_hash: str = ""
     hash: str
     created_at: datetime = Field(default_factory=utcnow)
 
 
 class Approval(SQLModel, table=True):
     __tablename__ = "approvals"
-    __table_args__ = (_in("status", e.ApprovalStatus),)
+    __table_args__ = (
+        _in("status", e.ApprovalStatus),
+        CheckConstraint(  # non-negotiable 2: approval means a recorded user + time
+            "status <> 'APPROVED' OR (approved_by IS NOT NULL AND approved_at IS NOT NULL)",
+            name="ck_approvals_approved_has_user_time",
+        ),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     passport_id: int = Field(foreign_key="passports.id", index=True)
@@ -239,6 +285,10 @@ class Gstr2bRecord(SQLModel, table=True):
 
 @event.listens_for(Document, "before_update")
 @event.listens_for(Document, "before_delete")
+@event.listens_for(DocumentFingerprint, "before_update")
+@event.listens_for(DocumentFingerprint, "before_delete")
+@event.listens_for(DecisionCard, "before_update")
+@event.listens_for(DecisionCard, "before_delete")
 @event.listens_for(Extraction, "before_update")
 @event.listens_for(Extraction, "before_delete")
 @event.listens_for(AuditEvent, "before_update")

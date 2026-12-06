@@ -6,7 +6,8 @@ Regulation is data. One file per pack version: `rulepacks/<domain>/<pack>.v<N>.y
 pack: gst.tolerances          # unique pack ID
 version: 1
 supersedes: null
-effective_from: 2017-07-01    # valid time: from the source, or our choice for DESIGN_CHOICE
+effective_from: "2017-07-01"  # valid time: from the source, or our choice for DESIGN_CHOICE (quote dates: YAML would parse them as date objects)
+released_at: "2026-12-06"      # system time: date this version was released into the repo (= learned_at)
 effective_to: null
 status: DESIGN_CHOICE         # UNVERIFIED | VERIFIED | DESIGN_CHOICE
 source:
