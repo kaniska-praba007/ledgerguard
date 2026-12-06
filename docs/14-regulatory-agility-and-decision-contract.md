@@ -66,14 +66,14 @@ Limit to state honestly: the agent finds and drafts; **it cannot certify**. Huma
 ## 7. Decision Card (every agent step writes one; this is the audit/reasoning record)
 ```json
 {
-  "decision_id": "dc-000123", "passport_id": "LG-0017", "ts": "...", "agent": "resolution", "autonomy_level": "L2",
+  "decision_id": "dc-000123", "passport_id": 17, "ts": "...", "agent": "RESOLUTION", "autonomy_level": "L2",
   "inputs": { "evidence_ids": ["ev-1","ev-2"], "rule_pack_versions": {"gst.match.tolerance": 2}, "snapshot_as_of": {"gstr2b": "..."} },
   "tools_called": [ {"tool": "reconcile", "args_hash": "...", "result_ref": "res-77"} ],
-  "hypotheses": [ {"cause": "supplier_reported_wrong_amount", "supports": ["ev-1"], "against": [], "score": 0.62},
-                  {"cause": "timing_not_yet_reflected", "supports": [], "against": ["ev-2"], "score": 0.05} ],
-  "proposed_action": { "type": "draft_supplier_query", "allowed": true },
+  "hypotheses": [ {"cause": "supplier_reported_wrong_amount", "supports": ["ev-1"], "against": [], "rank": 1},
+                  {"cause": "timing_not_yet_reflected", "supports": [], "against": ["ev-2"], "rank": 2} ],
+  "proposed_action": { "type": "DRAFT_SUPPLIER_QUERY" },
   "rationale": { "claims": [ {"text": "Invoice and supplier record differ by the stated amount", "cites": ["ev-1","ev-2","rule:M-002@v2"]} ] },
-  "confidence": "rule_verified | uncertain | needs_professional_review",
+  "confidence": "RULE_VERIFIED | UNCERTAIN | NEEDS_PROFESSIONAL_REVIEW",
   "verifier": { "schema_ok": true, "citations_valid": true, "action_in_allowed_set": true, "linter_ok": true, "arithmetic_recomputed": true },
   "approval": { "required": true, "by": null, "at": null },
   "model": { "name": "<pinned>", "prompt_version": "p-14", "temperature": 0 },
@@ -81,6 +81,7 @@ Limit to state honestly: the agent finds and drafts; **it cannot certify**. Huma
 }
 ```
 - **Traceability is built from verifiable artifacts** (evidence IDs, rule versions, tool calls, approvals), **not from the model's free-text thinking**, which is not a reliable record of why it acted. The human-readable explanation is generated *from* the Decision Card and a checker confirms every cited ID exists and supports the statement.
+- **Card hash (pinned in S0)**: `card.hash = sha256_hex(prev_hash_or_"" + canonical_json(card without "hash"))`. `prev_hash` is the previous card's hash in the same chain (`""` for the first; the card JSON stores it as `null`, hashed as `""`). `canonical_json` is `app.audit.chain.canonical_json`, with the same rules as the audit chain: sorted keys, compact separators, UTF-8, Decimal as a plain string, UTC datetimes with microseconds and `Z`, floats and naive datetimes rejected. The only float in a card is `model.temperature`; for hashing it is first converted to a normalised plain decimal string (`0` and `0.0` both become `"0"`, `0.20` becomes `"0.2"`). `ts` and `approval.at` are hashed as UTC `...Z` strings in the same form.
 - **Tamper-evident**: audit events are hash-chained (each stores the previous hash); a verify command recomputes the chain.
 - **Replay**: re-run any decision from stored inputs (mock runtime) and compare; a difference is a regression.
 

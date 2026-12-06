@@ -1,7 +1,8 @@
 pack: gst.banned_phrases
 version: 1
 supersedes: null
-effective_from: 2017-07-01
+effective_from: "2017-07-01"
+released_at: "2026-12-06"
 effective_to: null
 status: DESIGN_CHOICE
 source:

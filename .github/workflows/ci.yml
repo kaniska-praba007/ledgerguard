@@ -4,28 +4,60 @@ on:
   push:
     branches: [main]
 
+# Both jobs always run (so the required checks `backend` and `web` always report).
+# Their steps are skipped until backend/pyproject.toml or web/package.json exists.
+# hashFiles() is not allowed in a job-level `if`, hence the detect step.
 jobs:
   backend:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('backend/pyproject.toml') != '' }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ledgerguard_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Synthetic CI database only. Used by the immutability trigger and migration tests.
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/ledgerguard_test
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/ledgerguard_test
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv sync --directory backend
-      - run: uv run --directory backend ruff check .
-      - run: uv run --directory backend pytest -q
+      - id: detect
+        run: |
+          if [ -f backend/pyproject.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.detect.outputs.present == 'true'
+        uses: astral-sh/setup-uv@v5
+      - if: steps.detect.outputs.present == 'true'
+        run: uv sync --directory backend --locked
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run --directory backend python -m ruff check .
+      - if: steps.detect.outputs.present == 'true'
+        run: uv run --directory backend python -m pytest -q -ra
 
   web:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('web/package.json') != '' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: detect
+        run: |
+          if [ -f web/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.detect.outputs.present == 'true'
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm ci
+          node-version: 22 # open item: local machines run Node 26; lane C to decide
+      - if: steps.detect.outputs.present == 'true'
+        run: npm ci
         working-directory: web
-      - run: npm run lint
+      - if: steps.detect.outputs.present == 'true'
+        run: npm run lint
         working-directory: web
-      - run: npm run build
+      - if: steps.detect.outputs.present == 'true'
+        run: npm run build
         working-directory: web

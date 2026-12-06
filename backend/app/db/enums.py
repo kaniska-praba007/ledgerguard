@@ -1,0 +1,148 @@
+"""Shared enums: the single source of truth. Values are UPPER_SNAKE everywhere.
+
+Stored as plain strings with CHECK constraints (no native PG enums). Both the models and the
+migration build their CHECKs from here via `check_name` / `check_sql`, so they cannot drift.
+A future migration that adds a value must freeze the literal list instead of importing it.
+"""
+
+from enum import StrEnum
+
+
+class Role(StrEnum):
+    STAFF = "STAFF"
+    OWNER = "OWNER"
+    ACCOUNTANT = "ACCOUNTANT"
+
+
+class FilingFrequency(StrEnum):
+    MONTHLY = "MONTHLY"
+    QRMP = "QRMP"
+    UNKNOWN = "UNKNOWN"
+
+
+class DocType(StrEnum):
+    INVOICE = "INVOICE"
+    CREDIT_NOTE = "CREDIT_NOTE"
+    BILL_OF_SUPPLY = "BILL_OF_SUPPLY"
+    NOT_INVOICE = "NOT_INVOICE"
+
+
+class DocumentRole(StrEnum):
+    ORIGINAL = "ORIGINAL"
+    CORRECTION = "CORRECTION"
+    CREDIT_NOTE = "CREDIT_NOTE"
+    SUPPLIER_REPLY = "SUPPLIER_REPLY"
+
+
+class StorageBackend(StrEnum):
+    POSTGRES = "POSTGRES"  # bytes live in documents.content (bytea)
+
+
+class FingerprintKind(StrEnum):
+    PERCEPTUAL_HASH = "PERCEPTUAL_HASH"  # NS-09 duplicate detection
+
+
+class RuleStatus(StrEnum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    UNCERTAIN = "UNCERTAIN"
+
+
+class PackStatus(StrEnum):
+    UNVERIFIED = "UNVERIFIED"
+    VERIFIED = "VERIFIED"
+    DESIGN_CHOICE = "DESIGN_CHOICE"
+
+
+class PassportType(StrEnum):
+    VALUE_MISMATCH = "VALUE_MISMATCH"
+    TAX_TYPE = "TAX_TYPE"
+    GSTIN_INVALID = "GSTIN_INVALID"
+    MISSING_FIELD = "MISSING_FIELD"
+    DUPLICATE = "DUPLICATE"
+    MISSING_IN_2B = "MISSING_IN_2B"
+    UNKNOWN_IN_2B = "UNKNOWN_IN_2B"
+    TIMING = "TIMING"
+    SPLIT_MERGE = "SPLIT_MERGE"
+    CREDIT_NOTE_UNMATCHED = "CREDIT_NOTE_UNMATCHED"
+
+
+class PassportState(StrEnum):
+    OPEN = "OPEN"
+    WAITING_OWNER = "WAITING_OWNER"
+    WAITING_SUPPLIER = "WAITING_SUPPLIER"
+    RECHECKING = "RECHECKING"
+    READY_TO_SIGN = "READY_TO_SIGN"
+    CLOSED = "CLOSED"
+
+
+class ClosedReason(StrEnum):
+    RESOLVED = "RESOLVED"
+    OVERRIDDEN = "OVERRIDDEN"
+    NOT_AN_ISSUE = "NOT_AN_ISSUE"
+
+
+class ImsAction(StrEnum):
+    NONE = "NONE"
+    ACCEPT = "ACCEPT"
+    REJECT = "REJECT"
+    PENDING = "PENDING"
+
+
+class ApprovalStatus(StrEnum):
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
+class Agent(StrEnum):
+    DOCUMENT = "DOCUMENT"
+    EXCEPTION = "EXCEPTION"
+    RESOLUTION = "RESOLUTION"
+    WATCHER = "WATCHER"
+
+
+class Confidence(StrEnum):
+    RULE_VERIFIED = "RULE_VERIFIED"
+    UNCERTAIN = "UNCERTAIN"
+    NEEDS_PROFESSIONAL_REVIEW = "NEEDS_PROFESSIONAL_REVIEW"
+
+
+class AutonomyLevel(StrEnum):
+    L0 = "L0"
+    L1 = "L1"
+    L2 = "L2"  # L3 does not exist by design
+
+
+class ActionType(StrEnum):
+    ASK_OWNER = "ASK_OWNER"
+    REQUEST_RETAKE = "REQUEST_RETAKE"
+    DRAFT_SUPPLIER_QUERY = "DRAFT_SUPPLIER_QUERY"
+    ROUTE_TO_ACCOUNTANT = "ROUTE_TO_ACCOUNTANT"
+    SUGGEST_IMS_ACTION = "SUGGEST_IMS_ACTION"
+    SCHEDULE_RECHECK = "SCHEDULE_RECHECK"
+    OPEN_PASSPORT = "OPEN_PASSPORT"
+    NO_ACTION = "NO_ACTION"
+    ABSTAIN = "ABSTAIN"
+
+
+class ActorType(StrEnum):
+    USER = "USER"
+    AGENT = "AGENT"
+    SYSTEM = "SYSTEM"
+
+
+class AuditEventType(StrEnum):
+    """Known event types. No DB CHECK: the set grows every slice, so new types need no migration."""
+
+    LINKS_CHAIN = "LINKS_CHAIN"  # first event of a passport chain; points at its doc:<id> chain
+
+
+def check_name(column: str, enum: type[StrEnum]) -> str:
+    return f"ck_{column}_{enum.__name__.lower()}"
+
+
+def check_sql(column: str, enum: type[StrEnum], *, nullable: bool = False) -> str:
+    values = ", ".join(f"'{m.value}'" for m in enum)
+    prefix = f"{column} IS NULL OR " if nullable else ""
+    return f"{prefix}{column} IN ({values})"
