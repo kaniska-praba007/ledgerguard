@@ -81,6 +81,7 @@ Limit to state honestly: the agent finds and drafts; **it cannot certify**. Huma
 }
 ```
 - **Traceability is built from verifiable artifacts** (evidence IDs, rule versions, tool calls, approvals), **not from the model's free-text thinking**, which is not a reliable record of why it acted. The human-readable explanation is generated *from* the Decision Card and a checker confirms every cited ID exists and supports the statement.
+- **Card hash (pinned in S0)**: `card.hash = sha256_hex(prev_hash_or_"" + canonical_json(card without "hash"))`. `prev_hash` is the previous card's hash in the same chain (`""` for the first; the card JSON stores it as `null`, hashed as `""`). `canonical_json` is `app.audit.chain.canonical_json`, with the same rules as the audit chain: sorted keys, compact separators, UTF-8, Decimal as a plain string, UTC datetimes with microseconds and `Z`, floats and naive datetimes rejected. The only float in a card is `model.temperature`; for hashing it is first converted to a normalised plain decimal string (`0` and `0.0` both become `"0"`, `0.20` becomes `"0.2"`). `ts` and `approval.at` are hashed as UTC `...Z` strings in the same form.
 - **Tamper-evident**: audit events are hash-chained (each stores the previous hash); a verify command recomputes the chain.
 - **Replay**: re-run any decision from stored inputs (mock runtime) and compare; a difference is a regression.
 
