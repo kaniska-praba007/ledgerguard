@@ -44,3 +44,19 @@ verify-audit:
 migrate msg:
     uv run --directory backend python -m alembic revision --autogenerate -m "{{msg}}"
     uv run --directory backend python -m alembic upgrade head
+
+# Connectivity check against a branch; prints server facts, never the URL. Arg: env var name
+db-check var="DATABASE_URL":
+    uv run --directory backend python -m app.scripts.db_check {{var}}
+
+# Apply migrations to one branch. Arg: name of the env var holding that branch's DIRECT url
+db-upgrade var="DATABASE_URL":
+    $env:DATABASE_URL = (Get-Item Env:{{var}}).Value; uv run --directory backend python -m alembic upgrade head
+
+# Show migration state and the triggers on documents (read-only)
+db-schema var="DATABASE_URL":
+    uv run --directory backend python -m app.scripts.db_schema_check {{var}}
+
+# Run the test suite with DATABASE_URL forced to the test branch (dev is never touched)
+test-db:
+    $env:DATABASE_URL = $env:TEST_DATABASE_URL; uv run --directory backend python -m pytest -v -rs
