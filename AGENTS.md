@@ -25,6 +25,7 @@ LedgerGuard turns small businesses' bills into accountant-ready records and foll
 - Use `just` recipes for recurring commands.
 - Before adding a dependency: check `pyproject.toml` / `package.json`, explain the purpose, then add it.
 - Never assume API keys or cloud access; read `.env.example`. Never read or print `.env`.
+- Windows Application Control can block compiled modules (`.pyd`) and `.exe` launchers in `.venv`. Prefer `python -m <tool>` over the launcher, and for a blocked compiled module prefer an earlier stable version with a pure-Python fallback (e.g. `sqlalchemy>=2.0,<2.1`), with a comment in `pyproject.toml`. Ask before deleting files or changing policy; if a required package is blocked with no fallback, stop and report.
 
 ## Stack
 FastAPI + SQLModel + Alembic + Postgres (Neon/Supabase) · Next.js + TypeScript strict + Tailwind + shadcn/ui · Gemini (extraction, drafts) · Sarvam (Hindi/Kannada text, TTS, STT) · Lyzr (adapter) · Groq (fallback).

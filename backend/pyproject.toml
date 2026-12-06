@@ -4,6 +4,9 @@ version = "0.1.0"
 description = "LedgerGuard AI backend: rules, passports, audit, API"
 requires-python = ">=3.13"
 dependencies = [
+    # Windows Application Control blocked SQLAlchemy 2.1's compiled modules (_collections_cy,
+    # _immutabledict_cy); 2.0.x falls back to pure Python. Revisit when the policy allows.
+    "sqlalchemy>=2.0,<2.1",
     "alembic>=1.20.1",
     "fastapi[standard]>=0.165.2",
     "jsonschema>=4.26.0",
