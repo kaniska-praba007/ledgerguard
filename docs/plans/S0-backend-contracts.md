@@ -1,6 +1,6 @@
 # S0-backend-contracts plan
 
-Lane: B · Issue: #2 (S0/B), with S1/B issues #3 and #4 · Author: B · Date: 2026-12-06 · Status: revised after plan-checker and owner decisions, awaiting approval
+Lane: B · Issue: #2 (S0/B), with S1/B issues #3 and #4 · Author: B · Date: 2026-12-06 · Status: approved by owner 2026-12-06
 
 ## Goal
 By 11:00 Day 1, A and C can build against merged contracts (DB schema, pack format, Decision Card schema, API models), and the S0 exit holds on the backend: upload → original stored with SHA-256 → shown (RQ-01). The first five rules for S1 (NS-10, NS-13) follow in PR-2.
@@ -13,6 +13,8 @@ By 11:00 Day 1, A and C can build against merged contracts (DB schema, pack form
 5. `.claude/settings.json` deny rule narrowed so `.env.example` is readable (diff shown before saving).
 6. GSTINs: synthetic only in the repo (see Risk 7).
 7. No branch protection (GitHub Free, private repo). Issues created: 23.
+8. Approved 2026-12-06: `learned_at` defaults to `source.fetched_at` when `released_at` is absent. The `uv add` calls for exactly the dependencies in the Step 1 table need no further approval; anything else is asked first.
+9. `data/private/` is gitignored. GSTIN check-digit verification uses only GSTINs the owner supplies from the team's own purchase bills in `data/private/gstins.txt`; nothing found online. A `just check-gstin-algo` recipe is added in PR-2.
 
 ## Scenarios and requirements covered
 - S0 exit: RQ-01 (SHA-256, batch of 25, 5 MB cap, originals unchanged), RQ-03 (lineage columns, API model and a lineage test).
@@ -24,7 +26,7 @@ By 11:00 Day 1, A and C can build against merged contracts (DB schema, pack form
 ## Contracts touched
 Yes. Contract surface goes first in PR-1a, reviewed by A and C:
 - `schemas/rule_pack.schema.json` (new), including optional `released_at` (system time; defaults to `source.fetched_at`, see Risk 3).
-- `schemas/decision_card.schema.json`: no edit. docs/14 §7 says `score`, the schema says `rank`; the schema wins. The docs/14 example fix is a separate docs-only change that needs an owner.
+- `schemas/decision_card.schema.json`: no edit. docs/14 §7 says `score`, the schema says `rank`; the schema wins. The docs/14 §7 example is corrected (`score` → `rank`) in PR-1a (owner approved).
 - `backend/app/api/models/` (Pydantic API models), `backend/app/db/` (tables and first migration).
 
 ## PR split
@@ -152,22 +154,21 @@ Also:
 S4 must state that READY_TO_SIGN is blocked on UNVERIFIED-only results (NS-30).
 
 ### 7. Settings change (PR-1a)
-`.claude/settings.json` deny list narrowed. Diff shown for approval below the plan summary; not saved yet.
+`.claude/settings.json` deny list narrowed (approved): deny Read for `./.env`, `./.env.local`, `./.env.*.local`, `./.env.production`, `./.env.development`, `./.env.staging`, `./.env.test`, so `.env.example` is readable. Saved in PR-1a.
 
 ### 8. Handover
 After PR-1a merges, tell A (card and model imports) and C (`/openapi.json`, `just types`). Re-run `plan-checker` on this revision before code.
 
 ## Out of scope
-Matching, IMS logic, timing rule (S2). State machine, approval gate, autonomy levels, linter (S3). `just verify-audit` and the NS-29 tamper test (S4). Agents, prompts, runtime, extraction, classification (lane A). Frontend and deploys (lane C). Eval harness (S5). D2 hold-out set (must not be written by B). The docs/14 `score`→`rank` wording fix (needs an owner).
-
+Matching, IMS logic, timing rule (S2). State machine, approval gate, autonomy levels, linter (S3). `just verify-audit` and the NS-29 tamper test (S4). Agents, prompts, runtime, extraction, classification (lane A). Frontend and deploys (lane C). Eval harness (S5). D2 hold-out set (must not be written by B).
 ## Risks / open questions
 1. **Node version.** CI pins Node 22, local is 26. C decides when `web/` exists.
 2. **5 MB cap with bytea.** Fine for synthetic bills. Postgres free-tier size limits apply; revisit if D4 uploads are large.
-3. **`learned_at`.** Uses optional `released_at`, defaulting to `source.fetched_at`. Confirm this is the intended system-time meaning for NS-26.
+3. **`learned_at`.** Uses optional `released_at`, defaulting to `source.fetched_at` (agreed).
 4. **Chain linking.** The `doc:<id>` → passport link event (above) needs A's agreement, because document-agent cards have `passport_id = null`.
 5. **Test databases.** Unit tests on SQLite, trigger and migration tests on the CI Postgres service. Locally those need `DATABASE_URL` pointing at a dev Postgres; I won't assume one.
 6. **Time.** PR-1a is large but contract-only; 1b and 2 are same-day stretch. If 11:00 slips, pack loader and endpoints move later and A and C still get the models.
-7. **GSTIN check-digit verification.** All GSTINs stored in the repo (tests, packs, data) are synthetic. The check-digit algorithm is checked locally against real public GSTINs, with none stored or committed; the pack records only the count checked and the date. The pack stays UNVERIFIED until a CA confirms. Needs your OK before I run any local check, since F-13 expects about 20 GSTINs.
+7. **GSTIN check-digit verification.** All GSTINs in the repo (tests, packs, data) are synthetic. Later the owner puts about 20 GSTINs from the team's own purchase bills in gitignored `data/private/gstins.txt`; `just check-gstin-algo` (added in PR-2) checks the algorithm against them locally. No GSTINs found online, none committed; the pack records only the count checked and the date, and stays UNVERIFIED until a CA confirms.
 8. **No-constants test** may still need allowlist tuning.
 9. **Neon/Supabase.** Dev and demo DBs need your accounts and a `DATABASE_URL`.
 10. **Branch protection.** None on a private Free repo, so review and CI-green are by convention. Consider turning it on if the repo goes public or the plan changes.
