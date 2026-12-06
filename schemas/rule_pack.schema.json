@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RulePack",
+  "description": "One file per pack version: rulepacks/<domain>/<pack>.v<N>.yaml (docs/14 §2). Dates are ISO-8601 strings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pack", "version", "supersedes", "effective_from", "effective_to", "status", "source", "verified_by", "value", "golden_tests"],
+  "properties": {
+    "pack": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "supersedes": { "type": ["integer", "null"], "minimum": 1 },
+    "effective_from": { "type": "string", "format": "date" },
+    "effective_to": { "type": ["string", "null"], "format": "date" },
+    "released_at": { "type": ["string", "null"], "description": "System time: when we released this version. learned_at defaults to source.fetched_at when absent." },
+    "status": { "enum": ["UNVERIFIED", "VERIFIED", "DESIGN_CHOICE"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "citation", "fetched_at", "sha256"],
+      "properties": {
+        "url": { "type": ["string", "null"] },
+        "citation": { "type": ["string", "null"] },
+        "fetched_at": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "verified_by": { "type": ["string", "null"], "description": "\"Name, CA — YYYY-MM-DD\" when VERIFIED" },
+    "value": { "type": "object" },
+    "golden_tests": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "VERIFIED" } }, "required": ["status"] },
+      "then": { "properties": { "verified_by": { "type": "string", "minLength": 1 } } }
+    },
+    {
+      "if": { "properties": { "status": { "enum": ["UNVERIFIED", "VERIFIED"] } }, "required": ["status"] },
+      "then": { "properties": { "source": { "properties": { "citation": { "type": "string", "minLength": 1 } } } } }
+    }
+  ]
+}
