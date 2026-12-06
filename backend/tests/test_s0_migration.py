@@ -61,8 +61,8 @@ def test_rq01_document_trigger_blocks_update_and_delete(pg_url, monkeypatch):
         c.execute(
             text(
                 "INSERT INTO documents (client_id, sha256, mime, size, original_filename, content,"
-                " channel, uploaded_at) SELECT id, repeat('a',64), 'image/jpeg', 1, 'f', '\x00',"
-                " 'web', now() FROM clients"
+                " channel, uploaded_at) SELECT id, repeat('a',64), 'image/jpeg', 1, 'f',"
+                " decode('00', 'hex'), 'web', now() FROM clients"
             )
         )
     for stmt in ("UPDATE documents SET original_filename='x'", "DELETE FROM documents"):
