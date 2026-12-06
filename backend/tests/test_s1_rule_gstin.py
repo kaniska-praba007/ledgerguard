@@ -73,3 +73,16 @@ def test_ns30_results_carry_pack_status_and_are_hedged_while_unverified():
 def test_k2_missing_invoice_date_uses_evaluation_date_and_says_so():
     out = check_gstin(ctx({"supplier_gstin": GOOD}))
     assert "valid_date_assumed" in out[0].evidence_refs
+
+
+def test_ns10_check_gstin_algo_script_reports_counts_only(tmp_path, capsys):
+    from app.tools.check_gstin_algo import main
+
+    f = tmp_path / "gstins.txt"
+    f.write_text(f"{GOOD}\n{GOOD[:-1]}9\n\n", encoding="utf-8")
+    assert main(f) == 1
+    out = capsys.readouterr().out
+    assert "1 of 2" in out and GOOD not in out  # never prints a GSTIN
+    f.write_text(GOOD + "\n", encoding="utf-8")
+    assert main(f) == 0
+    assert main(tmp_path / "missing.txt") == 2
