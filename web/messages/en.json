@@ -65,7 +65,7 @@
     "noFieldsExtracted": "No bill fields could be extracted from this file.",
     "confidence": "{pct}% confidence",
     "lowConfidenceTag": "Low confidence",
-    "missingValue": "Missing",
+    "missingValue": "Not found",
     "lineItemsTitle": "Line items",
     "lineItemsEmpty": "No line items were extracted for this bill.",
     "colLine": "#",

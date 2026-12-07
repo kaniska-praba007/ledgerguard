@@ -65,7 +65,7 @@
     "noFieldsExtracted": "ಈ ಫೈಲ್‌ನಿಂದ ಯಾವುದೇ ಬಿಲ್ ವಿವರಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     "confidence": "{pct}% ವಿಶ್ವಾಸ",
     "lowConfidenceTag": "ಕಡಿಮೆ ವಿಶ್ವಾಸ",
-    "missingValue": "ಕಾಣೆಯಾಗಿದೆ",
+    "missingValue": "ಕಂಡುಬಂದಿಲ್ಲ",
     "lineItemsTitle": "ಬಿಲ್ ಸಾಲುಗಳು",
     "lineItemsEmpty": "ಈ ಬಿಲ್‌ನಲ್ಲಿ ಯಾವುದೇ ಸಾಲುಗಳು ಸಿಕ್ಕಿಲ್ಲ.",
     "colLine": "#",

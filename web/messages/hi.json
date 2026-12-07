@@ -65,7 +65,7 @@
     "noFieldsExtracted": "इस फ़ाइल से कोई बिल विवरण नहीं पढ़ा जा सका।",
     "confidence": "{pct}% भरोसा",
     "lowConfidenceTag": "कम भरोसा",
-    "missingValue": "अनुपस्थित",
+    "missingValue": "नहीं मिला",
     "lineItemsTitle": "बिल की मदें",
     "lineItemsEmpty": "इस बिल में कोई लाइन आइटम नहीं मिला।",
     "colLine": "#",

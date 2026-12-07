@@ -203,7 +203,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                   </div>
                 ) : doc.mime === "application/pdf" ? (
                   <iframe
-                    src={fileUrl}
+                    src={`${fileUrl}#view=FitH`}
                     title={doc.original_filename}
                     className="h-[68vh] w-full rounded-lg border border-border bg-white"
                   />
