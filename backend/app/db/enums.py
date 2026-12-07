@@ -8,6 +8,14 @@ A future migration that adds a value must freeze the literal list instead of imp
 from enum import StrEnum
 
 
+class ProcessingStatus(StrEnum):
+    """Derived from audit events (app/processing.py); not a column."""
+
+    PROCESSING = "PROCESSING"
+    DONE = "DONE"
+    FAILED = "FAILED"
+
+
 class Role(StrEnum):
     STAFF = "STAFF"
     OWNER = "OWNER"
@@ -143,6 +151,8 @@ class AuditEventType(StrEnum):
     EXTRACTION_CREATED = "EXTRACTION_CREATED"  # a new extraction version was stored (S1)
     DECISION_CARD_WRITTEN = "DECISION_CARD_WRITTEN"  # a verified card was stored (S1)
     CARD_REJECTED = "CARD_REJECTED"  # verifier rejected a card; no state changed (NS-32)
+    PROCESSING_STARTED = "PROCESSING_STARTED"  # a background run was accepted
+    PROCESSING_FAILED = "PROCESSING_FAILED"  # the run stored nothing; short error in payload
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

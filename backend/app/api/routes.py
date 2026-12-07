@@ -5,9 +5,18 @@ from functools import cache
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    UploadFile,
+)
 from sqlmodel import Session, select
 
+from app import processing
 from app.api.models.decision_card import DecisionCardOut
 from app.api.models.documents import (
     DocumentOut,
@@ -18,10 +27,10 @@ from app.api.models.documents import (
 from app.api.models.passports import ApprovalOut, LineageOut, PassportOut
 from app.api.models.results import ProcessResponse, ResultsOut, RuleResultView
 from app.audit.chain import append_event, doc_chain_id
-from app.db.enums import ActorType, AuditEventType, DocType
+from app.db.enums import ActorType, AuditEventType, DocType, ProcessingStatus
 from app.db.models import AuditEvent, Client, Document, Extraction, RuleResult
 from app.db.session import get_session
-from app.pipeline import CardRejected, UnsupportedDocument, process_document
+from app.pipeline import SUPPORTED_MIMES
 from app.rules.packs import PackRegistry, load_packs
 from app.rules.service import to_out
 from app.runtime.port import AgentRuntime
@@ -257,69 +266,64 @@ def _valid_doc_type(raw: object) -> DocType | None:
     return DocType(raw) if raw in {d.value for d in DocType} else None
 
 
-@router.post("/documents/{document_id}/process", response_model=ProcessResponse, tags=["documents"])
+@router.post(
+    "/documents/{document_id}/process",
+    response_model=ProcessResponse,
+    status_code=202,
+    responses={409: {"description": "already processing"}},
+    tags=["documents"],
+)
 def process(
-    document_id: int, client_id: int, session: SessionDep, runtime: RuntimeDep, packs: PacksDep
+    document_id: int,
+    client_id: int,
+    background: BackgroundTasks,
+    session: SessionDep,
+    runtime: RuntimeDep,
+    packs: PacksDep,
 ) -> ProcessResponse:
-    """Classify, extract, run the six rules, verify and store one Decision Card, all in one
-    transaction. A card the verifier rejects stores nothing but a CARD_REJECTED audit event (422).
+    """Accept the document and process it in the background: classify, extract, run the rules,
+    verify and store one Decision Card, all in one transaction. Poll `/results` for DONE or FAILED.
     Processing again adds a new extraction version; earlier ones are kept."""
     doc = _get_doc(session, client_id, document_id)
+    if doc.mime not in SUPPORTED_MIMES:
+        raise HTTPException(status_code=415, detail=f"cannot process {doc.mime}")
     try:
-        done = process_document(session, doc, runtime, packs)
-        session.commit()
-    except UnsupportedDocument:
-        session.rollback()
-        raise HTTPException(status_code=415, detail=f"cannot process {doc.mime}") from None
-    except CardRejected as exc:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "decision_id": exc.decision_id,
-                "failed_check": exc.failed,
-                "problems": exc.problems,
-            },
-        ) from None
-    except StoredObjectCorrupt:
-        session.rollback()
-        raise HTTPException(
-            status_code=500, detail="stored original fails its SHA-256 check"
-        ) from None
-    except RuntimeError as exc:  # model call failed after its retry: nothing was stored
-        session.rollback()
-        raise HTTPException(status_code=502, detail=f"model call failed: {exc}") from None
-    except BaseException:
-        session.rollback()
-        raise
-    card = done.run.card
-    return ProcessResponse(
-        document_id=doc.id,
-        doc_type=_valid_doc_type(done.run.classification.get("doc_type")),
-        extraction_id=done.extraction.id if done.extraction else None,
-        decision_id=card["decision_id"],
-        proposed_action=card["proposed_action"]["type"],
-        confidence=card["confidence"],
-        rule_results=[_view(r) for r in done.rule_results],
+        seq = processing.start_processing(session, doc)
+    except processing.AlreadyProcessing:
+        raise HTTPException(status_code=409, detail="document is already processing") from None
+    background.add_task(
+        processing.run_processing, session.get_bind(), document_id, seq, runtime, packs
     )
+    return ProcessResponse(document_id=document_id, status=ProcessingStatus.PROCESSING)
 
 
 @router.get("/documents/{document_id}/results", response_model=ResultsOut, tags=["documents"])
 def get_results(document_id: int, client_id: int, session: SessionDep) -> ResultsOut:
-    """Latest extraction: fields with confidence, and each rule result with its pack id, version
-    and status, its plain-language message, and `hedged` while the pack is UNVERIFIED."""
+    """Status of the latest run, plus the latest extraction: fields with confidence, and each rule
+    result with its pack id, version and status, its plain-language message, and `hedged` while
+    the pack is UNVERIFIED. 404 until processing has been asked for."""
     _get_doc(session, client_id, document_id)
+    # Status first: a DONE read here guarantees the rows read below are already committed.
+    state = processing.processing_state(session, document_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="document has not been processed")
+    run = {"status": state.status, "error": state.error}
     versions = _extractions(session, document_id)
     stmt = select(AuditEvent).where(
         AuditEvent.chain_id == doc_chain_id(document_id),
         AuditEvent.event_type == AuditEventType.DOCUMENT_CLASSIFIED,
     )
     classified = session.exec(stmt.order_by(AuditEvent.seq.desc())).first()
-    if classified is None:
-        raise HTTPException(status_code=404, detail="document has not been processed")
+    if classified is None:  # first run still going, or it failed
+        return ResultsOut(
+            document_id=document_id, **run, doc_type=None, extraction_id=None,
+            extraction_version=None, decision_id=None, processed_at=None, fields={},
+            rule_results=[],
+        )  # fmt: skip
     if not versions or versions[-1].decision_card_id != classified.payload["decision_id"]:
         # The latest run extracted nothing (not an invoice, or the agent abstained).
         return ResultsOut(
-            document_id=document_id,
+            document_id=document_id, **run,
             doc_type=_valid_doc_type(classified.payload.get("doc_type")),
             extraction_id=None, extraction_version=None,
             decision_id=classified.payload["decision_id"],
@@ -330,7 +334,7 @@ def get_results(document_id: int, client_id: int, session: SessionDep) -> Result
         select(RuleResult).where(RuleResult.extraction_id == ex.id).order_by(RuleResult.id)
     )
     return ResultsOut(
-        document_id=document_id, doc_type=DocType(ex.doc_type), extraction_id=ex.id,
+        document_id=document_id, **run, doc_type=DocType(ex.doc_type), extraction_id=ex.id,
         extraction_version=ex.version, decision_id=ex.decision_card_id,
         processed_at=ex.created_at, fields=ex.fields, rule_results=[_view(r) for r in rows],
     )  # fmt: skip
