@@ -1,0 +1,89 @@
+pack: gst.tax_rates_demo
+version: 3
+supersedes: 2
+effective_from: '2025-09-22'
+effective_to: null
+released_at: '2026-12-06'
+status: UNVERIFIED
+source:
+  url: https://courier.cbic.gov.in/advisory/2025/NOTIFICATION%20NO.%209_2025-INTEGRATED%20TAX%20(RATE)%20-1759486719.pdf
+  citation: Notification No. 9/2025-Integrated Tax (Rate) dated 17-09-2025, as corrected by corrigendum
+    dated 18-09-2025, in force from the 22nd day of September 2025 (clause 2), superseding Notification
+    01/2017-Integrated Tax (Rate). DEMO SUBSET of 10 HSN codes. The fetched copy is the ICAI-printed text
+    hosted on CBIC's courier site, not the Gazette original. Only IGST rates were fetched. The Central
+    Tax (Rate) notification of 17-09-2025 could not be fetched from CBIC (PIB calls it 9/2025; the IGST
+    text cites a 10/2025 Central Tax (Rate) of that date, so the number is unconfirmed), so CGST/SGST
+    rates are a STUB and are NOT derived from IGST. CA review needed.
+  fetched_at: '2026-12-06'
+  sha256: 22943574e66ff2d6c14114ebd68c521457d1fa8437801804e92e6356209e9134
+verified_by: null
+value:
+  rate_basis: IGST, percent of taxable value, as a quoted string
+  cgst_sgst_rates:
+    status: STUB
+    reason: Central Tax (Rate) notification of 17-09-2025 not fetched; CGST/SGST not derived from IGST
+    needed_source: CBIC Central Tax (Rate) notification dated 17-09-2025 superseding 1/2017-Central Tax
+      (Rate)
+  hsn_rates:
+    '2523':
+      description: 'Portland cement, aluminous cement, slag cement, super sulphate cement and similar
+        hydraulic cements, whether or not coloured or in the form '
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 9
+    '7318':
+      description: Screws, bolts, nuts, coach screws, screw hooks, rivets, cotters, cotter-pins, washers
+        (including spring washers) and similar articles, of ir
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 296
+    '8205':
+      description: Hand tools (including glaziers' diamonds), not elsewhere specified or included; blow
+        lamps; vices, clamps and the like, other than accessori
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 365
+    '3209':
+      description: Paints and varnishes (including enamels and lacquers) based on synthetic polymers or
+        chemically modified natural polymers, dispersed or diss
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 51
+    '3917':
+      description: Tubes, pipes and hoses, and fittings therefor, of plastics
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 118
+    '6907':
+      description: Ceramic flags and paving, hearth or wall tiles; ceramic mosaic cubes and the like,
+        whether or not on a backing; finishing ceramics
+      igst_rate_percent: '18'
+      ref: Schedule II, S. No. 238
+    '3305':
+      description: Hair oil, shampoo
+      igst_rate_percent: '5'
+      ref: Schedule I, S. No. 245
+      scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
+        a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
+    '3306':
+      description: Toothpaste
+      igst_rate_percent: '5'
+      ref: Schedule I, S. No. 246
+      scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
+        a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
+    '33061010':
+      description: Tooth powder
+      igst_rate_percent: '5'
+      ref: Schedule I, S. No. 247
+    '3401':
+      description: Toilet Soap (other than industrial soap) in the form of bars, cakes, moulded pieces
+        or shapes
+      igst_rate_percent: '5'
+      ref: Schedule I, S. No. 251
+      scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
+        a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
+  corroboration:
+    '3305':
+      url: https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/sep/doc202594628401.pdf
+      fetched_at: '2026-12-06'
+      sha256: 52bdcdafa2b479a5cf0c56df7fc613a3cab2decb9908dc20ba1140dc27dd9629
+      text: Household goods like soaps, shampoos, toothbrushes, toothpaste, tableware, bicycles now at
+        5%.
+      note: PIB note on the September 2025 GST reforms; applies to the 3305, 3306 and 3401 entries
+golden_tests:
+- gst.tax_rates_demo.v3.yaml

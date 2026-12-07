@@ -41,6 +41,10 @@ eval set="D2":
 verify-audit:
     uv run --directory backend python -m app.audit.verify
 
+# Test the GSTIN check algorithm against GSTINs in data/private/gstins.txt (prints counts only)
+check-gstin-algo:
+    uv run --directory backend python -m app.tools.check_gstin_algo
+
 migrate msg:
     uv run --directory backend python -m alembic revision --autogenerate -m "{{msg}}"
     uv run --directory backend python -m alembic upgrade head
