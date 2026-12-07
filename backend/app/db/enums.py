@@ -139,6 +139,10 @@ class AuditEventType(StrEnum):
     DOCUMENT_DUPLICATE_RECEIVED = "DOCUMENT_DUPLICATE_RECEIVED"  # same bytes uploaded again
     RULE_EVALUATED = "RULE_EVALUATED"  # one per rule-service run (PR-2)
     LINKS_CHAIN = "LINKS_CHAIN"  # first event of a passport chain; points at its doc:<id> chain
+    DOCUMENT_CLASSIFIED = "DOCUMENT_CLASSIFIED"  # document agent classified a document (S1)
+    EXTRACTION_CREATED = "EXTRACTION_CREATED"  # a new extraction version was stored (S1)
+    DECISION_CARD_WRITTEN = "DECISION_CARD_WRITTEN"  # a verified card was stored (S1)
+    CARD_REJECTED = "CARD_REJECTED"  # verifier rejected a card; no state changed (NS-32)
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

@@ -91,3 +91,27 @@ def test_ns13_line_with_missing_figure_is_uncertain():
 
 def test_rq06_no_line_items_means_no_line_results():
     assert check_lines(ctx(BASE)) == []
+
+
+def _entry(v, confidence=0.95):
+    return {"value": v, "confidence": confidence, "uncertain": False}
+
+
+def test_rq06_line_arithmetic_reads_the_per_line_contract():
+    line = {
+        "quantity": _entry("10"), "unit_price": _entry("250.00"), "taxable_value": _entry("2500.00")
+    }  # fmt: skip
+    out = check_lines(ctx({**BASE, "line_items": [line]}))
+    assert [o.status for o in out] == [RuleStatus.PASS]
+    wrong = {**line, "taxable_value": _entry("2600.00")}
+    assert check_lines(ctx({**BASE, "line_items": [wrong]}))[0].status == RuleStatus.FAIL
+
+
+def test_ns13_line_arithmetic_low_confidence_names_the_line_field():
+    line = {
+        "quantity": _entry("10", 0.4), "unit_price": _entry("250.00"),
+        "taxable_value": _entry("2500.00"),
+    }  # fmt: skip
+    out = check_lines(ctx({**BASE, "line_items": [line]}))
+    assert out[0].status == RuleStatus.UNCERTAIN
+    assert out[0].evidence_refs["low_confidence_fields"] == ["quantity"]

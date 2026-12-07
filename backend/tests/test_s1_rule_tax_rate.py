@@ -81,3 +81,80 @@ def test_ns13_tax_rate_low_confidence_amount_is_uncertain():
 
 def test_ns30_tax_rate_result_is_hedged_while_the_rate_pack_is_unverified():
     assert check_tax_rate(ctx({**V2, "igst_amount": "1800.00"})).hedged
+
+
+# --- per-line contract (PR-3a): every line is checked against the rate for its own HSN ---------
+def _line(hsn, taxable, cgst=None, sgst=None, igst=None, confidence=0.95):
+    out = {
+        "hsn_code": field(hsn, confidence),
+        "taxable_value": field(taxable, confidence),
+    }
+    for name, v in (("cgst_amount", cgst), ("sgst_amount", sgst), ("igst_amount", igst)):
+        if v is not None:
+            out[name] = field(v, confidence)
+    return out
+
+
+CEMENT_AT_OLD_RATE = _line("2523", "10000.00", cgst="1400.00", sgst="1400.00")  # 14% + 14%
+TOOTHPASTE = _line("33061010", "2000.00", cgst="50.00", sgst="50.00")  # 2.5% + 2.5%
+
+
+def _bill(*lines):
+    return {"invoice_date": "2025-11-10", "line_items": list(lines)}
+
+
+def test_rq06_tax_rate_mixed_bill_fails_on_the_cement_line_only():
+    out = check_tax_rate(ctx(_bill(CEMENT_AT_OLD_RATE, TOOTHPASTE)))
+    assert out.status == RuleStatus.FAIL
+    assert out.evidence_refs["failing_lines"] == [1]
+    assert out.evidence_refs["unconfirmed_lines"] == []
+    by_line = {r["line"]: r for r in out.evidence_refs["lines"]}
+    assert by_line[1]["status"] == "FAIL" and by_line[1]["heads_off"] == ["CGST", "SGST"]
+    assert by_line[2]["status"] == "PASS" and by_line[2]["heads_off"] == []
+    assert "line 1 (HSN 2523)" in out.message and "line 2" not in out.message
+    assert out.hedged
+
+
+def test_rq06_tax_rate_all_lines_pass():
+    cement = _line("2523", "10000.00", cgst="900.00", sgst="900.00")
+    out = check_tax_rate(ctx(_bill(cement, TOOTHPASTE)))
+    assert out.status == RuleStatus.PASS
+    assert out.evidence_refs["failing_lines"] == [] and "all 2 lines" in out.message
+
+
+def test_rq06_tax_rate_unconfirmed_lines_are_listed_and_give_uncertain():
+    unknown = _line("9999", "500.00", cgst="45.00", sgst="45.00")
+    out = check_tax_rate(ctx(_bill(TOOTHPASTE, unknown)))
+    assert out.status == RuleStatus.UNCERTAIN
+    assert out.evidence_refs["unconfirmed_lines"] == [2]
+    assert "line 2 (HSN 9999)" in out.message and "CGST/SGST rate not confirmed" in out.message
+
+
+def test_rq06_tax_rate_fail_wins_over_uncertain_and_lists_both():
+    unknown = _line("9999", "500.00", cgst="45.00", sgst="45.00")
+    out = check_tax_rate(ctx(_bill(CEMENT_AT_OLD_RATE, unknown)))
+    assert out.status == RuleStatus.FAIL
+    assert out.evidence_refs["failing_lines"] == [1]
+    assert out.evidence_refs["unconfirmed_lines"] == [2]
+
+
+def test_ns13_tax_rate_low_confidence_on_one_line_makes_only_that_line_uncertain():
+    shaky = _line("2523", "10000.00", cgst="900.00", sgst="900.00", confidence=0.5)
+    out = check_tax_rate(ctx(_bill(shaky, TOOTHPASTE)))
+    assert out.status == RuleStatus.UNCERTAIN
+    assert out.evidence_refs["unconfirmed_lines"] == [1]
+    assert out.evidence_refs["lines"][0]["low_confidence_fields"]
+    assert out.evidence_refs["lines"][1]["status"] == "PASS"
+
+
+def test_ns26_tax_rate_lines_use_the_pack_in_force_on_the_invoice_date():
+    # Same bill in August 2025 (pack v2): cement 14% + 14% was right, tooth powder was 6% + 6%.
+    bill = {**_bill(CEMENT_AT_OLD_RATE, TOOTHPASTE), "invoice_date": "2025-08-15"}
+    out = check_tax_rate(ctx(bill))
+    assert out.status == RuleStatus.FAIL and out.evidence_refs["failing_lines"] == [2]
+    assert out.evidence_refs["rate_pack_version"] == 2
+
+
+def test_rq06_tax_rate_without_line_items_still_uses_the_flat_fields():
+    f = {**V3, "cgst_amount": "900.00", "sgst_amount": "900.00"}
+    assert "lines" not in check_tax_rate(ctx(f)).evidence_refs
