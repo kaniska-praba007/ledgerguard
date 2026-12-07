@@ -73,3 +73,7 @@ test-db:
 # is written to the database). Add --record to save the raw answers as a test fixture.
 extract-live file *flags:
     uv run --directory backend python -m app.scripts.extract_live (Resolve-Path "{{file}}").Path {{flags}}
+
+# D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
+gen-bills count="12" seed="1":
+    uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}
