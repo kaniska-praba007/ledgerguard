@@ -35,3 +35,10 @@ export function formatDateTime(iso: string, locale: string): string {
     timeStyle: "short",
   }).format(date);
 }
+
+/** A printed percentage as a string: "14" -> "14%", "2.50" -> "2.5%", "0.00" -> "0%". */
+export function formatPercent(value: string): string {
+  const raw = value.trim();
+  if (!/^\d+(\.\d+)?$/.test(raw)) return raw;
+  return `${raw.includes(".") ? raw.replace(/\.?0+$/, "") : raw}%`;
+}

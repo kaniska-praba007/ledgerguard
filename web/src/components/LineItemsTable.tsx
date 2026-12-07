@@ -17,7 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ExtractedField, LineEntry } from "@/lib/api/documents";
-import { formatINR } from "@/lib/format";
+import { formatINR, formatPercent } from "@/lib/format";
 import { cn } from "cn";
 
 type LineRow = Record<string, LineEntry>;
@@ -25,10 +25,16 @@ type LineRow = Record<string, LineEntry>;
 interface LineCellProps {
   entry?: LineEntry;
   money?: boolean;
+  percent?: boolean;
   alignRight?: boolean;
 }
 
-function LineCell({ entry, money = false, alignRight = false }: LineCellProps) {
+function LineCell({
+  entry,
+  money = false,
+  percent = false,
+  alignRight = false,
+}: LineCellProps) {
   const t = useTranslations("billDetail");
 
   if (!entry) {
@@ -47,7 +53,9 @@ function LineCell({ entry, money = false, alignRight = false }: LineCellProps) {
     entry.value !== null && entry.value !== undefined && entry.value !== ""
       ? money
         ? formatINR(entry.value)
-        : entry.value
+        : percent
+          ? formatPercent(entry.value)
+          : entry.value
       : "—";
 
   return (
@@ -116,8 +124,11 @@ export function LineItemsTable({
                   {t("colUnitPrice")}
                 </TableHead>
                 <TableHead className="text-right">{t("colTaxable")}</TableHead>
+                <TableHead className="text-right">{t("colCgstRate")}</TableHead>
                 <TableHead className="text-right">{t("colCgst")}</TableHead>
+                <TableHead className="text-right">{t("colSgstRate")}</TableHead>
                 <TableHead className="text-right">{t("colSgst")}</TableHead>
+                <TableHead className="text-right">{t("colIgstRate")}</TableHead>
                 <TableHead className="text-right">{t("colIgst")}</TableHead>
               </TableRow>
             </TableHeader>
@@ -141,8 +152,11 @@ export function LineItemsTable({
                     <LineCell entry={row.quantity} alignRight />
                     <LineCell entry={row.unit_price} money alignRight />
                     <LineCell entry={row.taxable_value} money alignRight />
+                    <LineCell entry={row.cgst_rate} percent alignRight />
                     <LineCell entry={row.cgst_amount} money alignRight />
+                    <LineCell entry={row.sgst_rate} percent alignRight />
                     <LineCell entry={row.sgst_amount} money alignRight />
+                    <LineCell entry={row.igst_rate} percent alignRight />
                     <LineCell entry={row.igst_amount} money alignRight />
                   </TableRow>
                 );
