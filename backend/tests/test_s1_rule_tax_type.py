@@ -82,3 +82,8 @@ def test_rq06_tax_type_needs_no_rate_pack():
     out = check_tax_type(ctx(f))
     assert out.status == RuleStatus.PASS
     assert "gst.tax_rates_demo" not in [p.pack for p in out.packs]
+
+
+def test_rq06_tax_type_uncertain_when_every_head_is_confidently_zero():
+    zero = {"cgst_amount": "0.00", "sgst_amount": "0.00", "igst_amount": "0.00"}
+    assert check_tax_type(ctx(_fields(MH, MH2, **zero))).status == RuleStatus.UNCERTAIN

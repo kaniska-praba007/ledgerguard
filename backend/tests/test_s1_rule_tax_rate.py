@@ -158,3 +158,56 @@ def test_ns26_tax_rate_lines_use_the_pack_in_force_on_the_invoice_date():
 def test_rq06_tax_rate_without_line_items_still_uses_the_flat_fields():
     f = {**V3, "cgst_amount": "900.00", "sgst_amount": "900.00"}
     assert "lines" not in check_tax_rate(ctx(f)).evidence_refs
+
+
+# --- printed rate vs pack rate, and amount vs the printed rate: two separate failures ----------
+def _printed(amount, rate, taxable="10000.00", hsn="2523"):
+    return {
+        **_line(hsn, taxable, cgst=amount, sgst=amount),
+        "cgst_rate": field(rate),
+        "sgst_rate": field(rate),
+        "igst_rate": field("0.00"),
+    }
+
+
+def _kinds(out):
+    return [(f["kind"], f["head"]) for f in out.evidence_refs["lines"][0]["failures"]]
+
+
+def test_rq06_tax_rate_printed_rate_differs_but_the_bills_arithmetic_is_right():
+    out = check_tax_rate(ctx(_bill(_printed("1400.00", "14"))))
+    assert out.status == RuleStatus.FAIL
+    assert _kinds(out) == [("RATE_DIFFERS", "CGST"), ("RATE_DIFFERS", "SGST")]
+    assert "CGST: bill says 14%, rule says 9%" in out.message
+    assert "amount" not in out.message
+
+
+def test_ns13_tax_rate_right_printed_rate_but_wrong_amount():
+    out = check_tax_rate(ctx(_bill(_printed("950.00", "9"))))
+    assert _kinds(out) == [("AMOUNT_DIFFERS", "CGST"), ("AMOUNT_DIFFERS", "SGST")]
+    assert "amount 950.00 is not taxable value 10000.00 x 9% = 900.00" in out.message
+    assert "rule says" not in out.message
+
+
+def test_rq06_tax_rate_both_failures_are_reported_separately():
+    out = check_tax_rate(ctx(_bill(_printed("1000.00", "14"))))
+    assert [k for k, _ in _kinds(out)] == ["RATE_DIFFERS", "AMOUNT_DIFFERS"] * 2
+
+
+def test_rq06_tax_rate_printed_rate_matching_the_pack_passes():
+    assert check_tax_rate(ctx(_bill(_printed("900.00", "9")))).status == RuleStatus.PASS
+
+
+def test_rq06_tax_rate_bill_arithmetic_is_checked_even_without_a_confirmed_pack_rate():
+    assert check_tax_rate(ctx(_bill(_printed("900.00", "9", hsn="9999")))).status == (
+        RuleStatus.UNCERTAIN
+    )
+    out = check_tax_rate(ctx(_bill(_printed("950.00", "9", hsn="9999"))))
+    assert out.status == RuleStatus.FAIL and _kinds(out)[0] == ("AMOUNT_DIFFERS", "CGST")
+
+
+def test_rq06_tax_rate_low_confidence_printed_rate_is_uncertain():
+    line = {**_printed("900.00", "9"), "cgst_rate": field("9", confidence=0.4)}
+    out = check_tax_rate(ctx(_bill(line)))
+    assert out.status == RuleStatus.UNCERTAIN
+    assert out.evidence_refs["lines"][0]["low_confidence_fields"] == ["cgst_rate"]
