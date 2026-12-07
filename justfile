@@ -64,3 +64,8 @@ db-schema var="DATABASE_URL":
 # Run the test suite with DATABASE_URL forced to the test branch (dev is never touched)
 test-db:
     $env:DATABASE_URL = $env:TEST_DATABASE_URL; uv run --directory backend python -m pytest -v -rs
+
+# One manual, REAL Gemini call on one file (keys come from the root .env via dotenv-load; nothing
+# is written to the database). Add --record to save the raw answers as a test fixture.
+extract-live file *flags:
+    uv run --directory backend python -m app.scripts.extract_live (Resolve-Path "{{file}}").Path {{flags}}

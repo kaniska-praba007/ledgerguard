@@ -1,0 +1,12 @@
+{
+  "_synthetic": true,
+  "_note": "SYNTHETIC: a restaurant menu (NS-21)",
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "NOT_INVOICE",
+      "confidence": 0.95,
+      "reason": "A menu."
+    }
+  }
+}
