@@ -1,0 +1,23 @@
+# Keeps the free Render service awake (it spins down after 15 minutes without inbound traffic).
+# Manual only for now. For judging days, uncomment `schedule`, and comment it out again afterwards:
+# in a private repo every run is billed against the Actions minutes.
+# Needs the repository variable RENDER_URL, for example https://<service>.onrender.com
+# /health does not touch the database, so Neon can still be asleep.
+name: keep-warm
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "*/10 * * * *"
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: |
+          if [ -z "$RENDER_URL" ]; then echo "::error::Set the repository variable RENDER_URL"; exit 1; fi
+          curl -fsS --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors "${RENDER_URL%/}/health"

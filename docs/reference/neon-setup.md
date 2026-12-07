@@ -1,6 +1,6 @@
 # Neon Postgres setup (LedgerGuard AI)
 
-Last updated: 2026-12-06. This file contains no secrets: no URLs, passwords, hostnames or endpoint IDs.
+Last updated: 2026-12-07. This file contains no secrets: no URLs, passwords, hostnames or endpoint IDs.
 Never paste a connection string into chat, issues, commits or screenshots.
 
 ## 1. What exists
@@ -86,7 +86,7 @@ Settings for the SQLAlchemy engine when talking to a **pooled** string:
 - `sslmode=require` and `channel_binding=require` come from the Console string. Both work with psycopg 3 (libpq 13 or newer). If a tool rejects `channel_binding`, remove it. `verify-full` is stronger and needs root certificates; optional hardening.
 - Do not run `SET`, `LISTEN/NOTIFY`, session advisory locks or temp tables over a pooled connection. Use a direct connection for those.
 
-**Current state:** `backend/app/db/session.py` still calls `create_engine(url)` with no settings. Apply the settings above (only for `postgresql` URLs, so SQLite unit tests are unaffected) before the app is pointed at a pooled string.
+**Current state:** `backend/app/db/session.py` applies these settings to `postgresql` URLs only, so SQLite unit tests are unaffected.
 
 ## 6. Windows Application Control (CodeIntegrity) notes
 
@@ -119,14 +119,22 @@ Settings for the SQLAlchemy engine when talking to a **pooled** string:
 ### Step 9: teammate access and the demo URL (not yet done)
 - [ ] Invite the two teammates to the Neon organization. Choose the role by what they need to see (Editor sees all org projects; Collaborator sees only projects explicitly shared; Viewer cannot see connection strings). Roles: https://neon.com/docs/manage/organizations
 - [ ] Decide whether teammates use their own role per branch instead of the shared `neondb_owner`, because child branches inherit the parent's passwords.
-- [ ] Create `.env.demo`, run `just -E .env.demo db-upgrade`, then seed the `demo` branch (synthetic data only).
-- [ ] Apply the engine settings from section 5 to `backend/app/db/session.py`.
+- [x] Backend host chosen: Render free web service, Singapore (2026-12-07). Config: `Dockerfile`, `render.yaml`; health check `/health`. Nothing runs migrations on the host.
+- [x] Apply the engine settings from section 5 to `backend/app/db/session.py`.
+- [ ] Create `.env.demo` in the repo root with one key, `DATABASE_URL` (demo branch, **direct** string). Check that the shell has no `DATABASE_URL` set (section 3), then run `just -E .env.demo db-upgrade`, `just -E .env.demo seed` (synthetic data; note the client id it prints) and `just -E .env.demo db-schema`.
 - [ ] Verify the pooled demo string once, from a shell variable and not from a file: `$env:DEMO_POOLED_URL = (Get-Clipboard) -replace '^postgresql://','postgresql+psycopg://'`, then `uv run --directory backend python -m app.scripts.db_check DEMO_POOLED_URL`, then `Remove-Item Env:DEMO_POOLED_URL`.
-- [ ] Put the pooled demo string only in the backend host's environment variables (Render, Railway or HF Spaces). The frontend on Vercel never holds a database URL.
+- [ ] In Render: **New > Blueprint**, pick this repo, and type the values it asks for. Confirm the service shows region Singapore (Render's docs list it and do not exclude free services, but do not promise it either).
+  - `DATABASE_URL`: demo branch, **pooled** string, scheme `postgresql+psycopg://`
+  - `GEMINI_API_KEY`, `GEMINI_MODEL_EXTRACT`, `GEMINI_MODEL_ESCALATE`
+  - `CORS_ALLOWED_ORIGINS`: the Vercel URL (`http://localhost:3000` until it exists)
+  - Optional: `RATE_LIMIT_UPLOADS_PER_HOUR`, `RATE_LIMIT_PROCESS_PER_HOUR` (default 30), `PROCESSING_TIMEOUT_SECONDS` (default 600). Render sets `PORT` and `RENDER` itself.
+- [ ] Upload the three demo bills: `just demo-upload https://<service>.onrender.com <client id> --process`.
+- [ ] Add the GitHub repository variable `RENDER_URL`, then run the `keep-warm` workflow once by hand. Turn its schedule on for judging days only. It does not wake Neon, so also open `/documents?client_id=<id>` just before a session.
+- [ ] The pooled demo string stays only in Render's environment variables. The frontend on Vercel never holds a database URL.
 - [ ] Rotate the role password (or create a separate role) if any string was ever exposed.
 
 ## 9. Other open items
-- [ ] CI: switch the Postgres service image to `postgres:18` (Neon runs 18.x).
-- [ ] Add the key name `TEST_DATABASE_URL=` to `.env.example` (name only, no value).
+- [x] CI: switch the Postgres service image to `postgres:18` (Neon runs 18.x).
+- [x] Add the key name `TEST_DATABASE_URL=` to `.env.example` (name only, no value).
 - [ ] Optional cosmetic fix: `db_check` should report TLS from the client side (`ssl_in_use`), not `pg_stat_ssl`.
 - [ ] Fill in the CodeIntegrity details in section 6.

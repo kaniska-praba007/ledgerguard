@@ -41,6 +41,18 @@ jobs:
       - if: steps.detect.outputs.present == 'true'
         run: uv run --directory backend python -m pytest -q -ra
 
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ledgerguard-api .
+      # No database: /health must answer without one, and startup must load the rule packs.
+      - run: |
+          docker run -d --name api -p 10000:10000 ledgerguard-api
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://localhost:10000/health ||
+            { docker logs api; exit 1; }
+          docker exec api python -c "from pathlib import Path; assert Path('/app/schemas/decision_card.schema.json').is_file()"
+
   web:
     runs-on: ubuntu-latest
     steps:
