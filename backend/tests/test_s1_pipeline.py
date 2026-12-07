@@ -118,7 +118,7 @@ def test_s1_nov_intra_state_cement_bill_end_to_end(api):
         ex = s.exec(select(Extraction)).one()
         assert card_row.verifier_ok and all(card_row.card["verifier"].values())
         assert hash_ok(card_row.card) and ex.decision_card_id == card_row.decision_id
-        assert ex.model_name == "gemini-3.8-flash" and ex.prompt_version == "p-extract-01"
+        assert ex.model_name == "gemini-3.8-flash" and ex.prompt_version == "p-extract-02"
         doc = s.get(Document, doc_id)
         assert doc.sha256 == hashlib.sha256(BILL).hexdigest()  # original untouched
     evs, problems = events(engine, doc_id)

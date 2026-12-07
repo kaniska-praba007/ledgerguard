@@ -38,6 +38,8 @@ from app.agents.fields import (
     GSTIN_FIELDS,
     LINE_ITEMS,
     NUMBER_FIELDS,
+    RATE_FIELDS,
+    YES_NO,
 )
 from app.agents.llm import DocPart, ModelClient
 from app.agents.prompts import load_prompt
@@ -51,8 +53,8 @@ from app.rules.service import run_rules
 from app.runtime.port import DocumentRequest, DocumentRun, ExtractionDraft
 
 CLASSIFY_PROMPT = "p-classify-01"
-EXTRACT_PROMPT = "p-extract-01"
-ESCALATE_PROMPT = "p-extract-escalate-01"
+EXTRACT_PROMPT = "p-extract-02"
+ESCALATE_PROMPT = "p-extract-escalate-02"
 BANNED = "gst.banned_phrases"
 LINE_PATH = re.compile(r"^line_items\[(\d+)\]\.(\w+)$")
 LINE_ESCALATE = tuple(n for n in LINE_FIELD_NAMES if n in ESCALATE_FIELDS)
@@ -95,8 +97,13 @@ def normalise(name: str, value: Any) -> tuple[str | None, bool]:
             return date.fromisoformat(text).isoformat(), True
         except ValueError:
             return text, False
+    if name == "reverse_charge":
+        flag = YES_NO.get(text.upper())
+        return (flag, True) if flag else (text, False)
     if name in NUMBER_FIELDS:
         cleaned = MONEY_NOISE.sub("", text)
+        if name in RATE_FIELDS:
+            cleaned = cleaned.removesuffix("%")
         try:
             d = Decimal(cleaned)
         except InvalidOperation:

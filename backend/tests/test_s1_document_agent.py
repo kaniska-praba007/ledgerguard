@@ -74,7 +74,7 @@ def test_rq04_extraction_keeps_per_field_confidence_and_flags_uncertain_by_pack_
     assert entry == {"value": "INV-1001", "confidence": 0.6, "uncertain": True}
     assert result.extraction.fields["supplier_name"]["uncertain"] is False  # floor 0.80 (pack)
     assert result.extraction.doc_type == "INVOICE"
-    assert result.extraction.prompt_version == "p-extract-01"
+    assert result.extraction.prompt_version == "p-extract-02"
 
 
 def test_rq04_line_items_follow_the_per_line_contract():
@@ -100,7 +100,7 @@ def test_k5_the_card_names_model_prompt_and_every_model_call():
     result, _ = run(mf.cement_bill())
     card = result.card
     assert card["model"]["name"] == "gemini-3.8-flash"
-    assert card["model"]["prompt_version"] == "p-extract-01" and card["model"]["temperature"] == 0
+    assert card["model"]["prompt_version"] == "p-extract-02" and card["model"]["temperature"] == 0
     assert [t["tool"] for t in card["tools_called"]] == ["model:classify", "model:extract"]
     assert card["model"]["raw_output_ref"] == card["tools_called"][1]["result_ref"]
     assert card["model"]["raw_output_ref"].removeprefix("sha256:") in result.raw_outputs
@@ -219,3 +219,24 @@ def test_s1_a_missing_recorded_step_is_an_error_not_a_silent_skip():
     steps = mf.patched(mf.cement_bill(), taxable_value=mf.e("10000.00", 0.5))  # needs "escalate"
     with pytest.raises(KeyError, match="escalate"):
         run(steps)
+
+
+def test_rq04_reverse_charge_is_normalised_to_y_or_n():
+    for raw, want in (("Yes", "Y"), ("y", "Y"), ("NO", "N"), (" n ", "N")):
+        assert normalise("reverse_charge", raw) == (want, True)
+    assert normalise("reverse_charge", "not applicable") == ("not applicable", False)
+
+
+def test_rq04_line_rates_are_numbers_without_the_percent_sign():
+    assert normalise("cgst_rate", "2.5%") == ("2.5", True)
+    assert normalise("igst_rate", "18 %") == ("18", True)
+    assert normalise("sgst_rate", "nine") == ("nine", False)
+
+
+def test_s1_confidently_absent_tax_heads_do_not_trigger_a_second_pass():
+    steps = mf.patched(mf.cement_bill(), igst_amount=mf.e("0.00", 0.99))
+    steps["extract"]["line_items"][0]["igst_amount"] = mf.e("0.00", 0.99)
+    steps["extract"]["line_items"][0]["igst_rate"] = mf.e("0.00", 0.99)
+    result, client = run(steps)  # no "escalate" step recorded: a second pass would raise
+    assert [c[0] for c in client.calls] == ["classify", "extract"]
+    assert result.classification["escalated_paths"] == []
