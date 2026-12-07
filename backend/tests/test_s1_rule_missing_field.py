@@ -55,3 +55,50 @@ def test_ns30_missing_field_result_is_hedged_and_names_its_pack_version():
     assert out.hedged and [(p.pack, p.version) for p in out.packs] == [
         ("gst.invoice_required_fields", 1)
     ]
+
+
+# --- per-item particulars are read from the lines ----------------------------------------------
+def _line(hsn="7318", description="Bolts", cgst="90.00", rates=("9", "9", "0.00")):
+    return {
+        "hsn_code": hsn, "description": description,
+        "cgst_amount": cgst, "sgst_amount": cgst, "igst_amount": "0.00",
+        "cgst_rate": rates[0], "sgst_rate": rates[1], "igst_rate": rates[2],
+    }  # fmt: skip
+
+
+def _multi(*lines, **over):
+    flat = {**FULL_INVOICE, "hsn_code": None, "description": None, "tax_rate": None}
+    return {**flat, "line_items": list(lines), **over}
+
+
+def test_rq06_missing_field_reads_hsn_description_and_rate_from_every_line():
+    out = check_missing_fields(ctx(_multi(_line(), _line("3401", "Soap"))))
+    assert out.status == RuleStatus.PASS
+
+
+def test_rq06_missing_field_names_the_line_without_hsn_or_description():
+    out = check_missing_fields(ctx(_multi(_line(), _line(hsn=None, description=" "))))
+    assert out.status == RuleStatus.FAIL
+    assert out.evidence_refs["missing_lines"] == {"description": [2], "hsn_code": [2]}
+    assert "hsn_code (line 2)" in out.message
+
+
+def test_rq06_missing_field_requires_a_rate_for_every_charged_head_on_every_line():
+    half = _line(rates=("9", None, "0.00"))  # SGST charged, no SGST rate
+    none = _line(rates=(None, None, None))
+    out = check_missing_fields(ctx(_multi(_line(), half, none)))
+    assert out.evidence_refs["missing_lines"] == {"tax_rate": [2, 3]}
+    assert "tax_rate (lines 2, 3)" in out.message
+
+
+def test_rq06_missing_field_one_invoice_level_rate_covers_lines_that_print_none():
+    bare = _line(rates=(None, None, None))
+    assert check_missing_fields(ctx(_multi(bare, bare, tax_rate="18"))).status == RuleStatus.PASS
+    mixed = check_missing_fields(ctx(_multi(_line(), bare, tax_rate="18")))
+    assert mixed.evidence_refs["missing_lines"] == {"tax_rate": [2]}
+
+
+def test_rq06_missing_field_totals_only_line_needs_a_printed_rate():
+    totals_only = _line(cgst=None, rates=(None, None, "0.00"))
+    out = check_missing_fields(ctx(_multi(totals_only)))
+    assert out.evidence_refs["missing_lines"] == {"tax_rate": [1]}
