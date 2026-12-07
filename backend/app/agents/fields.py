@@ -19,7 +19,11 @@ MONEY_FIELDS = (
     "taxable_value", "tax_amount", "total_value", "cgst_amount", "sgst_amount", "igst_amount",
     "unit_price",
 )  # fmt: skip
-NUMBER_FIELDS = (*MONEY_FIELDS, "quantity")
+RATE_FIELDS = ("cgst_rate", "sgst_rate", "igst_rate")  # percentages; "%" is dropped
+NUMBER_FIELDS = (*MONEY_FIELDS, *RATE_FIELDS, "quantity")
+
+# Canonical reverse_charge values, by what a bill or a model may write (upper-cased).
+YES_NO = {"Y": "Y", "YES": "Y", "N": "N", "NO": "N"}
 
 # The second pass reads only these: money, GSTIN and HSN codes (owner decision, docs/14 §8).
 ESCALATE_FIELDS = frozenset((*MONEY_FIELDS, *GSTIN_FIELDS, "hsn_code"))
