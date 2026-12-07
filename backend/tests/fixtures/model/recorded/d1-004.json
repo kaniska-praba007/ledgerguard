@@ -1,0 +1,174 @@
+{
+  "_synthetic": false,
+  "_note": "Recorded from a real call on d1-004.pdf on 2026-12-07",
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "The document clearly states 'TAX INVOICE' with GST details, line items, and applicable taxes."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Mango Grove General Stores",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "32, Station Road, Gujarat",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "24ODOEL5380U8ZM",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Banyan Agencies",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "7, Lake View Road, Gujarat",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "24VSURY0292R9ZM",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Gujarat",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "A-045",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2025-11-06",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Gujarat (24)",
+          "confidence": 0.99
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 0.0
+        },
+        "hsn_code": {
+          "value": "2523",
+          "confidence": 0.99
+        },
+        "description": {
+          "value": "Cement 50 kg bag",
+          "confidence": 0.99
+        },
+        "quantity": {
+          "value": "74",
+          "confidence": 0.99
+        },
+        "unit": {
+          "value": "BAG",
+          "confidence": 0.99
+        },
+        "taxable_value": {
+          "value": "28453.00",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 0.0
+        },
+        "cgst_amount": {
+          "value": "3983.42",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "3983.42",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": null,
+          "confidence": 0.0
+        },
+        "tax_amount": {
+          "value": "7966.84",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "36419.84",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 0.95
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "2523",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Cement 50 kg bag",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "74",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "384.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "28453.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "3983.42",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "3983.42",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": null,
+            "confidence": 0.0
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "igst_amount",
+          "value": null,
+          "confidence": 1.0
+        },
+        {
+          "path": "line_items[1].igst_amount",
+          "value": null,
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

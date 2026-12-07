@@ -1,0 +1,12 @@
+{
+  "_synthetic": false,
+  "_note": "Recorded from a real call on d1-008.pdf on 2026-12-07",
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "NOT_INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a cafe menu listing dishes and their prices."
+    }
+  }
+}
