@@ -4,8 +4,9 @@ Same State -> CGST + SGST; different States -> IGST. State codes come from the G
 
 Limits, stated plainly: the recipient State is taken from `recipient_gstin` (an unregistered
 recipient gives UNCERTAIN, not a guess); `place_of_supply` rules, Union Territory heads (UTGST)
-and special cases are not modelled. This rule needs no rates, so it gives PASS or FAIL; the rate
-itself is checked by TAX_RATE. The packs are UNVERIFIED, so a FAIL is a flag for a person to look
+and special cases are not modelled. This rule needs no rates, so it gives PASS or FAIL when tax
+is charged; a bill with no tax charged (none extracted, or all 0.00) is UNCERTAIN. The rate itself
+is checked by TAX_RATE. The packs are UNVERIFIED, so a FAIL is a flag for a person to look
 at, not a conclusion."""
 
 from decimal import Decimal
@@ -49,8 +50,8 @@ def check_tax_type(ctx: RuleContext) -> RuleOutcome:
         return uncertain(
             "supplier or recipient GSTIN is missing", fields=["supplier_gstin", "recipient_gstin"]
         )
-    if all(ctx.money(h) is None for h in HEADS):
-        return uncertain("no CGST, SGST or IGST amount was extracted", fields=HEADS)
+    if not _charged(ctx):  # none extracted, or all 0.00 (nothing charged: issue #34)
+        return uncertain("no CGST, SGST or IGST amount is charged", fields=HEADS)
     s_state, r_state = state_code_of(supplier.upper(), fmt), state_code_of(recipient.upper(), fmt)
     known = {str(k) for k in states.value["states"]}
     unknown = [c for c in (s_state, r_state) if c not in known]
