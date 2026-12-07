@@ -14,6 +14,8 @@ RUN uv sync --locked --no-dev
 
 COPY backend/app ./app
 COPY rulepacks /app/rulepacks
+# Golden tests ship too: loading a pack runs them, and startup fails without them (K1).
+COPY backend/tests/rulepacks ./tests/rulepacks
 COPY schemas /app/schemas
 
 RUN useradd --create-home --uid 1000 appuser
