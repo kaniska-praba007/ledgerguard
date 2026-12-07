@@ -4,19 +4,15 @@ Same State -> CGST + SGST; different States -> IGST. State codes come from the G
 
 Limits, stated plainly: the recipient State is taken from `recipient_gstin` (an unregistered
 recipient gives UNCERTAIN, not a guess); `place_of_supply` rules, Union Territory heads (UTGST)
-and special cases are not modelled. Intra-State results also need the CGST/SGST rate for the HSN in
-`gst.tax_rates_demo`; where it is not confirmed the result is UNCERTAIN, never derived from IGST.
-The packs are UNVERIFIED, so a FAIL is a flag for a
-person to look at, not a conclusion."""
+and special cases are not modelled. This rule needs no rates, so it gives PASS or FAIL; the rate
+itself is checked by TAX_RATE. The packs are UNVERIFIED, so a FAIL is a flag for a person to look
+at, not a conclusion."""
 
 from decimal import Decimal
 
 from app.db.enums import RuleStatus
 from app.rules.base import RuleContext, RuleOutcome
 from app.rules.gstin import FORMAT_PACK, STATES_PACK, state_code_of
-
-RATES_PACK = "gst.tax_rates_demo"
-RATE_NOT_CONFIRMED = "CGST/SGST rate not confirmed"
 
 RULE = "TAX_TYPE"
 HEADS = ["cgst_amount", "sgst_amount", "igst_amount"]
@@ -62,20 +58,6 @@ def check_tax_type(ctx: RuleContext) -> RuleOutcome:
         return uncertain("a GSTIN has a state code not in the state-code list", state_codes=unknown)
 
     same = s_state == r_state
-    if same:
-        # Intra-State: CGST+SGST rates must be confirmed in the rate pack for this date and HSN.
-        # They are never derived from the IGST rate.
-        rates = ctx.pack(RATES_PACK)
-        packs.append(rates)
-        entry = rates.value["hsn_rates"].get(ctx.text("hsn_code") or "")
-        if (
-            not entry
-            or not entry.get("cgst_rate_percent")
-            or not entry.get("sgst_utgst_rate_percent")
-        ):
-            return uncertain(
-                RATE_NOT_CONFIRMED, hsn_code=ctx.text("hsn_code"), rate_pack_version=rates.version
-            )
     expected = INTRA if same else INTER
     charged = _charged(ctx)
     actual = _label(charged)

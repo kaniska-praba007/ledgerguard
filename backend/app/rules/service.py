@@ -1,4 +1,4 @@
-"""Rule-result service (RQ-06, K2): run the five rules on one extraction, write one `rule_results`
+"""Rule-result service (RQ-06, K2): run the six rules on one extraction, write one `rule_results`
 row per outcome and ONE `RULE_EVALUATED` audit event, all in the caller's transaction (the caller
 commits). Nothing here changes an extraction or a document: results are new rows.
 
@@ -25,6 +25,7 @@ from app.rules.duplicate import KEY_FIELDS, check_duplicate
 from app.rules.gstin import check_gstin
 from app.rules.missing_field import check_missing_fields
 from app.rules.packs import PackRegistry
+from app.rules.tax_rate import check_tax_rate
 from app.rules.tax_type import check_tax_type
 
 
@@ -54,8 +55,14 @@ def _others(session: Session, client_id: int, document_id: int) -> list[dict[str
 
 
 def run_rules(ctx: RuleContext, others: list[dict[str, Any]]) -> list[RuleOutcome]:
-    """The five rules, in a fixed order. Pure: no database."""
-    outcomes = [*check_gstin(ctx), check_total(ctx), *check_lines(ctx), check_tax_type(ctx)]
+    """The six rules, in a fixed order. Pure: no database."""
+    outcomes = [
+        *check_gstin(ctx),
+        check_total(ctx),
+        *check_lines(ctx),
+        check_tax_type(ctx),
+        check_tax_rate(ctx),
+    ]
     outcomes.append(check_duplicate(ctx, others))
     missing = check_missing_fields(ctx)
     if missing is not None:
