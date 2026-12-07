@@ -15,11 +15,24 @@ def e(value, conf=0.97):
     return {"value": value, "confidence": conf}
 
 
-def line(hsn, desc, qty, price, taxable, cgst=None, sgst=None, igst=None, conf=0.96):
+def line(
+    hsn,
+    desc,
+    qty,
+    price,
+    taxable,
+    cgst=None,
+    sgst=None,
+    igst=None,
+    conf=0.96,
+    rates=(None, None, None),
+):  # (CGST, SGST, IGST) percentages as printed
     return {
         "hsn_code": e(hsn, conf), "description": e(desc, conf), "quantity": e(qty, conf),
         "unit_price": e(price, conf), "taxable_value": e(taxable, conf),
         "cgst_amount": e(cgst, conf), "sgst_amount": e(sgst, conf), "igst_amount": e(igst, conf),
+        "cgst_rate": e(rates[0], conf), "sgst_rate": e(rates[1], conf),
+        "igst_rate": e(rates[2], conf),
     }  # fmt: skip
 
 
@@ -49,7 +62,7 @@ def cement_bill(**over) -> dict:
         "extract": {
             "fields": bill_fields(),
             "line_items": [line("2523", "Cement 50kg bag", "100", "100.00", "10000.00",
-                                cgst="1400.00", sgst="1400.00")],
+                                cgst="1400.00", sgst="1400.00", rates=("14", "14", "0.00"))],
         },
         **over,
     }  # fmt: skip

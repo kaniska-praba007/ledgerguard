@@ -9,9 +9,10 @@ Extraction fields look like `{name: {"value": str, "confidence": number, "uncert
 
 `line_items` is the per-line contract: its value is a list of lines, each line a mapping of
 `hsn_code, description, quantity, unit_price, taxable_value, cgst_amount, sgst_amount,
-igst_amount` to its own `{value, confidence, uncertain}` entry. The flat fields stay for
-single-line bills and are the invoice totals for the arithmetic rules. A line value may also be
-a bare string (older tests, hand entry); it then carries no confidence.
+igst_amount, cgst_rate, sgst_rate, igst_rate` to its own `{value, confidence, uncertain}` entry.
+The flat fields stay for single-line bills and are the invoice totals for the arithmetic rules;
+the flat `tax_rate` is only for a bill that prints one rate for the whole invoice.
+A line value may also be a bare string (older tests, hand entry); it then carries no confidence.
 """
 
 from collections.abc import Mapping

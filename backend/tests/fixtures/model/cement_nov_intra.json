@@ -152,6 +152,18 @@
           "igst_amount": {
             "value": null,
             "confidence": 0.96
+          },
+          "cgst_rate": {
+            "value": "14",
+            "confidence": 0.96
+          },
+          "sgst_rate": {
+            "value": "14",
+            "confidence": 0.96
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.96
           }
         }
       ]
