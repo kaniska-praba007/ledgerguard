@@ -33,10 +33,12 @@ class LineEntry(BaseModel):
     uncertain: bool = False
 
 
-# Names a line item may hold (PR-3a). Money and quantities are strings (Decimal-safe).
+# Names a line item may hold (PR-3a). Money, quantities and rates are strings (Decimal-safe).
+# `*_rate` is the percentage printed for that head on that line (number only).
 LINE_FIELD_NAMES = (
     "hsn_code", "description", "quantity", "unit_price", "taxable_value",
     "cgst_amount", "sgst_amount", "igst_amount",
+    "cgst_rate", "sgst_rate", "igst_rate",
 )  # fmt: skip
 
 

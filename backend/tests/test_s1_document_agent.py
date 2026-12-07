@@ -81,7 +81,8 @@ def test_rq04_line_items_follow_the_per_line_contract():
     result, _ = run(mf.cement_bill())
     lines = result.extraction.fields["line_items"]["value"]
     assert set(lines[0]) == {"hsn_code", "description", "quantity", "unit_price", "taxable_value",
-                             "cgst_amount", "sgst_amount", "igst_amount"}  # fmt: skip
+                             "cgst_amount", "sgst_amount", "igst_amount",
+                             "cgst_rate", "sgst_rate", "igst_rate"}  # fmt: skip
     assert lines[0]["hsn_code"] == {"value": "2523", "confidence": 0.96, "uncertain": False}
 
 

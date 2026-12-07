@@ -22,6 +22,11 @@ def test_rq04_line_contract_names_the_fields_the_rules_read():
         assert name in LINE_FIELD_NAMES
 
 
+def test_rq06_line_contract_carries_a_rate_per_tax_head():
+    for name in ("cgst_rate", "sgst_rate", "igst_rate"):
+        assert name in LINE_FIELD_NAMES
+
+
 def test_s1_extraction_out_accepts_line_items_in_fields():
     ExtractionOut.model_validate({
         "id": 1, "document_id": 1, "version": 1, "doc_type": "INVOICE", "model_name": "m",
