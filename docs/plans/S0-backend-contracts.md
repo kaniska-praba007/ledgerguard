@@ -143,7 +143,8 @@ Files: `backend/app/rules/{gstin,arithmetic,tax_type,duplicate,missing_field}.py
 | --- | --- | --- |
 | GSTIN_FORMAT / GSTIN_CHECKSUM | Structure from `gst.gstin_format`; check character from the pack's declared algorithm. Result carries pack status so wording is hedged while UNVERIFIED. | `test_ns10_gstin_checksum_fails`, `test_ns10_gstin_checksum_passes` |
 | ARITHMETIC (line, total) | Tolerance from `gst.tolerances`; fields below `field_confidence_min` return UNCERTAIN and are listed in `evidence_refs`. | `test_ns13_arithmetic_fails_when_digit_misread`, `test_ns13_low_confidence_field_is_flagged`, `test_rq06_arithmetic_passes_within_tolerance` |
-| TAX_TYPE | State codes from pack: same → CGST+SGST, different → IGST. | `test_rq06_tax_type_fails_igst_on_intrastate`, `test_rq06_tax_type_passes` |
+| TAX_TYPE | State codes from pack: same → CGST+SGST, different → IGST. No rates needed: PASS or FAIL (UNCERTAIN only for missing inputs). | `test_rq06_tax_type_fails_igst_on_intrastate`, `test_rq06_tax_type_passes` |
+| TAX_RATE | Charged head vs taxable value × rate in `gst.tax_rates_demo` for HSN and date; UNCERTAIN "CGST/SGST rate not confirmed" when the pack has none. | `test_rq06_tax_rate_uncertain_when_cgst_sgst_rate_not_confirmed` |
 | DUPLICATE | Same supplier GSTIN + normalised invoice no. + date within the client. | `test_rq06_duplicate_fails`, `test_rq06_duplicate_passes` |
 | MISSING_FIELD | Required fields per doc type from `gst.invoice_required_fields`. | `test_rq06_missing_field_fails`, `test_rq06_missing_field_passes` |
 

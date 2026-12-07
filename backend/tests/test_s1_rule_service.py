@@ -57,8 +57,8 @@ def test_rq06_rule_service_writes_results_and_audit_event(session, client_id):
     stored = session.exec(select(RuleResult).where(RuleResult.extraction_id == ex.id)).all()
     assert len(stored) == len(rows)
     assert {r.rule_id for r in stored} == {
-        "GSTIN_FORMAT", "GSTIN_CHECKSUM", "ARITHMETIC_TOTAL", "TAX_TYPE", "DUPLICATE",
-        "MISSING_FIELD",
+        "GSTIN_FORMAT", "GSTIN_CHECKSUM", "ARITHMETIC_TOTAL", "TAX_TYPE", "TAX_RATE",
+        "DUPLICATE", "MISSING_FIELD",
     }  # fmt: skip
     assert all(r.status == RuleStatus.PASS for r in stored), [(r.rule_id, r.status) for r in stored]
 
