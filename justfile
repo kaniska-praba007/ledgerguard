@@ -36,8 +36,9 @@ fmt:
 types:
     cd web; {{npx}} openapi-typescript http://localhost:8000/openapi.json -o src/lib/api-types.ts
 
-seed:
-    uv run --directory backend python -m app.scripts.seed
+# Demo client and users (synthetic, idempotent). Arg: env var name holding the branch url
+seed var="DATABASE_URL":
+    uv run --directory backend python -m app.scripts.seed {{var}}
 
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
