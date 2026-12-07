@@ -6,7 +6,7 @@
     "classify": {
       "doc_type": "INVOICE",
       "confidence": 1.0,
-      "reason": "The document clearly states 'TAX INVOICE' with GST details, line items, and applicable taxes."
+      "reason": "The document is clearly a tax invoice detailing goods sold, GST breakdown, buyer and supplier information, and invoice metadata."
     },
     "extract": {
       "fields": {
@@ -47,12 +47,12 @@
           "confidence": 0.99
         },
         "place_of_supply": {
-          "value": "Gujarat (24)",
-          "confidence": 0.99
+          "value": "Gujarat",
+          "confidence": 0.95
         },
         "delivery_address": {
           "value": null,
-          "confidence": 0.0
+          "confidence": 0.99
         },
         "hsn_code": {
           "value": "2523",
@@ -76,7 +76,7 @@
         },
         "tax_rate": {
           "value": null,
-          "confidence": 0.0
+          "confidence": 0.99
         },
         "cgst_amount": {
           "value": "3983.42",
@@ -87,8 +87,8 @@
           "confidence": 0.99
         },
         "igst_amount": {
-          "value": null,
-          "confidence": 0.0
+          "value": "0.00",
+          "confidence": 0.99
         },
         "tax_amount": {
           "value": "7966.84",
@@ -104,19 +104,19 @@
         },
         "irn": {
           "value": null,
-          "confidence": 0.0
+          "confidence": 0.99
         },
         "document_nature": {
           "value": "TAX INVOICE",
-          "confidence": 0.95
+          "confidence": 0.99
         },
         "original_invoice_number": {
           "value": null,
-          "confidence": 0.0
+          "confidence": 0.99
         },
         "original_invoice_date": {
           "value": null,
-          "confidence": 0.0
+          "confidence": 0.99
         }
       },
       "line_items": [
@@ -150,23 +150,21 @@
             "confidence": 0.99
           },
           "igst_amount": {
-            "value": null,
-            "confidence": 0.0
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "14",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "14",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
           }
-        }
-      ]
-    },
-    "escalate": {
-      "fields": [
-        {
-          "path": "igst_amount",
-          "value": null,
-          "confidence": 1.0
-        },
-        {
-          "path": "line_items[1].igst_amount",
-          "value": null,
-          "confidence": 1.0
         }
       ]
     }

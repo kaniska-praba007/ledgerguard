@@ -6,7 +6,7 @@
     "classify": {
       "doc_type": "NOT_INVOICE",
       "confidence": 0.99,
-      "reason": "The document is a cafe menu listing dishes and their prices."
+      "reason": "The document is a restaurant menu displaying items and prices rather than an invoice or bill."
     }
   }
 }

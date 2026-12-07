@@ -5,8 +5,8 @@
   "steps": {
     "classify": {
       "doc_type": "INVOICE",
-      "confidence": 0.99,
-      "reason": "The document is clearly titled TAX INVOICE and contains standard GST tax invoice details including item breakdowns, tax rates, and buyer/seller information."
+      "confidence": 1.0,
+      "reason": "The document is clearly titled TAX INVOICE and contains itemized supplies with applicable CGST and SGST details."
     },
     "extract": {
       "fields": {
@@ -36,7 +36,7 @@
         },
         "recipient_state": {
           "value": "Telangana",
-          "confidence": 0.9
+          "confidence": 0.95
         },
         "invoice_number": {
           "value": "INV/25-26/0045",
@@ -52,7 +52,7 @@
         },
         "delivery_address": {
           "value": null,
-          "confidence": 0.99
+          "confidence": 0.95
         },
         "hsn_code": {
           "value": null,
@@ -76,7 +76,7 @@
         },
         "tax_rate": {
           "value": null,
-          "confidence": 0.9
+          "confidence": 0.99
         },
         "cgst_amount": {
           "value": "150.85",
@@ -87,7 +87,7 @@
           "confidence": 0.99
         },
         "igst_amount": {
-          "value": null,
+          "value": "0.00",
           "confidence": 0.99
         },
         "tax_amount": {
@@ -150,7 +150,19 @@
             "confidence": 0.99
           },
           "igst_amount": {
-            "value": null,
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
             "confidence": 0.99
           }
         },
@@ -184,7 +196,19 @@
             "confidence": 0.99
           },
           "igst_amount": {
-            "value": null,
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
             "confidence": 0.99
           }
         },
@@ -218,7 +242,19 @@
             "confidence": 0.99
           },
           "igst_amount": {
-            "value": null,
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
             "confidence": 0.99
           }
         }
