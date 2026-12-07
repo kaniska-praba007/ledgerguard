@@ -1,10 +1,31 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
 from app.rules.packs import load_packs
+
+DEFAULT_ORIGIN = "http://localhost:3000"
+
+
+def allowed_origins() -> list[str]:
+    """CORS_ALLOWED_ORIGINS, comma-separated. A trailing slash would never match an Origin."""
+    raw = os.environ.get("CORS_ALLOWED_ORIGINS", "")
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    return origins or [DEFAULT_ORIGIN]
+
+
+def add_cors(app: FastAPI) -> None:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=allowed_origins(),
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+        expose_headers=["Content-Disposition", "X-Document-SHA256"],
+    )
 
 
 @asynccontextmanager
@@ -14,6 +35,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="LedgerGuard AI", version="0.1.0", lifespan=lifespan)
+add_cors(app)
 app.include_router(router)
 
 
