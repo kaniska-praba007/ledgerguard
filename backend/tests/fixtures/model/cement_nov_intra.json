@@ -1,0 +1,160 @@
+{
+  "_synthetic": true,
+  "_note": "SYNTHETIC: November 2025 intra-state cement bill at 14%+14%",
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.98,
+      "reason": "Tax invoice."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Sample Traders",
+          "confidence": 0.97
+        },
+        "supplier_address": {
+          "value": "1 Test Road, Pune",
+          "confidence": 0.97
+        },
+        "supplier_gstin": {
+          "value": "27AAAAA0000A1Z2",
+          "confidence": 0.97
+        },
+        "recipient_name": {
+          "value": "Sample Buyer",
+          "confidence": 0.97
+        },
+        "recipient_address": {
+          "value": "2 Demo Lane, Pune",
+          "confidence": 0.97
+        },
+        "recipient_gstin": {
+          "value": "27BBBBB1111B1ZN",
+          "confidence": 0.97
+        },
+        "recipient_state": {
+          "value": "Maharashtra",
+          "confidence": 0.97
+        },
+        "invoice_number": {
+          "value": "INV-1001",
+          "confidence": 0.97
+        },
+        "invoice_date": {
+          "value": "2025-11-10",
+          "confidence": 0.97
+        },
+        "place_of_supply": {
+          "value": "Maharashtra",
+          "confidence": 0.97
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 0.97
+        },
+        "hsn_code": {
+          "value": "2523",
+          "confidence": 0.97
+        },
+        "description": {
+          "value": "Cement 50kg bag",
+          "confidence": 0.97
+        },
+        "quantity": {
+          "value": "100",
+          "confidence": 0.97
+        },
+        "unit": {
+          "value": "BAG",
+          "confidence": 0.97
+        },
+        "taxable_value": {
+          "value": "10000.00",
+          "confidence": 0.97
+        },
+        "tax_rate": {
+          "value": "14",
+          "confidence": 0.97
+        },
+        "cgst_amount": {
+          "value": "1400.00",
+          "confidence": 0.97
+        },
+        "sgst_amount": {
+          "value": "1400.00",
+          "confidence": 0.97
+        },
+        "igst_amount": {
+          "value": null,
+          "confidence": 0.97
+        },
+        "tax_amount": {
+          "value": "2800.00",
+          "confidence": 0.97
+        },
+        "total_value": {
+          "value": "12800.00",
+          "confidence": 0.97
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.97
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.97
+        },
+        "document_nature": {
+          "value": null,
+          "confidence": 0.97
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.97
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.97
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "2523",
+            "confidence": 0.96
+          },
+          "description": {
+            "value": "Cement 50kg bag",
+            "confidence": 0.96
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 0.96
+          },
+          "unit_price": {
+            "value": "100.00",
+            "confidence": 0.96
+          },
+          "taxable_value": {
+            "value": "10000.00",
+            "confidence": 0.96
+          },
+          "cgst_amount": {
+            "value": "1400.00",
+            "confidence": 0.96
+          },
+          "sgst_amount": {
+            "value": "1400.00",
+            "confidence": 0.96
+          },
+          "igst_amount": {
+            "value": null,
+            "confidence": 0.96
+          }
+        }
+      ]
+    }
+  }
+}
