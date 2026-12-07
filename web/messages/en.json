@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "LedgerGuard",
+    "tagline": "Bill checks for your shop",
+    "complianceBadge": "Synthetic data · simulated filing · not advice",
+    "mockBadge": "Mock data",
+    "navBills": "Bills",
+    "navUpload": "Add bills",
+    "languageLabel": "Language"
+  },
+  "status": {
+    "all": "All",
+    "uploaded": "Uploaded",
+    "reading": "Reading",
+    "checked": "Checked",
+    "needs_you": "Needs you"
+  },
+  "bills": {
+    "title": "Your bills",
+    "subtitle": "Every bill is saved safely with a tamper-check fingerprint.",
+    "addBill": "Add bills",
+    "refresh": "Refresh",
+    "loading": "Loading bills…",
+    "emptyTitle": "No bills uploaded yet",
+    "emptyBody": "Take a photo of a paper bill or pick PDFs from your computer to begin.",
+    "emptyFiltered": "No bills match this status.",
+    "errorTitle": "Could not load bills",
+    "errorHint": "Make sure the LedgerGuard server is running at {apiUrl}, or switch mock mode on.",
+    "uploadedOn": "Added {date}",
+    "channel": "Via {channel}",
+    "openBill": "View bill"
+  },
+  "upload": {
+    "title": "Add bills",
+    "subtitle": "Snap a clear photo on your phone or pick one or more files (JPG, PNG, WebP, or PDF up to 5 MB each).",
+    "cameraButton": "Take photo of bill",
+    "cameraHint": "Best on phone: opens your camera directly",
+    "dropTitle": "Drop bills here on desktop, or choose files",
+    "dropHint": "Select multiple JPG, PNG, WebP, or PDF files · max 5 MB per file",
+    "chooseFiles": "Choose files",
+    "uploading": "Uploading and starting check…",
+    "fileTooLarge": "\"{name}\" is larger than 5 MB ({size}). Please upload a smaller photo or PDF up to 5 MB.",
+    "unsupportedType": "\"{name}\" is not a supported file type. Please choose a JPG, PNG, WebP image or PDF.",
+    "emptyFile": "\"{name}\" appears to be empty.",
+    "uploadFailed": "Could not upload right now: {reason}",
+    "resultsHeading": "Upload summary",
+    "duplicateNotice": "Already uploaded earlier (saved as Bill #{id}).",
+    "processStarted": "Saved and sent for reading.",
+    "processPendingMock": "Saved. Reading status is simulated until the check engine is connected.",
+    "viewAllBills": "View all bills",
+    "openBill": "Open bill #{id}"
+  },
+  "billDetail": {
+    "backToBills": "Back to bills",
+    "originalTitle": "Original bill",
+    "downloadOriginal": "Download original",
+    "previewUnsupported": "Preview is not available for this file type. Use download instead.",
+    "detailsTitle": "Bill check",
+    "pendingResultsTitle": "Waiting for bill check results",
+    "pendingResultsBody": "The original file is stored and verified. Detailed extracted fields and check results will appear here once the check endpoint is connected.",
+    "fileInfo": "File details",
+    "fileName": "File name",
+    "uploadedAt": "Added",
+    "fileSize": "Size",
+    "fingerprint": "Safety fingerprint",
+    "loading": "Loading bill…",
+    "notFound": "Bill not found."
+  }
+}

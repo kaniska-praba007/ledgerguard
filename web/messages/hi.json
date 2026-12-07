@@ -1,0 +1,69 @@
+{
+  "app": {
+    "name": "LedgerGuard",
+    "tagline": "आपकी दुकान के बिल की जाँच",
+    "complianceBadge": "Synthetic data · simulated filing · not advice",
+    "mockBadge": "Mock data",
+    "navBills": "बिल",
+    "navUpload": "बिल जोड़ें",
+    "languageLabel": "भाषा"
+  },
+  "status": {
+    "all": "सभी",
+    "uploaded": "अपलोड हुआ",
+    "reading": "पढ़ा जा रहा है",
+    "checked": "जाँच पूरी",
+    "needs_you": "आपका ध्यान चाहिए"
+  },
+  "bills": {
+    "title": "आपके बिल",
+    "subtitle": "हर बिल सुरक्षित फ़िंगरप्रिंट के साथ सहेजा जाता है।",
+    "addBill": "बिल जोड़ें",
+    "refresh": "ताज़ा करें",
+    "loading": "बिल लोड हो रहे हैं…",
+    "emptyTitle": "अभी कोई बिल नहीं है",
+    "emptyBody": "शुरू करने के लिए बिल की फ़ोटो लें या कंप्यूटर से PDF चुनें।",
+    "emptyFiltered": "इस स्थिति में कोई बिल नहीं है।",
+    "errorTitle": "बिल लोड नहीं हो सके",
+    "errorHint": "सुनिश्चित करें कि सर्वर {apiUrl} पर चल रहा है।",
+    "uploadedOn": "{date} को जोड़ा गया",
+    "channel": "{channel} से",
+    "openBill": "बिल देखें"
+  },
+  "upload": {
+    "title": "बिल जोड़ें",
+    "subtitle": "फ़ोन से साफ़ फ़ोटो लें या एक से ज़्यादा फ़ाइलें चुनें (JPG, PNG, WebP या PDF, अधिकतम 5 MB प्रति फ़ाइल)।",
+    "cameraButton": "बिल की फ़ोटो लें",
+    "cameraHint": "फ़ोन पर सीधे कैमरा खुलता है",
+    "dropTitle": "कंप्यूटर पर यहाँ बिल छोड़ें, या फ़ाइल चुनें",
+    "dropHint": "एक साथ कई JPG, PNG, WebP या PDF चुनें · प्रति फ़ाइल अधिकतम 5 MB",
+    "chooseFiles": "फ़ाइलें चुनें",
+    "uploading": "अपलोड और जाँच शुरू हो रही है…",
+    "fileTooLarge": "\"{name}\" 5 MB से बड़ी है ({size})। कृपया 5 MB तक की छोटी फ़ोटो या PDF अपलोड करें।",
+    "unsupportedType": "\"{name}\" समर्थित फ़ाइल नहीं है। कृपया JPG, PNG, WebP या PDF चुनें।",
+    "emptyFile": "\"{name}\" खाली लगती है।",
+    "uploadFailed": "अभी अपलोड नहीं हो सका: {reason}",
+    "resultsHeading": "अपलोड विवरण",
+    "duplicateNotice": "यह बिल पहले ही अपलोड हो चुका है (बिल #{id})।",
+    "processStarted": "सहेजा गया और पढ़ने के लिए भेजा गया।",
+    "processPendingMock": "सहेजा गया। जाँच इंजन जुड़ने तक स्थिति मॉक में दिख रही है।",
+    "viewAllBills": "सभी बिल देखें",
+    "openBill": "बिल #{id} खोलें"
+  },
+  "billDetail": {
+    "backToBills": "सभी बिल पर वापस जाएँ",
+    "originalTitle": "मूल बिल",
+    "downloadOriginal": "मूल फ़ाइल डाउनलोड करें",
+    "previewUnsupported": "इस फ़ाइल का प्रीव्यू उपलब्ध नहीं है। डाउनलोड करके देखें।",
+    "detailsTitle": "बिल जाँच",
+    "pendingResultsTitle": "बिल जाँच के नतीजों का इंतज़ार है",
+    "pendingResultsBody": "मूल फ़ाइल सुरक्षित रूप से सहेजी गई है। जाँच सेवा जुड़ने पर पढ़े गए विवरण और जाँच परिणाम यहाँ दिखेंगे।",
+    "fileInfo": "फ़ाइल जानकारी",
+    "fileName": "फ़ाइल का नाम",
+    "uploadedAt": "जोड़ा गया",
+    "fileSize": "आकार",
+    "fingerprint": "सुरक्षा फ़िंगरप्रिंट",
+    "loading": "बिल लोड हो रहा है…",
+    "notFound": "बिल नहीं मिला।"
+  }
+}
