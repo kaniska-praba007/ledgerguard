@@ -73,3 +73,10 @@ Exception and resolution agents (S3), passports opening/state (B), 2B matching (
 - The model ID `gemini-3.8-flash` is taken from `GEMINI_MODEL_EXTRACT`; I can't verify it exists, so the first live call will tell us.
 - Confidence from the model is self-reported and uncalibrated; `field_confidence_min` 0.80 is an ASSUMED value (calibration is S5). The UI must not present it as a probability.
 - `decision_cards` has no chain column; `prev_hash` lookup goes through `extractions.decision_card_id`. Enough for DOCUMENT cards; passport-level chains will need a contract change (#25).
+
+## Deviations from the approved plan (as built)
+- `run_document` returns `DocumentRun(card, extraction, ...)`, not a bare card: the extraction has to cross the port or a Lyzr adapter could not feed the pipeline. The card is still what the verifier checks.
+- `GET /documents/{id}/extractions` and `/results` take `client_id`, like the other document routes.
+- Gap 2 changed as approved: no flat-HSN rule; lines carry their own HSN. Flat `hsn_code`/`description`/`quantity`/`unit` are filled only for one-line bills.
+- No HSN digit-count validator: the digit counts are not in a rule pack yet, and they may not be hard-coded (K1). HSN is escalated on low confidence only.
+- `unit_price` is part of the line contract so ARITHMETIC_LINE can run.

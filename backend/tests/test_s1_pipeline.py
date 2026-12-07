@@ -256,3 +256,51 @@ def test_s1_a_failed_model_call_stores_nothing_and_returns_502(api):
 def test_s1_lineage_stays_a_501_stub_until_passports_exist(api):
     client, _, _ = api
     assert client.get("/passports/LG-0001/lineage").status_code == 501
+
+
+def test_s1_pipeline_on_postgres_card_row_precedes_the_extraction_that_points_at_it(
+    pg_url, monkeypatch
+):
+    """Postgres enforces the extractions.decision_card_id foreign key and the append-only
+    triggers; SQLite does not, so the whole flow runs once against the real schema."""
+    from alembic.config import Config
+    from sqlalchemy import create_engine, text
+
+    from alembic import command
+
+    monkeypatch.setenv("DATABASE_URL", pg_url)
+    eng = create_engine(pg_url)
+    with eng.begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    backend = Path(__file__).resolve().parents[1]
+    cfg = Config(str(backend / "alembic.ini"))
+    cfg.set_main_option("script_location", str(backend / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", pg_url)
+    command.upgrade(cfg, "head")
+
+    def override():
+        with Session(eng) as s:
+            yield s
+
+    app.dependency_overrides[get_session] = override
+    use(local(RecordedClient.from_file(FIXTURES / "cement_nov_intra.json")))
+    try:
+        with Session(eng) as s:
+            c1 = Client(name="PG (synthetic)")
+            s.add(c1)
+            s.commit()
+            cid = c1.id
+        client = TestClient(app)
+        doc_id = upload(client, cid)
+        r = client.post(f"/documents/{doc_id}/process", params={"client_id": cid})
+        assert r.status_code == 200, r.text
+        status = {x["rule_id"]: x["status"] for x in r.json()["rule_results"]}
+        assert status["TAX_RATE"] == "FAIL" and status["TAX_TYPE"] == "PASS"
+        assert (
+            client.post(f"/documents/{doc_id}/process", params={"client_id": cid}).status_code
+            == 200
+        )
+        evs, problems = events(eng, doc_id)
+        assert problems == [] and evs[-1][0] == "DECISION_CARD_WRITTEN"
+    finally:
+        app.dependency_overrides.clear()
