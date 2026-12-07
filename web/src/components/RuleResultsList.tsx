@@ -31,6 +31,12 @@ function getStringArray(val: unknown): string[] {
   return val.filter((x): x is string => typeof x === "string");
 }
 
+/** MISSING_FIELD evidence: {field name: [line numbers]}. */
+function getMissingLines(val: unknown): number[] {
+  if (typeof val !== "object" || val === null) return [];
+  return Object.values(val).flatMap(getNumberArray);
+}
+
 function getEvidenceLines(val: unknown): EvidenceLineRow[] {
   if (!Array.isArray(val)) return [];
   return val.filter(
@@ -41,18 +47,24 @@ function getEvidenceLines(val: unknown): EvidenceLineRow[] {
   );
 }
 
-export function extractFlaggedLineNumbers(
+/** Lines named by a failing or uncertain rule. A failure outranks an uncertainty. */
+export function extractFlaggedLines(
   ruleResults: RuleResultView[]
-): Set<number> {
-  const flagged = new Set<number>();
+): Map<number, "FAIL" | "UNCERTAIN"> {
+  const flagged = new Map<number, "FAIL" | "UNCERTAIN">();
+  const flag = (line: number, status: "FAIL" | "UNCERTAIN") => {
+    if (flagged.get(line) !== "FAIL") flagged.set(line, status);
+  };
   for (const rule of ruleResults) {
-    if (rule.status === "PASS") continue;
+    const status = rule.status;
+    if (status === "PASS") continue;
     const ev = rule.evidence_refs;
-    if (typeof ev.line === "number") {
-      flagged.add(ev.line);
-    }
-    for (const n of getNumberArray(ev.failing_lines)) flagged.add(n);
-    for (const n of getNumberArray(ev.unconfirmed_lines)) flagged.add(n);
+    const failing = getNumberArray(ev.failing_lines);
+    const unconfirmed = getNumberArray(ev.unconfirmed_lines);
+    if (typeof ev.line === "number") flag(ev.line, status);
+    for (const n of failing) flag(n, "FAIL");
+    for (const n of unconfirmed) flag(n, "UNCERTAIN");
+    for (const n of getMissingLines(ev.missing_lines)) flag(n, status);
   }
   return flagged;
 }

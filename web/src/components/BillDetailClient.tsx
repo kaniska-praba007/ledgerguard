@@ -22,7 +22,7 @@ import { ExtractedFieldsCard } from "@/components/ExtractedFieldsCard";
 import { LineItemsTable } from "@/components/LineItemsTable";
 import {
   RuleResultsList,
-  extractFlaggedLineNumbers,
+  extractFlaggedLines,
 } from "@/components/RuleResultsList";
 import {
   getDocument,
@@ -89,8 +89,8 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
   const flaggedLines = useMemo(
     () =>
       results
-        ? extractFlaggedLineNumbers(results.rule_results)
-        : new Set<number>(),
+        ? extractFlaggedLines(results.rule_results)
+        : new Map<number, "FAIL" | "UNCERTAIN">(),
     [results]
   );
 

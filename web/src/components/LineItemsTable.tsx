@@ -16,7 +16,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isLowConfidence } from "@/components/ExtractedFieldsCard";
 import type { ExtractedField, LineEntry } from "@/lib/api/documents";
 import { formatINR } from "@/lib/format";
 import { cn } from "cn";
@@ -42,7 +41,7 @@ function LineCell({ entry, money = false, alignRight = false }: LineCellProps) {
     );
   }
 
-  const low = isLowConfidence(entry.confidence, entry.uncertain);
+  const low = entry.uncertain;
   const pct = Math.round(entry.confidence * 100);
   const display =
     entry.value !== null && entry.value !== undefined && entry.value !== ""
@@ -80,7 +79,7 @@ export function LineItemsTable({
   flaggedLines,
 }: {
   lineItemsField?: ExtractedField;
-  flaggedLines: Set<number>;
+  flaggedLines: Map<number, "FAIL" | "UNCERTAIN">;
 }) {
   const t = useTranslations("billDetail");
 
@@ -125,11 +124,14 @@ export function LineItemsTable({
             <TableBody>
               {rows.map((row, idx) => {
                 const lineNum = idx + 1;
-                const isFlagged = flaggedLines.has(lineNum);
+                const flag = flaggedLines.get(lineNum);
                 return (
                   <TableRow
                     key={lineNum}
-                    className={cn(isFlagged && "bg-red-50/70")}
+                    className={cn(
+                      flag === "FAIL" && "bg-red-50/70",
+                      flag === "UNCERTAIN" && "bg-amber-50/70"
+                    )}
                   >
                     <TableCell className="font-medium text-muted-foreground">
                       {lineNum}

@@ -54,12 +54,6 @@ const MONEY_FIELDS = new Set([
   "unit_price",
 ]);
 
-export const LOW_CONFIDENCE_FLOOR = 0.8;
-
-export function isLowConfidence(confidence: number, uncertain: boolean): boolean {
-  return uncertain || confidence < LOW_CONFIDENCE_FLOOR;
-}
-
 export function ExtractedFieldsCard({
   fields,
 }: {
@@ -92,7 +86,8 @@ export function ExtractedFieldsCard({
         ) : (
           <dl className="grid gap-2.5 sm:grid-cols-2">
             {entries.map(([key, field]) => {
-              const low = isLowConfidence(field.confidence, field.uncertain);
+              // The API sets `uncertain` from the rule pack's confidence floor.
+              const low = field.uncertain;
               const pct = Math.round(field.confidence * 100);
               const rawValue =
                 typeof field.value === "string" ? field.value : null;
