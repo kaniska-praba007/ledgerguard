@@ -139,3 +139,19 @@ def test_s1_gen_falls_back_to_html_when_edge_is_blocked(monkeypatch, tmp_path, c
     made = gen_bills.generate(2, 1, tmp_path)
     assert [b["files"]["pdf"] for b in made["bills"]] == [None, None]
     assert "blocked by policy" in capsys.readouterr().err
+
+
+def test_ns26_gen_old_cement_rate_is_reported_as_a_rate_difference_only(manifest):
+    bill = next(b for b in manifest["bills"] if b["scenario"] == "cement_at_previous_rate")
+    outcome = next(o for o in _run(manifest)[bill["id"]] if o.rule_id == "TAX_RATE")
+    failures = outcome.evidence_refs["lines"][0]["failures"]
+    assert [f["kind"] for f in failures] == ["RATE_DIFFERS", "RATE_DIFFERS"]
+    assert "bill says 14%, rule says 9%" in outcome.message
+
+
+def test_s1_gen_uncharged_heads_are_zero_and_charged_heads_have_a_rate(manifest):
+    for bill in manifest["bills"]:
+        for line in bill["line_items"]:
+            for head in ("cgst", "sgst", "igst"):
+                rate, amount = line[f"{head}_rate"], line[f"{head}_amount"]
+                assert (rate == "0.00") == (amount == "0.00"), (bill["id"], head)
