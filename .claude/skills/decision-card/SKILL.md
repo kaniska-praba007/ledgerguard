@@ -21,7 +21,7 @@ description: Use when building or changing any agent, the AgentRuntime port, the
 ## As built in S1 (PR-3)
 - Port: `app/runtime/port.py`. `run_document(DocumentRequest) -> DocumentRun(card, extraction, raw_outputs, classification)`: the card is the audit record, the extraction is the agent's structured result. `run_exception` / `run_resolution` return a bare card (S3). A Lyzr adapter must return the same `DocumentRun`.
 - Cite IDs are natural keys so a card can be verified before any row exists: `doc:<document_id>`, `field:<name>`, `rule:<RULE_ID>`. A number in a claim must appear in a cited rule result or field value (compared by value).
-- Verifier: `app/agents/verifier.py`, stops at the first failing check, later flags stay False. `app/pipeline.py` re-verifies against freshly recomputed rule outcomes and the hash chain, and never trusts the runtime's own flags. Rejected: rollback, only a `CARD_REJECTED` audit event.
+- Verifier: `app/agents/verifier.py`, stops at the first failing check, later flags stay False. `app/pipeline.py` re-verifies against freshly recomputed rule outcomes and the hash chain, and never trusts the runtime's own flags. Rejected: rollback, only a `CARD_REJECTED` audit event. `/process` runs this in the background (`app/processing.py`): `PROCESSING_STARTED` is committed first, and any other failure leaves only `PROCESSING_FAILED`.
 - Card chain per document: `prev_hash` is the `card_hash` of the last `DECISION_CARD_WRITTEN` event on `doc:<id>`.
 - Raw model output is stored content-addressed (`sha256:<hash>`) inside the audit payloads; `model.raw_output_ref` points at it.
 - Second pass: only money, GSTIN and HSN fields (`app/agents/fields.py:ESCALATE_FIELDS`); policy is documented at the top of `app/agents/document.py`.
