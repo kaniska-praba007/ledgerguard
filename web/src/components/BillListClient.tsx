@@ -21,11 +21,15 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BillStatusChip } from "@/components/BillStatusChip";
-import { listDocuments, type DocumentOut } from "@/lib/api/documents";
+import {
+  getDocumentResults,
+  listDocuments,
+  type DocumentOut,
+  type ResultsOut,
+} from "@/lib/api/documents";
 import { deriveBillStatus, type BillStatusKey } from "@/lib/bill-status";
 import { ENV } from "@/lib/env";
 import { formatDateTime, formatFileSize } from "@/lib/format";
-import { hasMockProcessStarted } from "@/lib/mock/process-state";
 import { cn } from "cn";
 
 type FilterValue = "all" | BillStatusKey;
@@ -38,8 +42,9 @@ const FILTERS: FilterValue[] = [
   "needs_you",
 ];
 
-interface BillWithStatus {
+interface BillEntry {
   doc: DocumentOut;
+  results: ResultsOut | null;
   status: BillStatusKey;
 }
 
@@ -48,7 +53,7 @@ export function BillListClient() {
   const tStatus = useTranslations("status");
   const locale = useLocale();
 
-  const [docs, setDocs] = useState<DocumentOut[]>([]);
+  const [entries, setEntries] = useState<Array<{ doc: DocumentOut; results: ResultsOut | null }>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
@@ -63,9 +68,19 @@ export function BillListClient() {
   useEffect(() => {
     let active = true;
     listDocuments()
-      .then((items) => {
+      .then(async (docs) => {
+        const withResults = await Promise.all(
+          docs.map(async (doc) => {
+            try {
+              const results = await getDocumentResults(doc.id);
+              return { doc, results };
+            } catch {
+              return { doc, results: null };
+            }
+          })
+        );
         if (active) {
-          setDocs(items);
+          setEntries(withResults);
           setError(null);
         }
       })
@@ -82,16 +97,15 @@ export function BillListClient() {
     };
   }, [refreshTick]);
 
-  const bills: BillWithStatus[] = useMemo(() => {
-    return [...docs]
-      .sort((a, b) => b.id - a.id)
-      .map((doc) => ({
+  const bills: BillEntry[] = useMemo(() => {
+    return [...entries]
+      .sort((a, b) => b.doc.id - a.doc.id)
+      .map(({ doc, results }) => ({
         doc,
-        status: deriveBillStatus({
-          processingStarted: hasMockProcessStarted(doc.id),
-        }),
+        results,
+        status: deriveBillStatus({ results }),
       }));
-  }, [docs]);
+  }, [entries]);
 
   const filtered = useMemo(() => {
     if (filter === "all") return bills;
@@ -100,7 +114,6 @@ export function BillListClient() {
 
   return (
     <div className="space-y-6">
-      {/* Header row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
@@ -126,7 +139,6 @@ export function BillListClient() {
         </div>
       </div>
 
-      {/* Status filter pills */}
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((key) => {
           const active = filter === key;
@@ -160,7 +172,6 @@ export function BillListClient() {
         })}
       </div>
 
-      {/* Error state */}
       {error && (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
@@ -168,14 +179,16 @@ export function BillListClient() {
           <AlertDescription className="space-y-1">
             <p>{error}</p>
             <p className="text-xs opacity-90">
-              {t("errorHint", { apiUrl: ENV.apiUrl })}
+              {t("errorHint", {
+                apiUrl: ENV.apiUrl,
+                clientId: ENV.demoClientId,
+              })}
             </p>
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Loading state */}
-      {loading && docs.length === 0 && !error && (
+      {loading && entries.length === 0 && !error && (
         <Card>
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             {t("loading")}
@@ -183,7 +196,6 @@ export function BillListClient() {
         </Card>
       )}
 
-      {/* Empty state */}
       {!loading && !error && bills.length === 0 && (
         <Card>
           <CardHeader className="text-center">
@@ -202,7 +214,6 @@ export function BillListClient() {
         </Card>
       )}
 
-      {/* Filtered empty state */}
       {!loading && bills.length > 0 && filtered.length === 0 && (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
@@ -211,7 +222,6 @@ export function BillListClient() {
         </Card>
       )}
 
-      {/* Bill list */}
       {filtered.length > 0 && (
         <div className="grid gap-3">
           {filtered.map(({ doc, status }) => {

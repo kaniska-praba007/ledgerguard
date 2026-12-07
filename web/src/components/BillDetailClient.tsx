@@ -1,46 +1,58 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
   ArrowLeft,
-  Download,
   Clock,
+  Download,
   FileText,
+  Loader2,
+  Play,
+  RefreshCw,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BillStatusChip } from "@/components/BillStatusChip";
+import { ExtractedFieldsCard } from "@/components/ExtractedFieldsCard";
+import { LineItemsTable } from "@/components/LineItemsTable";
+import {
+  RuleResultsList,
+  extractFlaggedLineNumbers,
+} from "@/components/RuleResultsList";
 import {
   getDocument,
   getDocumentFileUrl,
+  getDocumentResults,
+  processDocument,
   type DocumentOut,
+  type ResultsOut,
 } from "@/lib/api/documents";
 import { deriveBillStatus } from "@/lib/bill-status";
 import { formatDateTime, formatFileSize } from "@/lib/format";
-import { hasMockProcessStarted } from "@/lib/mock/process-state";
 
 export function BillDetailClient({ documentId }: { documentId: number }) {
   const t = useTranslations("billDetail");
   const locale = useLocale();
 
   const [doc, setDoc] = useState<DocumentOut | null>(null);
+  const [results, setResults] = useState<ResultsOut | null>(null);
   const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [processError, setProcessError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    getDocument(documentId)
-      .then((result) => {
+    Promise.all([getDocument(documentId), getDocumentResults(documentId)])
+      .then(([docData, resultsData]) => {
         if (active) {
-          setDoc(result);
+          setDoc(docData);
+          setResults(resultsData);
           setError(null);
         }
       })
@@ -57,10 +69,38 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
     };
   }, [documentId, t]);
 
+  const handleProcess = useCallback(async () => {
+    setProcessing(true);
+    setProcessError(null);
+    try {
+      await processDocument(documentId);
+      const updated = await getDocumentResults(documentId);
+      setResults(updated);
+    } catch (err) {
+      setProcessError(
+        err instanceof Error ? err.message : "Failed to run check"
+      );
+    } finally {
+      setProcessing(false);
+    }
+  }, [documentId]);
+
   const fileUrl = getDocumentFileUrl(documentId);
+  const flaggedLines = useMemo(
+    () =>
+      results
+        ? extractFlaggedLineNumbers(results.rule_results)
+        : new Set<number>(),
+    [results]
+  );
+
+  const status = deriveBillStatus({
+    results,
+    processingStarted: processing,
+  });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -86,24 +126,59 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
 
       {doc && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
-                {doc.original_filename}
-              </h1>
+          {/* Title & status bar */}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-xl font-bold tracking-tight sm:text-2xl">
+                  {doc.original_filename}
+                </h1>
+                {results?.doc_type && (
+                  <Badge variant="secondary">
+                    {t(`docType.${results.doc_type}`)}
+                  </Badge>
+                )}
+              </div>
               <p className="text-xs text-muted-foreground">
-                #{doc.id} · {formatDateTime(doc.uploaded_at, locale)}
+                #{doc.id} · {formatDateTime(doc.uploaded_at, locale)} ·{" "}
+                {formatFileSize(doc.size)}
               </p>
             </div>
-            <BillStatusChip
-              status={deriveBillStatus({
-                processingStarted: hasMockProcessStarted(doc.id),
-              })}
-            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <BillStatusChip status={status} />
+              <Button
+                type="button"
+                variant={results ? "outline" : "default"}
+                size="sm"
+                disabled={processing}
+                onClick={() => void handleProcess()}
+              >
+                {processing ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : results ? (
+                  <RefreshCw className="size-4" />
+                ) : (
+                  <Play className="size-4" />
+                )}
+                {processing
+                  ? t("checking")
+                  : results
+                    ? t("rerunCheck")
+                    : t("runCheck")}
+              </Button>
+            </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            {/* Original file preview */}
+          {processError && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertDescription>{processError}</AlertDescription>
+            </Alert>
+          )}
+
+          {/* Side-by-side: original bill (left) + extracted fields (right) */}
+          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle>{t("originalTitle")}</CardTitle>
@@ -116,7 +191,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                   {t("downloadOriginal")}
                 </a>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-3">
                 {doc.mime.startsWith("image/") ? (
                   <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -130,7 +205,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                   <iframe
                     src={fileUrl}
                     title={doc.original_filename}
-                    className="h-[65vh] w-full rounded-lg border border-border bg-white"
+                    className="h-[68vh] w-full rounded-lg border border-border bg-white"
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
@@ -138,56 +213,54 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                     <p>{t("previewUnsupported")}</p>
                   </div>
                 )}
+
+                <div className="rounded-md bg-muted/40 p-2.5 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    {t("fingerprint")}:
+                  </span>{" "}
+                  <span className="break-all font-mono">{doc.sha256}</span>
+                </div>
               </CardContent>
             </Card>
 
-            {/* File metadata + waiting notice until PR #32 merges */}
             <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t("fileInfo")}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2.5 text-sm">
-                  <div className="flex justify-between gap-4">
-                    <span className="text-muted-foreground">{t("fileName")}</span>
-                    <span className="truncate font-medium">
-                      {doc.original_filename}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <span className="text-muted-foreground">
-                      {t("uploadedAt")}
-                    </span>
-                    <span className="font-medium">
-                      {formatDateTime(doc.uploaded_at, locale)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <span className="text-muted-foreground">{t("fileSize")}</span>
-                    <span className="font-medium">
-                      {formatFileSize(doc.size)}
-                    </span>
-                  </div>
-                  <div className="space-y-1 pt-1">
-                    <span className="text-muted-foreground">
-                      {t("fingerprint")}
-                    </span>
-                    <p className="break-all rounded bg-muted px-2 py-1 font-mono text-xs">
-                      {doc.sha256}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Alert>
-                <Clock className="size-4" />
-                <AlertTitle>{t("pendingResultsTitle")}</AlertTitle>
-                <AlertDescription>
-                  {t("pendingResultsBody")}
-                </AlertDescription>
-              </Alert>
+              {results ? (
+                <ExtractedFieldsCard fields={results.fields} />
+              ) : (
+                <Alert>
+                  <Clock className="size-4" />
+                  <AlertTitle>{t("notProcessedTitle")}</AlertTitle>
+                  <AlertDescription className="space-y-3">
+                    <p>{t("notProcessedBody")}</p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={processing}
+                      onClick={() => void handleProcess()}
+                    >
+                      {processing ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Play className="size-4" />
+                      )}
+                      {processing ? t("checking") : t("runCheck")}
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
             </div>
           </div>
+
+          {/* Line items table + rule results */}
+          {results && (
+            <>
+              <LineItemsTable
+                lineItemsField={results.fields.line_items}
+                flaggedLines={flaggedLines}
+              />
+              <RuleResultsList ruleResults={results.rule_results} />
+            </>
+          )}
         </>
       )}
     </div>

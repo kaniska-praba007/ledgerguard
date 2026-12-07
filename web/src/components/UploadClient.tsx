@@ -24,7 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   ACCEPTED_MIME_TYPES,
   MAX_UPLOAD_BYTES,
-  triggerProcessDocument,
+  processDocument,
   uploadDocuments,
   type UploadResponse,
 } from "@/lib/api/documents";
@@ -33,7 +33,7 @@ import { cn } from "cn";
 
 interface UploadedEntry {
   item: UploadResponse;
-  processMocked: boolean;
+  processError: string | null;
 }
 
 export function UploadClient() {
@@ -90,12 +90,16 @@ export function UploadClient() {
       const entries: UploadedEntry[] = [];
 
       for (const item of batch.items) {
-        let processMocked = false;
-        if (item.duplicate_of === null) {
-          const proc = await triggerProcessDocument(item.document.id);
-          processMocked = proc.mocked;
+        let processError: string | null = null;
+        if (item.duplicate_of === null || item.duplicate_of === undefined) {
+          try {
+            await processDocument(item.document.id);
+          } catch (err) {
+            processError =
+              err instanceof Error ? err.message : "Processing failed";
+          }
         }
-        entries.push({ item, processMocked });
+        entries.push({ item, processError });
       }
 
       setUploaded((prev) => [...entries, ...prev]);
@@ -156,7 +160,7 @@ export function UploadClient() {
         </CardContent>
       </Card>
 
-      {/* Multi-file dropzone (desktop primary, also available on mobile for PDFs/gallery) */}
+      {/* Multi-file dropzone */}
       <Card>
         <CardContent className="pt-6">
           <input
@@ -204,7 +208,6 @@ export function UploadClient() {
         </CardContent>
       </Card>
 
-      {/* Friendly validation messages (5 MB limit, empty, unsupported) */}
       {validationErrors.length > 0 && (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
@@ -219,7 +222,6 @@ export function UploadClient() {
         </Alert>
       )}
 
-      {/* Server/network upload error */}
       {uploadError && (
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
@@ -227,7 +229,6 @@ export function UploadClient() {
         </Alert>
       )}
 
-      {/* Upload summary */}
       {uploaded.length > 0 && (
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
@@ -244,8 +245,9 @@ export function UploadClient() {
             </Link>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {uploaded.map(({ item, processMocked }, idx) => {
-              const isDup = item.duplicate_of !== null;
+            {uploaded.map(({ item, processError }, idx) => {
+              const isDup =
+                item.duplicate_of !== null && item.duplicate_of !== undefined;
               return (
                 <div
                   key={`${item.document.id}-${idx}`}
@@ -254,6 +256,8 @@ export function UploadClient() {
                   <div className="flex items-start gap-2.5">
                     {isDup ? (
                       <CopyCheck className="mt-0.5 size-4 shrink-0 text-amber-700" />
+                    ) : processError ? (
+                      <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
                     ) : (
                       <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-700" />
                     )}
@@ -266,8 +270,11 @@ export function UploadClient() {
                           ? t("duplicateNotice", {
                               id: item.duplicate_of ?? item.document.id,
                             })
-                          : processMocked
-                            ? t("processPendingMock")
+                          : processError
+                            ? t("processFailed", {
+                                id: item.document.id,
+                                reason: processError,
+                              })
                             : t("processStarted")}
                       </p>
                     </div>

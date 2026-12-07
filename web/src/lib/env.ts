@@ -1,10 +1,8 @@
-export type MockMode = "partial" | "true" | "false";
+export type MockMode = "true" | "false";
 
+// Anything other than "true" means the real backend: a mock is only ever used when asked for.
 function parseMockMode(raw: string | undefined): MockMode {
-  if (raw === "true" || raw === "false" || raw === "partial") {
-    return raw;
-  }
-  return "partial";
+  return raw === "true" ? "true" : "false";
 }
 
 export const ENV = {
@@ -17,5 +15,5 @@ export const ENV = {
 } as const;
 
 export function isMockActive(): boolean {
-  return ENV.useMock !== "false";
+  return ENV.useMock === "true";
 }

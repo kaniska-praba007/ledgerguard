@@ -1,11 +1,14 @@
+import type { components } from "@/lib/api-types";
+
 export type BillStatusKey = "uploaded" | "reading" | "checked" | "needs_you";
 
-export type RuleOutcomeStatus = "PASS" | "FAIL" | "UNCERTAIN";
+export type RuleStatus = components["schemas"]["RuleStatus"];
+export type ResultsOut = components["schemas"]["ResultsOut"];
 
 export interface DeriveBillStatusInput {
-  /** Rule statuses returned for this document, or null/undefined if no results exist yet. */
-  ruleStatuses?: readonly RuleOutcomeStatus[] | null;
-  /** Whether processing (/process) has been triggered for this document. */
+  /** Results returned by GET /documents/{id}/results, or null if not yet processed (404). */
+  results?: ResultsOut | null;
+  /** True while POST /documents/{id}/process is in flight or queued offline. */
   processingStarted?: boolean;
 }
 
@@ -14,13 +17,19 @@ export interface DeriveBillStatusInput {
  * owner-facing status chips: Uploaded, Reading, Checked, Needs you.
  */
 export function deriveBillStatus(input: DeriveBillStatusInput): BillStatusKey {
-  const { ruleStatuses, processingStarted } = input;
+  const { results, processingStarted } = input;
 
-  if (ruleStatuses && ruleStatuses.length > 0) {
-    const hasIssue = ruleStatuses.some(
-      (status) => status === "FAIL" || status === "UNCERTAIN"
-    );
-    return hasIssue ? "needs_you" : "checked";
+  if (results) {
+    if (results.rule_results.length > 0) {
+      const hasIssue = results.rule_results.some(
+        (r) => r.status === "FAIL" || r.status === "UNCERTAIN"
+      );
+      return hasIssue ? "needs_you" : "checked";
+    }
+    if (results.doc_type === "NOT_INVOICE" || results.extraction_id === null) {
+      return "needs_you";
+    }
+    return "reading";
   }
 
   if (processingStarted) {

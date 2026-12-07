@@ -1,29 +1,25 @@
+import type { components } from "@/lib/api-types";
 import { ENV } from "@/lib/env";
-import { markMockProcessStarted } from "@/lib/mock/process-state";
+import {
+  offlineGetDocument,
+  offlineGetResults,
+  offlineListDocuments,
+  offlineProcessDocument,
+  offlineUploadDocuments,
+} from "@/lib/mock/offline-store";
 
-/**
- * Matches backend/app/api/models/documents.py.
- * TODO(PR-#32): Replace with generated OpenAPI types from src/lib/api-types.ts via `just types`.
- */
-export interface DocumentOut {
-  id: number;
-  client_id: number;
-  sha256: string;
-  mime: string;
-  size: number;
-  original_filename: string;
-  channel: string;
-  uploaded_at: string;
-}
-
-export interface UploadResponse {
-  document: DocumentOut;
-  duplicate_of: number | null;
-}
-
-export interface UploadBatchResponse {
-  items: UploadResponse[];
-}
+export type DocumentOut = components["schemas"]["DocumentOut"];
+export type UploadResponse = components["schemas"]["UploadResponse"];
+export type UploadBatchResponse = components["schemas"]["UploadBatchResponse"];
+export type ProcessResponse = components["schemas"]["ProcessResponse"];
+export type ResultsOut = components["schemas"]["ResultsOut"];
+export type ExtractedField = components["schemas"]["ExtractedField"];
+export type LineEntry = components["schemas"]["LineEntry"];
+export type RuleResultView = components["schemas"]["RuleResultView"];
+export type RuleStatus = components["schemas"]["RuleStatus"];
+export type PackRef = components["schemas"]["PackRef"];
+export type PackStatus = components["schemas"]["PackStatus"];
+export type DocType = components["schemas"]["DocType"];
 
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const ACCEPTED_MIME_TYPES = new Set([
@@ -44,27 +40,39 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Uses the same-origin Next.js rewrite `/api/backend/*` in the browser so CORS
+ * never blocks requests to NEXT_PUBLIC_API_URL, and calls NEXT_PUBLIC_API_URL
+ * directly on the server. Every request attaches `client_id`.
+ */
 export function buildApiUrl(
   path: string,
   extraParams?: Record<string, string | number | undefined>
 ): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(`${ENV.apiUrl}${normalizedPath}`);
-  url.searchParams.set("client_id", ENV.demoClientId);
+  const params = new URLSearchParams();
+  params.set("client_id", ENV.demoClientId);
   if (extraParams) {
     for (const [key, value] of Object.entries(extraParams)) {
       if (value !== undefined) {
-        url.searchParams.set(key, String(value));
+        params.set(key, String(value));
       }
     }
   }
-  return url.toString();
+
+  if (typeof window !== "undefined") {
+    return `/api/backend${normalizedPath}?${params.toString()}`;
+  }
+  return `${ENV.apiUrl}${normalizedPath}?${params.toString()}`;
 }
 
 async function parseErrorDetail(res: Response): Promise<string> {
   try {
     const body = (await res.json()) as { detail?: unknown };
     if (typeof body.detail === "string") return body.detail;
+    if (body.detail && typeof body.detail === "object") {
+      return JSON.stringify(body.detail);
+    }
   } catch {
     // Fall back to status text below.
   }
@@ -72,6 +80,9 @@ async function parseErrorDetail(res: Response): Promise<string> {
 }
 
 export async function listDocuments(): Promise<DocumentOut[]> {
+  if (ENV.useMock === "true") {
+    return offlineListDocuments();
+  }
   const res = await fetch(buildApiUrl("/documents"), {
     cache: "no-store",
   });
@@ -82,6 +93,11 @@ export async function listDocuments(): Promise<DocumentOut[]> {
 }
 
 export async function getDocument(documentId: number): Promise<DocumentOut> {
+  if (ENV.useMock === "true") {
+    const doc = offlineGetDocument(documentId);
+    if (!doc) throw new ApiError(404, "document not found");
+    return doc;
+  }
   const res = await fetch(buildApiUrl(`/documents/${documentId}`), {
     cache: "no-store",
   });
@@ -94,6 +110,9 @@ export async function getDocument(documentId: number): Promise<DocumentOut> {
 export async function uploadDocuments(
   files: File[]
 ): Promise<UploadBatchResponse> {
+  if (ENV.useMock === "true") {
+    return offlineUploadDocuments(files, Number(ENV.demoClientId) || 1);
+  }
   const formData = new FormData();
   for (const file of files) {
     formData.append("files", file);
@@ -112,24 +131,39 @@ export function getDocumentFileUrl(documentId: number): string {
   return buildApiUrl(`/documents/${documentId}/file`);
 }
 
-/**
- * Triggers document processing for a newly uploaded document.
- * In "partial" / "true" mock mode (before backend PR #32 merges), records local
- * processing state without inventing /process or /results response types.
- */
-export async function triggerProcessDocument(
+export async function processDocument(
   documentId: number
-): Promise<{ mocked: boolean }> {
-  if (ENV.useMock !== "false") {
-    markMockProcessStarted(documentId);
-    return { mocked: true };
+): Promise<ProcessResponse> {
+  if (ENV.useMock === "true") {
+    return offlineProcessDocument(documentId);
   }
-
   const res = await fetch(buildApiUrl(`/documents/${documentId}/process`), {
     method: "POST",
   });
   if (!res.ok) {
     throw new ApiError(res.status, await parseErrorDetail(res));
   }
-  return { mocked: false };
+  return (await res.json()) as ProcessResponse;
+}
+
+/**
+ * Returns ResultsOut if the document has been processed, or null if the backend
+ * reports 404 ("document has not been processed").
+ */
+export async function getDocumentResults(
+  documentId: number
+): Promise<ResultsOut | null> {
+  if (ENV.useMock === "true") {
+    return offlineGetResults(documentId);
+  }
+  const res = await fetch(buildApiUrl(`/documents/${documentId}/results`), {
+    cache: "no-store",
+  });
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new ApiError(res.status, await parseErrorDetail(res));
+  }
+  return (await res.json()) as ResultsOut;
 }
