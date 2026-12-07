@@ -5,16 +5,20 @@ type ResultsOut = components["schemas"]["ResultsOut"];
 type ProcessResponse = components["schemas"]["ProcessResponse"];
 type UploadBatchResponse = components["schemas"]["UploadBatchResponse"];
 
-const STORAGE_KEY = "ledgerguard:offline-mock-docs";
+const STORAGE_KEY = "ledgerguard:offline-mock-docs-v2";
 
 interface OfflineState {
   nextId: number;
   docs: DocumentOut[];
-  processedIds: number[];
+  /** Document id -> when its latest mock run started (ms). */
+  startedAt: Record<number, number>;
 }
 
+/** How long a mock run stays PROCESSING. */
+const MOCK_READ_MS = 5_000;
+
 function readState(): OfflineState {
-  const fallback: OfflineState = { nextId: 1, docs: [], processedIds: [] };
+  const fallback: OfflineState = { nextId: 1, docs: [], startedAt: {} };
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
@@ -66,36 +70,34 @@ export function offlineUploadDocuments(
   return { items };
 }
 
-export function offlineHasProcessed(documentId: number): boolean {
-  return readState().processedIds.includes(documentId);
+function isReading(startedAt: number | undefined): boolean {
+  return startedAt !== undefined && Date.now() - startedAt < MOCK_READ_MS;
 }
 
-export function offlineProcessDocument(documentId: number): ProcessResponse {
+/** Null stands for the API's 409: the document is already being read. */
+export function offlineProcessDocument(
+  documentId: number
+): ProcessResponse | null {
   const state = readState();
-  if (!state.processedIds.includes(documentId)) {
-    state.processedIds.push(documentId);
-    writeState(state);
-  }
-  return {
-    document_id: documentId,
-    doc_type: "INVOICE",
-    extraction_id: null,
-    decision_id: `offline-${documentId}`,
-    proposed_action: "NO_ACTION",
-    confidence: "UNCERTAIN",
-    rule_results: [],
-  };
+  if (isReading(state.startedAt[documentId])) return null;
+  state.startedAt[documentId] = Date.now();
+  writeState(state);
+  return { document_id: documentId, status: "PROCESSING" };
 }
 
 export function offlineGetResults(documentId: number): ResultsOut | null {
-  if (!offlineHasProcessed(documentId)) return null;
+  const startedAt = readState().startedAt[documentId];
+  if (startedAt === undefined) return null;
+  const reading = isReading(startedAt);
   return {
     document_id: documentId,
-    doc_type: "INVOICE",
+    status: reading ? "PROCESSING" : "DONE",
+    error: null,
+    doc_type: reading ? null : "INVOICE",
     extraction_id: null,
     extraction_version: null,
-    decision_id: `offline-${documentId}`,
-    processed_at: new Date().toISOString(),
+    decision_id: reading ? null : `offline-${documentId}`,
+    processed_at: reading ? null : new Date(startedAt).toISOString(),
     fields: {},
     rule_results: [],
   };

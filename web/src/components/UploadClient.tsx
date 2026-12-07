@@ -11,6 +11,7 @@ import {
   ArrowRight,
   CopyCheck,
 } from "lucide-react";
+import { BillStatusChip } from "@/components/BillStatusChip";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,14 +27,97 @@ import {
   MAX_UPLOAD_BYTES,
   processDocument,
   uploadDocuments,
+  type ResultsOut,
   type UploadResponse,
 } from "@/lib/api/documents";
+import { deriveBillStatus } from "@/lib/bill-status";
+import { useResultsPolling } from "@/lib/use-results-polling";
 import { formatFileSize } from "@/lib/format";
 import { cn } from "cn";
 
 interface UploadedEntry {
   item: UploadResponse;
   processError: string | null;
+  alreadyRunning: boolean;
+}
+
+function isDuplicate(item: UploadResponse): boolean {
+  return item.duplicate_of !== null && item.duplicate_of !== undefined;
+}
+
+/** One uploaded file; waits for its own run to finish. */
+function UploadedRow({ item, processError, alreadyRunning }: UploadedEntry) {
+  const t = useTranslations("upload");
+  const tReading = useTranslations("reading");
+  const [results, setResults] = useState<ResultsOut | null>(null);
+
+  const isDup = isDuplicate(item);
+  const waiting = !isDup && processError === null;
+  const pollState = useResultsPolling(
+    item.document.id,
+    waiting ? 1 : null,
+    setResults
+  );
+  const failureReason =
+    processError ??
+    (results?.status === "FAILED" ? (results.error ?? "") : null);
+
+  let message: string;
+  if (isDup) {
+    message = t("duplicateNotice", {
+      id: item.duplicate_of ?? item.document.id,
+    });
+  } else if (failureReason !== null) {
+    message = t("processFailed", {
+      id: item.document.id,
+      reason: failureReason,
+    });
+  } else if (pollState === "timed_out") {
+    message = tReading("takingLong");
+  } else if (pollState === "polling") {
+    message = alreadyRunning ? tReading("already") : tReading("inProgress");
+  } else {
+    message = t("processStarted");
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-2.5">
+        {isDup ? (
+          <CopyCheck className="mt-0.5 size-4 shrink-0 text-amber-700" />
+        ) : failureReason !== null ? (
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+        ) : pollState === "finished" ? (
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+        ) : (
+          <FileUp className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        )}
+        <div className="space-y-0.5 text-sm">
+          <div className="font-medium">{item.document.original_filename}</div>
+          <p role="status" className="text-xs text-muted-foreground">
+            {message}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        {waiting && (
+          <BillStatusChip
+            status={deriveBillStatus({
+              results,
+              processingStarted: pollState !== "finished",
+            })}
+          />
+        )}
+        <Link
+          href={`/bills/${item.document.id}`}
+          className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+        >
+          {t("openBill", { id: item.document.id })}
+          <ArrowRight className="size-3.5" />
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 export function UploadClient() {
@@ -91,15 +175,16 @@ export function UploadClient() {
 
       for (const item of batch.items) {
         let processError: string | null = null;
-        if (item.duplicate_of === null || item.duplicate_of === undefined) {
+        let alreadyRunning = false;
+        if (!isDuplicate(item)) {
           try {
-            await processDocument(item.document.id);
+            ({ alreadyRunning } = await processDocument(item.document.id));
           } catch (err) {
             processError =
               err instanceof Error ? err.message : "Processing failed";
           }
         }
-        entries.push({ item, processError });
+        entries.push({ item, processError, alreadyRunning });
       }
 
       setUploaded((prev) => [...entries, ...prev]);
@@ -245,50 +330,13 @@ export function UploadClient() {
             </Link>
           </CardHeader>
           <CardContent className="space-y-2.5">
-            {uploaded.map(({ item, processError }, idx) => {
-              const isDup =
-                item.duplicate_of !== null && item.duplicate_of !== undefined;
-              return (
-                <div
-                  key={`${item.document.id}-${idx}`}
-                  className="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="flex items-start gap-2.5">
-                    {isDup ? (
-                      <CopyCheck className="mt-0.5 size-4 shrink-0 text-amber-700" />
-                    ) : processError ? (
-                      <AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
-                    ) : (
-                      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-700" />
-                    )}
-                    <div className="space-y-0.5 text-sm">
-                      <div className="font-medium">
-                        {item.document.original_filename}
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        {isDup
-                          ? t("duplicateNotice", {
-                              id: item.duplicate_of ?? item.document.id,
-                            })
-                          : processError
-                            ? t("processFailed", {
-                                id: item.document.id,
-                                reason: processError,
-                              })
-                            : t("processStarted")}
-                      </p>
-                    </div>
-                  </div>
-                  <Link
-                    href={`/bills/${item.document.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                  >
-                    {t("openBill", { id: item.document.id })}
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                </div>
-              );
-            })}
+            {uploaded.map((entry, idx) => (
+              <UploadedRow
+                // Newest first, so key from the end: a row keeps its poll when more are added.
+                key={`${entry.item.document.id}-${uploaded.length - idx}`}
+                {...entry}
+              />
+            ))}
           </CardContent>
         </Card>
       )}

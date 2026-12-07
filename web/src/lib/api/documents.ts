@@ -11,7 +11,6 @@ import {
 export type DocumentOut = components["schemas"]["DocumentOut"];
 export type UploadResponse = components["schemas"]["UploadResponse"];
 export type UploadBatchResponse = components["schemas"]["UploadBatchResponse"];
-export type ProcessResponse = components["schemas"]["ProcessResponse"];
 export type ResultsOut = components["schemas"]["ResultsOut"];
 export type ExtractedField = components["schemas"]["ExtractedField"];
 export type LineEntry = components["schemas"]["LineEntry"];
@@ -40,11 +39,7 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Uses the same-origin Next.js rewrite `/api/backend/*` in the browser so CORS
- * never blocks requests to NEXT_PUBLIC_API_URL, and calls NEXT_PUBLIC_API_URL
- * directly on the server. Every request attaches `client_id`.
- */
+/** The API's own address (it allows our origin by CORS). Every request attaches `client_id`. */
 export function buildApiUrl(
   path: string,
   extraParams?: Record<string, string | number | undefined>
@@ -60,9 +55,6 @@ export function buildApiUrl(
     }
   }
 
-  if (typeof window !== "undefined") {
-    return `/api/backend${normalizedPath}?${params.toString()}`;
-  }
   return `${ENV.apiUrl}${normalizedPath}?${params.toString()}`;
 }
 
@@ -131,24 +123,50 @@ export function getDocumentFileUrl(documentId: number): string {
   return buildApiUrl(`/documents/${documentId}/file`);
 }
 
+/**
+ * A cross-origin link ignores the `download` attribute, so fetch the bytes and save them.
+ */
+export async function downloadDocumentFile(
+  documentId: number,
+  filename: string
+): Promise<void> {
+  const res = await fetch(getDocumentFileUrl(documentId));
+  if (!res.ok) {
+    throw new ApiError(res.status, await parseErrorDetail(res));
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/**
+ * Asks for a run; the outcome comes from polling the results. A 409 is not a failure:
+ * the bill is already being read.
+ */
 export async function processDocument(
   documentId: number
-): Promise<ProcessResponse> {
+): Promise<{ alreadyRunning: boolean }> {
   if (ENV.useMock === "true") {
-    return offlineProcessDocument(documentId);
+    return { alreadyRunning: offlineProcessDocument(documentId) === null };
   }
   const res = await fetch(buildApiUrl(`/documents/${documentId}/process`), {
     method: "POST",
   });
+  if (res.status === 409) {
+    return { alreadyRunning: true };
+  }
   if (!res.ok) {
     throw new ApiError(res.status, await parseErrorDetail(res));
   }
-  return (await res.json()) as ProcessResponse;
+  return { alreadyRunning: false };
 }
 
 /**
- * Returns ResultsOut if the document has been processed, or null if the backend
- * reports 404 ("document has not been processed").
+ * Returns ResultsOut once processing has been asked for (see its `status`), or null if the
+ * backend reports 404 ("document has not been processed").
  */
 export async function getDocumentResults(
   documentId: number

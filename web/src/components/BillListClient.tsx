@@ -29,6 +29,10 @@ import {
 } from "@/lib/api/documents";
 import { deriveBillStatus, type BillStatusKey } from "@/lib/bill-status";
 import { ENV } from "@/lib/env";
+import {
+  POLL_INTERVAL_MS,
+  POLL_LIMIT_MS,
+} from "@/lib/use-results-polling";
 import { formatDateTime, formatFileSize } from "@/lib/format";
 import { cn } from "cn";
 
@@ -51,6 +55,7 @@ interface BillEntry {
 export function BillListClient() {
   const t = useTranslations("bills");
   const tStatus = useTranslations("status");
+  const tReading = useTranslations("reading");
   const locale = useLocale();
 
   const [entries, setEntries] = useState<Array<{ doc: DocumentOut; results: ResultsOut | null }>>([]);
@@ -58,6 +63,8 @@ export function BillListClient() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterValue>("all");
   const [refreshTick, setRefreshTick] = useState(0);
+
+  const [stalledIds, setStalledIds] = useState<string | null>(null);
 
   const handleRefresh = useCallback(() => {
     setLoading(true);
@@ -96,6 +103,48 @@ export function BillListClient() {
       active = false;
     };
   }, [refreshTick]);
+
+  // Rows still being read are re-checked until they finish or the time limit passes.
+  const readingIds = entries
+    .filter((e) => e.results?.status === "PROCESSING")
+    .map((e) => e.doc.id)
+    .join(",");
+
+  useEffect(() => {
+    if (!readingIds) return;
+    let active = true;
+    let timer: number;
+    const deadline = Date.now() + POLL_LIMIT_MS;
+
+    const poll = async () => {
+      const updates = new Map<number, ResultsOut>();
+      await Promise.all(
+        readingIds.split(",").map(async (id) => {
+          try {
+            const results = await getDocumentResults(Number(id));
+            if (results) updates.set(Number(id), results);
+          } catch {
+            // Try again on the next tick.
+          }
+        })
+      );
+      if (!active) return;
+      setEntries((prev) =>
+        prev.map((e) => ({ ...e, results: updates.get(e.doc.id) ?? e.results }))
+      );
+      if (Date.now() >= deadline) {
+        setStalledIds(readingIds);
+        return;
+      }
+      timer = window.setTimeout(() => void poll(), POLL_INTERVAL_MS);
+    };
+    timer = window.setTimeout(() => void poll(), POLL_INTERVAL_MS);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [readingIds, refreshTick]);
 
   const bills: BillEntry[] = useMemo(() => {
     return [...entries]
@@ -171,6 +220,13 @@ export function BillListClient() {
           );
         })}
       </div>
+
+      {readingIds !== "" && stalledIds === readingIds && (
+        <Alert role="status">
+          <AlertCircle className="size-4" />
+          <AlertDescription>{tReading("takingLong")}</AlertDescription>
+        </Alert>
+      )}
 
       {error && (
         <Alert variant="destructive">

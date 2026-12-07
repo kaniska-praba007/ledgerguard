@@ -96,8 +96,8 @@ export interface paths {
         put?: never;
         /**
          * Process
-         * @description Classify, extract, run the six rules, verify and store one Decision Card, all in one
-         *     transaction. A card the verifier rejects stores nothing but a CARD_REJECTED audit event (422).
+         * @description Accept the document and process it in the background: classify, extract, run the rules,
+         *     verify and store one Decision Card, all in one transaction. Poll `/results` for DONE or FAILED.
          *     Processing again adds a new extraction version; earlier ones are kept.
          */
         post: operations["process_documents__document_id__process_post"];
@@ -116,8 +116,9 @@ export interface paths {
         };
         /**
          * Get Results
-         * @description Latest extraction: fields with confidence, and each rule result with its pack id, version
-         *     and status, its plain-language message, and `hedged` while the pack is UNVERIFIED.
+         * @description Status of the latest run, plus the latest extraction: fields with confidence, and each rule
+         *     result with its pack id, version and status, its plain-language message, and `hedged` while
+         *     the pack is UNVERIFIED. 404 until processing has been asked for.
          */
         get: operations["get_results_documents__document_id__results_get"];
         put?: never;
@@ -553,20 +554,21 @@ export interface components {
          * @enum {string}
          */
         PassportType: "VALUE_MISMATCH" | "TAX_TYPE" | "GSTIN_INVALID" | "MISSING_FIELD" | "DUPLICATE" | "MISSING_IN_2B" | "UNKNOWN_IN_2B" | "TIMING" | "SPLIT_MERGE" | "CREDIT_NOTE_UNMATCHED";
-        /** ProcessResponse */
+        /**
+         * ProcessResponse
+         * @description 202: the run was accepted. Poll `/documents/{id}/results` for the outcome.
+         */
         ProcessResponse: {
             /** Document Id */
             document_id: number;
-            doc_type: components["schemas"]["DocType"] | null;
-            /** Extraction Id */
-            extraction_id: number | null;
-            /** Decision Id */
-            decision_id: string;
-            proposed_action: components["schemas"]["ActionType"];
-            confidence: components["schemas"]["Confidence"];
-            /** Rule Results */
-            rule_results: components["schemas"]["RuleResultView"][];
+            status: components["schemas"]["ProcessingStatus"];
         };
+        /**
+         * ProcessingStatus
+         * @description Derived from audit events (app/processing.py); not a column.
+         * @enum {string}
+         */
+        ProcessingStatus: "PROCESSING" | "DONE" | "FAILED";
         /** ProposedAction */
         ProposedAction: {
             type: components["schemas"]["ActionType"];
@@ -580,10 +582,17 @@ export interface components {
             /** Claims */
             claims?: components["schemas"]["Claim"][] | null;
         };
-        /** ResultsOut */
+        /**
+         * ResultsOut
+         * @description `status` and `error` describe the latest run. The other fields hold the latest successful
+         *     run, and are empty if there has been none.
+         */
         ResultsOut: {
             /** Document Id */
             document_id: number;
+            status: components["schemas"]["ProcessingStatus"];
+            /** Error */
+            error?: string | null;
             doc_type: components["schemas"]["DocType"] | null;
             /** Extraction Id */
             extraction_id: number | null;
@@ -916,13 +925,20 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ProcessResponse"];
                 };
+            };
+            /** @description already processing */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

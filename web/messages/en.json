@@ -137,5 +137,13 @@
     "fingerprint": "Safety fingerprint",
     "loading": "Loading bill…",
     "notFound": "Bill not found."
+  },
+  "reading": {
+    "inProgress": "Reading your bill…",
+    "already": "This bill is already being read.",
+    "takingLong": "This is taking longer than usual. Your bill is saved safely; please check again in a few minutes.",
+    "failed": "Could not read this bill",
+    "showingEarlier": "Showing the details from the last successful check.",
+    "retry": "Try again"
   }
 }

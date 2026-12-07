@@ -25,6 +25,7 @@ import {
   extractFlaggedLines,
 } from "@/components/RuleResultsList";
 import {
+  downloadDocumentFile,
   getDocument,
   getDocumentFileUrl,
   getDocumentResults,
@@ -33,16 +34,20 @@ import {
   type ResultsOut,
 } from "@/lib/api/documents";
 import { deriveBillStatus } from "@/lib/bill-status";
+import { useResultsPolling } from "@/lib/use-results-polling";
 import { formatDateTime, formatFileSize } from "@/lib/format";
 
 export function BillDetailClient({ documentId }: { documentId: number }) {
   const t = useTranslations("billDetail");
+  const tReading = useTranslations("reading");
   const locale = useLocale();
 
   const [doc, setDoc] = useState<DocumentOut | null>(null);
   const [results, setResults] = useState<ResultsOut | null>(null);
   const [loading, setLoading] = useState(true);
-  const [processing, setProcessing] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [run, setRun] = useState<number | null>(null);
+  const [alreadyRunning, setAlreadyRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [processError, setProcessError] = useState<string | null>(null);
 
@@ -53,6 +58,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
         if (active) {
           setDoc(docData);
           setResults(resultsData);
+          if (resultsData?.status === "PROCESSING") setRun(1);
           setError(null);
         }
       })
@@ -69,21 +75,35 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
     };
   }, [documentId, t]);
 
+  const pollState = useResultsPolling(documentId, run, setResults);
+  const processing = starting || pollState === "polling";
+
   const handleProcess = useCallback(async () => {
-    setProcessing(true);
+    setStarting(true);
     setProcessError(null);
     try {
-      await processDocument(documentId);
-      const updated = await getDocumentResults(documentId);
-      setResults(updated);
+      const { alreadyRunning } = await processDocument(documentId);
+      setAlreadyRunning(alreadyRunning);
+      setRun((n) => (n ?? 0) + 1);
     } catch (err) {
       setProcessError(
         err instanceof Error ? err.message : "Failed to run check"
       );
     } finally {
-      setProcessing(false);
+      setStarting(false);
     }
   }, [documentId]);
+
+  const handleDownload = useCallback(
+    async (filename: string) => {
+      try {
+        await downloadDocumentFile(documentId, filename);
+      } catch (err) {
+        setProcessError(err instanceof Error ? err.message : "Download failed");
+      }
+    },
+    [documentId]
+  );
 
   const fileUrl = getDocumentFileUrl(documentId);
   const flaggedLines = useMemo(
@@ -98,6 +118,12 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
     results,
     processingStarted: processing,
   });
+  const failed = !processing && results?.status === "FAILED";
+  // A first run that is not DONE has nothing to show yet.
+  const shown =
+    results && (results.status === "DONE" || results.processed_at)
+      ? results
+      : null;
 
   return (
     <div className="space-y-6">
@@ -177,19 +203,56 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
             </Alert>
           )}
 
+          {(processing || pollState === "timed_out") && (
+            <Alert role="status">
+              <Clock className="size-4" />
+              <AlertTitle className="flex flex-wrap items-center gap-2">
+                {tReading("inProgress")}
+                <BillStatusChip status="reading" />
+              </AlertTitle>
+              {(pollState === "timed_out" || alreadyRunning) && (
+                <AlertDescription>
+                  {pollState === "timed_out"
+                    ? tReading("takingLong")
+                    : tReading("already")}
+                </AlertDescription>
+              )}
+            </Alert>
+          )}
+
+          {failed && (
+            <Alert variant="destructive">
+              <AlertCircle className="size-4" />
+              <AlertTitle>{tReading("failed")}</AlertTitle>
+              <AlertDescription className="space-y-2">
+                {results.error && <p>{results.error}</p>}
+                {shown && <p>{tReading("showingEarlier")}</p>}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handleProcess()}
+                >
+                  <RefreshCw className="size-4" />
+                  {tReading("retry")}
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+
           {/* Side-by-side: original bill (left) + extracted fields (right) */}
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle>{t("originalTitle")}</CardTitle>
-                <a
-                  href={fileUrl}
-                  download={doc.original_filename}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                <button
+                  type="button"
+                  onClick={() => void handleDownload(doc.original_filename)}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-primary hover:underline"
                 >
                   <Download className="size-3.5" />
                   {t("downloadOriginal")}
-                </a>
+                </button>
               </CardHeader>
               <CardContent className="space-y-3">
                 {doc.mime.startsWith("image/") ? (
@@ -224,9 +287,9 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
             </Card>
 
             <div className="space-y-4">
-              {results ? (
-                <ExtractedFieldsCard fields={results.fields} />
-              ) : (
+              {shown ? (
+                <ExtractedFieldsCard fields={shown.fields} />
+              ) : results || processing ? null : (
                 <Alert>
                   <Clock className="size-4" />
                   <AlertTitle>{t("notProcessedTitle")}</AlertTitle>
@@ -252,13 +315,13 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
           </div>
 
           {/* Line items table + rule results */}
-          {results && (
+          {shown && (
             <>
               <LineItemsTable
-                lineItemsField={results.fields.line_items}
+                lineItemsField={shown.fields.line_items}
                 flaggedLines={flaggedLines}
               />
-              <RuleResultsList ruleResults={results.rule_results} />
+              <RuleResultsList ruleResults={shown.rule_results} />
             </>
           )}
         </>
