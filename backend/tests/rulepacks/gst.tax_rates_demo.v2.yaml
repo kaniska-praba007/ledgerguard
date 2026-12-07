@@ -11,3 +11,9 @@ cases:
 - name: tooth powder was 12%
   get: hsn_rates.33061010.igst_rate_percent
   equals: '12'
+- name: cement CGST was 14%
+  get: hsn_rates.2523.cgst_rate_percent
+  equals: '14'
+- name: tooth powder SGST was 6%
+  get: hsn_rates.33061010.sgst_utgst_rate_percent
+  equals: '6'

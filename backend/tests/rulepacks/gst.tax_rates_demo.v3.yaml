@@ -11,6 +11,9 @@ cases:
 - name: toothpaste is 5%
   get: hsn_rates.3306.igst_rate_percent
   equals: '5'
+- name: CGST/SGST are a stub
+  get: cgst_sgst_rates.status
+  equals: STUB
 - name: toilet soap in bars is 5%
   get: hsn_rates.3401.igst_rate_percent
   equals: '5'

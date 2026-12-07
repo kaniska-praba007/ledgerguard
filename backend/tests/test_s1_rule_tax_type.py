@@ -5,7 +5,7 @@ from tests.rule_helpers import ctx, field, gstin_with_check
 KA = gstin_with_check("29AAAAA0000A1Z")
 MH = gstin_with_check("27BBBBB1111B1Z")
 MH2 = gstin_with_check("27CCCCC2222C1Z")
-BASE = {"invoice_date": "2026-11-05"}
+BASE = {"invoice_date": "2025-08-15", "hsn_code": "7318"}  # rate pack v2: CGST/SGST confirmed
 
 
 def _fields(supplier, recipient, **heads):
@@ -74,3 +74,23 @@ def test_ns13_tax_type_low_confidence_head_is_uncertain():
 def test_ns30_tax_type_result_is_hedged_while_packs_are_unverified():
     out = check_tax_type(ctx(_fields(KA, MH, igst_amount="1800.00")))
     assert out.hedged
+
+
+def test_rq06_tax_type_intrastate_is_uncertain_when_cgst_sgst_rate_not_confirmed():
+    # From 22 Sep 2025 (rate pack v3) the CGST/SGST rates are a stub: never derived from IGST.
+    f = {**_fields(MH, MH2, igst_amount="1800.00"), "invoice_date": "2025-11-10"}
+    out = check_tax_type(ctx(f))
+    assert out.status == RuleStatus.UNCERTAIN
+    assert "CGST/SGST rate not confirmed" in out.message
+    assert out.evidence_refs["rate_pack_version"] == 3
+    assert "gst.tax_rates_demo" in [p.pack for p in out.packs]
+
+
+def test_rq06_tax_type_intrastate_is_uncertain_for_an_hsn_outside_the_demo_list():
+    f = {**_fields(MH, MH2, cgst_amount="9", sgst_amount="9"), "hsn_code": "9999"}
+    assert check_tax_type(ctx(f)).status == RuleStatus.UNCERTAIN
+
+
+def test_rq06_tax_type_interstate_does_not_need_cgst_sgst_rates():
+    f = {**_fields(KA, MH, igst_amount="1800.00"), "invoice_date": "2025-11-10"}
+    assert check_tax_type(ctx(f)).status == RuleStatus.PASS

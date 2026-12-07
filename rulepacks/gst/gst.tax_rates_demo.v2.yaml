@@ -9,9 +9,9 @@ source:
   url: https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html
   citation: 'CBIC page ''GST rates for Goods and Services as on 01.04.2023'' (Schedules I to VII of the
     goods rate notification, columns CGST / SGST / IGST). DEMO SUBSET of 10 HSN codes. The page is dated
-    01.04.2023: amendments between 01.04.2023 and 21.09.2025 are NOT checked, except the cement rate (28%),
-    which the PIB reforms note corroborates (see value.corroboration). Intra-State supplies split the
-    IGST rate equally between CGST and SGST. CA review needed.'
+    01.04.2023 and includes the CGST and SGST columns: amendments between 01.04.2023 and 21.09.2025 are
+    NOT checked, except the cement rate (28%), which the PIB reforms note corroborates (see value.corroboration).
+    CGST and SGST/UTGST rates are the page''s own columns, not derived. CA review needed.'
   fetched_at: '2026-12-06'
   sha256: 65028013e282478e6d114443fbf5417f9787a5747d1c8b556e0aad5605d957d4
 verified_by: null
@@ -23,48 +23,68 @@ value:
       description: 'Portland cement, aluminous cement, slag cement, super sulphate cement and similar
         hydraulic cements, whether or not coloured or in the form '
       igst_rate_percent: '28'
+      cgst_rate_percent: '14'
+      sgst_utgst_rate_percent: '14'
       ref: Schedule IV, S. No. 18
     '7318':
       description: Screws, bolts, nuts, coach screws, screw hooks, rivets, cotters, cotter-pins, washers
         (including spring washers) and similar articles, of ir
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 232
     '8205':
       description: Hand tools (including glaziers' diamonds), not elsewhere specified or included; blow
         lamps; vices, clamps and the like, other than accessori
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 296
     '3209':
       description: Paints and varnishes (including enamels and lacquers) based on synthetic polymers or
         chemically modified natural polymers, dispersed or diss
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 52B
     '3917':
       description: Tubes, pipes and hoses, and fittings therefor, of plastics
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 104
     '6907':
       description: Ceramic flags and paving, hearth or wall tiles; ceramic mosaic cubes and the like,
         whether or not on a backing; finishing ceramics
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 185A
     '3305':
       description: Preparations for use on the hair [except Mehendi pate in Cones]
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 59
     '3306':
       description: Preparations for oral or dental hygiene, including denture fixative pastes and powders;
         yarn used to clean between the teeth (dental floss),
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 60
     '33061010':
       description: Tooth powder
       igst_rate_percent: '12'
+      cgst_rate_percent: '6'
+      sgst_utgst_rate_percent: '6'
       ref: Schedule II, S. No. 72
     '3401':
       description: Soap; organic surface-active products and preparations for use as soap, in the form
         of bars, cakes, moulded pieces or shapes, whether or not
       igst_rate_percent: '18'
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
       ref: Schedule III, S. No. 61
   corroboration:
     '2523':

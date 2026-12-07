@@ -10,13 +10,20 @@ source:
   citation: Notification No. 9/2025-Integrated Tax (Rate) dated 17-09-2025, as corrected by corrigendum
     dated 18-09-2025, in force from the 22nd day of September 2025 (clause 2), superseding Notification
     01/2017-Integrated Tax (Rate). DEMO SUBSET of 10 HSN codes. The fetched copy is the ICAI-printed text
-    hosted on CBIC's courier site, not the Gazette original. Only IGST rates were fetched; the CGST/SGST
-    halves (Central Tax (Rate) 9/2025, per PIB) were not. CA review needed.
+    hosted on CBIC's courier site, not the Gazette original. Only IGST rates were fetched. The Central
+    Tax (Rate) notification of 17-09-2025 could not be fetched from CBIC (PIB calls it 9/2025; the IGST
+    text cites a 10/2025 Central Tax (Rate) of that date, so the number is unconfirmed), so CGST/SGST
+    rates are a STUB and are NOT derived from IGST. CA review needed.
   fetched_at: '2026-12-06'
   sha256: 22943574e66ff2d6c14114ebd68c521457d1fa8437801804e92e6356209e9134
 verified_by: null
 value:
   rate_basis: IGST, percent of taxable value, as a quoted string
+  cgst_sgst_rates:
+    status: STUB
+    reason: Central Tax (Rate) notification of 17-09-2025 not fetched; CGST/SGST not derived from IGST
+    needed_source: CBIC Central Tax (Rate) notification dated 17-09-2025 superseding 1/2017-Central Tax
+      (Rate)
   hsn_rates:
     '2523':
       description: 'Portland cement, aluminous cement, slag cement, super sulphate cement and similar
