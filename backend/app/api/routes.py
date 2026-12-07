@@ -1,10 +1,11 @@
 """Contract routes. Bodies are 501 stubs until the slice that implements them, so the OpenAPI
 document (and `just types`) already shows the response shapes lane C builds against."""
 
+from functools import cache
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile
 from sqlmodel import Session, select
 
 from app.api.models.decision_card import DecisionCardOut
@@ -15,10 +16,15 @@ from app.api.models.documents import (
     UploadResponse,
 )
 from app.api.models.passports import ApprovalOut, LineageOut, PassportOut
+from app.api.models.results import ProcessResponse, ResultsOut, RuleResultView
 from app.audit.chain import append_event, doc_chain_id
-from app.db.enums import ActorType, AuditEventType
-from app.db.models import Client, Document
+from app.db.enums import ActorType, AuditEventType, DocType
+from app.db.models import AuditEvent, Client, Document, Extraction, RuleResult
 from app.db.session import get_session
+from app.pipeline import CardRejected, UnsupportedDocument, process_document
+from app.rules.packs import PackRegistry, load_packs
+from app.rules.service import to_out
+from app.runtime.port import AgentRuntime
 from app.storage import (
     MAX_UPLOAD_BYTES,
     FileTooLarge,
@@ -28,6 +34,37 @@ from app.storage import (
 
 router = APIRouter()
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+@cache
+def _default_packs() -> PackRegistry:
+    return load_packs()
+
+
+def get_packs(request: Request) -> PackRegistry:
+    return getattr(request.app.state, "packs", None) or _default_packs()
+
+
+def get_runtime(request: Request) -> AgentRuntime:
+    """The local runtime on live Gemini, built on first use from the environment. Tests override
+    this dependency with a recorded client; CI never makes a live call."""
+    runtime = getattr(request.app.state, "runtime", None)
+    if runtime is None:
+        from app.agents.config import ModelConfig, ModelNotConfigured
+        from app.agents.document import DocumentAgent
+        from app.agents.llm import GeminiClient
+        from app.runtime.local import LocalRuntime
+
+        try:
+            agent = DocumentAgent(GeminiClient(), ModelConfig.from_env())
+        except (ModelNotConfigured, RuntimeError) as exc:
+            raise HTTPException(status_code=503, detail=f"model not configured: {exc}") from None
+        runtime = request.app.state.runtime = LocalRuntime(agent)
+    return runtime
+
+
+PacksDep = Annotated[PackRegistry, Depends(get_packs)]
+RuntimeDep = Annotated[AgentRuntime, Depends(get_runtime)]
 
 INLINE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
 
@@ -185,11 +222,118 @@ def get_document_file(document_id: int, client_id: int, session: SessionDep) -> 
     )
 
 
+def _extraction_out(ex: Extraction) -> ExtractionOut:
+    return ExtractionOut(
+        id=ex.id, document_id=ex.document_id, version=ex.version, doc_type=DocType(ex.doc_type),
+        fields=ex.fields, model_name=ex.model_name, prompt_version=ex.prompt_version,
+        decision_card_id=ex.decision_card_id, created_at=ex.created_at,
+    )  # fmt: skip
+
+
+def _view(row: RuleResult) -> RuleResultView:
+    out = to_out(row)
+    return RuleResultView(
+        **out.model_dump(),
+        message=row.evidence_refs.get("message", ""),
+        hedged=bool(row.evidence_refs.get("hedged", False)),
+    )
+
+
+def _extractions(session: Session, document_id: int) -> list[Extraction]:
+    stmt = select(Extraction).where(Extraction.document_id == document_id)
+    return list(session.exec(stmt.order_by(Extraction.version)))
+
+
 @router.get(
     "/documents/{document_id}/extractions", response_model=list[ExtractionOut], tags=["documents"]
 )
-def list_extractions(document_id: int) -> list[ExtractionOut]:
-    raise _stub("S1")
+def list_extractions(document_id: int, client_id: int, session: SessionDep) -> list[ExtractionOut]:
+    """Every extraction version of a document, oldest first. Versions are append-only."""
+    _get_doc(session, client_id, document_id)
+    return [_extraction_out(e) for e in _extractions(session, document_id)]
+
+
+def _valid_doc_type(raw: object) -> DocType | None:
+    return DocType(raw) if raw in {d.value for d in DocType} else None
+
+
+@router.post("/documents/{document_id}/process", response_model=ProcessResponse, tags=["documents"])
+def process(
+    document_id: int, client_id: int, session: SessionDep, runtime: RuntimeDep, packs: PacksDep
+) -> ProcessResponse:
+    """Classify, extract, run the six rules, verify and store one Decision Card, all in one
+    transaction. A card the verifier rejects stores nothing but a CARD_REJECTED audit event (422).
+    Processing again adds a new extraction version; earlier ones are kept."""
+    doc = _get_doc(session, client_id, document_id)
+    try:
+        done = process_document(session, doc, runtime, packs)
+        session.commit()
+    except UnsupportedDocument:
+        session.rollback()
+        raise HTTPException(status_code=415, detail=f"cannot process {doc.mime}") from None
+    except CardRejected as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "decision_id": exc.decision_id,
+                "failed_check": exc.failed,
+                "problems": exc.problems,
+            },
+        ) from None
+    except StoredObjectCorrupt:
+        session.rollback()
+        raise HTTPException(
+            status_code=500, detail="stored original fails its SHA-256 check"
+        ) from None
+    except RuntimeError as exc:  # model call failed after its retry: nothing was stored
+        session.rollback()
+        raise HTTPException(status_code=502, detail=f"model call failed: {exc}") from None
+    except BaseException:
+        session.rollback()
+        raise
+    card = done.run.card
+    return ProcessResponse(
+        document_id=doc.id,
+        doc_type=_valid_doc_type(done.run.classification.get("doc_type")),
+        extraction_id=done.extraction.id if done.extraction else None,
+        decision_id=card["decision_id"],
+        proposed_action=card["proposed_action"]["type"],
+        confidence=card["confidence"],
+        rule_results=[_view(r) for r in done.rule_results],
+    )
+
+
+@router.get("/documents/{document_id}/results", response_model=ResultsOut, tags=["documents"])
+def get_results(document_id: int, client_id: int, session: SessionDep) -> ResultsOut:
+    """Latest extraction: fields with confidence, and each rule result with its pack id, version
+    and status, its plain-language message, and `hedged` while the pack is UNVERIFIED."""
+    _get_doc(session, client_id, document_id)
+    versions = _extractions(session, document_id)
+    stmt = select(AuditEvent).where(
+        AuditEvent.chain_id == doc_chain_id(document_id),
+        AuditEvent.event_type == AuditEventType.DOCUMENT_CLASSIFIED,
+    )
+    classified = session.exec(stmt.order_by(AuditEvent.seq.desc())).first()
+    if classified is None:
+        raise HTTPException(status_code=404, detail="document has not been processed")
+    if not versions or versions[-1].decision_card_id != classified.payload["decision_id"]:
+        # The latest run extracted nothing (not an invoice, or the agent abstained).
+        return ResultsOut(
+            document_id=document_id,
+            doc_type=_valid_doc_type(classified.payload.get("doc_type")),
+            extraction_id=None, extraction_version=None,
+            decision_id=classified.payload["decision_id"],
+            processed_at=classified.created_at, fields={}, rule_results=[],
+        )  # fmt: skip
+    ex = versions[-1]
+    rows = session.exec(
+        select(RuleResult).where(RuleResult.extraction_id == ex.id).order_by(RuleResult.id)
+    )
+    return ResultsOut(
+        document_id=document_id, doc_type=DocType(ex.doc_type), extraction_id=ex.id,
+        extraction_version=ex.version, decision_id=ex.decision_card_id,
+        processed_at=ex.created_at, fields=ex.fields, rule_results=[_view(r) for r in rows],
+    )  # fmt: skip
 
 
 @router.get("/passports", response_model=list[PassportOut], tags=["passports"])
