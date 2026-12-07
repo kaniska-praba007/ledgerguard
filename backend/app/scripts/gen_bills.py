@@ -33,12 +33,13 @@ from app.rules.packs import PackRegistry, load_packs
 FOOTER = "SYNTHETIC — for testing"
 DEFAULT_OUT = Path(__file__).resolve().parents[3] / "data" / "synthetic" / "d1"
 DEFAULT_COUNT = 12
-PER_LINE = "per line"  # flat hsn_code / description / tax_rate on a multi-line bill (note, lane A)
 
 RATES = "gst.tax_rates_demo"
 CHANGE_VERSION = 3  # the pack version whose effective_from is the NS-26 change date
 CEMENT = "2523"
 CENT = Decimal("0.01")
+ABSENT = "0.00"  # a tax head not charged on the bill: confidently absent (p-extract-02)
+HEADS = ("CGST", "SGST", "IGST")
 HUNDRED = Decimal(100)  # percent conversion
 
 # head -> rate key in the rate pack
@@ -190,15 +191,13 @@ def build_lines(
             "unit": product.unit,
             "unit_price": money(price),
             "taxable_value": money(amount),
-            "cgst_amount": None,
-            "sgst_amount": None,
-            "igst_amount": None,
-            "rate_percent": {},
+            **{f"{h.lower()}_amount": ABSENT for h in HEADS},
+            **{f"{h.lower()}_rate": ABSENT for h in HEADS},
         }
         for head in HEADS_FOR[heads_mode]:
             override = (rate_override or {}).get(hsn, {}).get(head)
             rate = override or str(rates[hsn][RATE_KEYS[head]])
-            line["rate_percent"][head] = rate
+            line[f"{head.lower()}_rate"] = rate
             line[f"{head.lower()}_amount"] = money(amount * Decimal(rate) / HUNDRED)
         lines.append(line)
     return lines
@@ -228,13 +227,12 @@ def expected_rules(
     ]
 
 
-def _sum(lines: list[dict], key: str) -> Decimal | None:
-    values = [Decimal(ln[key]) for ln in lines if ln[key] is not None]
-    return sum(values, Decimal(0)) if values else None
+def _sum(lines: list[dict], key: str) -> Decimal:
+    return sum((Decimal(ln[key]) for ln in lines), Decimal(0))
 
 
-def _opt_money(d: Decimal | None) -> str | None:
-    return None if d is None else money(d)
+def charged_heads(line: dict) -> list[str]:
+    return [h for h in HEADS if Decimal(line[f"{h.lower()}_rate"]) > 0]
 
 
 def make_bill(
@@ -252,15 +250,9 @@ def make_bill(
 ) -> dict[str, Any]:
     taxable = _sum(lines, "taxable_value")
     heads = {h: _sum(lines, f"{h}_amount") for h in ("cgst", "sgst", "igst")}
-    charged = [v for v in heads.values() if v is not None]
-    tax = sum(charged, Decimal(0)) if charged else None
+    # A bill that charges no tax prints no total-tax figure.
+    tax = sum(heads.values(), Decimal(0)) if charged_heads(lines[0]) else None
     single = lines[0] if len(lines) == 1 else None
-    if tax is None:
-        tax_rate = None
-    elif single:
-        tax_rate = " + ".join(f"{h} {r}%" for h, r in single["rate_percent"].items())
-    else:
-        tax_rate = PER_LINE
     fields = {
         "supplier_name": supplier["name"],
         "supplier_address": supplier["address"],
@@ -271,13 +263,13 @@ def make_bill(
         "invoice_number": number,
         "invoice_date": on.isoformat(),
         "place_of_supply": f"{recipient['state_name']} ({recipient['state']})",
-        "reverse_charge": "No",
-        "hsn_code": single["hsn_code"] if single else PER_LINE,
-        "description": single["description"] if single else PER_LINE,
-        "tax_rate": tax_rate,
+        "reverse_charge": "N",
+        "hsn_code": single["hsn_code"] if single else None,
+        "description": single["description"] if single else None,
+        "tax_rate": None,  # these layouts print rates in the line columns only
         "taxable_value": money(taxable),
-        **{f"{h}_amount": _opt_money(v) for h, v in heads.items()},
-        "tax_amount": _opt_money(tax),
+        **{f"{h}_amount": money(v) for h, v in heads.items()},
+        "tax_amount": None if tax is None else money(tax),
         "total_value": money(taxable + (tax or Decimal(0)) + total_delta),
         **(extra_fields or {}),
     }
@@ -562,7 +554,7 @@ def render_bill(bill: dict) -> str:
     if bill["doc_type"] == "NOT_INVOICE":
         return render_menu(bill)
     f, lines = bill["fields"], bill["line_items"]
-    heads = list(lines[0]["rate_percent"])
+    heads = charged_heads(lines[0])
     credit = bill["doc_type"] == "CREDIT_NOTE"
     supplier = "".join(
         [
@@ -582,7 +574,7 @@ def render_bill(bill: dict) -> str:
                 and date.fromisoformat(f["original_invoice_date"]).strftime("%d-%m-%Y"),
             ),
             _para("Place of supply", f["place_of_supply"]),
-            _para("Reverse charge", f["reverse_charge"]),
+            _para("Reverse charge", {"Y": "Yes", "N": "No"}[f["reverse_charge"]]),
         ]
     )
     recipient = "".join(
@@ -608,7 +600,7 @@ def render_bill(bill: dict) -> str:
             f'<td class="n">{inr(ln["taxable_value"])}</td>',
         ]
         for h in heads:
-            cells.append(f'<td class="n">{esc(ln["rate_percent"][h])}%</td>')
+            cells.append(f'<td class="n">{esc(ln[f"{h.lower()}_rate"])}%</td>')
             cells.append(f'<td class="n">{inr(ln[f"{h.lower()}_amount"])}</td>')
         rows.append(f"<tr>{''.join(cells)}</tr>")
     totals = [("Taxable value", f["taxable_value"])]

@@ -25,14 +25,14 @@
         "invoice_number": "INV/25-26/0045",
         "invoice_date": "2025-11-24",
         "place_of_supply": "Telangana (36)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "6034.00",
         "cgst_amount": "150.85",
         "sgst_amount": "150.85",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "301.70",
         "total_value": "6335.70"
       },
@@ -46,11 +46,10 @@
           "taxable_value": "3996.00",
           "cgst_amount": "99.90",
           "sgst_amount": "99.90",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3401",
@@ -61,11 +60,10 @@
           "taxable_value": "574.00",
           "cgst_amount": "14.35",
           "sgst_amount": "14.35",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3306",
@@ -76,11 +74,10 @@
           "taxable_value": "1464.00",
           "cgst_amount": "36.60",
           "sgst_amount": "36.60",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -154,11 +151,10 @@
           "taxable_value": "3996.00",
           "cgst_amount": "99.90",
           "sgst_amount": "99.90",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3401",
@@ -169,11 +165,10 @@
           "taxable_value": "574.00",
           "cgst_amount": "14.35",
           "sgst_amount": "14.35",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3306",
@@ -184,11 +179,10 @@
           "taxable_value": "1464.00",
           "cgst_amount": "36.60",
           "sgst_amount": "36.60",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         }
       ],
       "fields": {
@@ -201,14 +195,14 @@
         "invoice_number": "INV/25-26/0045",
         "invoice_date": "2025-11-25",
         "place_of_supply": "Telangana (36)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "6034.00",
         "cgst_amount": "150.85",
         "sgst_amount": "150.85",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "301.70",
         "total_value": "6335.70"
       },
@@ -283,13 +277,13 @@
         "invoice_number": "45",
         "invoice_date": "2025-09-11",
         "place_of_supply": "Karnataka (29)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "19037.00",
-        "cgst_amount": null,
-        "sgst_amount": null,
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
         "igst_amount": "4402.46",
         "tax_amount": "4402.46",
         "total_value": "23439.46"
@@ -302,12 +296,12 @@
           "unit": "BAG",
           "unit_price": "348.50",
           "taxable_value": "9758.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "2732.24",
-          "rate_percent": {
-            "IGST": "28"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "28"
         },
         {
           "hsn_code": "7318",
@@ -316,12 +310,12 @@
           "unit": "BOX",
           "unit_price": "237.00",
           "taxable_value": "1659.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "298.62",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         },
         {
           "hsn_code": "8205",
@@ -330,12 +324,12 @@
           "unit": "NOS",
           "unit_price": "317.50",
           "taxable_value": "7620.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "1371.60",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         }
       ],
       "expected_rules": [
@@ -409,14 +403,14 @@
         "invoice_number": "A-045",
         "invoice_date": "2025-11-06",
         "place_of_supply": "Gujarat (24)",
-        "reverse_charge": "No",
+        "reverse_charge": "N",
         "hsn_code": "2523",
         "description": "Cement 50 kg bag",
-        "tax_rate": "CGST 14% + SGST 14%",
+        "tax_rate": null,
         "taxable_value": "28453.00",
         "cgst_amount": "3983.42",
         "sgst_amount": "3983.42",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "7966.84",
         "total_value": "36419.84"
       },
@@ -430,11 +424,10 @@
           "taxable_value": "28453.00",
           "cgst_amount": "3983.42",
           "sgst_amount": "3983.42",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "14",
-            "SGST": "14"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "14",
+          "sgst_rate": "14",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -496,14 +489,14 @@
         "invoice_number": "INV/25-26/0269",
         "invoice_date": "2025-11-14",
         "place_of_supply": "Tamil Nadu (33)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "13879.00",
         "cgst_amount": "1249.11",
         "sgst_amount": "1249.11",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "2498.22",
         "total_value": "16377.22"
       },
@@ -517,11 +510,10 @@
           "taxable_value": "5819.00",
           "cgst_amount": "523.71",
           "sgst_amount": "523.71",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "9",
-            "SGST": "9"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "6907",
@@ -532,11 +524,10 @@
           "taxable_value": "8060.00",
           "cgst_amount": "725.40",
           "sgst_amount": "725.40",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "9",
-            "SGST": "9"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -605,14 +596,14 @@
         "invoice_number": "INV/25-26/0071",
         "invoice_date": "2025-09-16",
         "place_of_supply": "Tamil Nadu (33)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "12745.50",
         "cgst_amount": "1147.10",
         "sgst_amount": "1147.10",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "2294.20",
         "total_value": "15039.70"
       },
@@ -626,11 +617,10 @@
           "taxable_value": "5033.00",
           "cgst_amount": "452.97",
           "sgst_amount": "452.97",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "9",
-            "SGST": "9"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "7318",
@@ -641,11 +631,10 @@
           "taxable_value": "1840.00",
           "cgst_amount": "165.60",
           "sgst_amount": "165.60",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "9",
-            "SGST": "9"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "8205",
@@ -656,11 +645,10 @@
           "taxable_value": "5872.50",
           "cgst_amount": "528.53",
           "sgst_amount": "528.53",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "9",
-            "SGST": "9"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -734,13 +722,13 @@
         "invoice_number": "INV/25-26/0055",
         "invoice_date": "2025-11-12",
         "place_of_supply": "Telangana (36)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "19530.00",
-        "cgst_amount": null,
-        "sgst_amount": null,
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
         "igst_amount": "3515.40",
         "tax_amount": "3515.40",
         "total_value": "23045.40"
@@ -753,12 +741,12 @@
           "unit": "BOX",
           "unit_price": "637.00",
           "taxable_value": "17836.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "3210.48",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         },
         {
           "hsn_code": "3917",
@@ -767,12 +755,12 @@
           "unit": "NOS",
           "unit_price": "242.00",
           "taxable_value": "1694.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "304.92",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         }
       ],
       "expected_rules": [
@@ -884,14 +872,14 @@
         "invoice_number": "INV/25-26/0361",
         "invoice_date": "2025-11-23",
         "place_of_supply": "Kerala (32)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "9439.00",
         "cgst_amount": "235.98",
         "sgst_amount": "235.98",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "471.96",
         "total_value": "9910.96"
       },
@@ -905,11 +893,10 @@
           "taxable_value": "7945.00",
           "cgst_amount": "198.63",
           "sgst_amount": "198.63",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3401",
@@ -920,11 +907,10 @@
           "taxable_value": "1494.00",
           "cgst_amount": "37.35",
           "sgst_amount": "37.35",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -991,14 +977,14 @@
         "invoice_number": "CN/25-26/0062",
         "invoice_date": "2025-12-05",
         "place_of_supply": "Telangana (36)",
-        "reverse_charge": "No",
+        "reverse_charge": "N",
         "hsn_code": "3305",
         "description": "Hair oil 200 ml",
-        "tax_rate": "CGST 2.5% + SGST 2.5%",
+        "tax_rate": null,
         "taxable_value": "1872.50",
         "cgst_amount": "46.81",
         "sgst_amount": "46.81",
-        "igst_amount": null,
+        "igst_amount": "0.00",
         "tax_amount": "93.62",
         "total_value": "1966.12",
         "document_nature": "Credit Note",
@@ -1015,11 +1001,10 @@
           "taxable_value": "1872.50",
           "cgst_amount": "46.81",
           "sgst_amount": "46.81",
-          "igst_amount": null,
-          "rate_percent": {
-            "CGST": "2.5",
-            "SGST": "2.5"
-          }
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -1081,14 +1066,14 @@
         "invoice_number": "A-346",
         "invoice_date": "2025-11-13",
         "place_of_supply": "Gujarat (24)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
         "tax_rate": null,
         "taxable_value": "13143.00",
-        "cgst_amount": null,
-        "sgst_amount": null,
-        "igst_amount": null,
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "0.00",
         "tax_amount": null,
         "total_value": "13143.00"
       },
@@ -1100,10 +1085,12 @@
           "unit": "NOS",
           "unit_price": "124.50",
           "taxable_value": "7968.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
-          "igst_amount": null,
-          "rate_percent": {}
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "0.00"
         },
         {
           "hsn_code": "3401",
@@ -1112,10 +1099,12 @@
           "unit": "NOS",
           "unit_price": "45.00",
           "taxable_value": "5175.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
-          "igst_amount": null,
-          "rate_percent": {}
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "0.00"
         }
       ],
       "expected_rules": [
@@ -1184,13 +1173,13 @@
         "invoice_number": "INV/25-26/0195",
         "invoice_date": "2025-09-11",
         "place_of_supply": "West Bengal (19)",
-        "reverse_charge": "No",
-        "hsn_code": "per line",
-        "description": "per line",
-        "tax_rate": "per line",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
         "taxable_value": "14035.00",
-        "cgst_amount": null,
-        "sgst_amount": null,
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
         "igst_amount": "2526.30",
         "tax_amount": "2526.30",
         "total_value": "16719.30"
@@ -1203,12 +1192,12 @@
           "unit": "CAN",
           "unit_price": "5258.00",
           "taxable_value": "10516.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "1892.88",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         },
         {
           "hsn_code": "3305",
@@ -1217,12 +1206,12 @@
           "unit": "NOS",
           "unit_price": "195.50",
           "taxable_value": "3519.00",
-          "cgst_amount": null,
-          "sgst_amount": null,
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
           "igst_amount": "633.42",
-          "rate_percent": {
-            "IGST": "18"
-          }
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
         }
       ],
       "expected_rules": [
