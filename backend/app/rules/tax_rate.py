@@ -2,9 +2,10 @@
 `gst.tax_rates_demo` for the line's HSN code, in the version in force on the invoice date.
 
 CGST and SGST are checked against their own columns and IGST against its own; one is never derived
-from another. Where the pack has no confirmed rate for the HSN and head (an HSN outside the demo
-subset, or the v3 CGST/SGST STUB) the result is UNCERTAIN "CGST/SGST rate not confirmed" (or
-"IGST rate not confirmed"), never a guess. The comparison uses the `invoice_total_inr` tolerance
+from another. In pack v3 SGST is recorded as assumed equal to CGST; the result's evidence says so.
+Where the pack has no confirmed rate for the HSN and head (an HSN outside the demo subset)
+the result is UNCERTAIN "CGST/SGST rate not confirmed" (or "IGST rate not confirmed"), never a
+guess. The comparison uses the `invoice_total_inr` tolerance
 (DESIGN_CHOICE). Whether the right heads were charged for the States is TAX_TYPE, not this rule.
 The rate pack is UNVERIFIED, so a FAIL is a flag for a person to look at, not a conclusion."""
 
@@ -84,6 +85,9 @@ def check_tax_rate(ctx: RuleContext) -> RuleOutcome:
     expected = {h: taxable * _rate(entry, HEADS[h][1]) / PERCENT for h in charged}
     off = [h for h in charged if abs(charged[h] - expected[h]) > limit]
     ok = not off
+    sgst_note = {}
+    if "SGST" in charged and (entry or {}).get("sgst_note"):
+        sgst_note["sgst_rate_note"] = entry["sgst_note"]
     return RuleOutcome(
         RULE,
         RuleStatus.PASS if ok else RuleStatus.FAIL,
@@ -94,6 +98,7 @@ def check_tax_rate(ctx: RuleContext) -> RuleOutcome:
         evidence_refs=ctx.evidence(
             hsn_code=hsn, taxable_value=_plain(taxable), rate_pack_version=rates.version,
             tolerance=_plain(limit), heads_off=off,
+            **sgst_note,
             rate_percent={h: str(_rate(entry, HEADS[h][1])) for h in charged},
         ),
         packs=packs,

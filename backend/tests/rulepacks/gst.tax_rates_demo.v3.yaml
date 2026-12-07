@@ -11,9 +11,18 @@ cases:
 - name: toothpaste is 5%
   get: hsn_rates.3306.igst_rate_percent
   equals: '5'
-- name: CGST/SGST are a stub
-  get: cgst_sgst_rates.status
-  equals: STUB
+- name: CGST for screws and bolts is 9% (Schedule II)
+  get: hsn_rates.7318.cgst_rate_percent
+  equals: '9'
+- name: CGST for toothpaste is 2.5% (Schedule I)
+  get: hsn_rates.3306.cgst_rate_percent
+  equals: '2.5'
+- name: SGST is recorded as assumed equal to CGST
+  get: hsn_rates.7318.sgst_note
+  equals: assumed equal to CGST per State GST rate notifications (unverified)
+- name: CGST source file sha256
+  get: cgst_sgst_rates.source.sha256
+  equals: fb8625fa5499004a5b3eafc84ccf68a8ff1b08c8ade351f6ac3e8d9d256c8f45
 - name: toilet soap in bars is 5%
   get: hsn_rates.3401.igst_rate_percent
   equals: '5'

@@ -3,78 +3,125 @@ version: 3
 supersedes: 2
 effective_from: '2025-09-22'
 effective_to: null
-released_at: '2026-12-06'
+released_at: '2026-12-07'
 status: UNVERIFIED
 source:
   url: https://courier.cbic.gov.in/advisory/2025/NOTIFICATION%20NO.%209_2025-INTEGRATED%20TAX%20(RATE)%20-1759486719.pdf
   citation: Notification No. 9/2025-Integrated Tax (Rate) dated 17-09-2025, as corrected by corrigendum
     dated 18-09-2025, in force from the 22nd day of September 2025 (clause 2), superseding Notification
     01/2017-Integrated Tax (Rate). DEMO SUBSET of 10 HSN codes. The fetched copy is the ICAI-printed text
-    hosted on CBIC's courier site, not the Gazette original. Only IGST rates were fetched. The Central
-    Tax (Rate) notification of 17-09-2025 could not be fetched from CBIC (PIB calls it 9/2025; the IGST
-    text cites a 10/2025 Central Tax (Rate) of that date, so the number is unconfirmed), so CGST/SGST
-    rates are a STUB and are NOT derived from IGST. CA review needed.
+    hosted on CBIC's courier site, not the Gazette original. Only IGST rates were fetched from this
+    source. CGST rates come from the Gazette copy of Notification 9/2025-Central Tax (Rate), recorded
+    under value.cgst_sgst_rates.source. SGST/UTGST is ASSUMED equal to CGST (unverified). CA review needed.
   fetched_at: '2026-12-06'
   sha256: 22943574e66ff2d6c14114ebd68c521457d1fa8437801804e92e6356209e9134
 verified_by: null
 value:
   rate_basis: IGST, percent of taxable value, as a quoted string
   cgst_sgst_rates:
-    status: STUB
-    reason: Central Tax (Rate) notification of 17-09-2025 not fetched; CGST/SGST not derived from IGST
-    needed_source: CBIC Central Tax (Rate) notification dated 17-09-2025 superseding 1/2017-Central Tax
-      (Rate)
+    status: CGST CONFIRMED FROM THE GAZETTE TEXT; SGST ASSUMED
+    cgst: read from Notification No. 9/2025-Central Tax (Rate), G.S.R. 641(E), by Schedule (I 2.5%, II 9%). Not derived from IGST.
+    sgst_utgst: assumed equal to CGST per State GST rate notifications (unverified); the State and UT notifications were not read.
+    source:
+      url: https://taxinformation.cbic.gov.in/view-pdf/1010436/ENG/Notifications
+      alternate_url: https://egazette.gov.in/WriteReadData/2025/266209.pdf
+      citation: Notification No. 9/2025-Central Tax (Rate), dated 17-09-2025, G.S.R. 641(E), Gazette of India Extraordinary Part II Section 3(i), bilingual; English text starts on page 76 of the PDF (Schedules I and II from pages 76 and 96). In force from 22-09-2025 (clause 2), superseding 01/2017-Central Tax (Rate). Rates read for the 10 demo HSN codes only. CA review needed.
+      fetched_at: '2026-12-07'
+      sha256: fb8625fa5499004a5b3eafc84ccf68a8ff1b08c8ade351f6ac3e8d9d256c8f45
   hsn_rates:
     '2523':
       description: 'Portland cement, aluminous cement, slag cement, super sulphate cement and similar
         hydraulic cements, whether or not coloured or in the form '
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 9
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 9 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '7318':
       description: Screws, bolts, nuts, coach screws, screw hooks, rivets, cotters, cotter-pins, washers
         (including spring washers) and similar articles, of ir
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 296
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 296 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '8205':
       description: Hand tools (including glaziers' diamonds), not elsewhere specified or included; blow
         lamps; vices, clamps and the like, other than accessori
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 365
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 365 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '3209':
       description: Paints and varnishes (including enamels and lacquers) based on synthetic polymers or
         chemically modified natural polymers, dispersed or diss
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 51
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 51 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '3917':
       description: Tubes, pipes and hoses, and fittings therefor, of plastics
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 118
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 118 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '6907':
       description: Ceramic flags and paving, hearth or wall tiles; ceramic mosaic cubes and the like,
         whether or not on a backing; finishing ceramics
       igst_rate_percent: '18'
       ref: Schedule II, S. No. 238
+      cgst_rate_percent: '9'
+      sgst_utgst_rate_percent: '9'
+      cgst_ref: Schedule II, S. No. 238 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '3305':
       description: Hair oil, shampoo
       igst_rate_percent: '5'
       ref: Schedule I, S. No. 245
+      cgst_rate_percent: '2.5'
+      sgst_utgst_rate_percent: '2.5'
+      cgst_ref: Schedule I, S. No. 245 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
+      cgst_scope_note: Central Tax (Rate) Schedule II, S. No. 62 keeps 9% for other preparations for use on the hair [other than mehendi paste in cones, hair oil, shampoo].
       scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
         a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
     '3306':
       description: Toothpaste
       igst_rate_percent: '5'
       ref: Schedule I, S. No. 246
+      cgst_rate_percent: '2.5'
+      sgst_utgst_rate_percent: '2.5'
+      cgst_ref: Schedule I, S. No. 246 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
+      cgst_scope_note: Central Tax (Rate) Schedule II, S. No. 63 keeps 9% for other preparations for oral or dental hygiene [other than tooth powder, tooth paste and dental floss].
       scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
         a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
     '33061010':
       description: Tooth powder
       igst_rate_percent: '5'
       ref: Schedule I, S. No. 247
+      cgst_rate_percent: '2.5'
+      sgst_utgst_rate_percent: '2.5'
+      cgst_ref: Schedule I, S. No. 247 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
     '3401':
       description: Toilet Soap (other than industrial soap) in the form of bars, cakes, moulded pieces
         or shapes
       igst_rate_percent: '5'
       ref: Schedule I, S. No. 251
+      cgst_rate_percent: '2.5'
+      sgst_utgst_rate_percent: '2.5'
+      cgst_ref: Schedule I, S. No. 251 (Notification 9/2025-Central Tax (Rate), G.S.R. 641(E))
+      sgst_note: assumed equal to CGST per State GST rate notifications (unverified)
+      cgst_scope_note: Central Tax (Rate) Schedule II, S. No. 66 keeps 9% for soap and similar products other than toilet soap in bars, cakes, moulded pieces or shapes.
       scope_note: 'Narrower than the previous entry for this heading: other goods under the heading keep
         a different rate (other Schedule entries). Match on description, not on the 4-digit code alone.'
   corroboration:
