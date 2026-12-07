@@ -2,27 +2,31 @@
 set windows-shell := ["pwsh", "-NoLogo", "-NoProfile", "-Command"]
 set dotenv-load := true
 
+# PowerShell's execution policy blocks npm.ps1 / npx.ps1; use the .cmd shims on Windows only.
+npm := if os_family() == "windows" { "npm.cmd" } else { "npm" }
+npx := if os_family() == "windows" { "npx.cmd" } else { "npx" }
+
 default:
     @just --list
 
 # First-time setup after backend/ and web/ are scaffolded
 setup:
     uv sync --directory backend
-    cd web; npm install
+    cd web; {{npm}} install
 
 # Run API and web together (two terminals are fine too)
 dev:
     uv run --directory backend python -m fastapi dev app/main.py
 
 web:
-    cd web; npm run dev
+    cd web; {{npm}} run dev
 
 test:
     uv run --directory backend python -m pytest -q
 
 lint:
     uv run --directory backend python -m ruff check .
-    if (Test-Path web/package.json) { cd web; npm run lint }
+    if (Test-Path web/package.json) { cd web; {{npm}} run lint }
 
 # Safe to call before scaffolding exists (used by the Claude Code hook)
 fmt:
@@ -30,7 +34,7 @@ fmt:
 
 # Regenerate TypeScript types from the running API's OpenAPI schema
 types:
-    cd web; npx openapi-typescript http://localhost:8000/openapi.json -o src/lib/api-types.ts
+    cd web; {{npx}} openapi-typescript http://localhost:8000/openapi.json -o src/lib/api-types.ts
 
 seed:
     uv run --directory backend python -m app.scripts.seed
