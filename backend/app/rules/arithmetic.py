@@ -4,12 +4,13 @@
 A figure the extractor was unsure about (below `field_confidence_min`, or flagged uncertain) never
 produces PASS or FAIL: the rule returns UNCERTAIN and lists the field in `evidence_refs`."""
 
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from app.db.enums import RuleStatus
-from app.rules.base import TOLERANCES, RuleContext, RuleOutcome
+from app.rules.base import TOLERANCES, RuleContext, RuleOutcome, money_of
 
 LINE_RULE = "ARITHMETIC_LINE"
+AMOUNT = "taxable_value"  # a line's amount; `amount` is read as a fallback
 TOTAL_RULE = "ARITHMETIC_TOTAL"
 TOTAL_FIELDS = ["taxable_value", "tax_amount", "total_value"]
 
@@ -57,15 +58,15 @@ def check_total(ctx: RuleContext) -> RuleOutcome:
 
 def check_lines(ctx: RuleContext) -> list[RuleOutcome]:
     """One outcome per line item: quantity x unit price against the line amount."""
-    lines = ctx.raw("line_items")
-    if not isinstance(lines, list) or not lines:
+    lines = ctx.line_items()
+    if lines is None:
         return []
     tol = ctx.pack(TOLERANCES)
-    low = ctx.low_confidence(["line_items"])
     limit = Decimal(tol.value["line_amount_inr"])
     out = []
     for i, line in enumerate(lines, start=1):
         ref = {"line": i}
+        low = ctx.low_confidence_in(line, ["quantity", "unit_price", AMOUNT, "amount"])
         if low:
             out.append(
                 _uncertain(
@@ -73,16 +74,16 @@ def check_lines(ctx: RuleContext) -> list[RuleOutcome]:
                     ctx,
                     tol,
                     f"line {i} has low confidence",
-                    low_confidence_fields=["line_items"],
+                    low_confidence_fields=low,
                     **ref,
                 )
             )
             continue
-        try:
-            qty, price, amount = (
-                Decimal(str(line[k])) for k in ("quantity", "unit_price", "amount")
-            )
-        except (KeyError, InvalidOperation, TypeError):
+        qty, price = money_of(line.get("quantity")), money_of(line.get("unit_price"))
+        amount = money_of(line.get(AMOUNT))
+        if amount is None:
+            amount = money_of(line.get("amount"))  # older shape
+        if qty is None or price is None or amount is None:
             out.append(
                 _uncertain(
                     LINE_RULE, ctx, tol, f"line {i} is missing a figure or has a non-number", **ref
