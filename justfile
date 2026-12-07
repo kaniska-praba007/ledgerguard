@@ -40,6 +40,10 @@ types:
 seed var="DATABASE_URL":
     uv run --directory backend python -m app.scripts.seed {{var}}
 
+# Upload d1-001, d1-004 and d1-012 (synthetic) to a deployed API. Add --process to also run them.
+demo-upload url client="1" *flags:
+    uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} {{flags}}
+
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
 

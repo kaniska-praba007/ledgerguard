@@ -31,6 +31,7 @@ from app.db.enums import ActorType, AuditEventType, DocType, ProcessingStatus
 from app.db.models import AuditEvent, Client, Document, Extraction, RuleResult
 from app.db.session import get_session
 from app.pipeline import SUPPORTED_MIMES
+from app.ratelimit import PROCESSING, UPLOADS, limiter
 from app.rules.packs import PackRegistry, load_packs
 from app.rules.service import to_out
 from app.runtime.port import AgentRuntime
@@ -106,8 +107,15 @@ def _stub(slice_: str) -> HTTPException:
     return HTTPException(status_code=501, detail=f"Contract only; implemented in {slice_}")
 
 
-@router.post("/documents", response_model=UploadBatchResponse, status_code=201, tags=["documents"])
+@router.post(
+    "/documents",
+    response_model=UploadBatchResponse,
+    status_code=201,
+    responses={429: {"description": "hourly upload limit reached"}},
+    tags=["documents"],
+)
 def upload_documents(
+    request: Request,
     files: list[UploadFile],
     client_id: int,
     session: SessionDep,
@@ -115,8 +123,9 @@ def upload_documents(
     """Store originals (immutable, SHA-256). All-or-nothing: any file over 5 MB fails the batch
     with 413 and nothing is stored. Identical bytes for the same client return the existing
     document with `duplicate_of` set. Each new document gets a DOCUMENT_UPLOADED audit event in
-    the same transaction."""
+    the same transaction. Every file counts towards the hourly upload limit (429)."""
     _require_client(session, client_id)
+    limiter.acquire(request, UPLOADS, client_id, cost=len(files))
     storage = PostgresByteaStorage(session)
     items: list[UploadResponse] = []
     try:
@@ -270,10 +279,14 @@ def _valid_doc_type(raw: object) -> DocType | None:
     "/documents/{document_id}/process",
     response_model=ProcessResponse,
     status_code=202,
-    responses={409: {"description": "already processing"}},
+    responses={
+        409: {"description": "already processing"},
+        429: {"description": "hourly processing limit reached"},
+    },
     tags=["documents"],
 )
 def process(
+    request: Request,
     document_id: int,
     client_id: int,
     background: BackgroundTasks,
@@ -287,9 +300,11 @@ def process(
     doc = _get_doc(session, client_id, document_id)
     if doc.mime not in SUPPORTED_MIMES:
         raise HTTPException(status_code=415, detail=f"cannot process {doc.mime}")
+    give_back = limiter.acquire(request, PROCESSING, client_id)
     try:
         seq = processing.start_processing(session, doc)
     except processing.AlreadyProcessing:
+        give_back()  # no new run was started
         raise HTTPException(status_code=409, detail="document is already processing") from None
     background.add_task(
         processing.run_processing, session.get_bind(), document_id, seq, runtime, packs
