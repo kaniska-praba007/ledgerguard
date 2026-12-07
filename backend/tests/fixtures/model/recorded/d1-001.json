@@ -1,0 +1,228 @@
+{
+  "_synthetic": false,
+  "_note": "Recorded from a real call on d1-001.pdf on 2026-12-07",
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is clearly titled TAX INVOICE and contains standard GST tax invoice details including item breakdowns, tax rates, and buyer/seller information."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Orchid Agencies",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "151, Lake View Road, Telangana",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "36YNDMQ2297F7Z5",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Sri Ganesh Enterprises",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "66, Lake View Road, Telangana",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "36LTRON4545V3Z3",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Telangana",
+          "confidence": 0.9
+        },
+        "invoice_number": {
+          "value": "INV/25-26/0045",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2025-11-24",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Telangana (36)",
+          "confidence": 0.99
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "description": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "unit": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "taxable_value": {
+          "value": "6034.00",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 0.9
+        },
+        "cgst_amount": {
+          "value": "150.85",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "150.85",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "tax_amount": {
+          "value": "301.70",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "6335.70",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 0.99
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.99
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3305",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Hair oil 200 ml",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "27",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "148.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "3996.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "99.90",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "99.90",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": null,
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3401",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Toilet soap bar 100 g",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "28",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "20.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "574.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "14.35",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "14.35",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": null,
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3306",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Toothpaste 150 g",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "12",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "122.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "1464.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "36.60",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "36.60",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": null,
+            "confidence": 0.99
+          }
+        }
+      ]
+    }
+  }
+}
