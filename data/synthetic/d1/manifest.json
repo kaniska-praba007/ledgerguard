@@ -1,0 +1,1275 @@
+{
+  "set": "D1",
+  "synthetic": true,
+  "use": "development only; not for evaluation (D2 is authored separately)",
+  "generator": "app.scripts.gen_bills",
+  "seed": 1,
+  "count": 12,
+  "duplicate_basis": "each bill is checked against earlier bills in this list only",
+  "bills": [
+    {
+      "id": "d1-001",
+      "scenario": "clean_intra_state",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Orchid Agencies",
+        "supplier_address": "151, Lake View Road, Telangana",
+        "supplier_gstin": "36YNDMQ2297F7Z5",
+        "recipient_name": "Sri Ganesh Enterprises",
+        "recipient_address": "66, Lake View Road, Telangana",
+        "recipient_gstin": "36LTRON4545V3Z3",
+        "invoice_number": "INV/25-26/0045",
+        "invoice_date": "2025-11-24",
+        "place_of_supply": "Telangana (36)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "6034.00",
+        "cgst_amount": "150.85",
+        "sgst_amount": "150.85",
+        "igst_amount": null,
+        "tax_amount": "301.70",
+        "total_value": "6335.70"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "27",
+          "unit": "NOS",
+          "unit_price": "148.00",
+          "taxable_value": "3996.00",
+          "cgst_amount": "99.90",
+          "sgst_amount": "99.90",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "28",
+          "unit": "NOS",
+          "unit_price": "20.50",
+          "taxable_value": "574.00",
+          "cgst_amount": "14.35",
+          "sgst_amount": "14.35",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        },
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "12",
+          "unit": "NOS",
+          "unit_price": "122.00",
+          "taxable_value": "1464.00",
+          "cgst_amount": "36.60",
+          "sgst_amount": "36.60",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-001.html",
+        "html_sha256": "c6e2b4a0506c34013b16d54688296491933285f2129b22dd20c2275dda10bfcf",
+        "pdf": "d1-001.pdf"
+      }
+    },
+    {
+      "id": "d1-002",
+      "scenario": "duplicate_of_first",
+      "scenario_ids": [
+        "NS-09"
+      ],
+      "seeded_error": "same supplier and invoice number as d1-001, dated one day later",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "27",
+          "unit": "NOS",
+          "unit_price": "148.00",
+          "taxable_value": "3996.00",
+          "cgst_amount": "99.90",
+          "sgst_amount": "99.90",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "28",
+          "unit": "NOS",
+          "unit_price": "20.50",
+          "taxable_value": "574.00",
+          "cgst_amount": "14.35",
+          "sgst_amount": "14.35",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        },
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "12",
+          "unit": "NOS",
+          "unit_price": "122.00",
+          "taxable_value": "1464.00",
+          "cgst_amount": "36.60",
+          "sgst_amount": "36.60",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        }
+      ],
+      "fields": {
+        "supplier_name": "Orchid Agencies",
+        "supplier_address": "151, Lake View Road, Telangana",
+        "supplier_gstin": "36YNDMQ2297F7Z5",
+        "recipient_name": "Sri Ganesh Enterprises",
+        "recipient_address": "66, Lake View Road, Telangana",
+        "recipient_gstin": "36LTRON4545V3Z3",
+        "invoice_number": "INV/25-26/0045",
+        "invoice_date": "2025-11-25",
+        "place_of_supply": "Telangana (36)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "6034.00",
+        "cgst_amount": "150.85",
+        "sgst_amount": "150.85",
+        "igst_amount": null,
+        "tax_amount": "301.70",
+        "total_value": "6335.70"
+      },
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-002.html",
+        "html_sha256": "4503673b3b8f3ba3cee06f3cd2275bc49546e865aa8234d83a7850c12a2442d7",
+        "pdf": "d1-002.pdf"
+      }
+    },
+    {
+      "id": "d1-003",
+      "scenario": "clean_inter_state_before_change",
+      "scenario_ids": [
+        "NS-26"
+      ],
+      "seeded_error": null,
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Mango Grove Wholesale Mart",
+        "supplier_address": "194, Lake View Road, West Bengal",
+        "supplier_gstin": "19BWCJI0931J9ZP",
+        "recipient_name": "Banyan Builders Supply",
+        "recipient_address": "62, Market Road, Karnataka",
+        "recipient_gstin": "29WWORI6109T9ZL",
+        "invoice_number": "45",
+        "invoice_date": "2025-09-11",
+        "place_of_supply": "Karnataka (29)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "19037.00",
+        "cgst_amount": null,
+        "sgst_amount": null,
+        "igst_amount": "4402.46",
+        "tax_amount": "4402.46",
+        "total_value": "23439.46"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "28",
+          "unit": "BAG",
+          "unit_price": "348.50",
+          "taxable_value": "9758.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "2732.24",
+          "rate_percent": {
+            "IGST": "28"
+          }
+        },
+        {
+          "hsn_code": "7318",
+          "description": "Hex bolts M10, box of 100",
+          "quantity": "7",
+          "unit": "BOX",
+          "unit_price": "237.00",
+          "taxable_value": "1659.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "298.62",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        },
+        {
+          "hsn_code": "8205",
+          "description": "Claw hammer 500 g",
+          "quantity": "24",
+          "unit": "NOS",
+          "unit_price": "317.50",
+          "taxable_value": "7620.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "1371.60",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-003.html",
+        "html_sha256": "a31c54a783a11ac13663202ee1168c9d896d2e4a410026567cef6d12d0cd71d9",
+        "pdf": "d1-003.pdf"
+      }
+    },
+    {
+      "id": "d1-004",
+      "scenario": "cement_at_previous_rate",
+      "scenario_ids": [
+        "NS-26"
+      ],
+      "seeded_error": "cement charged at CGST 14% + SGST 14%, the rates in force before the change",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Mango Grove General Stores",
+        "supplier_address": "32, Station Road, Gujarat",
+        "supplier_gstin": "24ODOEL5380U8ZM",
+        "recipient_name": "Banyan Agencies",
+        "recipient_address": "7, Lake View Road, Gujarat",
+        "recipient_gstin": "24VSURY0292R9ZM",
+        "invoice_number": "A-045",
+        "invoice_date": "2025-11-06",
+        "place_of_supply": "Gujarat (24)",
+        "reverse_charge": "No",
+        "hsn_code": "2523",
+        "description": "Cement 50 kg bag",
+        "tax_rate": "CGST 14% + SGST 14%",
+        "taxable_value": "28453.00",
+        "cgst_amount": "3983.42",
+        "sgst_amount": "3983.42",
+        "igst_amount": null,
+        "tax_amount": "7966.84",
+        "total_value": "36419.84"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "74",
+          "unit": "BAG",
+          "unit_price": "384.50",
+          "taxable_value": "28453.00",
+          "cgst_amount": "3983.42",
+          "sgst_amount": "3983.42",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "14",
+            "SGST": "14"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-004.html",
+        "html_sha256": "2480eb9219c7ed1fd998efdedc9d5a1e2484f9d4a237922f16134db38a44c76a",
+        "pdf": "d1-004.pdf"
+      }
+    },
+    {
+      "id": "d1-005",
+      "scenario": "wrong_tax_type",
+      "scenario_ids": [],
+      "seeded_error": "CGST + SGST charged although supplier and recipient are in different States",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Mango Grove General Stores",
+        "supplier_address": "185, Market Road, Delhi",
+        "supplier_gstin": "07FRRUI6198O6Z5",
+        "recipient_name": "Silver Oak Distributors",
+        "recipient_address": "120, Lake View Road, Tamil Nadu",
+        "recipient_gstin": "33JCVXG2850J2ZO",
+        "invoice_number": "INV/25-26/0269",
+        "invoice_date": "2025-11-14",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "13879.00",
+        "cgst_amount": "1249.11",
+        "sgst_amount": "1249.11",
+        "igst_amount": null,
+        "tax_amount": "2498.22",
+        "total_value": "16377.22"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "22",
+          "unit": "NOS",
+          "unit_price": "264.50",
+          "taxable_value": "5819.00",
+          "cgst_amount": "523.71",
+          "sgst_amount": "523.71",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "9",
+            "SGST": "9"
+          }
+        },
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "10",
+          "unit": "BOX",
+          "unit_price": "806.00",
+          "taxable_value": "8060.00",
+          "cgst_amount": "725.40",
+          "sgst_amount": "725.40",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "9",
+            "SGST": "9"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-005.html",
+        "html_sha256": "0dd72c5b541ce631c5a623d55dc2953695242eee6813c1701089e95716df68c9",
+        "pdf": "d1-005.pdf"
+      }
+    },
+    {
+      "id": "d1-006",
+      "scenario": "line_arithmetic_off",
+      "scenario_ids": [
+        "NS-13"
+      ],
+      "seeded_error": "line 2 amount is 184.00 more than quantity x unit price",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Blue Lotus General Stores",
+        "supplier_address": "42, Station Road, Tamil Nadu",
+        "supplier_gstin": "33MPGTF3385B4ZP",
+        "recipient_name": "Mango Grove Paints and Tools",
+        "recipient_address": "66, Station Road, Tamil Nadu",
+        "recipient_gstin": "33VLJZS5687G7ZA",
+        "invoice_number": "INV/25-26/0071",
+        "invoice_date": "2025-09-16",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "12745.50",
+        "cgst_amount": "1147.10",
+        "sgst_amount": "1147.10",
+        "igst_amount": null,
+        "tax_amount": "2294.20",
+        "total_value": "15039.70"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "1",
+          "unit": "CAN",
+          "unit_price": "5033.00",
+          "taxable_value": "5033.00",
+          "cgst_amount": "452.97",
+          "sgst_amount": "452.97",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "9",
+            "SGST": "9"
+          }
+        },
+        {
+          "hsn_code": "7318",
+          "description": "Hex bolts M10, box of 100",
+          "quantity": "8",
+          "unit": "BOX",
+          "unit_price": "207.00",
+          "taxable_value": "1840.00",
+          "cgst_amount": "165.60",
+          "sgst_amount": "165.60",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "9",
+            "SGST": "9"
+          }
+        },
+        {
+          "hsn_code": "8205",
+          "description": "Claw hammer 500 g",
+          "quantity": "15",
+          "unit": "NOS",
+          "unit_price": "391.50",
+          "taxable_value": "5872.50",
+          "cgst_amount": "528.53",
+          "sgst_amount": "528.53",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "9",
+            "SGST": "9"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-006.html",
+        "html_sha256": "b41bdedafa2593a0297c146dec97a80cfa59a970426bac3095f92730171a9d8f",
+        "pdf": "d1-006.pdf"
+      }
+    },
+    {
+      "id": "d1-007",
+      "scenario": "wrong_gstin_check_character",
+      "scenario_ids": [
+        "NS-10"
+      ],
+      "seeded_error": "supplier GSTIN check character should be C, printed Z",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Mango Grove Hardware Traders",
+        "supplier_address": "79, Temple Street, Gujarat",
+        "supplier_gstin": "24VPHCT8757X8ZZ",
+        "recipient_name": "Orchid Agencies",
+        "recipient_address": "104, Lake View Road, Telangana",
+        "recipient_gstin": "36WDWHB5370K1ZY",
+        "invoice_number": "INV/25-26/0055",
+        "invoice_date": "2025-11-12",
+        "place_of_supply": "Telangana (36)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "19530.00",
+        "cgst_amount": null,
+        "sgst_amount": null,
+        "igst_amount": "3515.40",
+        "tax_amount": "3515.40",
+        "total_value": "23045.40"
+      },
+      "line_items": [
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "28",
+          "unit": "BOX",
+          "unit_price": "637.00",
+          "taxable_value": "17836.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "3210.48",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        },
+        {
+          "hsn_code": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "7",
+          "unit": "NOS",
+          "unit_price": "242.00",
+          "taxable_value": "1694.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "304.92",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-007.html",
+        "html_sha256": "70682fcbe8c7ecfbc15853a6f8c53e866e9e4e0bd474c7812e628010a23abaf2",
+        "pdf": "d1-007.pdf"
+      }
+    },
+    {
+      "id": "d1-008",
+      "scenario": "non_invoice_menu",
+      "scenario_ids": [
+        "NS-21"
+      ],
+      "seeded_error": "not an invoice: a restaurant menu",
+      "doc_type": "NOT_INVOICE",
+      "title": "Coral Reef Cafe — Menu",
+      "note": null,
+      "fields": {},
+      "line_items": [],
+      "menu_items": [
+        {
+          "name": "Filter coffee",
+          "price": "135.00"
+        },
+        {
+          "name": "Veg thali",
+          "price": "20.00"
+        },
+        {
+          "name": "Masala chai",
+          "price": "195.00"
+        },
+        {
+          "name": "Masala dosa",
+          "price": "110.00"
+        },
+        {
+          "name": "Lemon rice",
+          "price": "100.00"
+        },
+        {
+          "name": "Curd rice",
+          "price": "20.00"
+        }
+      ],
+      "expected_rules": [],
+      "files": {
+        "html": "d1-008.html",
+        "html_sha256": "3cf64e4e77024d033f3106aba744fb24b4b8b3b23af9baa8706eef3577c7646c",
+        "pdf": "d1-008.pdf"
+      }
+    },
+    {
+      "id": "d1-009",
+      "scenario": "missing_supplier_address",
+      "scenario_ids": [],
+      "seeded_error": "supplier address is not printed",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Sri Ganesh Agencies",
+        "supplier_address": null,
+        "supplier_gstin": "32RIXEE4422Z1ZH",
+        "recipient_name": "Kaveri Wholesale Mart",
+        "recipient_address": "114, Market Road, Kerala",
+        "recipient_gstin": "32GHSFL2154W8ZP",
+        "invoice_number": "INV/25-26/0361",
+        "invoice_date": "2025-11-23",
+        "place_of_supply": "Kerala (32)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "9439.00",
+        "cgst_amount": "235.98",
+        "sgst_amount": "235.98",
+        "igst_amount": null,
+        "tax_amount": "471.96",
+        "total_value": "9910.96"
+      },
+      "line_items": [
+        {
+          "hsn_code": "33061010",
+          "description": "Tooth powder 100 g",
+          "quantity": "70",
+          "unit": "NOS",
+          "unit_price": "113.50",
+          "taxable_value": "7945.00",
+          "cgst_amount": "198.63",
+          "sgst_amount": "198.63",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "36",
+          "unit": "NOS",
+          "unit_price": "41.50",
+          "taxable_value": "1494.00",
+          "cgst_amount": "37.35",
+          "sgst_amount": "37.35",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "FAIL"
+        }
+      ],
+      "files": {
+        "html": "d1-009.html",
+        "html_sha256": "d4dd9e1b933957c15f997d1401f58f1d74c69b50f8c8db3ec5043596aeed3f9b",
+        "pdf": "d1-009.pdf"
+      }
+    },
+    {
+      "id": "d1-010",
+      "scenario": "credit_note",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "CREDIT_NOTE",
+      "title": "CREDIT NOTE",
+      "note": "Goods returned.",
+      "fields": {
+        "supplier_name": "Orchid Agencies",
+        "supplier_address": "151, Lake View Road, Telangana",
+        "supplier_gstin": "36YNDMQ2297F7Z5",
+        "recipient_name": "Sri Ganesh Enterprises",
+        "recipient_address": "66, Lake View Road, Telangana",
+        "recipient_gstin": "36LTRON4545V3Z3",
+        "invoice_number": "CN/25-26/0062",
+        "invoice_date": "2025-12-05",
+        "place_of_supply": "Telangana (36)",
+        "reverse_charge": "No",
+        "hsn_code": "3305",
+        "description": "Hair oil 200 ml",
+        "tax_rate": "CGST 2.5% + SGST 2.5%",
+        "taxable_value": "1872.50",
+        "cgst_amount": "46.81",
+        "sgst_amount": "46.81",
+        "igst_amount": null,
+        "tax_amount": "93.62",
+        "total_value": "1966.12",
+        "document_nature": "Credit Note",
+        "original_invoice_number": "INV/25-26/0045",
+        "original_invoice_date": "2025-11-24"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "7",
+          "unit": "NOS",
+          "unit_price": "267.50",
+          "taxable_value": "1872.50",
+          "cgst_amount": "46.81",
+          "sgst_amount": "46.81",
+          "igst_amount": null,
+          "rate_percent": {
+            "CGST": "2.5",
+            "SGST": "2.5"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-010.html",
+        "html_sha256": "6939d59fa4174cd96e05cb0aa9e26fde84e0833b3f7d2bc22210500e5464c959",
+        "pdf": "d1-010.pdf"
+      }
+    },
+    {
+      "id": "d1-011",
+      "scenario": "composition_bill_of_supply",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "BILL_OF_SUPPLY",
+      "title": "BILL OF SUPPLY",
+      "note": "Composition taxable person. Tax is not collected on this supply.",
+      "fields": {
+        "supplier_name": "Banyan General Stores",
+        "supplier_address": "64, Station Road, Gujarat",
+        "supplier_gstin": "24MIMII1786S9ZA",
+        "recipient_name": "Mango Grove Agencies",
+        "recipient_address": "232, Industrial Estate, Gujarat",
+        "recipient_gstin": "24IHPYD1099N6Z2",
+        "invoice_number": "A-346",
+        "invoice_date": "2025-11-13",
+        "place_of_supply": "Gujarat (24)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": null,
+        "taxable_value": "13143.00",
+        "cgst_amount": null,
+        "sgst_amount": null,
+        "igst_amount": null,
+        "tax_amount": null,
+        "total_value": "13143.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "64",
+          "unit": "NOS",
+          "unit_price": "124.50",
+          "taxable_value": "7968.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": null,
+          "rate_percent": {}
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "115",
+          "unit": "NOS",
+          "unit_price": "45.00",
+          "taxable_value": "5175.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": null,
+          "rate_percent": {}
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-011.html",
+        "html_sha256": "13cae8034e4a6a5588f0a561df9b76cec9edcc53f65ff409cf21a0926b2007b4",
+        "pdf": "d1-011.pdf"
+      }
+    },
+    {
+      "id": "d1-012",
+      "scenario": "invoice_total_off",
+      "scenario_ids": [
+        "NS-13"
+      ],
+      "seeded_error": "invoice total is 158.00 more than taxable value plus tax",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Kaveri General Stores",
+        "supplier_address": "148, Temple Street, Maharashtra",
+        "supplier_gstin": "27XCPDR1255M3ZZ",
+        "recipient_name": "Sunrise Hardware Traders",
+        "recipient_address": "13, Market Road, West Bengal",
+        "recipient_gstin": "19PWBEO5814B6ZT",
+        "invoice_number": "INV/25-26/0195",
+        "invoice_date": "2025-09-11",
+        "place_of_supply": "West Bengal (19)",
+        "reverse_charge": "No",
+        "hsn_code": "per line",
+        "description": "per line",
+        "tax_rate": "per line",
+        "taxable_value": "14035.00",
+        "cgst_amount": null,
+        "sgst_amount": null,
+        "igst_amount": "2526.30",
+        "tax_amount": "2526.30",
+        "total_value": "16719.30"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "2",
+          "unit": "CAN",
+          "unit_price": "5258.00",
+          "taxable_value": "10516.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "1892.88",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        },
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "18",
+          "unit": "NOS",
+          "unit_price": "195.50",
+          "taxable_value": "3519.00",
+          "cgst_amount": null,
+          "sgst_amount": null,
+          "igst_amount": "633.42",
+          "rate_percent": {
+            "IGST": "18"
+          }
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "d1-012.html",
+        "html_sha256": "5d7a62106de54a6aff8ceb6b9b6901f956bb550d0ee76b6558da0a4630bb73ad",
+        "pdf": "d1-012.pdf"
+      }
+    }
+  ]
+}
