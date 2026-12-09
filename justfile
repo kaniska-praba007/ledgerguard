@@ -44,6 +44,10 @@ seed var="DATABASE_URL":
 demo-upload url client="1" *flags:
     uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} {{flags}}
 
+# Upload the Hosur story (hosur-001, hosur-004, hosur-013 = bill 0457; synthetic). Add --process to run them.
+demo-upload-hosur url client="1" *flags:
+    uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} --set hosur {{flags}}
+
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
 
