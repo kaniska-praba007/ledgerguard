@@ -1,6 +1,9 @@
 """D1 generator (lane B): the manifest's expected outcomes must equal what the rules say when run
 on the manifest values directly. No model is involved."""
 
+import json
+from decimal import Decimal
+
 import pytest
 
 from app.rules.base import RuleContext
@@ -155,3 +158,110 @@ def test_s1_gen_uncharged_heads_are_zero_and_charged_heads_have_a_rate(manifest)
             for head in ("cgst", "sgst", "igst"):
                 rate, amount = line[f"{head}_rate"], line[f"{head}_amount"]
                 assert (rate == "0.00") == (amount == "0.00"), (bill["id"], head)
+
+
+# ---------------------------------------------------------------------------- Hosur demo set
+# Plan: docs/plans/S1-hosur-demo-set.md. Two passes through the catalogue, so repeats are covered.
+
+HOSUR_FULL = 2 * len(gen_bills.HOSUR_CATALOGUE)
+
+
+@pytest.fixture(scope="module")
+def hosur_out(tmp_path_factory):
+    return tmp_path_factory.mktemp("d1-hosur")
+
+
+@pytest.fixture(scope="module")
+def hosur(hosur_out):
+    return gen_bills.generate(HOSUR_FULL, 1, hosur_out, pdf=False, profile="hosur")
+
+
+def _invoices(manifest: dict) -> list[dict]:
+    return [b for b in manifest["bills"] if b["doc_type"] != "NOT_INVOICE"]
+
+
+def _without_pdf(manifest: dict) -> dict:
+    return {
+        **manifest,
+        "bills": [{**b, "files": {**b["files"], "pdf": None}} for b in manifest["bills"]],
+    }
+
+
+def test_s1_hosur_manifest_expectations_match_rules(hosur):
+    results = _run(hosur)
+    for bill in _invoices(hosur):
+        expected = [(e["rule_id"], e["status"]) for e in bill["expected_rules"]]
+        actual = [(o.rule_id, o.status.value) for o in results[bill["id"]]]
+        assert expected == actual, (bill["id"], bill["scenario"])
+
+
+def test_s1_hosur_buyer_is_rameshs_business_in_tamil_nadu(hosur):
+    algo = PACKS.get("gst.gstin_format", 1).value["checksum_algorithm"]
+    buyer = hosur["buyer"]
+    assert buyer["name"] == "Sri Murugan Stores & Hardwares" and buyer["state"] == "33"
+    assert buyer["gstin"].startswith("33")
+    assert ALGORITHMS[algo["algorithm"]](buyer["gstin"][:14], algo) == buyer["gstin"][14]
+    for bill in _invoices(hosur):
+        assert bill["fields"]["recipient_gstin"] == buyer["gstin"], bill["id"]
+        assert bill["fields"]["recipient_name"] == buyer["name"], bill["id"]
+        assert bill["fields"]["place_of_supply"] == "Tamil Nadu (33)", bill["id"]
+
+
+def test_s1_hosur_most_suppliers_are_in_karnataka_with_igst(hosur):
+    first_pass = _invoices(hosur)[: len(gen_bills.HOSUR_CATALOGUE) - 1]
+    by_state: dict[str, set[str]] = {}
+    for bill in first_pass:
+        by_state.setdefault(bill["fields"]["supplier_gstin"][:2], set()).add(
+            bill["fields"]["supplier_gstin"]
+        )
+    assert set(by_state) == {"29", "33"}
+    assert 1 <= len(by_state["33"]) <= 2  # one or two local suppliers
+    assert len(by_state["29"]) > len(by_state["33"])
+    for bill in _invoices(hosur):
+        f = bill["fields"]
+        if bill["scenario"] in ("wrong_tax_type", "composition_bill_of_supply"):
+            continue  # seeded: CGST+SGST across States; composition: no tax printed
+        if f["supplier_gstin"].startswith("29"):
+            assert Decimal(f["igst_amount"]) > 0 and Decimal(f["cgst_amount"]) == 0, bill["id"]
+        else:
+            assert Decimal(f["igst_amount"]) == 0 and Decimal(f["cgst_amount"]) > 0, bill["id"]
+
+
+def test_s1_hosur_storyline_bill_0457_has_9000_igst_and_appears_once(hosur):
+    story = [b for b in hosur["bills"] if b["fields"].get("invoice_number") == "0457"]
+    assert [b["scenario"] for b in story] == ["hosur_storyline_0457"]
+    f = story[0]["fields"]
+    assert f["supplier_gstin"].startswith("29") and "Bengaluru" in f["supplier_address"]
+    assert (f["invoice_date"], f["taxable_value"], f["igst_amount"], f["total_value"]) == (
+        "2026-11-03", "50000.00", "9000.00", "59000.00",
+    )  # fmt: skip
+    assert all(e["status"] == "PASS" for e in story[0]["expected_rules"])
+
+
+def test_ns26_hosur_old_cement_rate_is_one_igst_difference(hosur):
+    bill = next(b for b in hosur["bills"] if b["scenario"] == "cement_at_previous_rate")
+    outcome = next(o for o in _run(hosur)[bill["id"]] if o.rule_id == "TAX_RATE")
+    assert outcome.status.value == "FAIL"
+    assert [f["kind"] for f in outcome.evidence_refs["lines"][0]["failures"]] == ["RATE_DIFFERS"]
+
+
+def test_s1_hosur_keeps_every_seeded_error_type(hosur):
+    d1_kinds = {r.__name__ for r in gen_bills.CATALOGUE}
+    assert d1_kinds < {r.__name__ for r in gen_bills.HOSUR_CATALOGUE}
+    seeded = {b["scenario"] for b in hosur["bills"] if b["seeded_error"]}
+    assert seeded >= {
+        "duplicate_of_first", "cement_at_previous_rate", "wrong_tax_type", "line_arithmetic_off",
+        "wrong_gstin_check_character", "non_invoice_menu", "missing_supplier_address",
+        "invoice_total_off",
+    }  # fmt: skip
+
+
+def test_s1_committed_sets_match_the_generator(tmp_path):
+    """data/synthetic/d1 is unchanged by the Hosur profile, and d1-hosur is current."""
+    for profile, count, committed in (
+        ("d1", 12, gen_bills.DEFAULT_OUT),
+        ("hosur", len(gen_bills.HOSUR_CATALOGUE), gen_bills.HOSUR_OUT),
+    ):
+        made = gen_bills.generate(count, 1, tmp_path / profile, pdf=False, profile=profile)
+        on_disk = json.loads((committed / "manifest.json").read_text("utf-8"))
+        assert _without_pdf(on_disk) == made, profile

@@ -82,3 +82,7 @@ extract-live file *flags:
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}
+
+# Hosur demo set (synthetic): Tamil Nadu buyer, Karnataka suppliers, bill 0457 -> data/synthetic/d1-hosur
+gen-bills-hosur count="13" seed="1":
+    uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}} --profile hosur
