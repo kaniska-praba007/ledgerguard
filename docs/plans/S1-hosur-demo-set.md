@@ -27,3 +27,6 @@ None. Same manifest shape. It adds `profile` and `buyer` keys at the top level o
 
 ## Risks / open questions
 - State codes 29/33 are as given in the `gst.state_codes` pack. TN = 33 is still UNVERIFIED in research R6 until the e-invoice master is checked.
+
+## Demo upload
+`just demo-upload-hosur <url>` uploads hosur-001 (local Tamil Nadu), hosur-004 (Karnataka IGST, cement at the old rate) and hosur-013 (bill 0457) to the deployed API. `--set hosur` is on `app.scripts.demo_upload`.
