@@ -15,11 +15,21 @@ const PERSONAS: { id: Persona; href: string; locale: AppLocale }[] = [
   { id: "ca", href: `/ca/passport/${PASSPORT_ID}`, locale: "en" },
 ];
 
-export function PersonaSwitch({ current, tone = "paper" }: { current: Persona; tone?: "paper" | "desk" }) {
+export function PersonaSwitch({
+  current,
+  tone = "paper",
+  showLabel = true,
+}: {
+  current: Persona;
+  tone?: "paper" | "desk";
+  showLabel?: boolean;
+}) {
   const t = useTranslations("story.shell");
   return (
-    <nav aria-label={t("personaLabel")} className="flex items-center gap-1 text-xs">
-      <span className={cn("mr-1", tone === "paper" ? "text-paper/70" : "text-ink-soft")}>{t("personaLabel")}</span>
+    <nav aria-label={t("personaLabel")} className="flex flex-wrap items-center gap-1 text-xs">
+      {showLabel && (
+        <span className={cn("mr-1", tone === "paper" ? "text-paper/70" : "text-ink-soft")}>{t("personaLabel")}</span>
+      )}
       {PERSONAS.map((p) => {
         const active = p.id === current;
         return (

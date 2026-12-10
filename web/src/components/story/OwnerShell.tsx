@@ -8,7 +8,6 @@ import { useStory } from "@/lib/story/use-story";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
 import { DemoControl } from "./DemoControl";
-import { LampGlyph } from "./LampGlyph";
 import { MockGate } from "./MockGate";
 import { PersonaSwitch } from "./PersonaSwitch";
 
@@ -42,14 +41,13 @@ export function OwnerShell({
             </span>
           </p>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-            <PersonaSwitch current="owner" />
+            <PersonaSwitch current="owner" showLabel={false} />
             <LanguageSwitcher className="border-paper/25 bg-paper/10 [&_button]:text-paper/80 [&_button[aria-pressed=true]]:bg-paper [&_button[aria-pressed=true]]:text-bahi" />
           </div>
         </div>
 
         <header className="flex items-end justify-between gap-3 border-b border-paper-edge px-4 pt-3 pb-2">
           <div className="flex items-center gap-2">
-            <LampGlyph className="size-7" />
             <div className="leading-tight">
               <p className="text-base font-semibold">{t("kaavalName")}</p>
               <p className="text-xs text-ink-soft">

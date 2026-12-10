@@ -38,6 +38,10 @@ export interface StoryState {
   depositConfirmed?: Stamp;
   caDecisions: Record<string, Stamp & { option: string; note: string }>;
   signedOff?: Stamp & { note: string };
+  /** The closed stamp has landed once; later views show it still. */
+  stampSeen?: boolean;
+  /** The stuck line has settled once after the money came back. */
+  settleSeen?: boolean;
 }
 
 const KEY = "lg.story.v1";
@@ -68,8 +72,21 @@ function write(next: StoryState) {
   listeners.forEach((l) => l());
 }
 
+let urlDateApplied = false;
+
+/** A demo link can carry the story date: `?d=2026-12-14`. It is applied once per page load. */
+function applyUrlDate() {
+  if (urlDateApplied) return;
+  urlDateApplied = true;
+  const d = new URLSearchParams(window.location.search).get("d");
+  if (d && STORY_DATES.includes(d as StoryDate) && read().date !== d) {
+    write({ ...read(), date: d as StoryDate });
+  }
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
+  applyUrlDate();
   const onStorage = (e: StorageEvent) => {
     if (e.key === KEY) listener();
   };
