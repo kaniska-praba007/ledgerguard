@@ -20,6 +20,8 @@ class Role(StrEnum):
     STAFF = "STAFF"
     OWNER = "OWNER"
     ACCOUNTANT = "ACCOUNTANT"
+    BOOKKEEPER = "BOOKKEEPER"
+    FAMILY = "FAMILY"
 
 
 class FilingFrequency(StrEnum):
@@ -73,6 +75,7 @@ class PassportType(StrEnum):
     TIMING = "TIMING"
     SPLIT_MERGE = "SPLIT_MERGE"
     CREDIT_NOTE_UNMATCHED = "CREDIT_NOTE_UNMATCHED"
+    RATE_MISMATCH = "RATE_MISMATCH"
 
 
 class PassportState(StrEnum):
@@ -95,6 +98,29 @@ class ImsAction(StrEnum):
     ACCEPT = "ACCEPT"
     REJECT = "REJECT"
     PENDING = "PENDING"
+
+
+class ImportKind(StrEnum):
+    GSTR_2B = "GSTR_2B"
+    IMS_2A_VIEW = "IMS_2A_VIEW"
+    GSTR_1 = "GSTR_1"  # the business's own outward supplies
+    SALES_REGISTER = "SALES_REGISTER"
+
+
+class DataBadge(StrEnum):
+    SAMPLE = "SAMPLE"
+    USER_UPLOADED = "USER_UPLOADED"
+
+
+class ReturnSection(StrEnum):
+    B2B = "B2B"
+    CDNR = "CDNR"  # credit and debit notes: stored, not yet matched
+
+
+class MatchTier(StrEnum):
+    EXACT = "EXACT"
+    NORMALISED = "NORMALISED"
+    CANDIDATE = "CANDIDATE"  # needs a person; never counts as matched
 
 
 class ApprovalStatus(StrEnum):
@@ -163,6 +189,10 @@ class AuditEventType(StrEnum):
     CARD_REJECTED = "CARD_REJECTED"  # verifier rejected a card; no state changed (NS-32)
     PROCESSING_STARTED = "PROCESSING_STARTED"  # a background run was accepted
     PROCESSING_FAILED = "PROCESSING_FAILED"  # the run stored nothing; short error in payload
+    IMPORT_RECEIVED = "IMPORT_RECEIVED"  # first event of an import:<id> chain (S2)
+    MATCH_RUN = "MATCH_RUN"  # a reconcile run that wrote new matches (S2)
+    CASE_OPENED = "CASE_OPENED"  # reconcile opened a passport (S2)
+    CASE_RECATEGORISED = "CASE_RECATEGORISED"  # e.g. TIMING became MISSING_IN_2B (S2)
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

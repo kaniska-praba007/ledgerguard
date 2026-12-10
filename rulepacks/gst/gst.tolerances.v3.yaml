@@ -1,0 +1,24 @@
+pack: gst.tolerances
+version: 3
+supersedes: 2
+effective_from: '2026-12-10'
+effective_to: null
+released_at: '2026-12-10'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. Same values as v2 plus the 2B matching settings (S2), all ASSUMED
+    starting values, not taken from any source; to be set from measured results later.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  line_amount_inr: '1.00'
+  invoice_total_inr: '1.00'
+  match_date_window_days: 3
+  max_correction_attempts: 2
+  field_confidence_min: '0.80'
+  invoice_number_generic_prefixes: [INV, INVOICE, BILL, NO, TI]
+  month_end_days: 2
+  later_periods_searched: 2
+golden_tests: []

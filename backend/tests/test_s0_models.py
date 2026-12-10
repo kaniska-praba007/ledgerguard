@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from hashlib import sha256
 
 import pytest
@@ -14,10 +14,10 @@ from app.db.models import (
     Document,
     DocumentFingerprint,
     Extraction,
-    Gstr2bRecord,
-    Gstr2bSnapshot,
     ImmutableError,
+    ImportBatch,
     Passport,
+    ReturnRecord,
     User,
 )
 
@@ -147,33 +147,24 @@ def test_rq09_passport_version_lock(engine):
 
 def test_rq07_ims_action_enum(session):
     c = _client(session)
-    snap = Gstr2bSnapshot(
-        client_id=c.id, as_of=datetime.now(UTC), sha256="b" * 64, source_filename="f.json"
-    )
-    session.add(snap)
+    batch = ImportBatch(
+        client_id=c.id, kind="GSTR_2B", period="2026-11", as_of=date(2026, 12, 14),
+        received_on=date(2026, 12, 14), sha256="b" * 64, original_filename="f.json", size=1,
+        content=b"x", badge="SAMPLE", record_count=1,
+    )  # fmt: skip
+    session.add(batch)
     session.commit()
-    ok = Gstr2bRecord(
-        snapshot_id=snap.id,
-        supplier_gstin="X",
-        invoice_no="1",
-        invoice_no_normalised="1",
-        invoice_date=datetime.now(UTC).date(),
-        taxable="100.00",
-    )
-    session.add(ok)
+    row = {
+        "batch_id": batch.id,
+        "supplier_gstin": "X",
+        "invoice_no_normalised": "1",
+        "invoice_date": date(2026, 11, 3),
+        "taxable": "100.00",
+    }
+    session.add(ReturnRecord(invoice_no="1", **row))
     session.commit()
-    assert session.exec(select(Gstr2bRecord)).one().ims_action == "NONE"
-    session.add(
-        Gstr2bRecord(
-            snapshot_id=snap.id,
-            supplier_gstin="X",
-            invoice_no="2",
-            invoice_no_normalised="2",
-            invoice_date=datetime.now(UTC).date(),
-            taxable="1.00",
-            ims_action="maybe",
-        )
-    )
+    assert session.exec(select(ReturnRecord)).one().ims_action == "NONE"
+    session.add(ReturnRecord(invoice_no="2", ims_action="maybe", **row))
     with pytest.raises(IntegrityError):
         session.commit()
 

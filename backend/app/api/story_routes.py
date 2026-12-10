@@ -2,7 +2,7 @@
 additions in docs/plans/S2-backend-for-mock-v3.md §2.3.
 
 Bodies are 501 stubs until the PR that implements them, so the OpenAPI document already shows
-the shapes lane C builds against. One thing works now: the agent-run routes require the secret
+the shapes lane C builds against. Imports work (PR 2). The agent-run routes require the secret
 token (`AGENT_RUN_TOKEN`, sent as `Authorization: Bearer <token>`) and answer 401 without it,
 before anything else. If the server has no token configured, every call is 401.
 
@@ -15,10 +15,12 @@ Who is calling (decision D2): until real sign-in exists, a person is chosen with
 `demo: true`, and it is rejected for any real business.
 """
 
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlmodel import Session, select
 
 from app.api.models.story import (
     Action,
@@ -36,9 +38,18 @@ from app.api.models.story import (
     SupplierResponseOut,
     UploadKind,
 )
+from app.api.routes import PacksDep, SessionDep
+from app.db.enums import DataBadge, ImportKind, Role
+from app.db.models import Client, User
+from app.passports.importers import ImportRejected
+from app.passports.imports import receive_import
+from app.ratelimit import UPLOADS, limiter
 from app.runtime.catch_up import token_ok
+from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
 
 router = APIRouter(prefix="/api")
+
+IST = timezone(timedelta(hours=5, minutes=30))
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -76,6 +87,24 @@ def require_run_token(
 
 
 RunToken = Depends(require_run_token)
+
+
+def demo_person(session: Session, business_id: str, person_id: str | None) -> tuple[Client, User]:
+    """Decision D2: the `X-Person-Id` header signs in a person of a SAMPLE business only."""
+    client = session.exec(select(Client).where(Client.slug == business_id)).first()
+    if client is None:
+        raise HTTPException(status_code=404, detail="business not found")
+    if not client.is_sample:
+        raise HTTPException(
+            status_code=403, detail="demo sign-in is accepted only for sample businesses"
+        )
+    user = None
+    if person_id:
+        stmt = select(User).where(User.client_id == client.id, User.slug == person_id)
+        user = session.exec(stmt).first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="X-Person-Id must name a person here")
+    return client, user
 
 
 # ---------- Read and write (§5) ----------
@@ -123,15 +152,58 @@ def post_action(
 
 @router.post("/businesses/{business_id}/imports", response_model=ImportOut, tags=["imports"])
 def post_import(
+    request: Request,
     business_id: str,
     kind: UploadKind,
-    period: Annotated[str, Query(pattern=r"^\d{4}-\d{2}$")],
+    period: Annotated[str, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
     file: UploadFile,
+    session: SessionDep,
+    packs: PacksDep,
     x_person_id: PersonHeader = None,
 ) -> ImportOut:
     """GSTR-2B (portal JSON or Excel), IMS/2A view, GSTR-1 JSON or a sales register CSV. The
-    original is stored with its SHA-256 and never edited."""
-    raise _stub("PR 2 (S2 reconcile)")
+    original is stored with its SHA-256 and never edited. Bookkeeper only; sample businesses only
+    until real sign-in exists. A file that cannot be read exactly is rejected whole (422)."""
+    client, person = demo_person(session, business_id, x_person_id)
+    if person.role != Role.BOOKKEEPER:
+        raise HTTPException(status_code=403, detail="only the bookkeeper can import files")
+    if kind not in set(ImportKind):
+        raise HTTPException(status_code=422, detail=f"{kind} files cannot be imported")
+    limiter.acquire(request, UPLOADS, client.id)
+    today = datetime.now(UTC)
+    try:
+        batch = receive_import(
+            session,
+            client,
+            kind=ImportKind(kind),
+            period=period,
+            filename=file.filename or "unnamed",
+            data=file.file.read(MAX_UPLOAD_BYTES + 1),
+            received_on=today.astimezone(IST).date(),
+            received_by=person,
+            badge=DataBadge.SAMPLE,  # only sample businesses get this far
+            packs=packs,
+            evaluated_on=today.date(),
+        )
+    except FileTooLarge:
+        raise HTTPException(status_code=413, detail="the file is over 5 MB") from None
+    except ImportRejected as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    sender = session.get(User, batch.received_by)
+    out = ImportOut(
+        id=f"import-{batch.id}",
+        kind=batch.kind,
+        period=batch.period,
+        received_on=batch.received_on.isoformat(),
+        by=sender.slug,
+        badge=batch.badge,
+        file_name=batch.original_filename,
+        sha256=batch.sha256,
+        record_count=batch.record_count,
+        findings=batch.findings,
+    )
+    session.commit()
+    return out
 
 
 @router.get(

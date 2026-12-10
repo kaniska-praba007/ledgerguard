@@ -1,8 +1,9 @@
 """LedgerGuard tables (contract: S0). Money is Decimal (Numeric 18,2), never float.
 
 Originals are immutable (non-negotiable 3): `documents`, `document_fingerprints`, `extractions`,
-`decision_cards` and `audit_events` reject ORM updates/deletes here, and Postgres has triggers on
-the same tables (see migration 0001).
+`decision_cards`, `audit_events`, `import_batches`, `return_records`, `sales_records` and `matches`
+reject ORM updates/deletes here, and Postgres has triggers on the same tables (migrations 0001,
+0002).
 """
 
 from datetime import UTC, date, datetime
@@ -18,6 +19,7 @@ from sqlalchemy import (
     LargeBinary,
     UniqueConstraint,
     event,
+    false,
 )
 from sqlmodel import Field, SQLModel
 
@@ -44,9 +46,14 @@ def _json() -> Any:
 
 class Client(SQLModel, table=True):
     __tablename__ = "clients"
-    __table_args__ = (_in("default_filing_frequency", e.FilingFrequency),)
+    __table_args__ = (
+        _in("default_filing_frequency", e.FilingFrequency),
+        UniqueConstraint("slug", name="uq_clients_slug"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
+    slug: str | None = None  # the business id in the story API
+    is_sample: bool = Field(default=False, sa_column_kwargs={"server_default": false()})
     name: str
     gstin: str | None = None
     state_code: str | None = None
@@ -55,13 +62,17 @@ class Client(SQLModel, table=True):
 
 class User(SQLModel, table=True):
     __tablename__ = "users"
-    __table_args__ = (_in("role", e.Role),)
+    __table_args__ = (
+        _in("role", e.Role),
+        UniqueConstraint("client_id", "slug", name="uq_users_client_slug"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     client_id: int | None = Field(default=None, foreign_key="clients.id", index=True)
     name: str
     email: str | None = None
     role: str
+    slug: str | None = None  # the person id in the story API (X-Person-Id)
 
 
 class Document(SQLModel, table=True):
@@ -155,6 +166,8 @@ class Passport(SQLModel, table=True):
         _in("type", e.PassportType),
         _in("state", e.PassportState),
         _in("closed_reason", e.ClosedReason, nullable=True),
+        # one passport per thing it is about, so a reconcile re-run opens nothing twice
+        UniqueConstraint("client_id", "subject_ref", name="uq_passports_client_subject"),
         CheckConstraint(  # non-negotiable 2: only a human closes, with a recorded user + time
             "state <> 'CLOSED' OR (closed_reason IS NOT NULL AND closed_by IS NOT NULL"
             " AND closed_at IS NOT NULL)",
@@ -176,6 +189,9 @@ class Passport(SQLModel, table=True):
     opened_at: datetime = Field(default_factory=utcnow)
     closed_by: int | None = Field(default=None, foreign_key="users.id")
     closed_at: datetime | None = None
+    period: str | None = None  # tax period yyyy-mm
+    subject_ref: str | None = None  # e.g. "2b:bill:12"; see app/passports/reconcile.py
+    expected_by: date | None = None  # TIMING only: when the record is expected
 
 
 class PassportDocument(SQLModel, table=True):
@@ -254,24 +270,62 @@ class Approval(SQLModel, table=True):
     reason: str | None = None
 
 
-class Gstr2bSnapshot(SQLModel, table=True):
-    __tablename__ = "gstr2b_snapshots"
+class Supplier(SQLModel, table=True):
+    __tablename__ = "suppliers"
+    __table_args__ = (
+        UniqueConstraint("client_id", "gstin", name="uq_suppliers_client_gstin"),
+        _in("filing_frequency", e.FilingFrequency),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     client_id: int = Field(foreign_key="clients.id", index=True)
-    as_of: datetime
+    gstin: str
+    name: str
+    filing_frequency: str = e.FilingFrequency.UNKNOWN.value
+
+
+class ImportBatch(SQLModel, table=True):
+    """One imported file (2B, IMS/2A view, GSTR-1, sales register): the original bytes with their
+    SHA-256. Append-only; a newer file for the same period is a new batch."""
+
+    __tablename__ = "import_batches"
+    __table_args__ = (
+        UniqueConstraint(
+            "client_id", "kind", "period", "sha256", name="uq_import_batches_same_file"
+        ),
+        CheckConstraint("size <= 5242880", name="ck_import_batches_max_5mb"),
+        _in("kind", e.ImportKind),
+        _in("badge", e.DataBadge),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    kind: str
+    period: str  # tax period yyyy-mm
+    as_of: date  # the date the file says its data is as of; received_on if it says none
+    received_on: date  # business date (IST)
+    received_by: int | None = Field(default=None, foreign_key="users.id")
     sha256: str = Field(min_length=64, max_length=64)
-    source_filename: str
+    original_filename: str
+    size: int
+    content: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    badge: str
+    record_count: int
+    findings: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     imported_at: datetime = Field(default_factory=utcnow)
 
 
-class Gstr2bRecord(SQLModel, table=True):
-    __tablename__ = "gstr2b_records"
-    __table_args__ = (_in("ims_action", e.ImsAction),)
+class ReturnRecord(SQLModel, table=True):
+    """One supplier document as a GSTR-2B or IMS/2A view lists it. Append-only."""
+
+    __tablename__ = "return_records"
+    __table_args__ = (_in("section", e.ReturnSection), _in("ims_action", e.ImsAction))
 
     id: int | None = Field(default=None, primary_key=True)
-    snapshot_id: int = Field(foreign_key="gstr2b_snapshots.id", index=True)
+    batch_id: int = Field(foreign_key="import_batches.id", index=True)
+    section: str = e.ReturnSection.B2B.value
     supplier_gstin: str
+    trade_name: str | None = None
     invoice_no: str
     invoice_no_normalised: str
     invoice_date: date
@@ -279,8 +333,49 @@ class Gstr2bRecord(SQLModel, table=True):
     igst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
     cgst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
     sgst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
+    cess: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
     ims_action: str = e.ImsAction.NONE.value
-    filing_period: str | None = None
+    supplier_filed_on: date | None = None
+    supplier_period: str | None = None
+    itc_available: str | None = None  # the portal's own flag, as imported; never our conclusion
+
+
+class SalesRecord(SQLModel, table=True):
+    """One rate-wise sales row. B2C summary rows have no invoice number or date. Append-only."""
+
+    __tablename__ = "sales_records"
+
+    id: int | None = Field(default=None, primary_key=True)
+    batch_id: int = Field(foreign_key="import_batches.id", index=True)
+    period: str
+    invoice_no: str | None = None
+    invoice_date: date | None = None
+    buyer_gstin: str | None = None  # None: sale to an unregistered buyer
+    place_of_supply: str | None = None
+    rate: Decimal | None = Field(default=None, max_digits=6, decimal_places=2)
+    taxable: Decimal = Field(max_digits=18, decimal_places=2)
+    igst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
+    cgst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
+    sgst: Decimal = Field(default=Decimal("0"), max_digits=18, decimal_places=2)
+
+
+class Match(SQLModel, table=True):
+    """A return record paired with a bill. Append-only: a re-match writes new rows."""
+
+    __tablename__ = "matches"
+    __table_args__ = (_in("tier", e.MatchTier),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    return_record_id: int = Field(foreign_key="return_records.id", index=True)
+    document_id: int = Field(foreign_key="documents.id", index=True)
+    extraction_id: int = Field(foreign_key="extractions.id")
+    tier: str
+    keys: dict[str, Any] = _json()  # both forms of each key compared (NS-03)
+    differences: dict[str, Any] = _json()  # amounts that differ beyond tolerance
+    timing_note: str | None = None
+    run_id: str
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 @event.listens_for(Document, "before_update")
@@ -293,5 +388,13 @@ class Gstr2bRecord(SQLModel, table=True):
 @event.listens_for(Extraction, "before_delete")
 @event.listens_for(AuditEvent, "before_update")
 @event.listens_for(AuditEvent, "before_delete")
+@event.listens_for(ImportBatch, "before_update")
+@event.listens_for(ImportBatch, "before_delete")
+@event.listens_for(ReturnRecord, "before_update")
+@event.listens_for(ReturnRecord, "before_delete")
+@event.listens_for(SalesRecord, "before_update")
+@event.listens_for(SalesRecord, "before_delete")
+@event.listens_for(Match, "before_update")
+@event.listens_for(Match, "before_delete")
 def _reject_mutation(mapper: Any, connection: Any, target: Any) -> None:
     raise ImmutableError(f"{type(target).__name__} rows are append-only")

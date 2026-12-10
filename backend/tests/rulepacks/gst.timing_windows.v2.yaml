@@ -1,0 +1,28 @@
+cases:
+- name: v1's monthly GSTR-3B day is carried over
+  get: gstr3b_monthly_due_day_of_month.day
+  equals: 20
+- name: monthly GSTR-1 is due on the 11th
+  get: gstr1_due_date.monthly_day_of_following_month
+  equals: 11
+- name: a quarterly filer's GSTR-1 is due on the 13th after the quarter
+  get: gstr1_due_date.quarterly_day_of_month_after_quarter
+  equals: 13
+- name: quarters end in March, June, September and December
+  get: gstr1_due_date.quarter_end_months
+  equals: [3, 6, 9, 12]
+- name: GSTR-2B is generated on the 14th
+  get: gstr2b_generation.day_of_following_month
+  equals: 14
+- name: the GSTR-1 due days were checked against the GSTN FAQ
+  get: gstr1_due_date.status
+  equals: VERIFIED
+- name: the GSTR-2B day was checked against the GSTN advisory
+  get: gstr2b_generation.status
+  equals: VERIFIED
+- name: deemed acceptance was checked against the GSTN IMS advisory
+  get: ims_deemed_acceptance.status
+  equals: VERIFIED
+- name: the IFF window has not been confirmed from a GSTN page
+  get: iff_window.status
+  equals: UNVERIFIED
