@@ -152,6 +152,10 @@ def _line_check(
         "heads_off": [h for h in charged if any(f["head"] == h for f in failures)],
         "rate_percent": {h: str(r) for h, r in pack_rate.items() if r is not None},
         "printed_rate_percent": {h: str(r) for h, r in printed.items()},
+        "charged_tax": {h: _rupees(a) for h, a in charged.items()},
+        "expected_tax": {  # at the pack rate; heads with no confirmed rate are left out
+            h: _rupees(taxable * r / PERCENT) for h, r in pack_rate.items() if r is not None
+        },
         "failures": failures,
     }
     if "SGST" in charged and (entry or {}).get("sgst_note"):

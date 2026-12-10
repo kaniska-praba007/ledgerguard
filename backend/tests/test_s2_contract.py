@@ -185,6 +185,14 @@ def test_s2_contract_unions_match_types_ts(name):
     assert set(re.findall(r'"(\w+)"', body)) == set(get_args(UNIONS[name]))
 
 
+def test_s2_contract_case_kinds_match_types_ts():
+    """Every case kind the screens know (rate_mismatch is RATE_MISMATCH here) has a model."""
+    body = re.search(r"export type CaseKind =(.*?);", _types_ts(), re.S).group(1)
+    union = get_args(m.Case)[0]
+    ours = {get_args(c.model_fields["kind"].annotation)[0] for c in get_args(union)}
+    assert set(re.findall(r'"(\w+)"', body)) == ours
+
+
 # ---------- The agentic layer ----------
 
 

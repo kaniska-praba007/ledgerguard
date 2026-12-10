@@ -25,8 +25,11 @@ EXPECTED_TABLES = {
     "decision_cards",
     "audit_events",
     "approvals",
-    "gstr2b_snapshots",
-    "gstr2b_records",
+    "suppliers",
+    "import_batches",
+    "return_records",
+    "sales_records",
+    "matches",
 }
 
 

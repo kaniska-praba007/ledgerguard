@@ -1,0 +1,123 @@
+"""Migration 0002 (S2 PR 2): upgrade from 0001 with data in place, and the new triggers."""
+
+import pytest
+from alembic.config import Config
+from sqlalchemy import create_engine, inspect, text
+from sqlalchemy.exc import DBAPIError
+
+from alembic import command
+from tests.test_s0_migration import BACKEND
+
+SEED = (
+    "INSERT INTO clients (id, name, default_filing_frequency) VALUES (1, 'c', 'UNKNOWN')",
+    "INSERT INTO users (id, client_id, name, role) VALUES (1, 1, 'u', 'OWNER')",
+    "INSERT INTO passports (id, ref, client_id, type, state, version, attempt_count, opened_at)"
+    " VALUES (1, 'LG-0001', 1, 'TIMING', 'OPEN', 1, 0, CURRENT_TIMESTAMP)",
+)
+OLD_SNAPSHOT = (
+    "INSERT INTO gstr2b_snapshots (client_id, as_of, sha256, source_filename, imported_at)"
+    " VALUES (1, CURRENT_TIMESTAMP, 'x', 'f', CURRENT_TIMESTAMP)"
+)
+
+
+def _config(url: str) -> Config:
+    cfg = Config(str(BACKEND / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND / "alembic"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    return cfg
+
+
+def _at_0001(url: str, monkeypatch, *extra: str):
+    monkeypatch.setenv("DATABASE_URL", url)
+    command.upgrade(_config(url), "0001")
+    engine = create_engine(url)
+    with engine.begin() as c:
+        for statement in (*SEED, *extra):
+            c.execute(text(statement))
+    return engine
+
+
+def _upgrade_keeps_rows(url: str, monkeypatch):
+    engine = _at_0001(url, monkeypatch)
+    command.upgrade(_config(url), "head")
+    with engine.begin() as c:
+        assert c.execute(text("SELECT is_sample FROM clients")).scalar_one() in (False, 0)
+        assert c.execute(text("SELECT ref FROM passports")).scalar_one() == "LG-0001"
+        c.execute(text("UPDATE users SET role = 'BOOKKEEPER'"))
+        c.execute(text("UPDATE passports SET type = 'RATE_MISMATCH'"))
+    assert "gstr2b_snapshots" not in inspect(engine).get_table_names()
+    return engine
+
+
+def test_s2_migration_upgrades_0001_data_and_downgrades_again(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'up.db'}"
+    engine = _upgrade_keeps_rows(url, monkeypatch)
+    with engine.begin() as c:  # values 0001 does not allow must go before downgrading
+        c.execute(text("UPDATE users SET role = 'OWNER'"))
+        c.execute(text("UPDATE passports SET type = 'TIMING'"))
+    command.downgrade(_config(url), "0001")
+    assert "gstr2b_snapshots" in inspect(engine).get_table_names()
+    command.upgrade(_config(url), "head")
+
+
+def test_s2_migration_refuses_to_drop_a_snapshot_that_exists(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'keep.db'}"
+    engine = _at_0001(url, monkeypatch, OLD_SNAPSHOT)
+    with pytest.raises(RuntimeError, match="gstr2b_snapshots holds rows"):
+        command.upgrade(_config(url), "head")
+    with engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM gstr2b_snapshots")).scalar_one() == 1
+
+
+def test_s2_postgres_upgrade_and_import_tables_are_append_only(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine = _upgrade_keeps_rows(pg_url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO documents (id, client_id, sha256, mime, size, original_filename,"
+                " storage_backend, storage_key, content, channel, uploaded_at) VALUES (1, 1,"
+                " repeat('a',64), 'text/plain', 1, 'f', 'POSTGRES', 'k', decode('00','hex'),"
+                " 'web', now())"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO extractions (id, document_id, version, doc_type, fields,"
+                " model_name, prompt_version, created_at)"
+                " VALUES (1, 1, 1, 'INVOICE', '{}', 'm', 'p', now())"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO import_batches (id, client_id, kind, period, as_of, received_on,"
+                " sha256, original_filename, size, content, badge, record_count, findings,"
+                " imported_at) VALUES (1, 1, 'GSTR_2B', '2026-11', now(), now(), repeat('b',64),"
+                " 'f', 1, decode('00','hex'), 'SAMPLE', 1, '[]', now())"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO return_records (id, batch_id, section, supplier_gstin, invoice_no,"
+                " invoice_no_normalised, invoice_date, taxable, igst, cgst, sgst, cess,"
+                " ims_action) VALUES (1, 1, 'B2B', 'g', '1', '1', now(), 1, 0, 0, 0, 0, 'NONE')"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO sales_records (id, batch_id, period, taxable, igst, cgst, sgst)"
+                " VALUES (1, 1, '2026-11', 1, 0, 0, 0)"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO matches (id, client_id, return_record_id, document_id,"
+                " extraction_id, tier, keys, differences, run_id, created_at)"
+                " VALUES (1, 1, 1, 1, 1, 'EXACT', '{}', '{}', 'r', now())"
+            )
+        )
+    for table in ("import_batches", "return_records", "sales_records", "matches"):
+        for statement in (f"UPDATE {table} SET id = id", f"DELETE FROM {table}"):
+            with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
+                c.execute(text(statement))

@@ -1,0 +1,100 @@
+pack: gst.timing_windows
+version: 2
+supersedes: 1
+effective_from: '2024-10-01'
+effective_to: null
+released_at: '2026-12-10'
+status: UNVERIFIED
+source:
+  url: https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm
+  citation: >-
+    v1's values unchanged (see v1 for the fetched text), plus due days and IMS deemed acceptance.
+    An entry under value marked status VERIFIED was checked against the official page it names,
+    fetched 2026-12-10. The pack as a whole stays UNVERIFIED (no CA has reviewed it, and the other
+    entries were not re-checked). Confirmed lines, quoted exactly.
+    (1) GSTN GSTR-1 FAQ, Q10: "The due date to file Form GSTR-1 for a given tax period is 11th day
+    of the succeeding month in case of taxpayers filing it monthly and 13th day of month succeeding
+    the end of every quarter in case of taxpayers filing quarterly or such other dates as may be
+    extended by Government through notification."
+    (2) GSTN advisory on IMS dated 8 Oct 2025: "GSTR-2B will continue to be generated automatically
+    on the 14th of every month, without any manual intervention by taxpayers or based on the actions
+    taken by the taxpayers."
+    (3) GSTN Invoice Management System advisory, point 6(i): "No action taken: These are the
+    invoices/records where no action has been taken by the recipient these will be treated as
+    deemed accepted at the time of GSTR-2B generation;"
+    Not confirmed: the IFF window (the 13th), the quarter-end months, and effective_from (when IMS
+    began). This pack holds time windows only; it does not decide ITC eligibility.
+  fetched_at: '2026-12-10'
+  sha256: ec5f5dc920b45e0a5c553c5387c2683a816b43d8674bc8524d4349d6f6214ca2
+verified_by: null
+value:
+  itc_claim_time_limit:
+    url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter5/section16_v1.00.html
+    fetched_at: '2026-12-06'
+    sha256: 163f378a0e82dbef9a61c6429a85bbc8203fa414b9af4034ac0748ea950a8e26
+    citation: CGST Act, 2017, section 16(4)
+    day_of_month: 30
+    month: NOVEMBER
+    relative_to: following the end of the financial year to which the invoice or debit note pertains
+    or_earlier: furnishing of the relevant annual return
+    source_text: (4) A registered person shall not be entitled to take input tax credit in respect of
+      any invoice or debit note for supply of goods or services or both after the 6 [thirtieth day of
+      November] following the end of financial year to which such invoice or 7 [****] debit note pertains
+      or furnishing of the relevant annual return, whichever is earlier.
+  gstr3b_monthly_due_day_of_month:
+    citation: Rule 61(1)(i)
+    day: 20
+    source_text: 'for each month, or part thereof, on or before the twentieth day of the month succeeding
+      such month:'
+  iff_window:
+    status: UNVERIFIED
+    citation: Rule 59(2)
+    from_day: 1
+    to_day: 13
+    source_text: from the 1st day of the month succeeding such month till the 13th day of the said month.
+  gstr2b_availability:
+    citation: Rule 60(8)
+    source_text: (8) The Statement in FORM GSTR-2B for every month shall be made available to the registered
+      person,- ( i ) for the first and second month of a quarter, a day after the due date of furnishing
+      of details of outward supplies for the said month, in the IFF by a registered person required to
+      furnish return for every quarter under proviso to sub-section (1) of section 39 , or in FORM GSTR-1
+      by a registered person, other than those required to furnish return for every quarter under proviso
+      to sub-section (1) of section 39 , whichever is later; (ii) in the third month of the quarter ,
+      a day after the due date of furnishing of details of outward supplies for the said month, in FORM
+      GSTR-1 by a registered person required to furnish return for every quarter under proviso to sub-section
+      (1) of section 39 .]
+  gstr1_due_date:
+    status: VERIFIED
+    monthly_day_of_following_month: 11
+    quarterly_day_of_month_after_quarter: 13
+    quarter_end_months: [3, 6, 9, 12]
+    url: https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm
+    fetched_at: '2026-12-10'
+    sha256: ec5f5dc920b45e0a5c553c5387c2683a816b43d8674bc8524d4349d6f6214ca2
+    source_text: The due date to file Form GSTR-1 for a given tax period is 11th day of the succeeding
+      month in case of taxpayers filing it monthly and 13th day of month succeeding the end of every
+      quarter in case of taxpayers filing quarterly or such other dates as may be extended by
+      Government through notification.
+    note: The two due days are confirmed; an extension notification can move them. The quarter-end
+      months are not stated by the quoted line.
+  gstr2b_generation:
+    status: VERIFIED
+    day_of_following_month: 14
+    url: https://www.mahagst.gov.in/public/uploads/gstnadvisory/1768890416_375%20Attention%20%20Important%20Advisory%20on%20IMS.pdf
+    fetched_at: '2026-12-10'
+    sha256: 047109b82fe36443553a743308e9324a16d74ca01264539fafdf5a0d43bcbd79
+    source_text: GSTR-2B will continue to be generated automatically on the 14th of every month,
+      without any manual intervention by taxpayers or based on the actions taken by the taxpayers.
+  ims_deemed_acceptance:
+    status: VERIFIED
+    rule: A record with no IMS action is treated as accepted when the GSTR-2B is generated.
+    url: https://tutorial.gst.gov.in/downloads/news/revised_advisory_on_ims.pdf
+    fetched_at: '2026-12-10'
+    sha256: 9358f33bde4fbc89f85947c65615e4bfc0b1a12d8d3bf206670d14e515da8e3d
+    source_text: 'No action taken: These are the invoices/records where no action has been taken by
+      the recipient these will be treated as deemed accepted at the time of GSTR-2B generation;'
+  gstr3b_quarterly_due_dates:
+    status: STUB
+    note: Rule 61 table by State not extracted.
+golden_tests:
+- gst.timing_windows.v2.yaml
