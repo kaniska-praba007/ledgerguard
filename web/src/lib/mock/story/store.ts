@@ -36,6 +36,8 @@ export interface StoryState {
   captureConfirmed?: Stamp;
   /** The owner said by voice that the deposit is paid (confirmed as digits). */
   depositConfirmed?: Stamp;
+  /** Lakshmi marked the owner's IMS choice as done on the GST portal. */
+  imsActedOnPortal?: Stamp;
   caDecisions: Record<string, Stamp & { option: string; note: string }>;
   signedOff?: Stamp & { note: string };
   /** The closed stamp has landed once; later views show it still. */
