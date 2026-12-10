@@ -157,7 +157,8 @@ def test_s2_contract_action_types_match_types_ts():
 # ---------- Actions ----------
 
 MOCK_ACTIONS = [
-    {"type": "chase_opened", "caseId": "case-0457", "round": 1, "lang": "kn"},
+    {"type": "message_opened", "caseId": "case-0457", "round": 1, "lang": "kn"},
+    {"type": "message_sent", "caseId": "case-0457", "round": 1},
     {"type": "call_chosen", "caseId": "case-0457"},
     {"type": "unknown_decided", "caseId": "ims-tiles", "choice": "reject"},
     {"type": "unknown_decision_undone", "caseId": "ims-tiles"},

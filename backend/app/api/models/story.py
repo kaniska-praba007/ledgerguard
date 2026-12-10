@@ -220,6 +220,7 @@ class ChaseCase(Contract):
     check_on: IsoDate
     last_claim_date: IsoDate
     chased_on: IsoDate
+    rechased_on: IsoDate | None = None
     claim_return_due: IsoDate
     fixed_on: IsoDate | None = None
     verified_on: IsoDate | None = None
@@ -229,6 +230,13 @@ class ChaseCase(Contract):
 
 
 OwnerImsChoice = Literal["reject", "pending", "mine"]
+
+
+class OwnerDecision(Contract):
+    on: IsoDate
+    by: PersonId
+    time: str | None = None
+    assumed: bool | None = None
 
 
 class UnknownRecordCase(Contract):
@@ -246,6 +254,8 @@ class UnknownRecordCase(Contract):
     recommended: Literal["reject"]
     status: Literal["awaiting_owner", "owner_decided", "deemed_accepted"]
     decision: OwnerImsChoice | None = None
+    decided: OwnerDecision | None = None
+    portal_done: OwnerDecision | None = None
     source: str
     events: list[CaseEvent] | None = None  # ADDED: the case log, as for a chase
 
@@ -485,11 +495,17 @@ class _Act(Contract):
     pass
 
 
-class ChaseOpened(_Act):
-    type: Literal["chase_opened"]
+class MessageOpened(_Act):
+    type: Literal["message_opened"]
     case_id: str
     round: Literal[1, 2]
     lang: Lang
+
+
+class MessageSent(_Act):
+    type: Literal["message_sent"]
+    case_id: str
+    round: Literal[1, 2]
 
 
 class CallChosen(_Act):
@@ -585,7 +601,8 @@ class CaseClosed(_Act):
 
 
 Action = Annotated[
-    ChaseOpened
+    MessageOpened
+    | MessageSent
     | CallChosen
     | UnknownDecided
     | UnknownDecisionUndone
