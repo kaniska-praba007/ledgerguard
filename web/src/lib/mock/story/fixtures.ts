@@ -276,3 +276,15 @@ export const MONTH_CLOSE: MonthClose = {
 };
 
 export const PASSPORT_ID = "sms-2026-11";
+
+/**
+ * "For your CA" notes behind the owner's "Why?" (decision 5, 10 Dec). English, with section
+ * references, worded as a potential reconciliation issue, never as an eligibility conclusion.
+ */
+export const WHY_0457_CA_NOTES: string[] = [
+  "Potential reconciliation issue: invoice 0457 (Nandi Paint Distributors, GSTIN 29LSKCW3901K3ZJ, 03-11-2026), IGST ₹9,000, not in the supplier's November GSTR-1 as seen in the IMS/2A view of 8 Dec.",
+  "Condition in s.16(2)(aa) CGST Act and Rule 36(4): the invoice must be furnished by the supplier in GSTR-1/IFF and communicated in GSTR-2B.",
+  "A November GSTR-1 filed after 11 Dec, or a GSTR-1A, reaches only the December GSTR-2B (14 Jan). R2 §4.",
+  "Last date under s.16(4) for an FY 2026-27 invoice: 30 Nov 2027, or the annual return date if earlier.",
+  "Cash effect (R2 §9.4 what-if A): ₹22,600 if included by 11 Dec; ₹31,600 otherwise.",
+];

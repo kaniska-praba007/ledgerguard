@@ -120,6 +120,27 @@ const kn: DeepStrings<typeof en> = {
     secondTag: "ಎರಡನೇ ನೆನಪು",
     backToCard: "ಬಿಲ್‌ಗೆ ಹಿಂತಿರುಗಿ",
   },
+  why: {
+    title: "ಏಕೆ {amount}?",
+    step1Title: "ಬಿಲ್",
+    step1Body: "{supplier} {date} ರಂದು ಬಿಲ್ ಮಾಡಿದರು: {taxable} ಪೇಂಟ್, {gst} GST. ಅವರು ಕರ್ನಾಟಕ, ನೀವು ತಮಿಳುನಾಡು, ಆದ್ದರಿಂದ ಇದು IGST.",
+    step2Title: "ಬಿಲ್‌ನಲ್ಲಿರುವ ಸಾಲು",
+    step2Body: "{item}, {qty} × {unitPrice} = {taxable}. GST {rate}: {gst}.",
+    step3Title: "ಸರ್ಕಾರದ ಪಟ್ಟಿ",
+    step3Missing: "{date} ರಂದು ಲಕ್ಷ್ಮಿ ನೋಡಿದಾಗ, ಈ ಬಿಲ್ ಪೂರೈಕೆದಾರರ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇರಲಿಲ್ಲ.",
+    step3Missing2B: "{date} ರ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿಯಲ್ಲೂ ಇಲ್ಲ.",
+    step3Present: "{date} ರಂದು ನಿಮ್ಮ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿಯಲ್ಲಿ ಬಂತು.",
+    checkedAgainst: "ಯಾವುದರೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ: {source}",
+    sourceIms: "ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದ್ದು, {date} ರಂದು ಲಕ್ಷ್ಮಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ್ದು",
+    source2b: "{date} ರ ಸರ್ಕಾರದ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿ (GSTR-2B)",
+    step4Title: "ನಿಯಮ",
+    step4Body: "ಪೂರೈಕೆದಾರರು ಬಿಲ್ ಅನ್ನು ರಿಟರ್ನ್‌ನಲ್ಲಿ ತೋರಿಸಿ, ಅದು ನಿಮ್ಮ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿಯಲ್ಲಿ ಬಂದ ನಂತರವೇ ಆ GST ಕ್ರೆಡಿಟ್ ಬಳಸಬಹುದು. ಅಲ್ಲಿಯವರೆಗೆ ಕಾಯುತ್ತದೆ; ಕಳೆದುಹೋಗುವುದಿಲ್ಲ.",
+    step5Title: "ಲೆಕ್ಕಾಚಾರ",
+    step5Now: "ತೆರಿಗೆ {tax} − ಕ್ರೆಡಿಟ್ {credit} = ಕಟ್ಟಬೇಕಾದದ್ದು {toPay}.",
+    step5IfFixed: "ಈ ಬಿಲ್ ಸೇರಿದರೆ: {tax} − {creditIfFixed} = {toPayIfFixed}.",
+    caIntro: "ನಿಯಮದ ವಿವರಗಳು, ನಿಮ್ಮ CA ಗಾಗಿ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ.",
+    openBill: "ಬಿಲ್ ತೆರೆಯಿರಿ",
+  },
 };
 
 export default kn;

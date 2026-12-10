@@ -10,6 +10,7 @@ import { cn } from "cn";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryButton, StoryLink } from "./StoryButton";
+import { WhyButton } from "./WhyDrawer";
 
 /** Whole days from one ISO date to another (calendar arithmetic, not money). */
 function daysBetween(from: string, to: string): number {
@@ -71,7 +72,7 @@ export function ChaseScreen() {
         </p>
         <div className="mt-3 flex items-baseline justify-between border-t border-dashed border-ink/20 pt-3">
           <span className={cn("text-sm", chase.stage === "closed" ? "text-settled" : "text-red-ink")}>
-            {t("stuckLabel")}
+            {t("stuckLabel")} <WhyButton className="ml-1 text-ink-soft" />
           </span>
           <span
             className={cn(

@@ -119,6 +119,27 @@ const en = {
     secondTag: "Second reminder",
     backToCard: "Back to the bill",
   },
+  why: {
+    title: "Why {amount}?",
+    step1Title: "The bill",
+    step1Body: "{supplier} billed you on {date}: {taxable} of paint and {gst} GST. They are in Karnataka and you are in Tamil Nadu, so the GST is IGST.",
+    step2Title: "The line on the bill",
+    step2Body: "{item}, {qty} × {unitPrice} = {taxable}. GST {rate}: {gst}.",
+    step3Title: "The government's list",
+    step3Missing: "When Lakshmi checked on {date}, the bill was not in the supplier's return.",
+    step3Missing2B: "Your credit list of {date} doesn't have it either.",
+    step3Present: "On {date} it appeared in your credit list.",
+    checkedAgainst: "Checked against: {source}",
+    sourceIms: "what suppliers had filed, uploaded by Lakshmi on {date}",
+    source2b: "the government's credit list (GSTR-2B) of {date}",
+    step4Title: "The rule",
+    step4Body: "You can use GST credit on a bill only once the supplier has reported it and it shows in your credit list. Until then it waits; it isn't lost.",
+    step5Title: "The arithmetic",
+    step5Now: "{tax} tax − {credit} credit = {toPay} to pay.",
+    step5IfFixed: "With this bill: {tax} − {creditIfFixed} = {toPayIfFixed}.",
+    caIntro: "Rule references, in English, for your CA.",
+    openBill: "Open the bill",
+  },
 };
 
 export default en;

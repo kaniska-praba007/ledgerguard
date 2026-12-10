@@ -122,6 +122,27 @@ const hi: DeepStrings<typeof en> = {
     secondTag: "दूसरी याद-दहानी",
     backToCard: "बिल पर वापस",
   },
+  why: {
+    title: "{amount} क्यों?",
+    step1Title: "बिल",
+    step1Body: "{supplier} ने {date} को बिल दिया: {taxable} का पेंट और {gst} GST। वे कर्नाटक में हैं और आप तमिलनाडु में, इसलिए यह IGST है।",
+    step2Title: "बिल की लाइन",
+    step2Body: "{item}, {qty} × {unitPrice} = {taxable}। GST {rate}: {gst}।",
+    step3Title: "सरकारी सूची",
+    step3Missing: "{date} को लक्ष्मी ने देखा तो यह बिल सप्लायर के रिटर्न में नहीं था।",
+    step3Missing2B: "{date} की क्रेडिट सूची में भी नहीं है।",
+    step3Present: "{date} को यह आपकी क्रेडिट सूची में आ गया।",
+    checkedAgainst: "किससे मिलाया: {source}",
+    sourceIms: "सप्लायरों ने जो भरा, {date} को लक्ष्मी ने अपलोड किया",
+    source2b: "{date} की सरकारी क्रेडिट सूची (GSTR-2B)",
+    step4Title: "नियम",
+    step4Body: "किसी बिल का GST क्रेडिट तभी काम आता है जब सप्लायर उसे रिटर्न में दिखाए और वह आपकी क्रेडिट सूची में आए। तब तक वह रुका रहता है; खोता नहीं।",
+    step5Title: "हिसाब",
+    step5Now: "टैक्स {tax} − क्रेडिट {credit} = भरना {toPay}।",
+    step5IfFixed: "इस बिल के साथ: {tax} − {creditIfFixed} = {toPayIfFixed}।",
+    caIntro: "नियमों के हवाले, आपके CA के लिए अंग्रेज़ी में।",
+    openBill: "बिल खोलें",
+  },
 };
 
 export default hi;

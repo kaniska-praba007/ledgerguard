@@ -120,6 +120,27 @@ const ta: DeepStrings<typeof en> = {
     secondTag: "இரண்டாவது நினைவூட்டல்",
     backToCard: "பில்லுக்குத் திரும்ப",
   },
+  why: {
+    title: "ஏன் {amount}?",
+    step1Title: "பில்",
+    step1Body: "{supplier} {date} அன்னைக்கு பில் போட்டாங்க: {taxable} பெயிண்ட், {gst} GST. அவங்க கர்நாடகா, நீங்க தமிழ்நாடு, அதனால இது IGST.",
+    step2Title: "பில்லுல இருக்கிற வரி",
+    step2Body: "{item}, {qty} × {unitPrice} = {taxable}. GST {rate}: {gst}.",
+    step3Title: "அரசாங்க பட்டியல்",
+    step3Missing: "{date} அன்னைக்கு லட்சுமி பார்த்தப்போ, இந்த பில் சப்ளையர் ரிட்டர்ன்ல இல்ல.",
+    step3Missing2B: "{date} கிரெடிட் லிஸ்ட்லயும் இல்ல.",
+    step3Present: "{date} அன்னைக்கு உங்க கிரெடிட் லிஸ்ட்ல வந்துடுச்சு.",
+    checkedAgainst: "எதோட ஒப்பிட்டது: {source}",
+    sourceIms: "சப்ளையர்கள் போட்டது, {date} அன்னைக்கு லட்சுமி ஏற்றியது",
+    source2b: "{date} அரசாங்க கிரெடிட் லிஸ்ட் (GSTR-2B)",
+    step4Title: "விதி",
+    step4Body: "சப்ளையர் பில்லை ரிட்டர்ன்ல காட்டி, அது உங்க கிரெடிட் லிஸ்ட்ல வந்தாதான் அந்த GST கிரெடிட்டை பயன்படுத்த முடியும். அதுவரை காத்திருக்கும்; போயிடாது.",
+    step5Title: "கணக்கு",
+    step5Now: "வரி {tax} − கிரெடிட் {credit} = கட்ட வேண்டியது {toPay}.",
+    step5IfFixed: "இந்த பில்லும் சேர்ந்தா: {tax} − {creditIfFixed} = {toPayIfFixed}.",
+    caIntro: "விதி விவரங்கள், உங்க ஆடிட்டருக்கு இங்கிலீஷ்ல.",
+    openBill: "பில்லைத் திறங்க",
+  },
 };
 
 export default ta;

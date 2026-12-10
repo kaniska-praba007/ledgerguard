@@ -11,6 +11,7 @@ import { ClosedStamp } from "./ClosedStamp";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryLink } from "./StoryButton";
+import { WhyButton } from "./WhyDrawer";
 
 /** O1: the owner's month as one khata page of four numbers (signature moments 3 and 4). */
 export function KhataScreen() {
@@ -74,7 +75,8 @@ export function KhataScreen() {
               t("stuckBefore", { date: d(chase.fixBy) })
             ) : (
               t("stuckAfter", { date: d(chase.fixBy) })
-            )}
+            )}{" "}
+            <WhyButton className="-ml-1 text-current" />
           </p>
         </div>
 
