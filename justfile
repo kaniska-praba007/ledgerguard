@@ -40,6 +40,14 @@ types:
 seed var="DATABASE_URL":
     uv run --directory backend python -m app.scripts.seed {{var}}
 
+# Upload d1-001, d1-004 and d1-012 (synthetic) to a deployed API. Add --process to also run them.
+demo-upload url client="1" *flags:
+    uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} {{flags}}
+
+# Upload the Hosur story (hosur-001, hosur-004, hosur-013 = bill 0457; synthetic). Add --process to run them.
+demo-upload-hosur url client="1" *flags:
+    uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} --set hosur {{flags}}
+
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
 
@@ -78,3 +86,7 @@ extract-live file *flags:
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}
+
+# Hosur demo set (synthetic): Tamil Nadu buyer, Karnataka suppliers, bill 0457 -> data/synthetic/d1-hosur
+gen-bills-hosur count="13" seed="1":
+    uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}} --profile hosur

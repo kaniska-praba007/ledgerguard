@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
+from app.ratelimit import PROCESSING, UPLOADS, per_hour
 from app.rules.packs import load_packs
 
 DEFAULT_ORIGIN = "http://localhost:3000"
@@ -24,13 +25,14 @@ def add_cors(app: FastAPI) -> None:
         allow_origins=allowed_origins(),
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition", "X-Document-SHA256"],
+        expose_headers=["Content-Disposition", "X-Document-SHA256", "Retry-After"],
     )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.packs = load_packs()  # raises PackError: a bad pack stops startup (K1)
+    per_hour(UPLOADS), per_hour(PROCESSING)  # a non-numeric limit stops startup too
     yield
 
 

@@ -7,6 +7,12 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel
 
 import app.db.models  # noqa: F401  (register tables)
+from app.ratelimit import limiter
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limit():
+    limiter.reset()  # the counters are process-wide
 
 
 @pytest.fixture

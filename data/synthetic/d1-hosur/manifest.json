@@ -1,0 +1,1358 @@
+{
+  "set": "D1-HOSUR",
+  "synthetic": true,
+  "use": "demo story and development only; not for evaluation (D2 is separate)",
+  "generator": "app.scripts.gen_bills",
+  "seed": 1,
+  "count": 13,
+  "duplicate_basis": "each bill is checked against earlier bills in this list only",
+  "profile": "hosur",
+  "buyer": {
+    "name": "Sri Murugan Stores & Hardwares",
+    "state": "33",
+    "gstin": "33EXNLE3604R2ZA",
+    "filing": "regular, monthly (ASSUMED story)"
+  },
+  "storyline": "bill 0457 from Nandi Paint Distributors, Bengaluru: ₹9,000 IGST not yet in the buyer's GSTR-2B (research 00-summary.md)",
+  "bills": [
+    {
+      "id": "hosur-001",
+      "scenario": "clean_intra_state",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Silver Oak Paints and Tools",
+        "supplier_address": "95, Lake View Road, Hosur, Tamil Nadu",
+        "supplier_gstin": "33QYNDM8507E3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "INV/26-27/0045",
+        "invoice_date": "2026-11-24",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "21478.00",
+        "cgst_amount": "536.96",
+        "sgst_amount": "536.96",
+        "igst_amount": "0.00",
+        "tax_amount": "1073.92",
+        "total_value": "22551.92"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "30",
+          "unit": "NOS",
+          "unit_price": "297.00",
+          "taxable_value": "8910.00",
+          "cgst_amount": "222.75",
+          "sgst_amount": "222.75",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "94",
+          "unit": "NOS",
+          "unit_price": "44.50",
+          "taxable_value": "4183.00",
+          "cgst_amount": "104.58",
+          "sgst_amount": "104.58",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "86",
+          "unit": "NOS",
+          "unit_price": "97.50",
+          "taxable_value": "8385.00",
+          "cgst_amount": "209.63",
+          "sgst_amount": "209.63",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-001.html",
+        "html_sha256": "23162d751568abd87376663ab78deae0b3fa898e3cf15df9e06d3c5a99a1ab97",
+        "pdf": "hosur-001.pdf"
+      }
+    },
+    {
+      "id": "hosur-002",
+      "scenario": "duplicate_of_first",
+      "scenario_ids": [
+        "NS-09"
+      ],
+      "seeded_error": "same supplier and invoice number as hosur-001, dated one day later",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "30",
+          "unit": "NOS",
+          "unit_price": "297.00",
+          "taxable_value": "8910.00",
+          "cgst_amount": "222.75",
+          "sgst_amount": "222.75",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "94",
+          "unit": "NOS",
+          "unit_price": "44.50",
+          "taxable_value": "4183.00",
+          "cgst_amount": "104.58",
+          "sgst_amount": "104.58",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "86",
+          "unit": "NOS",
+          "unit_price": "97.50",
+          "taxable_value": "8385.00",
+          "cgst_amount": "209.63",
+          "sgst_amount": "209.63",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        }
+      ],
+      "fields": {
+        "supplier_name": "Silver Oak Paints and Tools",
+        "supplier_address": "95, Lake View Road, Hosur, Tamil Nadu",
+        "supplier_gstin": "33QYNDM8507E3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "INV/26-27/0045",
+        "invoice_date": "2026-11-25",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "21478.00",
+        "cgst_amount": "536.96",
+        "sgst_amount": "536.96",
+        "igst_amount": "0.00",
+        "tax_amount": "1073.92",
+        "total_value": "22551.92"
+      },
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-002.html",
+        "html_sha256": "41cecbe38c5fc6b954cc1e76a5269b6b51d5a2a9d42515076325ef048a26fbe9",
+        "pdf": "hosur-002.pdf"
+      }
+    },
+    {
+      "id": "hosur-003",
+      "scenario": "clean_inter_state_before_change",
+      "scenario_ids": [
+        "NS-26"
+      ],
+      "seeded_error": null,
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Mango Grove General Stores",
+        "supplier_address": "90, Industrial Estate, Bengaluru, Karnataka",
+        "supplier_gstin": "29YWTBW1182J5ZM",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "45",
+        "invoice_date": "2025-09-11",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "15445.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "3402.30",
+        "tax_amount": "3402.30",
+        "total_value": "18847.30"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "17",
+          "unit": "BAG",
+          "unit_price": "366.00",
+          "taxable_value": "6222.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "1742.16",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "28"
+        },
+        {
+          "hsn_code": "7318",
+          "description": "Hex bolts M10, box of 100",
+          "quantity": "9",
+          "unit": "BOX",
+          "unit_price": "202.50",
+          "taxable_value": "1822.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "328.05",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        },
+        {
+          "hsn_code": "8205",
+          "description": "Claw hammer 500 g",
+          "quantity": "19",
+          "unit": "NOS",
+          "unit_price": "389.50",
+          "taxable_value": "7400.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "1332.09",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-003.html",
+        "html_sha256": "26f002ef9e4376a7ca94fce7b7af66f6dbb1d5f8da3ab5dc56460eee9177e859",
+        "pdf": "hosur-003.pdf"
+      }
+    },
+    {
+      "id": "hosur-004",
+      "scenario": "cement_at_previous_rate",
+      "scenario_ids": [
+        "NS-26"
+      ],
+      "seeded_error": "cement charged at IGST 28%, the rates in force before the change",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Kaveri Agencies",
+        "supplier_address": "36, Market Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29GODOE6094V6ZP",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "A-045",
+        "invoice_date": "2026-11-06",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "2523",
+        "description": "Cement 50 kg bag",
+        "tax_rate": null,
+        "taxable_value": "27703.50",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "7756.98",
+        "tax_amount": "7756.98",
+        "total_value": "35460.48"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "69",
+          "unit": "BAG",
+          "unit_price": "401.50",
+          "taxable_value": "27703.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "7756.98",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "28"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-004.html",
+        "html_sha256": "4245ee9043b9414bcffd6cdcdcdb0f5fd654ca1db48d9d5ab18c5bc12282e719",
+        "pdf": "hosur-004.pdf"
+      }
+    },
+    {
+      "id": "hosur-005",
+      "scenario": "wrong_tax_type",
+      "scenario_ids": [],
+      "seeded_error": "CGST + SGST charged although supplier and recipient are in different States",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Orchid Paints and Tools",
+        "supplier_address": "92, Station Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29XCFRR4375M8ZW",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "312",
+        "invoice_date": "2026-11-14",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "43881.50",
+        "cgst_amount": "3949.34",
+        "sgst_amount": "3949.34",
+        "igst_amount": "0.00",
+        "tax_amount": "7898.68",
+        "total_value": "51780.18"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "43",
+          "unit": "NOS",
+          "unit_price": "319.50",
+          "taxable_value": "13738.50",
+          "cgst_amount": "1236.47",
+          "sgst_amount": "1236.47",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "43",
+          "unit": "BOX",
+          "unit_price": "701.00",
+          "taxable_value": "30143.00",
+          "cgst_amount": "2712.87",
+          "sgst_amount": "2712.87",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-005.html",
+        "html_sha256": "5518400637687548ef79265a3d162eeb7fddbdb389240d3485b2d3c416d3a9db",
+        "pdf": "hosur-005.pdf"
+      }
+    },
+    {
+      "id": "hosur-006",
+      "scenario": "line_arithmetic_off",
+      "scenario_ids": [
+        "NS-13"
+      ],
+      "seeded_error": "line 2 amount is 205.00 more than quantity x unit price",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Blue Lotus General Stores",
+        "supplier_address": "48, Station Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29UYFMP3268T3ZV",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "A-178",
+        "invoice_date": "2025-09-16",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "16065.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "2891.70",
+        "tax_amount": "2891.70",
+        "total_value": "18956.70"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "1",
+          "unit": "CAN",
+          "unit_price": "3278.50",
+          "taxable_value": "3278.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "590.13",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        },
+        {
+          "hsn_code": "7318",
+          "description": "Hex bolts M10, box of 100",
+          "quantity": "10",
+          "unit": "BOX",
+          "unit_price": "245.00",
+          "taxable_value": "2655.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "477.90",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        },
+        {
+          "hsn_code": "8205",
+          "description": "Claw hammer 500 g",
+          "quantity": "23",
+          "unit": "NOS",
+          "unit_price": "440.50",
+          "taxable_value": "10131.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "1823.67",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 3,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-006.html",
+        "html_sha256": "cba0bb4e719d64e4b141ea1f7ef1d5fb763884af7f2e7952c7462358bf10387b",
+        "pdf": "hosur-006.pdf"
+      }
+    },
+    {
+      "id": "hosur-007",
+      "scenario": "wrong_gstin_check_character",
+      "scenario_ids": [
+        "NS-10"
+      ],
+      "seeded_error": "supplier GSTIN check character should be F, printed U",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Kaveri Agencies",
+        "supplier_address": "208, Lake View Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29AJKVP3755C9ZU",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "A-117",
+        "invoice_date": "2026-11-12",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "30421.50",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "5475.87",
+        "tax_amount": "5475.87",
+        "total_value": "35897.37"
+      },
+      "line_items": [
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "21",
+          "unit": "BOX",
+          "unit_price": "821.50",
+          "taxable_value": "17251.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "3105.27",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        },
+        {
+          "hsn_code": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "30",
+          "unit": "NOS",
+          "unit_price": "439.00",
+          "taxable_value": "13170.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "2370.60",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-007.html",
+        "html_sha256": "509694e46c8d9d749eb09f7663af6077f2f94890add8b1662224bfd46a5d2db5",
+        "pdf": "hosur-007.pdf"
+      }
+    },
+    {
+      "id": "hosur-008",
+      "scenario": "non_invoice_menu",
+      "scenario_ids": [
+        "NS-21"
+      ],
+      "seeded_error": "not an invoice: a restaurant menu",
+      "doc_type": "NOT_INVOICE",
+      "title": "Coral Reef Cafe — Menu",
+      "note": null,
+      "fields": {},
+      "line_items": [],
+      "menu_items": [
+        {
+          "name": "Filter coffee",
+          "price": "135.00"
+        },
+        {
+          "name": "Veg thali",
+          "price": "20.00"
+        },
+        {
+          "name": "Masala chai",
+          "price": "195.00"
+        },
+        {
+          "name": "Masala dosa",
+          "price": "110.00"
+        },
+        {
+          "name": "Lemon rice",
+          "price": "100.00"
+        },
+        {
+          "name": "Curd rice",
+          "price": "20.00"
+        }
+      ],
+      "expected_rules": [],
+      "files": {
+        "html": "hosur-008.html",
+        "html_sha256": "3cf64e4e77024d033f3106aba744fb24b4b8b3b23af9baa8706eef3577c7646c",
+        "pdf": "hosur-008.pdf"
+      }
+    },
+    {
+      "id": "hosur-009",
+      "scenario": "missing_supplier_address",
+      "scenario_ids": [],
+      "seeded_error": "supplier address is not printed",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Sunrise Hardware Traders",
+        "supplier_address": null,
+        "supplier_gstin": "29IRIXE2327I1Z5",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "INV/26-27/0294",
+        "invoice_date": "2026-11-23",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "6692.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "334.60",
+        "tax_amount": "334.60",
+        "total_value": "7026.60"
+      },
+      "line_items": [
+        {
+          "hsn_code": "33061010",
+          "description": "Tooth powder 100 g",
+          "quantity": "40",
+          "unit": "NOS",
+          "unit_price": "102.50",
+          "taxable_value": "4100.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "205.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "5"
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "108",
+          "unit": "NOS",
+          "unit_price": "24.00",
+          "taxable_value": "2592.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "129.60",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "5"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "FAIL"
+        }
+      ],
+      "files": {
+        "html": "hosur-009.html",
+        "html_sha256": "862938cac54623c44dbfe7c10a531438474cc20c7f4adaca15a8236ace7c9203",
+        "pdf": "hosur-009.pdf"
+      }
+    },
+    {
+      "id": "hosur-010",
+      "scenario": "credit_note",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "CREDIT_NOTE",
+      "title": "CREDIT NOTE",
+      "note": "Goods returned.",
+      "fields": {
+        "supplier_name": "Silver Oak Paints and Tools",
+        "supplier_address": "95, Lake View Road, Hosur, Tamil Nadu",
+        "supplier_gstin": "33QYNDM8507E3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "CN/26-27/0062",
+        "invoice_date": "2026-12-05",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "3305",
+        "description": "Hair oil 200 ml",
+        "tax_rate": null,
+        "taxable_value": "1872.50",
+        "cgst_amount": "46.81",
+        "sgst_amount": "46.81",
+        "igst_amount": "0.00",
+        "tax_amount": "93.62",
+        "total_value": "1966.12",
+        "document_nature": "Credit Note",
+        "original_invoice_number": "INV/26-27/0045",
+        "original_invoice_date": "2026-11-24"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "7",
+          "unit": "NOS",
+          "unit_price": "267.50",
+          "taxable_value": "1872.50",
+          "cgst_amount": "46.81",
+          "sgst_amount": "46.81",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-010.html",
+        "html_sha256": "1b135d9552afbe86e87b17f0f4ff1c7d120fc0c617f023dde79798df49731d8b",
+        "pdf": "hosur-010.pdf"
+      }
+    },
+    {
+      "id": "hosur-011",
+      "scenario": "composition_bill_of_supply",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "BILL_OF_SUPPLY",
+      "title": "BILL OF SUPPLY",
+      "note": "Composition taxable person. Tax is not collected on this supply.",
+      "fields": {
+        "supplier_name": "Kaveri General Stores",
+        "supplier_address": "64, Station Road, Hosur, Tamil Nadu",
+        "supplier_gstin": "33MIMII1786S9ZB",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "391",
+        "invoice_date": "2026-11-13",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "10421.50",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "0.00",
+        "tax_amount": null,
+        "total_value": "10421.50"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "53",
+          "unit": "NOS",
+          "unit_price": "97.50",
+          "taxable_value": "5167.50",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "142",
+          "unit": "NOS",
+          "unit_price": "37.00",
+          "taxable_value": "5254.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "0.00"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "UNCERTAIN"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-011.html",
+        "html_sha256": "5a40d99b585610a637d8a4a9b5fff5352fb4c95e07dd096ecc7db1259c1cbdf6",
+        "pdf": "hosur-011.pdf"
+      }
+    },
+    {
+      "id": "hosur-012",
+      "scenario": "invoice_total_off",
+      "scenario_ids": [
+        "NS-13"
+      ],
+      "seeded_error": "invoice total is 406.00 more than taxable value plus tax",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Sri Ganesh Distributors",
+        "supplier_address": "44, Lake View Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29LXCPD9006C7ZE",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "355",
+        "invoice_date": "2025-09-11",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "16065.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "2891.70",
+        "tax_amount": "2891.70",
+        "total_value": "19362.70"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "3",
+          "unit": "CAN",
+          "unit_price": "4473.00",
+          "taxable_value": "13419.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "2415.42",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        },
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "9",
+          "unit": "NOS",
+          "unit_price": "294.00",
+          "taxable_value": "2646.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "476.28",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "FAIL"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 2,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-012.html",
+        "html_sha256": "a6abd8cc0ad02bd6a2c93f49f3f31c3489a49d0d5c06d45957893f0a1866e887",
+        "pdf": "hosur-012.pdf"
+      }
+    },
+    {
+      "id": "hosur-013",
+      "scenario": "hosur_storyline_0457",
+      "scenario_ids": [],
+      "seeded_error": null,
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Nandi Paint Distributors",
+        "supplier_address": "165, Lake View Road, Bengaluru, Karnataka",
+        "supplier_gstin": "29LSKCW3901K3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "0457",
+        "invoice_date": "2026-11-03",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "3209",
+        "description": "Emulsion paint 20 L",
+        "tax_rate": null,
+        "taxable_value": "50000.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "9000.00",
+        "tax_amount": "9000.00",
+        "total_value": "59000.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "10",
+          "unit": "CAN",
+          "unit_price": "5000.00",
+          "taxable_value": "50000.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "9000.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "expected_rules": [
+        {
+          "rule_id": "GSTIN_FORMAT",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "GSTIN_CHECKSUM",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_TOTAL",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "ARITHMETIC_LINE",
+          "line": 1,
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_TYPE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "TAX_RATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "DUPLICATE",
+          "status": "PASS"
+        },
+        {
+          "rule_id": "MISSING_FIELD",
+          "status": "PASS"
+        }
+      ],
+      "files": {
+        "html": "hosur-013.html",
+        "html_sha256": "27d65981f6db0c983c218e0f1b31458cf966184f5971a9b47a0063315629d1e4",
+        "pdf": "hosur-013.pdf"
+      }
+    }
+  ]
+}
