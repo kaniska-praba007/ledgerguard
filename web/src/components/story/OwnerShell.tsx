@@ -8,6 +8,7 @@ import { useStory } from "@/lib/story/use-story";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
 import { DemoControl } from "./DemoControl";
+import { MicButton } from "./MicButton";
 import { MockGate } from "./MockGate";
 import { PersonaSwitch } from "./PersonaSwitch";
 
@@ -15,13 +16,7 @@ import { PersonaSwitch } from "./PersonaSwitch";
  * The owner's phone: one khata page lying on the bahi-khata's red cloth.
  * On a phone the page fills the screen; on a laptop the cloth shows around it.
  */
-export function OwnerShell({
-  children,
-  micSlot,
-}: {
-  children: React.ReactNode;
-  micSlot?: React.ReactNode;
-}) {
+export function OwnerShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("story.shell");
   const tApp = useTranslations("app");
   const tCommon = useTranslations("story.common");
@@ -68,7 +63,9 @@ export function OwnerShell({
           <OwnerNavLink href="/khata" active={pathname.startsWith("/khata")} icon={<BookOpen className="size-5" />}>
             {t("navKhata")}
           </OwnerNavLink>
-          <div className="flex justify-center">{micSlot}</div>
+          <div className="flex justify-center">
+            <MicButton />
+          </div>
           <OwnerNavLink href="/capture" active={pathname.startsWith("/capture")} icon={<Camera className="size-5" />}>
             {t("navCapture")}
           </OwnerNavLink>

@@ -86,6 +86,11 @@ export function KhataScreen() {
         <p className="-mt-1 text-sm leading-[var(--rule-pitch)] text-ink-soft">
           {close ? t("closedOn", { date: d(close.closedOn) }) : t("toPayBy", { date: d(month.payBy) })}
         </p>
+        {state.depositConfirmed && (
+          <p className="-mt-1 text-sm leading-[var(--rule-pitch)] text-settled">
+            {t("depositNote", { date: d(state.depositConfirmed.on, "day"), time: state.depositConfirmed.time })}
+          </p>
+        )}
         {!closed && (
           <p className="text-sm leading-[var(--rule-pitch)] text-ink-soft">
             {chase.stage === "chase_now"

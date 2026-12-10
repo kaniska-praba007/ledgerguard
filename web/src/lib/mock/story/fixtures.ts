@@ -288,3 +288,10 @@ export const WHY_0457_CA_NOTES: string[] = [
   "Last date under s.16(4) for an FY 2026-27 invoice: 30 Nov 2027, or the annual return date if earlier.",
   "Cash effect (R2 §9.4 what-if A): ₹22,600 if included by 11 Dec; ₹31,600 otherwise.",
 ];
+
+/** "For your CA" notes on the cement bill (hosur-004), English, from the manifest and rule pack. */
+export const RATE_CASE_CA_NOTES: string[] = [
+  "Potential reconciliation issue: invoice A-045 (Kaveri Agencies, GSTIN 29GODOE6094V6ZP, 06-11-2026), HSN 2523, IGST charged at 28%: ₹7,756.98 on ₹27,703.50.",
+  "Rule pack gst.tax_rates_demo v3 (status UNVERIFIED): HSN 2523 at 18% IGST from 22 Sep 2025, Notification No. 9/2025-Integrated Tax (Rate), Schedule II S. No. 9.",
+  "IGST at 18% on ₹27,703.50 = ₹4,986.63. Held out of the month until the supplier issues a revised invoice or credit note; the accountant decides the treatment.",
+];
