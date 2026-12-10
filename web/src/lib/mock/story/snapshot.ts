@@ -24,18 +24,22 @@ import {
   RATE_CASE_CA_NOTES,
   SUPPLIERS,
   UNKNOWN_RECORD,
+  UNKNOWN_RECORD_PORTAL_ON,
   UNKNOWN_RECORD_SHOWN_FROM,
   UPLOADS,
   WHY_0457_CA_NOTES,
 } from "../sample/sri-murugan";
-import type { StoryState } from "./store";
+import { messageKey, type StoryState } from "./store";
 
 const OWNER_ID = PEOPLE.find((p) => p.role === "owner")!.id;
+const BOOKKEEPER_ID = PEOPLE.find((p) => p.role === "bookkeeper")!.id;
 
 /** ISO dates compare correctly as strings. */
 const onOrAfter = (asOf: string, date: string) => asOf >= date;
 
 function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
+  const opened1 = state.opened[messageKey(CHASE_CASE_ID, 1)];
+  const opened2 = state.opened[messageKey(CHASE_CASE_ID, 2)];
   const events: CaseEvent[] = [
     {
       at: D.flaggedOn,
@@ -46,13 +50,13 @@ function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
   ];
 
   // The owner's own tap is recorded with time; past 9 Dec the story assumes he sent it.
-  if (state.chaseOpened || asOf > D.chaseOn) {
+  if (opened1 || asOf > D.chaseOn) {
     events.push({
       at: D.chaseOn,
       kind: "chase_opened",
       note: "Owner opened the Kannada chase message in his own WhatsApp. Whether it was sent is not observable.",
-      by: state.chaseOpened?.by ?? OWNER_ID,
-      time: state.chaseOpened?.time,
+      by: opened1?.by ?? OWNER_ID,
+      time: opened1?.time,
     });
   }
   if (onOrAfter(asOf, "2026-12-11")) {
@@ -76,8 +80,8 @@ function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
         at: D.rechaseOn,
         kind: "rechase_opened",
         note: "Second reminder opened in the owner's WhatsApp.",
-        by: state.rechaseOpened?.by ?? OWNER_ID,
-        time: state.rechaseOpened?.time,
+        by: opened2?.by ?? OWNER_ID,
+        time: opened2?.time,
       },
       {
         at: D.fixedOn,
@@ -111,6 +115,7 @@ function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
     checkOn: stage === "chase_now" ? D.firstCheckOn : D.nextCheckOn,
     lastClaimDate: D.lastClaimDate,
     chasedOn: D.chaseOn,
+    rechasedOn: stage === "closed" ? D.rechaseOn : undefined,
     claimReturnDue: D.claimReturnDue,
     fixedOn: stage === "closed" ? D.fixedOn : undefined,
     verifiedOn: stage === "closed" ? D.verifiedOn : undefined,
@@ -119,15 +124,32 @@ function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
   };
 }
 
+/**
+ * The tiles record. A tap in the demo wins; then the bookkeeper's portal step is hers to tap.
+ * With no tap, the sample story has the owner answer "not mine" on the day he is asked and
+ * the bookkeeper reject it on the portal the next day, so nothing is accepted by silence.
+ */
 function unknownAt(state: StoryState, asOf: IsoDate): UnknownRecordCase | null {
   if (!onOrAfter(asOf, UNKNOWN_RECORD_SHOWN_FROM)) return null;
-  const choice = state.unknownChoice?.choice;
-  const status = choice
-    ? "owner_decided"
-    : onOrAfter(asOf, UNKNOWN_RECORD.deemedAcceptOn)
-      ? "deemed_accepted"
-      : "awaiting_owner";
-  return { ...UNKNOWN_RECORD, status, decision: choice };
+  const tapped = state.unknownChoice;
+  if (tapped) {
+    const portal = state.imsActedOnPortal;
+    return {
+      ...UNKNOWN_RECORD,
+      status: "owner_decided",
+      decision: tapped.choice,
+      decided: { on: tapped.on, by: tapped.by, time: tapped.time },
+      portalDone: portal ? { on: portal.on, by: portal.by, time: portal.time } : undefined,
+    };
+  }
+  if (asOf === UNKNOWN_RECORD_SHOWN_FROM) return { ...UNKNOWN_RECORD, status: "awaiting_owner" };
+  return {
+    ...UNKNOWN_RECORD,
+    status: "owner_decided",
+    decision: "reject",
+    decided: { on: UNKNOWN_RECORD_SHOWN_FROM, by: OWNER_ID, assumed: true },
+    portalDone: { on: UNKNOWN_RECORD_PORTAL_ON, by: BOOKKEEPER_ID, assumed: true },
+  };
 }
 
 /** The date the sample can show: the real (or demo) date, held inside the data window. */

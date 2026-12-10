@@ -15,7 +15,7 @@ import { useMemo } from "react";
 import { useDemo, demoStore } from "@/lib/demo/demo";
 import { applyAction } from "@/lib/mock/story/actions";
 import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
-import { storyStore, useStoryState, type StoryState } from "@/lib/mock/story/store";
+import { messageKey, storyStore, useStoryState, type Stamp, type StoryState } from "@/lib/mock/story/store";
 import { sessionStore, useSessionState } from "@/lib/session/session";
 import type {
   Action,
@@ -111,6 +111,19 @@ export function stuckCase(story: StorySnapshot): ChaseCase | undefined {
   const id = story.month.stuckCaseIds[0];
   const c = id ? caseById(story, id) : undefined;
   return c?.kind === "supplier_chase" ? c : undefined;
+}
+
+/** The supplier a case is about (a chase or a rate mismatch); unknown records have none on file. */
+export function supplierOfCase(story: StorySnapshot, c: Case): Supplier | undefined {
+  if (c.kind === "supplier_chase") return supplierById(story, c.supplierId);
+  if (c.kind === "rate_mismatch") return supplierById(story, billById(story, c.billId).supplierId);
+  return undefined;
+}
+
+/** The owner's own steps with one supplier message: WhatsApp opened, then "Yes, sent". */
+export function messageStatus(state: StoryState, caseId: string, round: 1 | 2): { opened?: Stamp; sent?: Stamp } {
+  const key = messageKey(caseId, round);
+  return { opened: state.opened[key], sent: state.sent[key] };
 }
 
 /** Owner routes for a case. Every case flow is reachable from its id alone. */

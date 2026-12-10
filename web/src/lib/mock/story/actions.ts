@@ -5,17 +5,18 @@
  * The API version posts the same `Action` and gets back the case event it created.
  */
 import type { Action, PersonId } from "@/lib/story/types";
-import { stampNow, updateStoryState } from "./store";
+import { messageKey, stampNow, updateStoryState } from "./store";
 
 export function applyAction(action: Action, ctx: { by: PersonId; on: string }) {
   const stamp = stampNow(ctx.by, ctx.on);
   switch (action.type) {
-    case "chase_opened":
-      updateStoryState(() =>
-        action.round === 1
-          ? { chaseOpened: { ...stamp, lang: action.lang } }
-          : { rechaseOpened: { ...stamp, lang: action.lang } }
-      );
+    case "message_opened":
+      updateStoryState((s) => ({
+        opened: { ...s.opened, [messageKey(action.caseId, action.round)]: { ...stamp, lang: action.lang } },
+      }));
+      return;
+    case "message_sent":
+      updateStoryState((s) => ({ sent: { ...s.sent, [messageKey(action.caseId, action.round)]: stamp } }));
       return;
     case "call_chosen":
       updateStoryState(() => ({ callChosen: stamp }));

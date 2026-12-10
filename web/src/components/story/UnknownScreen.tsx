@@ -1,85 +1,140 @@
 "use client";
 
+import { ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { Camera } from "lucide-react";
+import { GovListIcon, StatusIcon } from "@/components/icons/vocab";
 import type { OwnerImsChoice } from "@/lib/story/types";
-import { act, caseById, useStory } from "@/lib/story/repo";
+import { act, caseById, personByRole, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
+import { cn } from "cn";
 import { CaseNotFound } from "./CaseNotFound";
+import { CaseTimeline, type TimelineStep } from "./CaseTimeline";
+import { CountdownRing } from "./CountdownRing";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
-import { StoryButton } from "./StoryButton";
+import { StoryButton, StoryLink } from "./StoryButton";
 
-const DONE_KEY: Record<OwnerImsChoice, "doneReject" | "donePending" | "doneMine"> = {
-  reject: "doneReject",
-  pending: "donePending",
-  mine: "doneMine",
-};
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
 
 /**
- * O4: a record on Ramesh's GSTIN that matches no bill, caught before the 14th, when silence
- * would count as acceptance (signature moment 2). The owner decides; Lakshmi acts on the portal.
+ * O4: a record on the owner's GSTIN that matches no bill, caught before the 14th, when silence
+ * would count as acceptance (signature moment 2). He answers; the bookkeeper acts on the portal.
  */
 export function UnknownScreen({ caseId }: { caseId: string }) {
   const t = useTranslations("story.unknown");
   const tKhata = useTranslations("story.khata");
   const locale = useLocale();
-  const { story, state } = useStory();
+  const { story } = useStory();
   const found = caseById(story, caseId);
-  const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
-
+  const d = (iso: string, style: "weekday" | "day" = "day") => formatStoryDate(iso, locale, style);
   if (found?.kind !== "unknown_record") return <CaseNotFound />;
   const record = found;
+  const bookkeeper = personByRole(story, "bookkeeper");
+  const ca = personByRole(story, "ca");
 
   const choose = (choice: OwnerImsChoice) => act({ type: "unknown_decided", caseId: record.id, choice });
-  const decided = state.unknownChoice;
+  const awaiting = record.status === "awaiting_owner";
+  const settled = !!record.portalDone && record.decision === "reject";
+  const daysLeft = Math.max(0, daysBetween(story.asOf, record.deemedAcceptOn));
+
+  const say = awaiting
+    ? tKhata("say.unknown", { amount: rupees(record.tax) })
+    : record.decision === "mine"
+      ? t("say.mine")
+      : record.decision === "pending"
+        ? t("say.pending", { name: ca?.name ?? "" })
+        : record.portalDone
+          ? t("say.offList")
+          : t("say.rejected", { name: bookkeeper?.name ?? "" });
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
-      <KaavalSays tone={decided ? "calm" : "alert"}>{tKhata("say.unknown", { amount: rupees(record.tax) })}</KaavalSays>
+      <KaavalSays tone={awaiting ? "alert" : record.portalDone ? "good" : "calm"}>{say}</KaavalSays>
 
-      {/* The record as it sits on the GST system: someone else's bill, on Ramesh's number. */}
-      <article className="mx-4 border-2 border-dashed border-red-ink/50 bg-white px-4 py-3">
-        <div className="flex items-start justify-between gap-2">
-          <h1 className="text-lg font-semibold">
-            {t("recordTitle", { item: t("item"), tax: rupees(record.tax) })}
-          </h1>
-          <SampleMark className="mt-1 shrink-0" />
-        </div>
-        <p className="text-sm">{t("recordValue", { taxable: rupees(record.taxable) })}</p>
-        <p className="mt-2 text-sm text-ink-soft">
-          {t("from", { supplier: t("seller", { town: record.supplierTown }), gstin: record.supplierGstinMasked })}
-        </p>
-        <p className="mt-1 font-medium text-red-ink">{t("noBill")}</p>
-        <p className="mt-2 text-xs text-ink-soft">{t("seenIn", { date: d(record.seenOn, "day") })}</p>
-      </article>
+      {/* The record as it sits on the government's list: someone's bill, on his number. */}
+      <ViewTransition name={`case-${record.id}`} share="morph" default="none">
+        <article className={cn("mx-4 border-2 border-dashed bg-white px-4 py-3", settled ? "border-ink/20 text-ink-soft" : "border-red-ink/50")}>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-sm text-ink-soft">
+                <GovListIcon className="size-4" />
+                {t("onList")}
+              </p>
+              <h1 className="mt-1 text-xl font-semibold">{t("item")}</h1>
+              <p className={cn("figures text-2xl", settled ? "line-through decoration-2" : "text-red-ink")}>{t("tax", { amount: rupees(record.tax) })}</p>
+              <p className="mt-1 text-sm text-ink-soft">
+                {t("seller", { town: record.supplierTown })} · <span className="tabular-nums">{record.supplierGstinMasked}</span> <SampleMark />
+              </p>
+              <p className="mt-2 flex items-center gap-1.5 font-medium text-red-ink">
+                <StatusIcon state="failed" className="size-4" />
+                {t("noBill")}
+              </p>
+            </div>
+            {awaiting && <CountdownRing daysLeft={daysLeft} totalDays={daysBetween(record.seenOn, record.deemedAcceptOn)} label={t("answerBy", { days: daysLeft })} />}
+          </div>
+        </article>
+      </ViewTransition>
 
-      {!decided && (
-        <p className="mx-4 text-[0.95rem]">
-          {record.status === "deemed_accepted"
-            ? t("deemed", { date: d(record.deemedAcceptOn, "day") })
-            : t("deadline", { date: d(record.deemedAcceptOn) })}
-        </p>
-      )}
-
-      {decided ? (
-        <section role="status" className="mx-4 space-y-2 border-l-4 border-settled bg-white/55 px-4 py-3">
-          <p>{t(DONE_KEY[decided.choice], { date: d(decided.on, "day"), time: decided.time })}</p>
-          <p className="text-sm text-ink-soft">{t("portalNote")}</p>
-          <StoryButton variant="quiet" className="-ml-2" onClick={() => act({ type: "unknown_decision_undone", caseId: record.id })}>
-            {t("change")}
+      {awaiting ? (
+        <section className="mx-4 space-y-2">
+          <StoryButton onClick={() => choose("reject")} className="min-h-14 w-full justify-between px-5 text-lg">
+            {t("reject")}
+            <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-normal">{t("suggested")}</span>
+          </StoryButton>
+          <StoryButton variant="secondary" onClick={() => choose("mine")} className="min-h-14 w-full text-lg">
+            {t("mine")}
+          </StoryButton>
+          <StoryButton variant="quiet" onClick={() => choose("pending")} className="w-full">
+            {t("pending")}
           </StoryButton>
         </section>
       ) : (
-        <section className="mx-4 space-y-3">
-          <p className="text-sm text-ink-soft">{t("recommend")}</p>
-          <div className="flex flex-col gap-2">
-            <StoryButton onClick={() => choose("reject")}>{t("reject")}</StoryButton>
-            <StoryButton variant="secondary" onClick={() => choose("pending")}>{t("pending")}</StoryButton>
-            <StoryButton variant="secondary" onClick={() => choose("mine")}>{t("mine")}</StoryButton>
-          </div>
-          <p className="text-xs text-ink-soft">{t("portalNote")}</p>
-        </section>
+        <>
+          <CaseTimeline steps={steps()} className="mx-4" />
+          {record.decision === "mine" && (
+            <p className="mx-4">
+              <StoryLink href={`/capture?want=${record.id}`} className="min-h-12 px-5">
+                <Camera className="size-5" />
+                {t("photoButton")}
+              </StoryLink>
+            </p>
+          )}
+          {record.decided && !record.decided.assumed && !record.portalDone && (
+            <StoryButton variant="quiet" className="mx-2" onClick={() => act({ type: "unknown_decision_undone", caseId: record.id })}>
+              {t("change")}
+            </StoryButton>
+          )}
+        </>
       )}
     </div>
   );
+
+  function steps(): TimelineStep[] {
+    const said: TimelineStep = {
+      key: "said",
+      actor: "you",
+      label: record.decision === "mine" ? t("steps.saidMine") : record.decision === "pending" ? t("steps.saidPending") : t("steps.saidReject"),
+      when: record.decided ? `${d(record.decided.on)}${record.decided.time ? `, ${record.decided.time}` : ""}` : undefined,
+      state: "done",
+    };
+    const portal = record.portalDone;
+    if (record.decision === "mine") {
+      return [said, { key: "photo", actor: "you", label: t("steps.photo"), state: "waiting", current: true }];
+    }
+    if (record.decision === "pending") {
+      return [
+        said,
+        { key: "portal", actor: "team", label: t("steps.portalPending", { name: bookkeeper?.name ?? "" }), when: portal ? d(portal.on) : undefined, state: portal ? "done" : "waiting", current: !portal },
+        { key: "ca", actor: "team", label: t("steps.caLooks", { name: ca?.name ?? "" }), state: "waiting" },
+      ];
+    }
+    return [
+      said,
+      { key: "portal", actor: "team", label: t("steps.portalReject", { name: bookkeeper?.name ?? "" }), when: portal ? d(portal.on) : undefined, state: portal ? "done" : "waiting", current: !portal },
+      { key: "off", actor: "gov", label: t("steps.offList"), when: portal ? d(portal.on) : undefined, state: portal ? "done" : "waiting" },
+    ];
+  }
 }

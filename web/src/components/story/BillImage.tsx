@@ -2,21 +2,22 @@ import { cn } from "cn";
 import { SampleMark } from "./SampleMark";
 
 /**
- * The stored original of a bill, shown small. The sample bills are synthetic HTML renderings
- * (no scripts), framed with an empty sandbox so nothing in them can run.
+ * The stored original of a bill. The sample bills are synthetic HTML renderings (no scripts),
+ * framed with an empty sandbox so nothing in them can run. `scale` sets how large it reads.
  */
 export function BillImage({
   src,
   title,
   className,
   height = 220,
+  scale = 0.42,
 }: {
   src: string;
   title: string;
   className?: string;
   height?: number;
+  scale?: number;
 }) {
-  const scale = 0.42;
   return (
     <figure className={cn("relative overflow-hidden border border-ink/15 bg-white", className)} style={{ height }}>
       <iframe

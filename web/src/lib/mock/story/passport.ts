@@ -5,7 +5,7 @@
  */
 import type { CaseEvent, Money, PersonId, StorySnapshot } from "@/lib/story/types";
 import { rateCases, stuckCase, unknownCases } from "@/lib/story/repo";
-import type { Stamp, StoryState } from "./store";
+import { messageKey, type Stamp, type StoryState } from "./store";
 
 export type FlagKind = "missing2b" | "rate" | "ims" | "decision";
 export type FlagStatus =
@@ -90,7 +90,7 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
         agent: chase.stage === "closed" ? "WATCHER" : "RESOLUTION",
         autonomy: chase.stage === "closed" ? "L1" : "L2",
         action: chase.stage === "closed" ? "NO_ACTION (case closed on 2B)" : "DRAFT_SUPPLIER_QUERY (Kannada, sent by owner)",
-        approval: chase.stage === "closed" ? undefined : who(state.chaseOpened) ?? (story.asOf > "2026-12-09" ? "ramesh, 2026-12-09 (story)" : undefined),
+        approval: chase.stage === "closed" ? undefined : who(state.opened[messageKey(chase.id, 1)]) ?? (story.asOf > "2026-12-09" ? "ramesh, 2026-12-09 (story)" : undefined),
       },
       notes: chase.caNotes,
     },
@@ -123,7 +123,7 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
             kind: "ims" as const,
             title: "IMS record · ceramic tiles · Hosur GSTIN (masked in sample)",
             amount: rec.tax,
-            status: (state.imsActedOnPortal
+            status: (rec.portalDone
               ? "portalDone"
               : rec.decision === "reject"
                 ? "ownerReject"
@@ -144,7 +144,9 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
               agent: "EXCEPTION" as const,
               autonomy: "L2" as const,
               action: "SUGGEST_IMS_ACTION (reject); bookkeeper acts on the portal",
-              approval: who(state.unknownChoice),
+              approval: rec.decided
+                ? `${rec.decided.by}, ${rec.decided.on}${rec.decided.time ? ` ${rec.decided.time}` : ""}${rec.decided.assumed ? " (story)" : ""}`
+                : undefined,
             },
             notes: [
               "Owner has no invoice from this GSTIN. Possible misuse of GSTIN or wrong recipient GSTIN by the supplier.",
@@ -174,9 +176,9 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
     { at: "2026-11-30", text: "A-045: TAX_RATE fails (28% vs 18%); held out of the month." },
   ];
   if (state.captureConfirmed) log.push({ at: state.captureConfirmed.on, time: state.captureConfirmed.time, by: state.captureConfirmed.by, text: "A-045: owner confirmed the read-back." });
-  if (state.unknownChoice) log.push({ at: state.unknownChoice.on, time: state.unknownChoice.time, by: state.unknownChoice.by, text: `Tiles record: owner says ${state.unknownChoice.choice}.` });
+  if (rec?.decided) log.push({ at: rec.decided.on, time: rec.decided.time, by: rec.decided.by, text: `Tiles record: owner says ${rec.decision}.` });
   if (rec?.status === "deemed_accepted") log.push({ at: rec.deemedAcceptOn, text: "Tiles record deemed accepted (no action by the 14th)." });
-  if (state.imsActedOnPortal) log.push({ at: state.imsActedOnPortal.on, time: state.imsActedOnPortal.time, by: state.imsActedOnPortal.by, text: "Tiles record: action taken on the GST portal." });
+  if (rec?.portalDone) log.push({ at: rec.portalDone.on, time: rec.portalDone.time, by: rec.portalDone.by, text: "Tiles record: action taken on the GST portal (IMS)." });
   if (state.callChosen) log.push({ at: state.callChosen.on, time: state.callChosen.time, by: state.callChosen.by, text: "0457: owner called the supplier." });
   for (const [flagId, dec] of Object.entries(state.caDecisions)) {
     const opt = flags.find((f) => f.id === flagId)?.options?.find((o) => o.id === dec.option);

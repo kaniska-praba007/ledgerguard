@@ -30,8 +30,10 @@ export interface Stamp {
 
 export interface StoryState {
   date: StoryDate;
-  chaseOpened?: Stamp & { lang: Lang };
-  rechaseOpened?: Stamp & { lang: Lang };
+  /** WhatsApp opened with a supplier message, keyed by messageKey(caseId, round). */
+  opened: Record<string, Stamp & { lang: Lang }>;
+  /** The owner said "Yes, sent" after opening WhatsApp (we can't see WhatsApp itself). */
+  sent: Record<string, Stamp>;
   callChosen?: Stamp;
   unknownChoice?: Stamp & { choice: OwnerImsChoice };
   captureConfirmed?: Stamp;
@@ -47,14 +49,21 @@ export interface StoryState {
   settleSeen?: boolean;
 }
 
-const INITIAL: StoryState = { date: DEFAULT_STORY_DATE, caDecisions: {} };
+const INITIAL: StoryState = { date: DEFAULT_STORY_DATE, caDecisions: {}, opened: {}, sent: {} };
 
-export const storyStore = createBrowserStore<StoryState>("lg.story.v2", INITIAL, {
+/** One supplier message: a case and its reminder round. */
+export function messageKey(caseId: string, round: 1 | 2): string {
+  return `${caseId}#${round}`;
+}
+
+export const storyStore = createBrowserStore<StoryState>("lg.story.v3", INITIAL, {
   normalise: (raw) => ({
     ...INITIAL,
     ...raw,
     date: STORY_DATES.includes(raw.date as StoryDate) ? (raw.date as StoryDate) : DEFAULT_STORY_DATE,
     caDecisions: raw.caDecisions ?? {},
+    opened: raw.opened ?? {},
+    sent: raw.sent ?? {},
   }),
 });
 
