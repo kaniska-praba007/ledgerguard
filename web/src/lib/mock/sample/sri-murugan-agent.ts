@@ -19,19 +19,23 @@ export const PLAN_RUNS: { id: string; runKind: RunKind; dueOn: IsoDate; summary:
 export const RULE_TILES_ID = "rule-tiles-to-ca";
 export const RULE_KAVERI_ID = "rule-kaveri-corrected-bill";
 
-/** Learned rules the agent proposes in the story. Neither changes a tax outcome: owner approval only. */
+/**
+ * Learned rules the agent proposes in the story. Neither changes a tax outcome: owner approval only.
+ * A learned rule acts only inside the app (a list, a draft). Anything that leaves the app, such as
+ * a message to a supplier, still needs the owner's OK every time: a rule may draft it, never send it.
+ */
 export const RULE_DEFS = {
   [RULE_TILES_ID]: {
-    title: "Always send shop-floor tile bills to the CA to check",
+    title: "Always put shop-floor tile bills in the CA's list to check (inside the app)",
     scope: "description:shop-floor tiles",
     effect: "route_to_ca",
     proposedOn: "2026-12-14",
     proposedFrom: "ca-flag:p5-own-shop-tiles",
   },
   [RULE_KAVERI_ID]: {
-    title: "Kaveri's bills: always ask for a corrected bill when the rate differs",
+    title: "Kaveri's bills: when the rate differs, draft a corrected-bill request for the owner's OK (the rule never sends)",
     scope: "supplier:kaveri-agencies",
-    effect: "ask_corrected_bill",
+    effect: "draft_corrected_bill_request",
     proposedFrom: "case:rate-hosur-004",
   },
 } as const;

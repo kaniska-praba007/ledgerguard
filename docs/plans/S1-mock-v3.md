@@ -221,6 +221,38 @@ P3 actions: `capture_corrected`, `proposal_approved`, `proposal_skipped`, `rule_
 
 Client-only state, never sent: the demo layer (`lg.demo.v1`, sessionStorage) and the device's language before sign-in.
 
+## 6. Status after P3 (10 Dec 2026)
+
+**Done.**
+- P1 #45 (merged): demo layer, role homes, remembered language, the four-locale string check, the data contract.
+- P2 #47 (merged): owner screens at a glance.
+- P3 #48 (open), two parts:
+  - Copy cuts: a shorter fact line, the next two timeline steps, "From the photo".
+  - The agentic layer: What Kaaval did, the month's plan, proposals, autonomy badges with Undo, one low-confidence question, and learned rules.
+- Shapes follow #46: `plan`, `feed`, `proposals`, `learnedRules`.
+
+**PROPOSED contract items** (not in #46 yet; all in `web/src/lib/story/types.ts`, marked `PROPOSED for #46`):
+- `FeedKind` gains `rule_applied` (line 341).
+- `FeedItem` gains `ruleId?`, `level?` and `undone?` (lines 373–377).
+- `ProposalKind` gains `confirm_reading` (line 394), with `Proposal.question?` (line 412).
+- `DecisionView`, for `GET /api/decisions/{id}` (line 433).
+- Action `step_undone` (line 473).
+- Optional `params` on feed items and proposals is suggested only (see §5).
+
+**Two checks for review.**
+1. Bill A-117 (hosur-007) fails its GSTIN check (NS-10). The feed reports it; the bookkeeper's follow-up (ask Kaveri for a corrected bill, with the owner's OK) is P4 work.
+2. After the 11 Dec cut-off, the story assumes Ramesh sent the first reminder on 9 Dec (as the P2 chase timeline does). The feed shows that approval as given on 9 Dec with no clock time, because it is the story's assumption, not a tap.
+
+**Learned rules act only inside the app.**
+- "Shop-floor tile bills go in Prakash's list to check" only puts the bill in Prakash's queue in the app.
+- Anything that leaves the app needs Ramesh's OK every time, including a corrected-bill request to Kaveri. A learned rule may draft it, never send it.
+- The Kaveri rule's effect is `draft_corrected_bill_request`. Its proposal says "Next time I'll draft it; you OK each send".
+
+**P4 note: the CA's tiles decision** (`CA_FLAGS` `p5-own-shop-tiles`, ₹3,600).
+- The default path is as R2, unchanged: the credit is blocked and reversed.
+- If the CA picks "not blocked", the snapshot changes: credit confirmed becomes ₹62,600 (₹59,000 + ₹3,600) and cash to pay becomes ₹28,000 (₹31,600 − ₹3,600).
+- The owner's khata shows those figures too, from the same snapshot.
+
 ## Out of scope
 Backend, API wiring, real OTP, real speech recognition, real uploads (browser-only, labelled), real WhatsApp numbers, any write to `rulepacks/`, `schemas/` or `data/`.
 

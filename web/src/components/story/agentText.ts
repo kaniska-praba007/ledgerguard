@@ -121,7 +121,8 @@ export function useAgentText(story: StorySnapshot) {
     const b = caseBill(p.caseId);
     if (p.kind === "send_chase") return t("proposal.whyChase", { supplier: b ? supplierById(story, b.supplierId).name : "" });
     if (p.kind === "ims_action") return t("proposal.whyIms");
-    if (p.kind === "remember_rule") return t("proposal.whyRule");
+    if (p.kind === "remember_rule")
+      return ruleOf(p.ruleId)?.effect === "route_to_ca" ? t("proposal.whyRule", { name: caName }) : t("proposal.whyRuleDraft");
     if (p.kind === "confirm_reading") return t("proposal.whyQuestion");
     return "";
   }

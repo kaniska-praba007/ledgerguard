@@ -102,7 +102,7 @@ export function agentLayerAt(
       time: later.time,
       kind: "rule_applied",
       actor: agent("EXCEPTION"),
-      summary: "Used the tiles rule: bill A-117 sent to the CA to check",
+      summary: "Used the tiles rule: bill A-117 put in the CA's list to check (inside the app)",
       decisionId: "d-rule-tiles",
       ruleId: RULE_TILES_ID,
       evidenceRefs: [A117],
