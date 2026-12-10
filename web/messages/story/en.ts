@@ -205,6 +205,19 @@ const en = {
       reject: "Noted: you didn't buy it.",
     },
   },
+  closed: {
+    headline: "{amount} came back",
+    sub: "The Bengaluru supplier fixed it.",
+    historyLine: "Chased {chased}, fixed {fixed}, verified {verified}.",
+    stepChased: "You chased",
+    stepFixed: "Supplier fixed it",
+    stepVerified: "Seen in the government's record",
+    proof: "Proof: your December credit list (GSTR-2B), out on {date}, shows bill {billNo} with IGST {amount}.",
+    claimIn: "It goes into your December return, due {date}.",
+    notYet: "Not closed yet. I'll tell you the day the government record shows bill {billNo}.",
+    nextCheck: "Next check: {date}.",
+    seeBill: "See the bill",
+  },
 };
 
 export default en;

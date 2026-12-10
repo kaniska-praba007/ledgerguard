@@ -206,6 +206,19 @@ const kn: DeepStrings<typeof en> = {
       reject: "ಗುರುತಿಸಿಕೊಂಡೆ: ನೀವು ಖರೀದಿಸಿಲ್ಲ.",
     },
   },
+  closed: {
+    headline: "{amount} ವಾಪಸ್ ಬಂತು",
+    sub: "ಬೆಂಗಳೂರಿನ ಪೂರೈಕೆದಾರರು ಸರಿಪಡಿಸಿದರು.",
+    historyLine: "ನೆನಪಿಸಿದ್ದು {chased}, ಸರಿಪಡಿಸಿದ್ದು {fixed}, ಖಚಿತಪಡಿಸಿದ್ದು {verified}.",
+    stepChased: "ನೀವು ನೆನಪಿಸಿದಿರಿ",
+    stepFixed: "ಪೂರೈಕೆದಾರರು ಸರಿಪಡಿಸಿದರು",
+    stepVerified: "ಸರ್ಕಾರದ ದಾಖಲೆಯಲ್ಲಿ ಕಂಡಿತು",
+    proof: "ಪುರಾವೆ: {date} ರಂದು ಬಂದ ನಿಮ್ಮ ಡಿಸೆಂಬರ್ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿ (GSTR-2B) ಯಲ್ಲಿ ಬಿಲ್ {billNo}, IGST {amount} ಇದೆ.",
+    claimIn: "ಇದು ನಿಮ್ಮ ಡಿಸೆಂಬರ್ ರಿಟರ್ನ್‌ಗೆ ಸೇರುತ್ತದೆ; ಕೊನೆಯ ದಿನ {date}.",
+    notYet: "ಇನ್ನೂ ಮುಗಿದಿಲ್ಲ. ಸರ್ಕಾರದ ದಾಖಲೆಯಲ್ಲಿ ಬಿಲ್ {billNo} ಬಂದ ದಿನವೇ ಹೇಳುತ್ತೇನೆ.",
+    nextCheck: "ಮುಂದಿನ ಪರಿಶೀಲನೆ: {date}.",
+    seeBill: "ಬಿಲ್ ನೋಡಿ",
+  },
 };
 
 export default kn;

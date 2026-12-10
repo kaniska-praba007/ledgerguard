@@ -179,6 +179,8 @@ export const CHASE_DATES = {
   fixedOn: "2027-01-12",
   verifiedOn: "2027-01-14",
   lastClaimDate: "2027-11-30",
+  /** December GSTR-3B due date, where the returned credit is claimed (R2 §9.4 what-if B). */
+  claimReturnDue: "2027-01-20",
 } as const;
 
 export const UNKNOWN_RECORD: Omit<UnknownRecord, "status" | "decision"> = {

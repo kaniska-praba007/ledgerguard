@@ -208,6 +208,19 @@ const hi: DeepStrings<typeof en> = {
       reject: "दर्ज किया: आपने नहीं खरीदा।",
     },
   },
+  closed: {
+    headline: "{amount} वापस आए",
+    sub: "बेंगलुरु के सप्लायर ने ठीक कर दिया।",
+    historyLine: "याद दिलाया {chased}, ठीक हुआ {fixed}, पक्का हुआ {verified}।",
+    stepChased: "आपने याद दिलाया",
+    stepFixed: "सप्लायर ने ठीक किया",
+    stepVerified: "सरकारी रिकॉर्ड में दिखा",
+    proof: "सबूत: {date} को आई आपकी दिसंबर की क्रेडिट सूची (GSTR-2B) में बिल {billNo}, IGST {amount} है।",
+    claimIn: "यह आपके दिसंबर के रिटर्न में जाएगा; आख़िरी तारीख {date}।",
+    notYet: "अभी बंद नहीं हुआ। सरकारी रिकॉर्ड में बिल {billNo} जिस दिन दिखेगा, उसी दिन बताऊँगा।",
+    nextCheck: "अगली जाँच: {date}।",
+    seeBill: "बिल देखें",
+  },
 };
 
 export default hi;

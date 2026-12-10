@@ -178,3 +178,13 @@
 @media print {
   .no-print { display: none !important; }
 }
+
+/* The closure tick draws itself once when the money comes back. */
+@keyframes draw-check {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+.draw-check { stroke-dasharray: 48; animation: draw-check 700ms ease-out 200ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .draw-check { animation-duration: 1ms; animation-delay: 0ms; }
+}
