@@ -4,6 +4,9 @@
 move to object storage changes data, not schema. For POSTGRES the key is the SHA-256 (content
 addressed) and the bytes are written to `documents.content` by the caller that inserts the row.
 Tenant scoping is the caller's job: it looks up the document by client first.
+
+SHARED rows keep no bytes of their own: `put_original` stores a file once in `originals`, and every
+row with that SHA-256 points at it. Used for sample business copies.
 """
 
 from dataclasses import dataclass
@@ -13,7 +16,7 @@ from typing import Protocol
 from sqlmodel import Session, select
 
 from app.db.enums import StorageBackend
-from app.db.models import Document
+from app.db.models import Document, Original
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
@@ -49,6 +52,17 @@ class StorageAdapter(Protocol):
         ...
 
 
+def put_original(session: Session, data: bytes) -> str:
+    """Store `data` once and return its SHA-256."""
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise FileTooLarge(f"{len(data)} bytes exceeds {MAX_UPLOAD_BYTES}")
+    digest = _sha256(data).hexdigest()
+    if session.get(Original, digest) is None:
+        session.add(Original(sha256=digest, size=len(data), content=data))
+        session.flush()
+    return digest
+
+
 class PostgresByteaStorage:
     """Bytes are kept in `documents.content`; `put` hashes and enforces the size cap."""
 
@@ -74,7 +88,10 @@ class PostgresByteaStorage:
         )
         row = self._session.exec(stmt).first()
         if row is None or row.content is None:
-            raise StoredObjectMissing(key)
+            shared = self._session.get(Original, key)
+            if shared is None:
+                raise StoredObjectMissing(key)
+            row = (shared.sha256, shared.content)
         recorded, content = row
         if _sha256(content).hexdigest() != recorded:
             raise StoredObjectCorrupt(f"object {key} fails its SHA-256 check")

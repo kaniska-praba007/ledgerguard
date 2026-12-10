@@ -1,6 +1,7 @@
 """Contract routes. Bodies are 501 stubs until the slice that implements them, so the OpenAPI
 document (and `just types`) already shows the response shapes lane C builds against."""
 
+from datetime import datetime, timedelta, timezone
 from functools import cache
 from typing import Annotated
 from urllib.parse import quote
@@ -43,6 +44,7 @@ from app.storage import (
 )
 
 router = APIRouter()
+IST = timezone(timedelta(hours=5, minutes=30))
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
@@ -169,6 +171,7 @@ def upload_documents(
                 storage_backend=blob.backend,
                 storage_key=blob.key,
                 content=blob.content,
+                received_on=datetime.now(IST).date(),
             )
             session.add(doc)
             session.flush()  # need the id for the chain

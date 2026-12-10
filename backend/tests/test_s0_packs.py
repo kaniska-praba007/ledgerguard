@@ -311,6 +311,7 @@ def test_k1_all_starter_packs_load_with_expected_status():
     status = {pid: reg.versions(pid)[-1].status for pid in reg.ids()}
     assert status == {
         "gst.banned_phrases": "DESIGN_CHOICE",
+        "gst.credit_utilisation": "UNVERIFIED",
         "gst.gstin_format": "UNVERIFIED",
         "gst.invoice_required_fields": "UNVERIFIED",
         "gst.state_codes": "UNVERIFIED",

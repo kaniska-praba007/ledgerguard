@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "data": {
+    "gstin": "33EXNLE3604R2ZA",
+    "rtnprd": "122026",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "29LSKCW3901K3ZJ",
+          "trdnm": "Nandi Paint Distributors",
+          "inv": [
+            {
+              "inum": "0457",
+              "dt": "03-11-2026",
+              "txval": 50000.0,
+              "igst": 9000.0,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            }
+          ]
+        }
+      ]
+    },
+    "gendt": "14-01-2027"
+  }
+}

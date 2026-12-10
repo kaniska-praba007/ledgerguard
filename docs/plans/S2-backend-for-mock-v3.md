@@ -213,13 +213,62 @@ Branch `feat/S2-B-reconcile` from origin/main (`15dac22`). Lane B, plus the one 
 | SPLIT_MERGE and CREDIT_NOTE_UNMATCHED cases (credit note rows are imported and stored, not matched) | Unscheduled |
 | Contract kind for value mismatch (lanes A and C) | Unscheduled |
 
-## Status (10 Dec 2026)
+## PR 3 plan: the four numbers and the sample business (approved 10 Dec 2026, implemented)
+Branch `feat/S2-B-figures-sample` from origin/main (`c227b68`). No LLM calls. No change to API models, `schemas/` or `web/`.
+
+**Steps**, with `just test` after each:
+1. **Migration 0003.** `documents`: `received_on`, `external_ref`, `badge`, `source` (set at insert). Display fields on `clients` (town, state name, scheme), `users` (lang) and `suppliers` (city, state, lang, WhatsApp number). `clients.retired_at`. New `ca_flags`, and append-only `ca_flag_decisions` (option, who, when; the latest counts).
+2. **Received on.** Reconcile reads a bill from `received_on` if set, otherwise from its invoice date. The invoice date still decides its tax period and matching. New uploads get today's date (IST).
+3. **Packs.** `gst.credit_utilisation` v1 (UNVERIFIED; s.49(5), Rule 88A). `gst.tolerances` v4 (DESIGN_CHOICE) adds the even split of leftover IGST credit.
+4. **Figures** (`rules/figures.py`, pure, `Decimal`), from what had been received by `as_of`:
+   - Tax collected: the period's GSTR-1, or the sales register if there is none. Never both added.
+   - Credit confirmed: records in the 2B (before it arrives, the latest IMS view) that match a bill, are not rejected, and are not held by a rate mismatch or by a CA flag that is undecided, "blocked" or "temporary".
+   - Stuck: the period's bills that are absent from that record and not just early.
+   - Cash to pay: the set-off of credit confirmed against tax collected. "If fixed": the same with stuck added; fix-by and pay-by dates come from the timing pack.
+5. **Trace.** `GET /figures/{period}/trace` replaces its 501. Each figure lists its sales rows, bills, records, holds and set-off steps, with why each is in or out, and the packs used. Sample businesses only, since there is no sign-in yet.
+6. **Sample data** `data/synthetic/sms-2026-11/` (SYNTHETIC): R2 §9.2 purchases, with hosur-013, hosur-004 and hosur-007 reused byte for byte; sales register CSV and GSTR-1 JSON; IMS views of 8 and 10 Dec (the unknown tiles record appears on the 10th, as in the mock); 2Bs of 14 Dec and 14 Jan; people, suppliers and the P5 CA flag.
+7. **Loader and `just demo-load`.** Migrates, then in one transaction creates copy N (`sri-murugan-run-N`), stores the bills with manifest extractions (`synthetic-manifest`), runs the real rules, `receive_import` and `reconcile` at each story date. `sri-murugan` means the newest copy. Copies older than the last 10 are retired: refused by the API, rows kept. The recipe clears any `DATABASE_URL` loaded from `.env` before `uv run --env-file ../.env.demo`, because an existing variable would win and load the wrong database.
+
+**Golden test** `test_r2s9_four_numbers_exact`, on data loaded by the real loader:
+
+| Case | Tax collected | Credit confirmed | Stuck | Cash to pay |
+|---|---|---|---|---|
+| 14 Dec | 90,600 | 59,000 | 9,000 | 31,600 |
+| 0457 fixed by the 11th ("if fixed") | 90,600 | 68,000 | | 22,600 |
+| CA marks the P5 tiles "not blocked" | 90,600 | 62,600 | 9,000 | 28,000 |
+
+Also: trace lines sum to each figure; set-off steps; 8 Dec reads as an estimate with the same numbers; loading twice makes two independent copies; the 11th retires the first; a bill received after `as_of` is not counted; `just test-db` for 0003 and the new trigger.
+
+**Answers and additions (approved with the plan)**
+1. **hosur-007** is loaded and left out of all four numbers; the trace says why (the GSTIN). No supplier chase. It is the same bill as the mock's A-117. The mock files it under Kaveri Agencies (`29GODOE6094V6ZP`), but the bill prints `29AJKVP3755C9ZU`, which fails the check.
+2. **Tiles** means the ₹3,600 shop-floor bill (P5). Until the CA decides it is "held for the CA's decision", never "blocked". The app never decides eligibility.
+3. **CA decision** is an audit event (`CA_DECIDED`) with who and when, not a table (replaces step 1's `ca_flag_decisions`). The owner's answer about the unknown record is stored the same way (`OWNER_ANSWERED`). Buttons stay in PR 5.
+4. **`demo-load`** was run on the dev database only (`just demo-load-dev`). The demo database needs the user's OK.
+- A test pins the sample to the mock's fixtures (`test_s2_sample_mock.py`).
+- The unknown ₹7,200 record never counts, in any of: not mine, pending, mine, no action. The four numbers are the same in each, as in the mock. With nothing done in IMS, its trace line starts "Risk".
+- Tax is worked out per head (IGST, CGST, SGST), then summed. `gst.credit_utilisation` v1 names s.49 and Rule 88A and stays UNVERIFIED (texts not fetched).
+- Copies share stored files: new `originals` table, one row per SHA-256.
+- Results depend only on the data and `as_of`: our own settings resolve by their newest release (`PackRegistry.settings_date`), not today.
+
+**Before merging.** Render deploys `main` automatically and does not run migrations, and this code needs migration 0003. Run `demo-load` against the demo database first (it migrates, then loads). The migration only adds, so the code already deployed keeps working.
+
+**Follow-ups from PR 3**
+| Item | Goes to |
+|---|---|
+| Bookkeeper follow-up (not a supplier chase) for a bill whose supplier GSTIN fails its check, e.g. A-117: raise it | PR 4 |
+| The same follow-up: show it, and record the bookkeeper's correction as new evidence | PR 5 |
+| The loader calls `reconcile` directly, so a loaded copy already has its three cases. The agent runs must expect that and still write their Decision Cards and feed events | PR 4 |
+| Demo reset calls the loader, so the deployed image needs `data/synthetic/sms-2026-11` and `d1-hosur` | PR 5, with lane C |
+| Snapshot lists more bills than the mock (all of R2 §9.2) and the new bills have no page under `web/public/sample-bills/` | PR 5, with lane C |
+
+## Status (11 Dec 2026)
 | PR | State |
 |---|---|
 | 1 contract | Merged (#46), then aligned with the P2 actions and fields (#49) |
 | 1b contract for P3 | In #48, with the P3 screens |
-| 2 reconcile | In review (`feat/S2-B-reconcile`); 410 tests pass with Postgres. GSTR-1 due days, GSTR-2B day and IMS deemed acceptance checked against official pages; IFF window still UNVERIFIED |
-| 3 to 7 | Not started |
+| 2 reconcile | Merged (#50); 410 tests passed with Postgres. GSTR-1 due days, GSTR-2B day and IMS deemed acceptance checked against official pages; IFF window still UNVERIFIED |
+| 3 figures and sample | Implemented on `feat/S2-B-figures-sample`; 466 tests pass with Postgres; loaded into the dev database |
+| 4 to 7 | Not started |
 
 Added for P3:
 - Feed items carry `ruleId`, `level` (L0 to L2) and `undone`; new kind `rule_applied`; new action `step_undone`.

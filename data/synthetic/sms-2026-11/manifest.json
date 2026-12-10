@@ -1,0 +1,635 @@
+{
+  "set": "SMS-2026-11",
+  "synthetic": true,
+  "use": "the sample business in the demo; not for evaluation",
+  "generator": "app.scripts.gen_sample",
+  "source": "R2 §9 worked example (docs/research/02-how-gst-money-moves.md), §9.1 sales and §9.2 purchases",
+  "period": "2026-11",
+  "business": {
+    "id": "sri-murugan",
+    "name": "Sri Murugan Stores & Hardwares",
+    "town": "Hosur",
+    "state": "Tamil Nadu",
+    "state_code": "33",
+    "gstin": "33EXNLE3604R2ZA",
+    "scheme": "regular",
+    "filing_frequency": "MONTHLY"
+  },
+  "people": [
+    {
+      "id": "ramesh",
+      "name": "Ramesh",
+      "role": "owner",
+      "lang": "ta"
+    },
+    {
+      "id": "karthik",
+      "name": "Karthik",
+      "role": "family",
+      "lang": "ta"
+    },
+    {
+      "id": "lakshmi",
+      "name": "Lakshmi",
+      "role": "bookkeeper",
+      "lang": "ta"
+    },
+    {
+      "id": "prakash",
+      "name": "Prakash",
+      "role": "ca",
+      "lang": "en"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "nandi-paint",
+      "name": "Nandi Paint Distributors",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "gstin": "29LSKCW3901K3ZJ",
+      "lang": "kn",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "kaveri-agencies",
+      "name": "Kaveri Agencies",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "gstin": "29GODOE6094V6ZP",
+      "lang": "kn",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "hosur-toiletries",
+      "name": "Hosur Toiletries Agency",
+      "city": "Hosur",
+      "state": "Tamil Nadu",
+      "gstin": "33GYVQC7064Q1ZF",
+      "lang": "ta",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "krishnagiri-cement",
+      "name": "Krishnagiri Cement Depot",
+      "city": "Krishnagiri",
+      "state": "Tamil Nadu",
+      "gstin": "33GCNCL3637L9ZN",
+      "lang": "ta",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "hosur-fasteners",
+      "name": "Hosur Fasteners Wholesale",
+      "city": "Hosur",
+      "state": "Tamil Nadu",
+      "gstin": "33XHFNG2196A5Z9",
+      "lang": "ta",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "hosur-tile-house",
+      "name": "Hosur Tile House",
+      "city": "Hosur",
+      "state": "Tamil Nadu",
+      "gstin": "33LHQOH1737B8Z9",
+      "lang": "ta",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
+    }
+  ],
+  "bills": [
+    {
+      "id": "sms-001",
+      "supplier": "hosur-toiletries",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-001",
+      "r2_row": "P1",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Hosur Toiletries Agency",
+        "supplier_address": "Hosur, Tamil Nadu",
+        "supplier_gstin": "33GYVQC7064Q1ZF",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "HTA/1182",
+        "invoice_date": "2026-11-02",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "100000.00",
+        "cgst_amount": "2500.00",
+        "sgst_amount": "2500.00",
+        "igst_amount": "0.00",
+        "tax_amount": "5000.00",
+        "total_value": "105000.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3305",
+          "description": "Hair oil 200 ml",
+          "quantity": "100",
+          "unit": "NOS",
+          "unit_price": "400.00",
+          "taxable_value": "40000.00",
+          "cgst_amount": "1000.00",
+          "sgst_amount": "1000.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3306",
+          "description": "Toothpaste 150 g",
+          "quantity": "300",
+          "unit": "NOS",
+          "unit_price": "100.00",
+          "taxable_value": "30000.00",
+          "cgst_amount": "750.00",
+          "sgst_amount": "750.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "3401",
+          "description": "Toilet soap bar 100 g",
+          "quantity": "600",
+          "unit": "NOS",
+          "unit_price": "50.00",
+          "taxable_value": "30000.00",
+          "cgst_amount": "750.00",
+          "sgst_amount": "750.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "2.5",
+          "sgst_rate": "2.5",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-001.html",
+        "html_sha256": "7e8ec76e8ed24fda4a1dcf8fe4ba9c15d25af8f37858a0d280be305a74ee6788"
+      }
+    },
+    {
+      "id": "sms-002",
+      "supplier": "krishnagiri-cement",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-002",
+      "r2_row": "P2",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Krishnagiri Cement Depot",
+        "supplier_address": "Krishnagiri, Tamil Nadu",
+        "supplier_gstin": "33GCNCL3637L9ZN",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "KCD-318",
+        "invoice_date": "2026-11-05",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "2523",
+        "description": "Cement 50 kg bag",
+        "tax_rate": null,
+        "taxable_value": "120000.00",
+        "cgst_amount": "10800.00",
+        "sgst_amount": "10800.00",
+        "igst_amount": "0.00",
+        "tax_amount": "21600.00",
+        "total_value": "141600.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "300",
+          "unit": "BAG",
+          "unit_price": "400.00",
+          "taxable_value": "120000.00",
+          "cgst_amount": "10800.00",
+          "sgst_amount": "10800.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-002.html",
+        "html_sha256": "6e18ea8a5a1026c15c4da4d1e0e2655c947d820e5f8c0256d6440f36e2dff5f2"
+      }
+    },
+    {
+      "id": "sms-003",
+      "supplier": "nandi-paint",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-003",
+      "r2_row": "P3a",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Nandi Paint Distributors",
+        "supplier_address": "Bengaluru, Karnataka",
+        "supplier_gstin": "29LSKCW3901K3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "0431",
+        "invoice_date": "2026-11-09",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "3209",
+        "description": "Emulsion paint 20 L",
+        "tax_rate": null,
+        "taxable_value": "60000.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "10800.00",
+        "tax_amount": "10800.00",
+        "total_value": "70800.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "12",
+          "unit": "CAN",
+          "unit_price": "5000.00",
+          "taxable_value": "60000.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "10800.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "files": {
+        "html": "sms-003.html",
+        "html_sha256": "36652d0fce850434b38b1e823b27e334afbdebaad7a42f85df2ec74eb83c06af"
+      }
+    },
+    {
+      "id": "sms-004",
+      "supplier": "nandi-paint",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-004",
+      "r2_row": "P3a",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Nandi Paint Distributors",
+        "supplier_address": "Bengaluru, Karnataka",
+        "supplier_gstin": "29LSKCW3901K3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "0468",
+        "invoice_date": "2026-11-16",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "6907",
+        "description": "Ceramic floor tile 600x600, box",
+        "tax_rate": null,
+        "taxable_value": "54000.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "9720.00",
+        "tax_amount": "9720.00",
+        "total_value": "63720.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "60",
+          "unit": "BOX",
+          "unit_price": "900.00",
+          "taxable_value": "54000.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "9720.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "files": {
+        "html": "sms-004.html",
+        "html_sha256": "794c6383a937d6a1b094c7bf706cb67dfd8b23a25f7d760614c0d6293ae97122"
+      }
+    },
+    {
+      "id": "sms-005",
+      "supplier": "nandi-paint",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-005",
+      "r2_row": "P3a",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Nandi Paint Distributors",
+        "supplier_address": "Bengaluru, Karnataka",
+        "supplier_gstin": "29LSKCW3901K3ZJ",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "0492",
+        "invoice_date": "2026-11-23",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "3917",
+        "description": "PVC pipe 25 mm, 3 m",
+        "tax_rate": null,
+        "taxable_value": "36000.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "6480.00",
+        "tax_amount": "6480.00",
+        "total_value": "42480.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "80",
+          "unit": "NOS",
+          "unit_price": "450.00",
+          "taxable_value": "36000.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "6480.00",
+          "cgst_rate": "0.00",
+          "sgst_rate": "0.00",
+          "igst_rate": "18"
+        }
+      ],
+      "files": {
+        "html": "sms-005.html",
+        "html_sha256": "9ae76715337136ca7535a24a23236952ad952bc60a87afce8bb344d0f14027f6"
+      }
+    },
+    {
+      "id": "sms-006",
+      "supplier": "hosur-fasteners",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-006",
+      "r2_row": "P4",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Hosur Fasteners Wholesale",
+        "supplier_address": "Hosur, Tamil Nadu",
+        "supplier_gstin": "33XHFNG2196A5Z9",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "HFW/207",
+        "invoice_date": "2026-11-11",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": null,
+        "description": null,
+        "tax_rate": null,
+        "taxable_value": "30000.00",
+        "cgst_amount": "2700.00",
+        "sgst_amount": "2700.00",
+        "igst_amount": "0.00",
+        "tax_amount": "5400.00",
+        "total_value": "35400.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "7318",
+          "description": "Hex bolts M10, box of 100",
+          "quantity": "60",
+          "unit": "BOX",
+          "unit_price": "300.00",
+          "taxable_value": "18000.00",
+          "cgst_amount": "1620.00",
+          "sgst_amount": "1620.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        },
+        {
+          "hsn_code": "8205",
+          "description": "Claw hammer 500 g",
+          "quantity": "30",
+          "unit": "NOS",
+          "unit_price": "400.00",
+          "taxable_value": "12000.00",
+          "cgst_amount": "1080.00",
+          "sgst_amount": "1080.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-006.html",
+        "html_sha256": "fc5f072369b84bcfe3cda6dfa10dbc5789105e0102e8597e4dc0c51ac2a30f16"
+      }
+    },
+    {
+      "id": "sms-007",
+      "supplier": "hosur-tile-house",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-007",
+      "r2_row": "P5",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Hosur Tile House",
+        "supplier_address": "Hosur, Tamil Nadu",
+        "supplier_gstin": "33LHQOH1737B8Z9",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "HTH-094",
+        "invoice_date": "2026-11-19",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "6907",
+        "description": "Ceramic floor tile 600x600, box",
+        "tax_rate": null,
+        "taxable_value": "20000.00",
+        "cgst_amount": "1800.00",
+        "sgst_amount": "1800.00",
+        "igst_amount": "0.00",
+        "tax_amount": "3600.00",
+        "total_value": "23600.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "20",
+          "unit": "BOX",
+          "unit_price": "1000.00",
+          "taxable_value": "20000.00",
+          "cgst_amount": "1800.00",
+          "sgst_amount": "1800.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "9",
+          "sgst_rate": "9",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-007.html",
+        "html_sha256": "2ae9635e8332c6c89eaefd4bd61e0a4329d7ff2200b57499bb0744eb3e0c406a"
+      }
+    },
+    {
+      "id": "hosur-013",
+      "supplier": "nandi-paint",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-013",
+      "from": "d1-hosur"
+    },
+    {
+      "id": "hosur-004",
+      "supplier": "kaveri-agencies",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-004",
+      "from": "d1-hosur"
+    },
+    {
+      "id": "hosur-007",
+      "supplier": "kaveri-agencies",
+      "received_on": "2026-11-30",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-007 (expected rule GSTIN_CHECKSUM: FAIL)",
+      "from": "d1-hosur"
+    }
+  ],
+  "imports": [
+    {
+      "id": "upload-sales-nov",
+      "kind": "SALES_REGISTER",
+      "period": "2026-11",
+      "received_on": "2026-12-01",
+      "by": "lakshmi",
+      "file": "sales-register-2026-11.sample.csv",
+      "sha256": "6bb12666334f3023e8cac4e3098a2595410fe26f3e3f5106795f7b8a043b01bc"
+    },
+    {
+      "id": "upload-ims-nov",
+      "kind": "IMS_2A_VIEW",
+      "period": "2026-11",
+      "received_on": "2026-12-08",
+      "by": "lakshmi",
+      "file": "IMS-2A-view-2026-11.sample.json",
+      "sha256": "416d726587275d23d18ce7d6ebb8d85c4256f791c64f0877d55310716774d315"
+    },
+    {
+      "id": "upload-ims-nov-refresh",
+      "kind": "IMS_2A_VIEW",
+      "period": "2026-11",
+      "received_on": "2026-12-10",
+      "by": "lakshmi",
+      "file": "IMS-2A-view-2026-11-refresh.sample.json",
+      "sha256": "839adf8f1179a2a10d0ee701de5f1354dc801135420b734d4686a5841bf17b7e"
+    },
+    {
+      "id": "upload-gstr1-nov",
+      "kind": "GSTR_1",
+      "period": "2026-11",
+      "received_on": "2026-12-11",
+      "by": "lakshmi",
+      "file": "GSTR-1-2026-11.sample.json",
+      "sha256": "f3ba398c927657738fec618717698c75e23b7634db361464a332d7949487d5c4"
+    },
+    {
+      "id": "upload-2b-nov",
+      "kind": "GSTR_2B",
+      "period": "2026-11",
+      "received_on": "2026-12-14",
+      "by": "lakshmi",
+      "file": "GSTR-2B-2026-11.sample.json",
+      "sha256": "eea1e5002b580cbd70b3d573cfaa0a124d85e7362d427b2825f1ddda0c1d1043"
+    },
+    {
+      "id": "upload-2b-dec",
+      "kind": "GSTR_2B",
+      "period": "2026-12",
+      "received_on": "2027-01-14",
+      "by": "lakshmi",
+      "file": "GSTR-2B-2026-12.sample.json",
+      "sha256": "6a430f71f26f164ae186610c5ae59fddc9f1cc28247d141e707f25e8791e7295"
+    }
+  ],
+  "ca_flags": [
+    {
+      "id": "p5-own-shop-tiles",
+      "bill": "sms-007",
+      "raised_on": "2026-11-30",
+      "title": "Tiles laid in own shop floor (P5)",
+      "detail": "Tile dealer, Hosur (TN). Taxable ₹20,000 at 18%: CGST ₹1,800 + SGST ₹1,800. Accepted in IMS, auto-populated in 3B Table 4A(5). Possible s.17(5)(d) if capitalised.",
+      "amount": "3600.00",
+      "rule_ref": "s.17(5)(d) CGST Act; Circular 170/02/2022-GST",
+      "options": [
+        {
+          "id": "blocked",
+          "label": "Blocked: reverse in Table 4B(1)",
+          "keeps_credit": false
+        },
+        {
+          "id": "temporary",
+          "label": "Not decided yet: temporary reversal in 4B(2), reclaim via 4D(1)",
+          "keeps_credit": false
+        },
+        {
+          "id": "not_blocked",
+          "label": "Not blocked: keep the credit",
+          "keeps_credit": true
+        }
+      ],
+      "source": "R2 §9 worked example (docs/research/02-how-gst-money-moves.md) §9.2, P5 (assumed accountant decision)"
+    }
+  ],
+  "reconcile_on": [
+    "2026-12-08",
+    "2026-12-10",
+    "2026-12-14",
+    "2027-01-14"
+  ],
+  "case_ids": [
+    {
+      "bill": "hosur-013",
+      "kind": "2b",
+      "id": "case-0457"
+    },
+    {
+      "bill": "hosur-004",
+      "kind": "rate",
+      "id": "rate-hosur-004"
+    },
+    {
+      "record": "TS/118",
+      "id": "ims-tiles"
+    }
+  ]
+}

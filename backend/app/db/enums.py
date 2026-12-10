@@ -46,6 +46,7 @@ class DocumentRole(StrEnum):
 
 class StorageBackend(StrEnum):
     POSTGRES = "POSTGRES"  # bytes live in documents.content (bytea)
+    SHARED = "SHARED"  # bytes live in originals, stored once per SHA-256
 
 
 class FingerprintKind(StrEnum):
@@ -193,6 +194,8 @@ class AuditEventType(StrEnum):
     MATCH_RUN = "MATCH_RUN"  # a reconcile run that wrote new matches (S2)
     CASE_OPENED = "CASE_OPENED"  # reconcile opened a passport (S2)
     CASE_RECATEGORISED = "CASE_RECATEGORISED"  # e.g. TIMING became MISSING_IN_2B (S2)
+    CA_DECIDED = "CA_DECIDED"  # the accountant answered a CA flag (S2)
+    OWNER_ANSWERED = "OWNER_ANSWERED"  # the owner's answer about an unknown record (S2)
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:
