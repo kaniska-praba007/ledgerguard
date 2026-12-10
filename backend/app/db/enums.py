@@ -134,6 +134,16 @@ class ActionType(StrEnum):
     ABSTAIN = "ABSTAIN"
 
 
+class RunKind(StrEnum):
+    """The monthly loop's scheduled steps (S2 plan §7). Days come from rule packs, not code."""
+
+    IMS_CHECK = "IMS_CHECK"  # the 8th: IMS/2A view against bills
+    CHASE = "CHASE"  # the 9th: chase drafts
+    GOV_LIST = "GOV_LIST"  # the 14th: GSTR-2B
+    DEPOSIT = "DEPOSIT"  # the 20th: deposit reminder
+    CLOSURE_CHECK = "CLOSURE_CHECK"  # next month's 14th: closure against the new 2B
+
+
 class ActorType(StrEnum):
     USER = "USER"
     AGENT = "AGENT"

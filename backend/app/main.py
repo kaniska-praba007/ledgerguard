@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
+from app.api.story_routes import router as story_router
 from app.ratelimit import PROCESSING, UPLOADS, per_hour
 from app.rules.packs import load_packs
 
@@ -23,7 +24,7 @@ def add_cors(app: FastAPI) -> None:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins(),
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT"],
         allow_headers=["*"],
         expose_headers=["Content-Disposition", "X-Document-SHA256", "Retry-After"],
     )
@@ -39,6 +40,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="LedgerGuard AI", version="0.1.0", lifespan=lifespan)
 add_cors(app)
 app.include_router(router)
+app.include_router(story_router)
 
 
 @app.get("/health")
