@@ -1,0 +1,318 @@
+{
+  "asOf": "2026-12-11",
+  "dataWindow": {
+    "from": "2026-12-08",
+    "to": "2027-01-14"
+  },
+  "calendar": {
+    "period": "2026-11",
+    "marks": [
+      {
+        "date": "2026-12-08",
+        "kind": "kaaval_check"
+      },
+      {
+        "date": "2026-12-11",
+        "kind": "supplier_cutoff"
+      },
+      {
+        "date": "2026-12-14",
+        "kind": "gov_list"
+      },
+      {
+        "date": "2026-12-20",
+        "kind": "pay_by"
+      },
+      {
+        "date": "2027-01-14",
+        "kind": "next_gov_list"
+      }
+    ],
+    "source": "R2 §4 and §10 (docs/research/02-how-gst-money-moves.md); rule pack timing windows in production"
+  },
+  "passportId": "sms-2026-11",
+  "latestCapture": {
+    "billId": "hosur-004",
+    "caseId": "rate-hosur-004"
+  },
+  "business": {
+    "id": "sri-murugan",
+    "sample": true,
+    "name": "Sri Murugan Stores & Hardwares",
+    "town": "Hosur",
+    "state": "Tamil Nadu",
+    "stateCode": "33",
+    "gstin": "33EXNLE3604R2ZA",
+    "scheme": "regular",
+    "filing": "monthly"
+  },
+  "people": [
+    {
+      "id": "ramesh",
+      "name": "Ramesh",
+      "role": "owner",
+      "lang": "ta"
+    },
+    {
+      "id": "karthik",
+      "name": "Karthik",
+      "role": "family",
+      "lang": "ta"
+    },
+    {
+      "id": "lakshmi",
+      "name": "Lakshmi",
+      "role": "bookkeeper",
+      "lang": "ta"
+    },
+    {
+      "id": "prakash",
+      "name": "Prakash",
+      "role": "ca",
+      "lang": "en"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "nandi-paint",
+      "name": "Nandi Paint Distributors",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "gstin": "29LSKCW3901K3ZJ",
+      "lang": "kn",
+      "waNumber": null
+    },
+    {
+      "id": "kaveri-agencies",
+      "name": "Kaveri Agencies",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "gstin": "29GODOE6094V6ZP",
+      "lang": "kn",
+      "waNumber": null
+    }
+  ],
+  "bills": [
+    {
+      "id": "hosur-013",
+      "invoiceNumber": "0457",
+      "invoiceDate": "2026-11-03",
+      "supplierId": "nandi-paint",
+      "placeOfSupply": "Tamil Nadu (33)",
+      "taxable": "50000.00",
+      "cgst": "0.00",
+      "sgst": "0.00",
+      "igst": "9000.00",
+      "tax": "9000.00",
+      "total": "59000.00",
+      "lines": [
+        {
+          "hsn": "3209",
+          "description": "Emulsion paint 20 L",
+          "quantity": "10",
+          "unit": "CAN",
+          "unitPrice": "5000.00",
+          "taxable": "50000.00",
+          "cgst": "0.00",
+          "sgst": "0.00",
+          "igst": "9000.00",
+          "cgstRate": "0.00",
+          "sgstRate": "0.00",
+          "igstRate": "18"
+        }
+      ],
+      "imageUrl": "/sample-bills/hosur-013.html",
+      "sha256": "27d65981f6db0c983c218e0f1b31458cf966184f5971a9b47a0063315629d1e4",
+      "badge": "SAMPLE",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-013"
+    },
+    {
+      "id": "hosur-004",
+      "invoiceNumber": "A-045",
+      "invoiceDate": "2026-11-06",
+      "supplierId": "kaveri-agencies",
+      "placeOfSupply": "Tamil Nadu (33)",
+      "taxable": "27703.50",
+      "cgst": "0.00",
+      "sgst": "0.00",
+      "igst": "7756.98",
+      "tax": "7756.98",
+      "total": "35460.48",
+      "lines": [
+        {
+          "hsn": "2523",
+          "description": "Cement 50 kg bag",
+          "quantity": "69",
+          "unit": "BAG",
+          "unitPrice": "401.50",
+          "taxable": "27703.50",
+          "cgst": "0.00",
+          "sgst": "0.00",
+          "igst": "7756.98",
+          "cgstRate": "0.00",
+          "sgstRate": "0.00",
+          "igstRate": "28"
+        }
+      ],
+      "imageUrl": "/sample-bills/hosur-004.html",
+      "sha256": "4245ee9043b9414bcffd6cdcdcdb0f5fd654ca1db48d9d5ab18c5bc12282e719",
+      "badge": "SAMPLE",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-004"
+    }
+  ],
+  "month": {
+    "stuckCaseIds": [
+      "case-0457"
+    ],
+    "period": "2026-11",
+    "taxCollected": "90600.00",
+    "creditConfirmed": "59000.00",
+    "stuck": "9000.00",
+    "toPay": "31600.00",
+    "toPayIfFixed": "22600.00",
+    "creditIfFixed": "68000.00",
+    "fixBy": "2026-12-11",
+    "payBy": "2026-12-20",
+    "source": "R2 §9 worked example (docs/research/02-how-gst-money-moves.md)",
+    "basis": "estimate_ims"
+  },
+  "cases": [
+    {
+      "id": "case-0457",
+      "kind": "supplier_chase",
+      "billId": "hosur-013",
+      "supplierId": "nandi-paint",
+      "amountAtStake": "9000.00",
+      "stage": "missed",
+      "fixBy": "2027-01-11",
+      "checkOn": "2027-01-14",
+      "lastClaimDate": "2027-11-30",
+      "chasedOn": "2026-12-09",
+      "claimReturnDue": "2027-01-20",
+      "events": [
+        {
+          "at": "2026-12-08",
+          "kind": "flagged",
+          "note": "Bill 0457 not in the supplier's November GSTR-1 (IMS/2A view uploaded 8 Dec).",
+          "evidenceRef": "upload-ims-nov"
+        },
+        {
+          "at": "2026-12-09",
+          "kind": "chase_opened",
+          "note": "Owner opened the Kannada chase message in his own WhatsApp. Whether it was sent is not observable.",
+          "by": "ramesh"
+        },
+        {
+          "at": "2026-12-11",
+          "kind": "cutoff_missed",
+          "note": "Not in the supplier's November GSTR-1 by the 11 Dec cut-off."
+        }
+      ],
+      "caNotes": [
+        "Potential reconciliation issue: invoice 0457 (Nandi Paint Distributors, GSTIN 29LSKCW3901K3ZJ, 03-11-2026), IGST ₹9,000, not in the supplier's November GSTR-1 as seen in the IMS/2A view of 8 Dec.",
+        "Condition in s.16(2)(aa) CGST Act and Rule 36(4): the invoice must be furnished by the supplier in GSTR-1/IFF and communicated in GSTR-2B.",
+        "A November GSTR-1 filed after 11 Dec, or a GSTR-1A, reaches only the December GSTR-2B (14 Jan). R2 §4.",
+        "Last date under s.16(4) for an FY 2026-27 invoice: 30 Nov 2027, or the annual return date if earlier.",
+        "Cash effect (R2 §9.4 what-if A): ₹22,600 if included by 11 Dec; ₹31,600 otherwise."
+      ]
+    },
+    {
+      "id": "ims-tiles",
+      "kind": "unknown_record",
+      "supplierLabel": "Tile seller, Hosur",
+      "supplierGstinMasked": "33•••••••••••••",
+      "supplierTown": "Hosur",
+      "description": "Ceramic tiles",
+      "taxable": "40000.00",
+      "tax": "7200.00",
+      "seenIn": "IMS, November (view uploaded 8 Dec)",
+      "seenOn": "2026-12-08",
+      "deemedAcceptOn": "2026-12-14",
+      "recommended": "reject",
+      "source": "R8 §5.1 step 7 (sample record)",
+      "status": "awaiting_owner"
+    },
+    {
+      "id": "rate-hosur-004",
+      "kind": "rate_mismatch",
+      "billId": "hosur-004",
+      "hsn": "2523",
+      "printedRate": "28",
+      "ruleRate": "18",
+      "printedTax": "7756.98",
+      "ruleTax": "4986.63",
+      "rulePack": {
+        "id": "gst.tax_rates_demo",
+        "version": 3,
+        "status": "UNVERIFIED",
+        "effectiveFrom": "2025-09-22",
+        "citation": "Notification No. 9/2025-Integrated Tax (Rate), Schedule II S. No. 9, in force 22 Sep 2025"
+      },
+      "status": "held",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-004 (expected rule TAX_RATE: FAIL)",
+      "caNotes": [
+        "Potential reconciliation issue: invoice A-045 (Kaveri Agencies, GSTIN 29GODOE6094V6ZP, 06-11-2026), HSN 2523, IGST charged at 28%: ₹7,756.98 on ₹27,703.50.",
+        "Rule pack gst.tax_rates_demo v3 (status UNVERIFIED): HSN 2523 at 18% IGST from 22 Sep 2025, Notification No. 9/2025-Integrated Tax (Rate), Schedule II S. No. 9.",
+        "IGST at 18% on ₹27,703.50 = ₹4,986.63. Held out of the month until the supplier issues a revised invoice or credit note; the accountant decides the treatment."
+      ]
+    }
+  ],
+  "caFlags": [
+    {
+      "id": "p5-own-shop-tiles",
+      "title": "Tiles laid in own shop floor (P5)",
+      "detail": "Tile dealer, Hosur (TN). Taxable ₹20,000 at 18%: CGST ₹1,800 + SGST ₹1,800. Accepted in IMS, auto-populated in 3B Table 4A(5). Possible s.17(5)(d) if capitalised.",
+      "amount": "3600.00",
+      "ruleRef": "s.17(5)(d) CGST Act; Circular 170/02/2022-GST",
+      "options": [
+        {
+          "id": "blocked",
+          "label": "Blocked: reverse in Table 4B(1)"
+        },
+        {
+          "id": "temporary",
+          "label": "Not decided yet: temporary reversal in 4B(2), reclaim via 4D(1)"
+        },
+        {
+          "id": "not_blocked",
+          "label": "Not blocked: keep the credit"
+        }
+      ],
+      "source": "R2 §9 worked example (docs/research/02-how-gst-money-moves.md) §9.2, P5 (assumed accountant decision)"
+    }
+  ],
+  "uploads": [
+    {
+      "id": "upload-bills-nov",
+      "kind": "BILLS",
+      "period": "2026-11",
+      "at": "2026-11-30",
+      "by": "karthik",
+      "badge": "SAMPLE",
+      "fileName": "D1-HOSUR (13 synthetic bills)",
+      "findings": [
+        "13 synthetic bills in the D1-HOSUR set",
+        "Bill A-045 (Kaveri Agencies): cement at 28%, rule says 18%. Held"
+      ]
+    },
+    {
+      "id": "upload-ims-nov",
+      "kind": "IMS_2A_VIEW",
+      "period": "2026-11",
+      "at": "2026-12-08",
+      "by": "lakshmi",
+      "badge": "SAMPLE",
+      "fileName": "IMS-2A-view-2026-11.sample.json",
+      "findings": [
+        "Bill 0457 (Nandi Paint Distributors, IGST ₹9,000) not yet in the supplier's return",
+        "1 record matches no bill: ceramic tiles, tax ₹7,200"
+      ]
+    },
+    {
+      "id": "bank-statement",
+      "kind": "BANK_STATEMENT",
+      "roadmap": true
+    }
+  ],
+  "close": null
+}
