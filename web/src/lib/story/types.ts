@@ -313,14 +313,36 @@ export interface StorySnapshot {
   close: MonthClose | null;
   /** The CA's evidence pack for this month. */
   passportId: string;
-  /** P3, the agentic layer (mirrors PR #46). Optional: a screen shows nothing when absent. */
+  /** P3, the agentic layer. Optional: a screen shows nothing when absent. */
   plan?: PlanItem[];
   feed?: FeedItem[];
   proposals?: Proposal[];
   learnedRules?: LearnedRule[];
 }
 
-// ---------- The agentic layer (P3; shapes mirror backend/app/api/models/story.py in PR #46) ----------
+// ---------- The agentic layer (P3; shapes mirror backend/app/api/models/story.py) ----------
+
+/**
+ * The facts behind a plan, feed or proposal line, so the screen can write the line in the
+ * reader's language. Ids point at records in the same snapshot; `caseId` and `ruleId` stay on
+ * the item itself. The item's English text is for the CA's log.
+ */
+export interface LineParams {
+  billId?: string;
+  supplierId?: string;
+  uploadId?: string;
+  /** From the rules, never computed on screen. */
+  amount?: Money;
+  count?: number;
+  /** The date the line talks about, e.g. a cut-off. */
+  date?: IsoDate;
+  /** Which chase reminder. */
+  round?: 1 | 2;
+  /** What a person did: an Action `type`. */
+  action?: Action["type"];
+  /** The option a person picked. */
+  answer?: string;
+}
 
 /** The month's scheduled agent runs: 8th, 9th, 14th, 20th, next 14th. */
 export type RunKind = "ims_check" | "chase" | "gov_list" | "deposit" | "closure_check";
@@ -335,11 +357,10 @@ export interface PlanItem {
   /** English; the screen shows its own words for `runKind`. */
   summary: string;
   decisionIds: string[];
+  params?: LineParams;
 }
 
-/**
- * PROPOSED for #46: "rule_applied" (a learned rule was used; the item carries `ruleId` and can be undone).
- */
+/** "rule_applied": a learned rule was used; the item carries `ruleId` and can be undone. */
 export type FeedKind =
   | "bill_read"
   | "returns_matched"
@@ -370,12 +391,13 @@ export interface FeedItem {
   caseId?: string;
   decisionId?: string;
   evidenceRefs: string[];
-  /** PROPOSED for #46: the learned rule a `rule_applied` item used. */
+  /** The learned rule a `rule_applied` item used. */
   ruleId?: string;
-  /** PROPOSED for #46: autonomy of the step. L0–L1 can be undone; L2 carries its approval. */
+  /** Autonomy of the step. L0–L1 can be undone; L2 carries its approval. */
   level?: "L0" | "L1" | "L2";
-  /** PROPOSED for #46: set when a person undid an L0–L1 step. */
+  /** Set when a person undid an L0–L1 step. */
   undone?: { by: PersonId; on: IsoDate; time: string };
+  params?: LineParams;
 }
 
 export interface Draft {
@@ -391,7 +413,7 @@ export interface Decided {
   time: string;
 }
 
-/** PROPOSED for #46: "confirm_reading" (low confidence: one question, two big answers). */
+/** "confirm_reading": low confidence asks one question with two big answers. */
 export type ProposalKind = "send_chase" | "ims_action" | "upload_needed" | "remember_rule" | "close_case" | "confirm_reading";
 
 /** Something Kaaval wants to do that needs a person (L2). Approving records who and when. */
@@ -409,8 +431,9 @@ export interface Proposal {
   approverRoles: Role[];
   status: "pending" | "approved" | "skipped";
   decided?: Decided;
-  /** PROPOSED for #46, with `confirm_reading`: the bill, the field and the two readings. */
+  /** With `confirm_reading`: the bill, the field and the two readings. */
   question?: { billId: string; field: string; options: string[]; answer?: string };
+  params?: LineParams;
 }
 
 /** A rule remembered after a correction. Never auto-applied before a person accepts it. */
@@ -430,7 +453,7 @@ export interface LearnedRule {
 }
 
 /**
- * PROPOSED for #46 (`GET /api/decisions/{id}`): the parts of a Decision Card
+ * `GET /api/decisions/{id}`: the parts of a Decision Card
  * (schemas/decision_card.schema.json) that "Why did you do this?" shows.
  */
 export interface DecisionView {
@@ -470,5 +493,5 @@ export type Action =
   | { type: "rule_accepted"; ruleId: string }
   | { type: "rule_declined"; ruleId: string }
   | { type: "rule_ca_approved"; ruleId: string; note: string }
-  // PROPOSED for #46: undo a reversible (L0–L1) step from the feed.
+  // Undo a reversible (L0–L1) step from the feed.
   | { type: "step_undone"; feedId: string };

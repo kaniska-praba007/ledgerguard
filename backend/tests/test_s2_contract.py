@@ -104,6 +104,7 @@ MIRRORS = {
     "MonthClose": m.MonthClose,
     "Capture": m.Capture,
     "StorySnapshot": m.StorySnapshot,
+    "LineParams": m.LineParams,
     "PlanItem": m.PlanItem,
     "FeedActor": m.FeedActor,
     "FeedItem": m.FeedItem,
@@ -133,9 +134,6 @@ ADDED = {
     "RateCase": {"events"},
     "CaFlag": {"decision"},
     "UploadRecord": {"sha256"},
-    "PlanItem": {"params"},
-    "FeedItem": {"params"},
-    "Proposal": {"params"},
 }
 
 

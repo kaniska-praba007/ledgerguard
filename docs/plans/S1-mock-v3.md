@@ -202,12 +202,12 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 
 P3 actions: `capture_corrected`, `proposal_approved`, `proposal_skipped`, `rule_accepted`, `rule_declined`, `rule_ca_approved` (as in #46). A `send_chase` proposal is approved by `message_opened` (the approval is opening WhatsApp with the draft), and an `ims_action` proposal by `unknown_decided`.
 
-**PROPOSED additions to #46** (in `types.ts`, marked PROPOSED; the drift test will flag them until #46 adopts or rejects them):
+**Additions to #46**, adopted by the backend contract (03aed80, `backend/tests/test_s2_contract.py`) with the same shapes:
 1. `FeedKind` gains `rule_applied`; `FeedItem` gains `ruleId?`, `level?: L0 | L1 | L2` and `undone?: {by, on, time}`. Without them the screen cannot show "Done. Undo?" or say which rule it used.
 2. Action `step_undone {feedId}`: undo a reversible (L0–L1) step. #46 has undo only for the tiles answer.
 3. `ProposalKind` gains `confirm_reading`, with `question?: {billId, field, options[], answer?}`: low confidence asks one question with two big answers. The answer is the existing `capture_corrected`.
 4. `GET /api/decisions/{id}` → `DecisionView {decisionId, agent, autonomyLevel, inputs[], ruleRef?, confidence: high | low, verifier: passed | rejected, approval?}`: what "Why did you do this?" shows (a view of the Decision Card).
-5. Optional `params` on `FeedItem` and `Proposal` would let the server name counts and amounts without the screen inferring them from `evidenceRefs`. Not used yet.
+5. Optional `params?: LineParams` on `PlanItem`, `FeedItem` and `Proposal`: `{billId?, supplierId?, uploadId?, amount?, count?, date?, round?, action?, answer?}`, so the server names counts and amounts and the screen does not infer them from `evidenceRefs`. In `types.ts`; no screen reads it yet.
 
 **Proposed REST mapping** (for lane A/B to confirm in a contract PR; not built here)
 
@@ -231,13 +231,13 @@ Client-only state, never sent: the demo layer (`lg.demo.v1`, sessionStorage) and
   - The agentic layer: What Kaaval did, the month's plan, proposals, autonomy badges with Undo, one low-confidence question, and learned rules.
 - Shapes follow #46: `plan`, `feed`, `proposals`, `learnedRules`.
 
-**PROPOSED contract items** (not in #46 yet; all in `web/src/lib/story/types.ts`, marked `PROPOSED for #46`):
-- `FeedKind` gains `rule_applied` (line 341).
-- `FeedItem` gains `ruleId?`, `level?` and `undone?` (lines 373–377).
-- `ProposalKind` gains `confirm_reading` (line 394), with `Proposal.question?` (line 412).
-- `DecisionView`, for `GET /api/decisions/{id}` (line 433).
-- Action `step_undone` (line 473).
-- Optional `params` on feed items and proposals is suggested only (see §5).
+**Contract items added in P3** (adopted by the backend in 03aed80; all in `web/src/lib/story/types.ts`):
+- `FeedKind` gains `rule_applied`.
+- `FeedItem` gains `ruleId?`, `level?` and `undone?`.
+- `ProposalKind` gains `confirm_reading`, with `Proposal.question?`.
+- `DecisionView`, for `GET /api/decisions/{id}`.
+- Action `step_undone`.
+- `LineParams`, as optional `params` on plan items, feed items and proposals (no screen reads it yet).
 
 **Two checks for review.**
 1. Bill A-117 (hosur-007) fails its GSTIN check (NS-10). The feed reports it; the bookkeeper's follow-up (ask Kaveri for a corrected bill, with the owner's OK) is P4 work.

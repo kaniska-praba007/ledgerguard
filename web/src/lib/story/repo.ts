@@ -135,7 +135,7 @@ export function messageStatus(state: StoryState, caseId: string, round: 1 | 2): 
 
 /**
  * The Decision Card behind a step, as "Why did you do this?" shows it. Mock: a fixture table.
- * API: PROPOSED `GET /api/decisions/{id}` (see the data contract).
+ * API: `GET /api/decisions/{id}` (see the data contract).
  */
 export function decisionById(id: string | undefined): DecisionView | undefined {
   return id ? DECISIONS[id] : undefined;
