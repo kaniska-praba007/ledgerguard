@@ -6,13 +6,15 @@ the shapes lane C builds against. One thing works now: the agent-run routes requ
 token (`AGENT_RUN_TOKEN`, sent as `Authorization: Bearer <token>`) and answer 401 without it,
 before anything else. If the server has no token configured, every call is 401.
 
+Snapshot reads (decision D7): for sample businesses in DEMO_MODE only, a read may run the agent
+steps due up to `as_of` without the token, each at most once per copy and replayed after that,
+counted against the PROCESSING rate limit (app/runtime/catch_up.py). Real businesses never.
+
 Who is calling (decision D2): until real sign-in exists, a person is chosen with the demo header
 `X-Person-Id` (a person slug). It is accepted only for sample businesses, the response says
 `demo: true`, and it is rejected for any real business.
 """
 
-import hmac
-import os
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, UploadFile
@@ -33,10 +35,10 @@ from app.api.models.story import (
     SupplierResponseOut,
     UploadKind,
 )
+from app.runtime.catch_up import token_ok
 
 router = APIRouter(prefix="/api")
 
-RUN_TOKEN_ENV = "AGENT_RUN_TOKEN"
 _bearer = HTTPBearer(auto_error=False)
 
 AsOf = Annotated[
@@ -63,9 +65,8 @@ def require_run_token(
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> None:
     """401 unless the bearer token equals AGENT_RUN_TOKEN (compared in constant time)."""
-    expected = os.environ.get(RUN_TOKEN_ENV, "")
     given = creds.credentials if creds and creds.scheme.lower() == "bearer" else ""
-    if not expected or not given or not hmac.compare_digest(given, expected):
+    if not token_ok(given):
         raise HTTPException(
             status_code=401,
             detail="agent-run token required",

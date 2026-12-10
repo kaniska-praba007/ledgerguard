@@ -15,8 +15,8 @@ from fastapi.testclient import TestClient
 from pydantic import TypeAdapter, ValidationError
 
 from app.api.models import story as m
-from app.api.story_routes import RUN_TOKEN_ENV
 from app.main import app
+from app.runtime.catch_up import RUN_TOKEN_ENV
 from app.runtime.local import LocalRuntime
 from app.runtime.port import AgentRuntime, WatcherRequest
 
