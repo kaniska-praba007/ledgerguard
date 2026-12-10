@@ -171,15 +171,16 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 
 **Cases** (each one opens on its own at `/case/{id}`; no case depends on another being visited)
 
-- `supplier_chase`: `billId, supplierId, amountAtStake, stage (waiting_supplier → fixed → verified), fixBy, checkOn, lastClaimDate, chasedOn, claimReturnDue, fixedOn?, verifiedOn?, events[] {at, kind, note, evidenceRef?, by?, time?}, caNotes[]`. Closed only when the government list shows the bill (`verifiedOn`), never on the supplier's word.
-- `unknown_record`: `supplierLabel, supplierGstinMasked, supplierTown, description, taxable, tax, seenIn, seenOn, deemedAcceptOn, recommended: "reject", status, decision?`.
+- `supplier_chase`: `billId, supplierId, amountAtStake, stage (waiting_supplier → fixed → verified), fixBy, checkOn, lastClaimDate, chasedOn, claimReturnDue, fixedOn?, verifiedOn?, rechasedOn? (the second reminder, if one was sent), events[] {at, kind, note, evidenceRef?, by?, time?}, caNotes[]`. Closed only when the government list shows the bill (`verifiedOn`), never on the supplier's word.
+- `unknown_record`: `supplierLabel, supplierGstinMasked, supplierTown, description, taxable, tax, seenIn, seenOn, deemedAcceptOn, recommended: "reject", status, decision?, decided? {on, by, time?, assumed?}, portalDone? {on, by, time?, assumed?}`. The record is never "deemed accepted because nobody acted": the owner's answer (`decided`) and the bookkeeper's portal step (`portalDone`) are both recorded with who and when; `assumed` marks steps the sample story fills in rather than a tap in this browser.
 - `rate_mismatch`: `billId, hsn, printedRate, ruleRate, printedTax, ruleTax, rulePack {id, version, status, effectiveFrom, citation}, status: "held", caNotes[]`. The rate comes from the rule pack, never from the screen.
 
 **Write: `Action`** (the server records who and when; nothing here files, pays or changes an original amount)
 
 | `type` | Payload | Autonomy |
 |---|---|---|
-| `chase_opened` | `caseId, round: 1 \| 2, lang` | L2: the owner sends from their own WhatsApp |
+| `message_opened` | `caseId, round: 1 \| 2, lang` | L2: the owner opens WhatsApp with the draft (the approval) |
+| `message_sent` | `caseId, round: 1 \| 2` | L2: the owner says they sent it ("Sent? Yes"); we cannot see WhatsApp, so this is their word, and the case still closes only on the government list |
 | `call_chosen` | `caseId` | L1 |
 | `unknown_decided` / `unknown_decision_undone` | `caseId, choice: reject \| pending \| mine` | L2, undoable until the return |
 | `capture_confirmed` | `billId` | L1 |
@@ -188,7 +189,7 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 | `ca_decided` | `flagId, option, note` | L2: CA |
 | `signed_off` | `period, note` | L2: CA |
 
-**Repository functions the screens call:** `useStory() → {story, state, me, outsideWindow}`, `act(action)`, and pure selectors over the snapshot (`billById, supplierById, personById, personByRole, caseById, chaseCases, unknownCases, rateCases, stuckCase`) plus `caseHref.{open, send, why, closed}`.
+**Repository functions the screens call:** `useStory() → {story, state, me, outsideWindow}`, `act(action)`, and pure selectors over the snapshot (`billById, supplierById, personById, personByRole, caseById, chaseCases, unknownCases, rateCases, stuckCase`) plus `supplierOfCase(story, case)` (the supplier a chase or rate case is about) and `messageStatus(state, caseId, round) → {opened?, sent?}`, and `caseHref.{open, send, why, closed}`. Rate cases use the same `message_opened` / `message_sent` actions with `round: 1` for "ask for a corrected bill".
 
 **Proposed REST mapping** (for lane A/B to confirm in a contract PR; not built here)
 
