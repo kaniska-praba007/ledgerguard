@@ -45,7 +45,7 @@ export function ChaseScreen() {
             toPay: rupees(month.toPay),
             amount,
             date: d(chase.fixBy),
-            lastDate: d(chase.lastClaimDate, "day"),
+            lastDate: formatStoryDate(chase.lastClaimDate, locale, "full"),
           })}
         </KaavalSays>
       )}

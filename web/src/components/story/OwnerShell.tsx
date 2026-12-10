@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpen, Camera } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { isMockActive } from "@/lib/env";
 import { useStory } from "@/lib/story/use-story";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
@@ -50,7 +51,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
               </p>
             </div>
           </div>
-          <p className="figures text-lg text-ink-soft" aria-live="polite">
+          <p className="text-base text-ink-soft" aria-live="polite">
             {formatStoryDate(story.asOf, locale, "weekday")}
           </p>
         </header>
@@ -64,14 +65,14 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
             {t("navKhata")}
           </OwnerNavLink>
           <div className="flex justify-center">
-            <MicButton />
+            {isMockActive() && <MicButton />}
           </div>
           <OwnerNavLink href="/capture" active={pathname.startsWith("/capture")} icon={<Camera className="size-5" />}>
             {t("navCapture")}
           </OwnerNavLink>
         </nav>
       </div>
-      <DemoControl className="bottom-24 left-3" />
+      {isMockActive() && <DemoControl className="bottom-24 left-3" />}
     </div>
   );
 }

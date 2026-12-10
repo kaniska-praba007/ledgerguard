@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { isMockActive } from "@/lib/env";
 import { PASSPORT_ID } from "@/lib/mock/story/fixtures";
 import { useStory } from "@/lib/story/use-story";
 import { formatStoryDate } from "@/lib/story/format";
@@ -78,7 +79,7 @@ export function DeskShell({ persona, children }: { persona: Exclude<Persona, "ow
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-16">
         <MockGate>{children}</MockGate>
       </main>
-      <DemoControl className="right-4 bottom-4 items-end" />
+      {isMockActive() && <DemoControl className="right-4 bottom-4 items-end" />}
     </div>
   );
 }

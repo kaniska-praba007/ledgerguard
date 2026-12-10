@@ -5,6 +5,7 @@ import { FileText, PlusCircle, ShieldCheck } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { PersonaSwitch } from "@/components/story/PersonaSwitch";
 import { isMockActive } from "@/lib/env";
 import { cn } from "cn";
 
@@ -37,9 +38,13 @@ export function AppHeader() {
               </Badge>
             )}
           </div>
-          <span className="hidden text-xs text-amber-900/80 sm:inline">
-            {t("tagline")}
-          </span>
+          {mockActive ? (
+            <PersonaSwitch current="munim" tone="desk" />
+          ) : (
+            <span className="hidden text-xs text-amber-900/80 sm:inline">
+              {t("tagline")}
+            </span>
+          )}
         </div>
       </div>
 
