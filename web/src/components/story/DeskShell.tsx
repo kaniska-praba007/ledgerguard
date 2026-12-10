@@ -75,7 +75,7 @@ export function DeskShell({ persona, children }: { persona: Exclude<Persona, "ow
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-16">
         <MockGate>{children}</MockGate>
       </main>
       <DemoControl className="right-4 bottom-4 items-end" />
