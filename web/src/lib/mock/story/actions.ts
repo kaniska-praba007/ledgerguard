@@ -44,5 +44,33 @@ export function applyAction(action: Action, ctx: { by: PersonId; on: string }) {
     case "signed_off":
       updateStoryState(() => ({ signedOff: { ...stamp, note: action.note } }));
       return;
+    case "proposal_approved":
+      updateStoryState((s) => ({
+        proposals: { ...s.proposals, [action.proposalId]: { ...stamp, status: "approved", editedText: action.editedText } },
+      }));
+      return;
+    case "proposal_skipped":
+      updateStoryState((s) => ({ proposals: { ...s.proposals, [action.proposalId]: { ...stamp, status: "skipped" } } }));
+      return;
+    case "rule_accepted":
+      updateStoryState((s) => ({ rules: { ...s.rules, [action.ruleId]: { ...stamp, status: "active" } } }));
+      return;
+    case "rule_declined":
+      updateStoryState((s) => ({ rules: { ...s.rules, [action.ruleId]: { ...stamp, status: "declined" } } }));
+      return;
+    case "rule_ca_approved":
+      updateStoryState((s) => {
+        const r = s.rules[action.ruleId];
+        return r ? { rules: { ...s.rules, [action.ruleId]: { ...r, caApproved: { ...stamp, note: action.note } } } } : {};
+      });
+      return;
+    case "capture_corrected":
+      updateStoryState((s) => ({
+        corrections: { ...s.corrections, [`${action.billId}#${action.field}`]: { ...stamp, value: action.value } },
+      }));
+      return;
+    case "step_undone":
+      updateStoryState((s) => ({ undone: { ...s.undone, [action.feedId]: stamp } }));
+      return;
   }
 }

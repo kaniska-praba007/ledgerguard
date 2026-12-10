@@ -42,6 +42,14 @@ export interface StoryState {
   /** The bookkeeper marked the owner's IMS choice as done on the GST portal. */
   imsActedOnPortal?: Stamp;
   caDecisions: Record<string, Stamp & { option: string; note: string }>;
+  /** P3: proposals a person approved or skipped. */
+  proposals: Record<string, Stamp & { status: "approved" | "skipped"; editedText?: string }>;
+  /** P3: learned rules accepted or declined by the owner, and the CA's approval. */
+  rules: Record<string, Stamp & { status: "active" | "declined"; caApproved?: Stamp & { note: string } }>;
+  /** P3: answers to Kaaval's questions, keyed `billId#field`. */
+  corrections: Record<string, Stamp & { value: string }>;
+  /** P3: reversible steps a person undid, keyed by feed item id. */
+  undone: Record<string, Stamp>;
   signedOff?: Stamp & { note: string };
   /** The closed stamp has landed once; later views show it still. */
   stampSeen?: boolean;
@@ -49,7 +57,16 @@ export interface StoryState {
   settleSeen?: boolean;
 }
 
-const INITIAL: StoryState = { date: DEFAULT_STORY_DATE, caDecisions: {}, opened: {}, sent: {} };
+const INITIAL: StoryState = {
+  date: DEFAULT_STORY_DATE,
+  caDecisions: {},
+  opened: {},
+  sent: {},
+  proposals: {},
+  rules: {},
+  corrections: {},
+  undone: {},
+};
 
 /** One supplier message: a case and its reminder round. */
 export function messageKey(caseId: string, round: 1 | 2): string {
@@ -64,6 +81,10 @@ export const storyStore = createBrowserStore<StoryState>("lg.story.v3", INITIAL,
     caDecisions: raw.caDecisions ?? {},
     opened: raw.opened ?? {},
     sent: raw.sent ?? {},
+    proposals: raw.proposals ?? {},
+    rules: raw.rules ?? {},
+    corrections: raw.corrections ?? {},
+    undone: raw.undone ?? {},
   }),
 });
 

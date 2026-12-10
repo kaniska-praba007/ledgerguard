@@ -191,6 +191,24 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 
 **Repository functions the screens call:** `useStory() → {story, state, me, outsideWindow}`, `act(action)`, and pure selectors over the snapshot (`billById, supplierById, personById, personByRole, caseById, chaseCases, unknownCases, rateCases, stuckCase`) plus `supplierOfCase(story, case)` (the supplier a chase or rate case is about) and `messageStatus(state, caseId, round) → {opened?, sent?}`, and `caseHref.{open, send, why, closed}`. Rate cases use the same `message_opened` / `message_sent` actions with `round: 1` for "ask for a corrected bill".
 
+**P3, the agentic layer (shapes mirror PR #46).** The snapshot carries four optional lists. Each English `summary` / `why` / `title` goes to the CA's log; the owner's screen builds its own line from the item's `kind` and the records it points at, in the reader's language.
+
+| Field | Shape |
+|---|---|
+| `plan` | `PlanItem {id, runKind: ims_check \| chase \| gov_list \| deposit \| closure_check, dueOn, status, ranOn?, summary, decisionIds[]}` |
+| `feed` | `FeedItem {id, at, time?, kind, actor {type, id}, summary, caseId?, decisionId?, evidenceRefs[]}` |
+| `proposals` | `Proposal {id, at, agent, kind, caseId?, ruleId?, why, decisionId, draft?, approverRoles[], status, decided?}` |
+| `learnedRules` | `LearnedRule {id, version, title, scope, effect, changesTaxOutcome, status, proposedOn, proposedFrom, acceptedBy?, caApprovedBy?, source}` |
+
+P3 actions: `capture_corrected`, `proposal_approved`, `proposal_skipped`, `rule_accepted`, `rule_declined`, `rule_ca_approved` (as in #46). A `send_chase` proposal is approved by `message_opened` (the approval is opening WhatsApp with the draft), and an `ims_action` proposal by `unknown_decided`.
+
+**PROPOSED additions to #46** (in `types.ts`, marked PROPOSED; the drift test will flag them until #46 adopts or rejects them):
+1. `FeedKind` gains `rule_applied`; `FeedItem` gains `ruleId?`, `level?: L0 | L1 | L2` and `undone?: {by, on, time}`. Without them the screen cannot show "Done. Undo?" or say which rule it used.
+2. Action `step_undone {feedId}`: undo a reversible (L0–L1) step. #46 has undo only for the tiles answer.
+3. `ProposalKind` gains `confirm_reading`, with `question?: {billId, field, options[], answer?}`: low confidence asks one question with two big answers. The answer is the existing `capture_corrected`.
+4. `GET /api/decisions/{id}` → `DecisionView {decisionId, agent, autonomyLevel, inputs[], ruleRef?, confidence: high | low, verifier: passed | rejected, approval?}`: what "Why did you do this?" shows (a view of the Decision Card).
+5. Optional `params` on `FeedItem` and `Proposal` would let the server name counts and amounts without the screen inferring them from `evidenceRefs`. Not used yet.
+
 **Proposed REST mapping** (for lane A/B to confirm in a contract PR; not built here)
 
 | Call | Returns |
