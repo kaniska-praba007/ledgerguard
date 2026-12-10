@@ -10,6 +10,7 @@ import {
   Noto_Sans_Tamil,
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
+import { DemoLayer } from "@/components/demo/DemoLayer";
 import "../globals.css";
 
 const notoSans = Noto_Sans({
@@ -75,7 +76,7 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>
-          {children}
+          <DemoLayer>{children}</DemoLayer>
         </NextIntlClientProvider>
       </body>
     </html>

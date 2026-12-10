@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
-import { WHY_0457_CA_NOTES } from "@/lib/mock/story/fixtures";
-import { billById, supplierById, useStory } from "@/lib/story/use-story";
+import { billById, caseById, supplierById, useStory } from "@/lib/story/repo";
+import { calendarDate } from "@/lib/story/calendar";
+import { CaseNotFound } from "./CaseNotFound";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { BillImage } from "./BillImage";
 
@@ -11,18 +12,23 @@ import { BillImage } from "./BillImage";
  * O5: why ₹9,000 is stuck, in plain language: bill → line → the government's list → rule →
  * arithmetic. Section references sit under "For your CA" (decision 5, 10 Dec).
  */
-export function WhyContent({ headingId }: { headingId?: string }) {
+export function WhyContent({ caseId, headingId }: { caseId: string; headingId?: string }) {
   const t = useTranslations("story.why");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
   const { story } = useStory();
-  const { chase, month } = story;
+  const { month } = story;
+  const found = caseById(story, caseId);
+  if (found?.kind !== "supplier_chase") return <CaseNotFound />;
+  const chase = found;
   const bill = billById(story, chase.billId);
   const supplier = supplierById(story, chase.supplierId);
   const line = bill.lines[0];
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
 
-  const after2b = story.asOf >= "2026-12-14";
+  const listOn = calendarDate(story, "gov_list");
+  const checkedOn = calendarDate(story, "kaaval_check");
+  const after2b = story.asOf >= listOn;
   const closed = chase.stage === "closed";
 
   const steps: { title: string; body: React.ReactNode }[] = [
@@ -69,12 +75,12 @@ export function WhyContent({ headingId }: { headingId?: string }) {
       ) : (
         <>
           <p>
-            {t("step3Missing", { date: d("2026-12-08") })}
-            {after2b && <> {t("step3Missing2B", { date: d("2026-12-14") })}</>}
+            {t("step3Missing", { date: d(checkedOn) })}
+            {after2b && <> {t("step3Missing2B", { date: d(listOn) })}</>}
           </p>
           <p className="mt-1 text-sm text-ink-soft">
             {t("checkedAgainst", {
-              source: after2b ? t("source2b", { date: d("2026-12-14") }) : t("sourceIms", { date: d("2026-12-08") }),
+              source: after2b ? t("source2b", { date: d(listOn) }) : t("sourceIms", { date: d(checkedOn) }),
             })}
           </p>
         </>
@@ -109,7 +115,7 @@ export function WhyContent({ headingId }: { headingId?: string }) {
       <ol className="mt-3 space-y-4">
         {steps.map((s, i) => (
           <li key={s.title} className="grid grid-cols-[1.75rem_1fr] gap-x-2">
-            <span className="figures text-xl leading-6 text-brass" aria-hidden="true">
+            <span className="figures text-xl leading-6 font-semibold text-brass" aria-hidden="true">
               {i + 1}
             </span>
             <div>
@@ -127,7 +133,7 @@ export function WhyContent({ headingId }: { headingId?: string }) {
         </summary>
         <p className="mt-2 text-xs text-ink-soft">{t("caIntro")}</p>
         <ul lang="en" className="mt-1 list-disc space-y-1 pl-5 text-sm">
-          {WHY_0457_CA_NOTES.map((n) => (
+          {chase.caNotes.map((n) => (
             <li key={n}>{n}</li>
           ))}
         </ul>

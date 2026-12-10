@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
-import { stampNow, updateStoryState } from "@/lib/mock/story/store";
-import { billById, supplierById, useStory } from "@/lib/story/use-story";
+import { act, billById, caseById, caseHref, supplierById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryButton, StoryLink } from "./StoryButton";
+import { CaseNotFound } from "./CaseNotFound";
 import { WhyButton } from "./WhyDrawer";
 
 /** Whole days from one ISO date to another (calendar arithmetic, not money). */
@@ -18,23 +18,26 @@ function daysBetween(from: string, to: string): number {
 }
 
 /** O3: the chase card. One bill, the ₹ at stake, the deadline, and one tap (signature moment 1). */
-export function ChaseScreen() {
+export function ChaseScreen({ caseId }: { caseId: string }) {
   const t = useTranslations("story.chase");
   const tKhata = useTranslations("story.khata");
   const locale = useLocale();
   const { story, state } = useStory();
-  const { chase, month } = story;
+  const { month } = story;
+  const [callOpen, setCallOpen] = useState(false);
+  const found = caseById(story, caseId);
+  if (found?.kind !== "supplier_chase") return <CaseNotFound />;
+  const chase = found;
   const bill = billById(story, chase.billId);
   const supplier = supplierById(story, chase.supplierId);
-  const [callOpen, setCallOpen] = useState(false);
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
   const amount = rupees(chase.amountAtStake);
   const opened = chase.stage === "chase_now" ? state.chaseOpened : state.rechaseOpened;
-  const sendHref = chase.stage === "chase_now" ? "/chase/0457/send" : "/chase/0457/send?round=second";
+  const round = chase.stage === "chase_now" ? 1 : 2;
 
   return (
-    <div className="space-y-4 pt-3">
+    <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
       {chase.stage === "chase_now" && (
         <KaavalSays tone="alert">{tKhata("say.chase", { amount })}</KaavalSays>
       )}
@@ -52,7 +55,7 @@ export function ChaseScreen() {
       {chase.stage === "closed" && (
         <KaavalSays
           tone="good"
-          actions={<StoryLink href="/closed/0457" variant="secondary">{t("seeHow")}</StoryLink>}
+          actions={<StoryLink href={caseHref.closed(chase.id)} variant="secondary">{t("seeHow")}</StoryLink>}
         >
           {t("closedBody", { amount, date: d(chase.verifiedOn!, "day") })}
         </KaavalSays>
@@ -72,7 +75,7 @@ export function ChaseScreen() {
         </p>
         <div className="mt-3 flex items-baseline justify-between border-t border-dashed border-ink/20 pt-3">
           <span className={cn("text-sm", chase.stage === "closed" ? "text-settled" : "text-red-ink")}>
-            {t("stuckLabel")} <WhyButton className="ml-1 text-ink-soft" />
+            {t("stuckLabel")} <WhyButton caseId={chase.id} className="ml-1 text-ink-soft" />
           </span>
           <span
             className={cn(
@@ -119,8 +122,8 @@ export function ChaseScreen() {
           )}
 
           <div className="mx-4 flex flex-wrap gap-2">
-            <StoryLink href={sendHref}>{chase.stage === "chase_now" ? t("send") : t("second")}</StoryLink>
-            <StoryLink href={`${sendHref}${sendHref.includes("?") ? "&" : "?"}edit=1`} variant="secondary">
+            <StoryLink href={caseHref.send(chase.id, round)}>{chase.stage === "chase_now" ? t("send") : t("second")}</StoryLink>
+            <StoryLink href={caseHref.send(chase.id, round, true)} variant="secondary">
               {t("edit")}
             </StoryLink>
             <StoryButton variant="quiet" aria-expanded={callOpen} onClick={() => setCallOpen((o) => !o)}>
@@ -151,7 +154,7 @@ export function ChaseScreen() {
                 <StoryButton
                   variant="secondary"
                   className="mt-2"
-                  onClick={() => updateStoryState((s) => ({ callChosen: stampNow("ramesh", s.date) }))}
+                  onClick={() => act({ type: "call_chosen", caseId: chase.id })}
                 >
                   {t("called")}
                 </StoryButton>

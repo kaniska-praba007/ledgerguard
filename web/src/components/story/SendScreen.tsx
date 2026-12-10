@@ -4,17 +4,17 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, Pencil } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { act, caseById, caseHref, supplierById, useStory } from "@/lib/story/repo";
 import {
   supplierMessage,
   supplierMessageText,
   whatsappLink,
   type ChaseRound,
 } from "@/lib/mock/story/supplier-messages";
-import { stampNow, updateStoryState } from "@/lib/mock/story/store";
 import type { Lang } from "@/lib/story/types";
-import { billById, supplierById, useStory } from "@/lib/story/use-story";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
+import { CaseNotFound } from "./CaseNotFound";
 import { KaavalSays } from "./KaavalSays";
 import { storyButtonClass } from "./StoryButton";
 
@@ -30,38 +30,35 @@ const MESSAGE_LANGS: { id: Lang; label: string }[] = [
  * then opens his own WhatsApp with it pre-filled and presses send himself (R8 §4.3).
  * We never claim "sent": only the government record closes the case.
  */
-export function SendScreen({ round, startEditing }: { round: ChaseRound; startEditing: boolean }) {
+export function SendScreen({ caseId, round, startEditing }: { caseId: string; round: ChaseRound; startEditing: boolean }) {
   const t = useTranslations("story.send");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
   const { story, state } = useStory();
-  const { chase } = story;
-  const bill = billById(story, chase.billId);
-  const supplier = supplierById(story, chase.supplierId);
-
-  const [lang, setLang] = useState<Lang>(supplier.lang);
+  const found = caseById(story, caseId);
+  const supplierLang = found?.kind === "supplier_chase" ? supplierById(story, found.supplierId).lang : "en";
+  const [lang, setLang] = useState<Lang>(supplierLang);
   const [editing, setEditing] = useState(startEditing);
   const [edited, setEdited] = useState<string | null>(null);
+  if (found?.kind !== "supplier_chase") return <CaseNotFound />;
+  const chase = found;
+  const supplier = supplierById(story, chase.supplierId);
 
   const template = supplierMessage(round, lang);
   const text = edited ?? supplierMessageText(round, lang);
-  const opened = round === "first" ? state.chaseOpened : state.rechaseOpened;
+  const opened = round === 1 ? state.chaseOpened : state.rechaseOpened;
   const checkOn = formatStoryDate(chase.checkOn, locale, "weekday");
 
-  const recordOpen = () =>
-    updateStoryState((s) => {
-      const stamp = { ...stampNow("ramesh", s.date), lang };
-      return round === "first" ? { chaseOpened: stamp } : { rechaseOpened: stamp };
-    });
+  const recordOpen = () => act({ type: "chase_opened", caseId: chase.id, round, lang });
 
   return (
-    <div className="space-y-4 pt-3">
+    <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
       <KaavalSays>{t("kaaval", { lang })}</KaavalSays>
 
       <section className="mx-4">
         <div className="flex items-baseline justify-between">
           <h1 className="text-lg font-semibold">{t("title", { supplier: supplier.name })}</h1>
-          {round === "second" && (
+          {round === 2 && (
             <span className="text-xs font-medium text-brass">{t("secondTag")}</span>
           )}
         </div>
@@ -153,7 +150,7 @@ export function SendScreen({ round, startEditing }: { round: ChaseRound; startEd
       )}
 
       <p className="mx-4">
-        <Link href={`/chase/${bill.invoiceNumber}`} className="text-sm text-ink-soft underline decoration-ink/30 underline-offset-4">
+        <Link href={caseHref.open(chase.id)} className="text-sm text-ink-soft underline decoration-ink/30 underline-offset-4">
           {t("backToCard")}
         </Link>
       </p>

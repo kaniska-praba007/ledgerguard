@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useHydrated } from "@/lib/browser-store";
 import { useTranslations } from "next-intl";
 import { HelpCircle, X } from "lucide-react";
 import { cn } from "cn";
@@ -8,10 +10,12 @@ import { WhyContent } from "./WhyContent";
 
 /**
  * "Why?" on any number: opens the evidence chain as a bottom sheet over the khata page.
- * Native <dialog>: focus stays inside, Esc and the backdrop close it.
+ * Native <dialog>: focus stays inside, Esc and the backdrop close it. The dialog is portalled
+ * to <body>, so the button can sit inside a sentence without invalid nesting.
  */
-export function WhyButton({ className, label }: { className?: string; label?: string }) {
+export function WhyButton({ caseId, className, label }: { caseId: string; className?: string; label?: string }) {
   const t = useTranslations("story.common");
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingId = useId();
@@ -37,6 +41,8 @@ export function WhyButton({ className, label }: { className?: string; label?: st
         <HelpCircle className="size-3.5" />
         {label ?? t("why")}
       </button>
+      {hydrated &&
+        createPortal(
       <dialog
         ref={dialogRef}
         aria-labelledby={headingId}
@@ -57,10 +63,12 @@ export function WhyButton({ className, label }: { className?: string; label?: st
             >
               <X className="size-5" />
             </button>
-            <WhyContent headingId={headingId} />
+            <WhyContent caseId={caseId} headingId={headingId} />
           </div>
         )}
-      </dialog>
+      </dialog>,
+          document.body
+        )}
     </>
   );
 }

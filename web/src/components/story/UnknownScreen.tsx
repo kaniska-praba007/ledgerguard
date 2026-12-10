@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { stampNow, updateStoryState } from "@/lib/mock/story/store";
 import type { OwnerImsChoice } from "@/lib/story/types";
-import { useStory } from "@/lib/story/use-story";
+import { act, caseById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
+import { CaseNotFound } from "./CaseNotFound";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryButton } from "./StoryButton";
@@ -19,28 +19,22 @@ const DONE_KEY: Record<OwnerImsChoice, "doneReject" | "donePending" | "doneMine"
  * O4: a record on Ramesh's GSTIN that matches no bill, caught before the 14th, when silence
  * would count as acceptance (signature moment 2). The owner decides; Lakshmi acts on the portal.
  */
-export function UnknownScreen() {
+export function UnknownScreen({ caseId }: { caseId: string }) {
   const t = useTranslations("story.unknown");
   const tKhata = useTranslations("story.khata");
   const locale = useLocale();
   const { story, state } = useStory();
-  const record = story.unknownRecord;
+  const found = caseById(story, caseId);
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
-  if (!record) {
-    return (
-      <div className="pt-3">
-        <KaavalSays tone="good">{t("nothing")}</KaavalSays>
-      </div>
-    );
-  }
+  if (found?.kind !== "unknown_record") return <CaseNotFound />;
+  const record = found;
 
-  const choose = (choice: OwnerImsChoice) =>
-    updateStoryState((s) => ({ unknownChoice: { ...stampNow("ramesh", s.date), choice } }));
+  const choose = (choice: OwnerImsChoice) => act({ type: "unknown_decided", caseId: record.id, choice });
   const decided = state.unknownChoice;
 
   return (
-    <div className="space-y-4 pt-3">
+    <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
       <KaavalSays tone={decided ? "calm" : "alert"}>{tKhata("say.unknown", { amount: rupees(record.tax) })}</KaavalSays>
 
       {/* The record as it sits on the GST system: someone else's bill, on Ramesh's number. */}
@@ -71,7 +65,7 @@ export function UnknownScreen() {
         <section role="status" className="mx-4 space-y-2 border-l-4 border-settled bg-white/55 px-4 py-3">
           <p>{t(DONE_KEY[decided.choice], { date: d(decided.on, "day"), time: decided.time })}</p>
           <p className="text-sm text-ink-soft">{t("portalNote")}</p>
-          <StoryButton variant="quiet" className="-ml-2" onClick={() => updateStoryState(() => ({ unknownChoice: undefined }))}>
+          <StoryButton variant="quiet" className="-ml-2" onClick={() => act({ type: "unknown_decision_undone", caseId: record.id })}>
             {t("change")}
           </StoryButton>
         </section>

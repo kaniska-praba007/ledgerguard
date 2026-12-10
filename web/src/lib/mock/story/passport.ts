@@ -3,8 +3,8 @@
  * tapped. English evidence (the CA's language). Decision-card fields use the enums in
  * schemas/decision_card.schema.json so the API's cards map straight onto this view.
  */
-import type { CaseEvent, Money, Person, StorySnapshot } from "@/lib/story/types";
-import { CA_FLAGS, RATE_CASE_CA_NOTES, WHY_0457_CA_NOTES } from "./fixtures";
+import type { CaseEvent, Money, PersonId, StorySnapshot } from "@/lib/story/types";
+import { rateCases, stuckCase, unknownCases } from "@/lib/story/repo";
 import type { Stamp, StoryState } from "./store";
 
 export type FlagKind = "missing2b" | "rate" | "ims" | "decision";
@@ -46,7 +46,7 @@ export interface PassportFlag {
 export interface LogEntry {
   at: string;
   time?: string;
-  by?: Person["id"];
+  by?: PersonId;
   text: string;
 }
 
@@ -58,9 +58,11 @@ const RATE_OPTIONS = [
 const who = (s?: Stamp) => (s ? `${s.by}, ${s.on} ${s.time}` : undefined);
 
 export function buildPassport(story: StorySnapshot, state: StoryState) {
-  const { chase, unknownRecord: rec, rateCase } = story;
+  const chase = stuckCase(story)!;
+  const rec = unknownCases(story)[0] ?? null;
+  const rateCase = rateCases(story)[0];
   const after2b = story.asOf >= "2026-12-14";
-  const p5 = CA_FLAGS[0];
+  const p5 = story.caFlags[0];
 
   const flags: PassportFlag[] = [
     {
@@ -90,7 +92,7 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
         action: chase.stage === "closed" ? "NO_ACTION (case closed on 2B)" : "DRAFT_SUPPLIER_QUERY (Kannada, sent by owner)",
         approval: chase.stage === "closed" ? undefined : who(state.chaseOpened) ?? (story.asOf > "2026-12-09" ? "ramesh, 2026-12-09 (story)" : undefined),
       },
-      notes: WHY_0457_CA_NOTES,
+      notes: chase.caNotes,
     },
     {
       id: "flag-a045",
@@ -111,7 +113,7 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
         "Difference: 2,770.35",
       ],
       card: { agent: "EXCEPTION", autonomy: "L1", action: "ROUTE_TO_ACCOUNTANT" },
-      notes: RATE_CASE_CA_NOTES,
+      notes: rateCase.caNotes,
       options: RATE_OPTIONS,
     },
     ...(rec
@@ -141,7 +143,7 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
             card: {
               agent: "EXCEPTION" as const,
               autonomy: "L2" as const,
-              action: "SUGGEST_IMS_ACTION (reject); munim acts on the portal",
+              action: "SUGGEST_IMS_ACTION (reject); bookkeeper acts on the portal",
               approval: who(state.unknownChoice),
             },
             notes: [
@@ -171,16 +173,16 @@ export function buildPassport(story: StorySnapshot, state: StoryState) {
     ...(rec ? [{ at: rec.seenOn, text: "Tiles IMS record matches no invoice (IMS/2A view)." }] : []),
     { at: "2026-11-30", text: "A-045: TAX_RATE fails (28% vs 18%); held out of the month." },
   ];
-  if (state.captureConfirmed) log.push({ at: state.captureConfirmed.on, time: state.captureConfirmed.time, by: "ramesh", text: "A-045: owner confirmed the read-back." });
-  if (state.unknownChoice) log.push({ at: state.unknownChoice.on, time: state.unknownChoice.time, by: "ramesh", text: `Tiles record: owner says ${state.unknownChoice.choice}.` });
+  if (state.captureConfirmed) log.push({ at: state.captureConfirmed.on, time: state.captureConfirmed.time, by: state.captureConfirmed.by, text: "A-045: owner confirmed the read-back." });
+  if (state.unknownChoice) log.push({ at: state.unknownChoice.on, time: state.unknownChoice.time, by: state.unknownChoice.by, text: `Tiles record: owner says ${state.unknownChoice.choice}.` });
   if (rec?.status === "deemed_accepted") log.push({ at: rec.deemedAcceptOn, text: "Tiles record deemed accepted (no action by the 14th)." });
-  if (state.imsActedOnPortal) log.push({ at: state.imsActedOnPortal.on, time: state.imsActedOnPortal.time, by: "lakshmi", text: "Tiles record: action taken on the GST portal." });
-  if (state.callChosen) log.push({ at: state.callChosen.on, time: state.callChosen.time, by: "ramesh", text: "0457: owner called the supplier." });
+  if (state.imsActedOnPortal) log.push({ at: state.imsActedOnPortal.on, time: state.imsActedOnPortal.time, by: state.imsActedOnPortal.by, text: "Tiles record: action taken on the GST portal." });
+  if (state.callChosen) log.push({ at: state.callChosen.on, time: state.callChosen.time, by: state.callChosen.by, text: "0457: owner called the supplier." });
   for (const [flagId, dec] of Object.entries(state.caDecisions)) {
     const opt = flags.find((f) => f.id === flagId)?.options?.find((o) => o.id === dec.option);
     log.push({ at: dec.on, time: dec.time, by: dec.by, text: `${flagId}: ${opt?.label ?? dec.option}${dec.note ? ` · “${dec.note}”` : ""}` });
   }
-  if (state.signedOff) log.push({ at: state.signedOff.on, time: state.signedOff.time, by: "prakash", text: `November signed off${state.signedOff.note ? ` · “${state.signedOff.note}”` : ""}.` });
+  if (state.signedOff) log.push({ at: state.signedOff.on, time: state.signedOff.time, by: state.signedOff.by, text: `November signed off${state.signedOff.note ? ` · “${state.signedOff.note}”` : ""}.` });
   log.sort((a, b) => (a.at + (a.time ?? "")).localeCompare(b.at + (b.time ?? "")));
 
   return { flags, log };

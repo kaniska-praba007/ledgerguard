@@ -8,8 +8,13 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-devanagari), var(--font-noto-kannada), ui-sans-serif, system-ui, sans-serif;
-  /* Handwritten figures, khata page only. Script text inside falls back to Noto. */
-  --font-figures: var(--font-kalam), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), cursive;
+  /*
+   * Figures (every ₹ amount, date and count) use a clear printed face: the handwritten Kalam
+   * numerals read "9" as "q" and "1" as "/" (mock-v3 review, 10 Dec 2026). Kalam is kept for
+   * the khata page's month heading only (.hand).
+   */
+  --font-figures: var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), ui-sans-serif, sans-serif;
+  --font-hand: var(--font-kalam), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), cursive;
   /* Story palette: bahi-khata cloth, ledger paper, ruling, pen ink, brass lamp, rubber-stamp violet. */
   --color-bahi: var(--bahi);
   --color-bahi-deep: var(--bahi-deep);
@@ -97,7 +102,7 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* Story palette (owner, munim, CA screens) */
+  /* Story palette (owner, bookkeeper, CA screens) */
   --bahi: #8e1b1b;
   --bahi-deep: #5e1010;
   --paper: #eef2ea;
@@ -147,7 +152,14 @@
 
 .figures {
   font-family: var(--font-figures);
-  font-variant-numeric: lining-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* The month heading on the khata page: handwriting, never used for a number. */
+.hand {
+  font-family: var(--font-hand);
 }
 
 /* The month-closed rubber stamp lands once. */
