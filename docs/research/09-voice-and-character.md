@@ -87,7 +87,7 @@ Every version ends with the same **English fact line**:
 | 14th khata | இந்த மாசம்: வரி ₹90,600. கிரெடிட் ₹59,000. மாட்டியது ₹9,000, ஜனவரில திரும்ப வரும். கட்ட வேண்டியது ₹31,600, ஞாயிறுக்குள்ள. ("This month: tax ₹90,600. Credit ₹59,000. Stuck ₹9,000, comes back in January. To pay ₹31,600, by Sunday.") |
 | Deposit | ₹31,600 ஞாயிறுக்குள்ள கட்டுங்க. ரிட்டர்ன் லேட் ஆனாலும் வட்டி ₹0. ("Pay ₹31,600 by Sunday. Even if the return is late, interest is ₹0.") |
 | Month closed | கணக்கு முடிஞ்சது. இந்த மாசம் உங்க நேரம் 11 நிமிஷம் தான். நல்ல ஞாயிறு! ("Accounts closed. Only 11 minutes of your time this month. Have a good Sunday!") |
-| Closure | ₹9,000 திரும்ப வந்தது. பெங்களூரு சப்ளையர் சரி பண்ணிட்டாங்க. ("₹9,000 came back. The Bengaluru supplier fixed it.") |
+| Closure | ₹9,000 கிரெடிட் திரும்ப வந்தது. பெங்களூரு சப்ளையர் சரி பண்ணிட்டாங்க. ("₹9,000 credit is back. The Bengaluru supplier fixed it.") |
 
 ### 4.3 Voice input the capture must handle (Tanglish examples; ASSUMED speech patterns)
 - *"Krishnagiri dealer-kitta irundhu 120 bag cement vandhuchu, bill 5th date"* ("120 bags of cement came from the Krishnagiri dealer, bill dated the 5th") → supplier, item, quantity, date. The **amount comes from the bill photo**, not from voice.
@@ -100,7 +100,7 @@ Every version ends with the same **English fact line**:
 2. **"Someone used your number."** A record Ramesh never bought is caught before the 14th, when silence would mean acceptance.
 3. **The khata page on the 14th.** Four numbers in his language; the red line for "stuck" says *when* it comes back.
 4. **The stamp: "கணக்கு முடிஞ்சது ✓, 11 minutes this month."** The relief moment.
-5. **14 Jan: "₹9,000 திரும்ப வந்தது ✓" ("₹9,000 came back").** The closure, proved from the government's record, with one line of history.
+5. **14 Jan: "₹9,000 கிரெடிட் திரும்ப வந்தது ✓" ("₹9,000 credit is back ✓"; subline "You pay ₹9,000 less in January").** The closure, proved from the government's record, with one line of history.
 
 ## 6. Speech services: Indian-language support (FACT unless marked)
 

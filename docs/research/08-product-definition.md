@@ -150,7 +150,7 @@ Tax period November 2026, monthly filer. Dates: Wed 9 Dec · Fri 11 Dec · Mon 1
 | 12 | Fri 18 Dec | Deposit nudge | **NOTIFY + DECIDE** | *"₹31,600 ஞாயிறுக்குள்ள கட்டுங்க. ரிட்டர்ன் லேட் ஆனாலும் வட்டி ₹0."* ("Pay ₹31,600 by Sunday. Even if the return is late, interest is ₹0.") **[Paid ✓ (share UPI screenshot)] [Remind me tomorrow]** |
 | 13 | Sun 20 Dec | The CA files (outside LedgerGuard). The month closes | **NOTIFY** (the relief moment) | The khata page gets a "கணக்கு முடிஞ்சது ✓" stamp ("Accounts closed ✓") and "This month: 11 minutes of your time." |
 | 14 | Sat 9 Jan | Bill 0457 still missing from the supplier's December filings → chase again, same one tap | **NOTIFY + DECIDE** | — |
-| 15 | **Thu 14 Jan** | December 2B shows 0457 → **case closed** | **NOTIFY** (signature moment) | **"₹9,000 திரும்ப வந்தது ✓"** ("₹9,000 came back ✓"). One line in the khata: "Chased 9 Dec, fixed 12 Jan, verified 14 Jan." |
+| 15 | **Thu 14 Jan** | December 2B shows 0457 → **case closed** | **NOTIFY** (signature moment) | **"₹9,000 கிரெடிட் திரும்ப வந்தது ✓"** ("₹9,000 credit is back ✓"), subline "You pay ₹9,000 less in January". One line in the khata: "Chased 9 Dec, fixed 12 Jan, verified 14 Jan." |
 | 16 | Apr 2027 | 180-day clock on the cement bill (day 180 = 4 May) | **NOTIFY** | "Pay the Krishnagiri dealer before 4 May, or ₹21,600 of credit comes back as tax, plus about ₹1,900 interest." |
 
 **Owner touches in December: 6** (steps 4–5, 7, 9, 10, 12, 13), plus captures. That meets the R1 outcome if each takes about 2 minutes.

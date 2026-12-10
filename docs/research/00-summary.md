@@ -57,7 +57,7 @@
 6. **Mon 14 Dec, khata page (O1).** ₹90,600 · ₹59,000 · ₹9,000 stuck (red line: "back in January if filed by 11 Jan") · ₹31,600 by Sunday.
 7. **16–18 Dec, Exception Passport (C2).** Prakash sees the case log (chased 9 Dec, missed 11 Dec, carried) and decides the own-shop tiles flag. He signs off.
 8. **Sun 20 Dec.** The "Accounts closed ✓, 11 minutes this month" stamp appears on O1.
-9. **Thu 14 Jan, case closed (O7).** "₹9,000 came back ✓. Chased 9 Dec, fixed 12 Jan, verified 14 Jan."
+9. **Thu 14 Jan, case closed (O7).** "₹9,000 credit is back ✓. You pay ₹9,000 less in January." History: "Chased 9 Dec, fixed 12 Jan, verified 14 Jan."
 
 **The 9 must-have screens:**
 - **O1** Khata page (home, four numbers, closed stamp)
@@ -79,4 +79,4 @@ Roadmap cards are a single optional screen.
 2. **10 Dec:** "Someone used your GST number. Did you buy this?"
 3. **14 Dec:** the khata page, with its red line saying *when* the money comes back.
 4. **20 Dec:** the "Accounts closed ✓, 11 minutes" stamp.
-5. **14 Jan:** "₹9,000 came back ✓", proven from the government's record.
+5. **14 Jan:** "₹9,000 credit is back ✓ · You pay ₹9,000 less in January", proven from the government's record. (Wording changed 10 Dec 2026 in mock v3: the money is credit, not cash, so it comes back as a smaller January payment.)
