@@ -3,6 +3,8 @@ import type { DeepStrings } from "./types";
 
 // NEEDS NATIVE REVIEW: every string in this file is a Hindi draft (Claude, 10 Dec 2026),
 // following the R9 drafts and voice rules. Not yet checked by a native speaker.
+// Reviewer: Kaaval speaks with masculine verb forms (देखूँगा, रखूँगा); owner-facing
+// buttons use gender-neutral forms (करूँ). Please confirm or adjust.
 const hi: DeepStrings<typeof en> = {
   common: {
     sample: "नमूना",
@@ -77,6 +79,48 @@ const hi: DeepStrings<typeof en> = {
       look: "देखिए",
       seeHow: "कैसे, देखिए",
     },
+  },
+  chase: {
+    title: "बिल {billNo}, {supplier}",
+    billFacts: "{date} · बिल {total} · GST {gst}",
+    stuckLabel: "इस बिल में अटका",
+    deadline: "उनके जोड़ने की आख़िरी तारीख: {date}",
+    daysLeft: "{days, plural, =0 {आज} one {# दिन बाकी} other {# दिन बाकी}}",
+    compareTitle: "इस महीने आपको कितना भरना है",
+    ifAdded: "अगर वे {date} तक जोड़ दें",
+    ifNot: "अगर न जोड़ें",
+    gloss: "यह संदेश {lang, select, kn {कन्नड़ में} ta {तमिल में} hi {हिंदी में} other {अंग्रेज़ी में}} जाएगा: “आपका बिल {billNo} अभी रिटर्न में नहीं आया है, {date} तक जोड़ दीजिए।” भेजेंगे आप ख़ुद।",
+    send: "WhatsApp पर भेजें",
+    edit: "संदेश बदलें",
+    call: "इसके बजाय फ़ोन करूँ",
+    callTitle: "फ़ोन पर यह कहिए:",
+    callLine1: "बिल नंबर {billNo}, तारीख {date}, रकम {total}।",
+    callLine2: "यह अभी आपके GSTR-1 में नहीं आया है। {deadline} तक जोड़ दीजिए।",
+    callLine3: "धन्यवाद।",
+    called: "फ़ोन कर दिया",
+    calledNote: "दर्ज किया: आपने फ़ोन किया, {date} {time}।",
+    openedNote: "आपने WhatsApp खोला, {date} {time}। गया या नहीं, यह आपका फ़ोन ही जानता है; {checkDate} को मैं सरकारी रिकॉर्ड में देखूँगा।",
+    missedTitle: "शुक्रवार निकल गया",
+    missedBody: "इस महीने {toPay} भरिए। वे {date} तक भर दें तो {amount} जनवरी में वापस आएँगे। {lastDate} तक मैं नज़र रखूँगा।",
+    second: "दूसरी याद-दहानी भेजें",
+    closedBody: "ठीक हो गया: {date} को {amount} वापस आए।",
+    seeHow: "कैसे, देखिए",
+  },
+  send: {
+    title: "{supplier} को संदेश",
+    kaaval: "यह {lang, select, kn {कन्नड़ में} ta {तमिल में} hi {हिंदी में} other {अंग्रेज़ी में}} जाएगा। एक बार देख लीजिए, फिर ख़ुद भेजिए।",
+    previewLabel: "वे यह पढ़ेंगे",
+    previewNote: "झलक। आपके फ़ोन पर यह संदेश लिखा हुआ WhatsApp खुलेगा; {supplier} को चुनकर भेजिए।",
+    factLabel: "उनके अकाउंटेंट के लिए अंग्रेज़ी लाइन",
+    languageLabel: "संदेश की भाषा",
+    theirs: "उनकी भाषा",
+    edit: "बदलें",
+    done: "बदलाव पूरा",
+    open: "WhatsApp खोलें",
+    opened: "WhatsApp खुल गया। वहाँ भेजिए।",
+    notObservable: "भेजा गया या नहीं, मुझे नहीं दिखता। {date} को सरकारी रिकॉर्ड में देखूँगा।",
+    secondTag: "दूसरी याद-दहानी",
+    backToCard: "बिल पर वापस",
   },
 };
 
