@@ -223,30 +223,33 @@ Client-only state, never sent: the demo layer (`lg.demo.v1`, sessionStorage) and
 
 ## 6. Status after P3 (10 Dec 2026)
 
+Start P4 from this section and §3–§5; no chat history is needed.
+
 **Done.**
 - P1 #45 (merged): demo layer, role homes, remembered language, the four-locale string check, the data contract.
 - P2 #47 (merged): owner screens at a glance.
-- P3 #48 (open), two parts:
+- P3 #48 (open, `feat/mock-v3-p3`), two parts:
   - Copy cuts: a shorter fact line, the next two timeline steps, "From the photo".
   - The agentic layer: What Kaaval did, the month's plan, proposals, autonomy badges with Undo, one low-confidence question, and learned rules.
-- Shapes follow #46: `plan`, `feed`, `proposals`, `learnedRules`.
+- The backend mirrors the P3 shapes (03aed80, on the same branch): `plan`, `feed`, `proposals`, `learnedRules`, `DecisionView`, `step_undone`, and optional `params?: LineParams` on plan items, feed items and proposals (no screen reads `params` yet).
 
-**Contract items added in P3** (adopted by the backend in 03aed80; all in `web/src/lib/story/types.ts`):
-- `FeedKind` gains `rule_applied`.
-- `FeedItem` gains `ruleId?`, `level?` and `undone?`.
-- `ProposalKind` gains `confirm_reading`, with `Proposal.question?`.
-- `DecisionView`, for `GET /api/decisions/{id}`.
-- Action `step_undone`.
-- `LineParams`, as optional `params` on plan items, feed items and proposals (no screen reads it yet).
+**Next: P4–P6** (full scope in §3).
+- **P4 The network:** supplier page `/s/[token]`; team card; bookkeeper home (client switcher, work queue, checklist, friendly file labels); CA workspace and the passport fixes (#3, #24–#27); the roadmap card. Findings marked P4 in §1.
+- **P5 Onboarding, connections and rules:** simulated sign-in, owner onboarding (REG-06, Udyam, data paths, invites), connections and consents, custom rules.
+- **P6 Hands-free:** mic as a primary mode, speaker button, voice Yes / No confirmation.
+- **Cut order:** if time runs short, cut P6 first, then trim P5 (to sign-in, REG-06, the three data paths and consents, with custom rules as one worked example). P4 is not cut.
+- Branch each phase from `origin/main` after the previous PR merges (`feat/mock-v3-p4`, and so on).
+
+**Contract rule.** Any change to `web/src/lib/story/types.ts` (a field, an interface, a union member, an `Action` type) turns the backend drift test `backend/tests/test_s2_contract.py` red until `backend/app/api/models/story.py` mirrors it on the same branch. Make the web and backend changes together, or ask lane A/B to push the mirror to your branch before the PR merges. Run `just test` to see it.
 
 **Two checks for review.**
-1. Bill A-117 (hosur-007) fails its GSTIN check (NS-10). The feed reports it; the bookkeeper's follow-up (ask Kaveri for a corrected bill, with the owner's OK) is P4 work.
+1. Bill A-117 (hosur-007) fails its GSTIN check (NS-10). The feed reports it; the bookkeeper's follow-up (ask Kaveri for a corrected bill, with Ramesh's OK) is P4 work.
 2. After the 11 Dec cut-off, the story assumes Ramesh sent the first reminder on 9 Dec (as the P2 chase timeline does). The feed shows that approval as given on 9 Dec with no clock time, because it is the story's assumption, not a tap.
 
 **Learned rules act only inside the app.**
-- "Shop-floor tile bills go in Prakash's list to check" only puts the bill in Prakash's queue in the app.
+- "Shop-floor tile bills go to Prakash" (effect `route_to_ca`) only puts the bill in Prakash's (the CA's) queue in the app. It is L1 and can be undone.
 - Anything that leaves the app needs Ramesh's OK every time, including a corrected-bill request to Kaveri. A learned rule may draft it, never send it.
-- The Kaveri rule's effect is `draft_corrected_bill_request`. Its proposal says "Next time I'll draft it; you OK each send".
+- The Kaveri rule's effect is `draft_corrected_bill_request`. Its proposal says "Next time I'll draft it; you OK each send". Checked on 10 Dec: no code path sends on a rule.
 
 **P4 note: the CA's tiles decision** (`CA_FLAGS` `p5-own-shop-tiles`, ₹3,600).
 - The default path is as R2, unchanged: the credit is blocked and reversed.
