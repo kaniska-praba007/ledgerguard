@@ -18,7 +18,7 @@ from app.passports.importers import parse
 from app.rules.base import TOLERANCES
 from app.rules.matching import number_key
 from app.rules.packs import PackRegistry
-from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
+from app.storage import MAX_UPLOAD_BYTES, FileTooLarge, put_original
 
 
 def import_chain_id(batch_id: int) -> str:
@@ -51,8 +51,11 @@ def receive_import(
     badge: DataBadge,
     packs: PackRegistry,
     evaluated_on: date,
+    shared: bool = False,
+    external_ref: str | None = None,
 ) -> ImportBatch:
-    """Raises ImportRejected or FileTooLarge, storing nothing."""
+    """Raises ImportRejected or FileTooLarge, storing nothing. `shared` keeps the bytes in
+    `originals`, so sample business copies don't store them again."""
     if len(data) > MAX_UPLOAD_BYTES:
         raise FileTooLarge(len(data))
     digest = sha256(data).hexdigest()
@@ -83,11 +86,14 @@ def receive_import(
         sha256=digest,
         original_filename=filename,
         size=len(data),
-        content=data,
+        content=None if shared else data,
+        external_ref=external_ref,
         badge=badge.value,
         record_count=count,
         findings=findings,
     )
+    if shared:
+        put_original(session, data)
     session.add(batch)
     session.flush()
     session.add_all(

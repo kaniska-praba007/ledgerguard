@@ -1,0 +1,4 @@
+cases:
+  - name: four steps
+    get: steps
+    length: 4

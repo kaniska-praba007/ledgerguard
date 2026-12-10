@@ -1,11 +1,17 @@
-"""Migration 0002 (S2 PR 2): upgrade from 0001 with data in place, and the new triggers."""
+"""Migrations 0002 and 0003 (S2): upgrade with data in place, and the new triggers."""
+
+from datetime import date
 
 import pytest
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import DBAPIError
+from sqlmodel import Session
 
 from alembic import command
+from app.passports.month import build_month
+from app.passports.sample import load_sample
+from app.rules.packs import load_packs
 from tests.test_s0_migration import BACKEND
 
 SEED = (
@@ -121,3 +127,50 @@ def test_s2_postgres_upgrade_and_import_tables_are_append_only(pg_url, monkeypat
         for statement in (f"UPDATE {table} SET id = id", f"DELETE FROM {table}"):
             with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
                 c.execute(text(statement))
+
+
+ORIGINAL_ROW = (
+    "INSERT INTO originals (sha256, size, content, created_at)"
+    " VALUES ('{sha}', 1, {byte}, CURRENT_TIMESTAMP)"
+)
+SHARED_DOCUMENT = (
+    "INSERT INTO documents (client_id, sha256, mime, size, original_filename, storage_backend,"
+    " storage_key, channel, uploaded_at, received_on) VALUES (1, '{sha}', 'text/html', 1, 'f',"
+    " 'SHARED', '{sha}', 'sample', CURRENT_TIMESTAMP, '2026-11-30')"
+)
+
+
+def test_s2_migration_0003_adds_shared_originals_and_keeps_them(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'shared.db'}"
+    engine = _upgrade_keeps_rows(url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(text(ORIGINAL_ROW.format(sha="c" * 64, byte="x'00'")))
+        c.execute(text(SHARED_DOCUMENT.format(sha="c" * 64)))  # no bytes of its own
+    with pytest.raises(RuntimeError, match="originals holds rows"):
+        command.downgrade(_config(url), "0002")
+
+
+def test_s2_postgres_originals_are_append_only(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine = _upgrade_keeps_rows(pg_url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(text(ORIGINAL_ROW.format(sha="c" * 64, byte="decode('00','hex')")))
+        c.execute(text(SHARED_DOCUMENT.format(sha="c" * 64)))
+    for statement in ("UPDATE originals SET size = 2", "DELETE FROM originals"):
+        with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
+            c.execute(text(statement))
+
+
+def test_s2_postgres_sample_business_loads(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    monkeypatch.setenv("DATABASE_URL", pg_url)
+    command.upgrade(_config(pg_url), "head")
+    packs = load_packs()
+    with Session(create_engine(pg_url)) as session:
+        for _ in range(2):
+            client = load_sample(session, packs)
+            session.commit()
+        month = build_month(session, client, "2026-11", date(2026, 12, 14), packs)
+    assert (month.credit_confirmed.value, month.to_pay.value) == (59000, 31600)

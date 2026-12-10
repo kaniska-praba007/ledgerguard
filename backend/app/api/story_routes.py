@@ -2,9 +2,10 @@
 additions in docs/plans/S2-backend-for-mock-v3.md §2.3.
 
 Bodies are 501 stubs until the PR that implements them, so the OpenAPI document already shows
-the shapes lane C builds against. Imports work (PR 2). The agent-run routes require the secret
-token (`AGENT_RUN_TOKEN`, sent as `Authorization: Bearer <token>`) and answer 401 without it,
-before anything else. If the server has no token configured, every call is 401.
+the shapes lane C builds against. Imports work (PR 2), and so does the figures trace (PR 3).
+The agent-run routes require the secret token (`AGENT_RUN_TOKEN`, sent as
+`Authorization: Bearer <token>`) and answer 401 without it, before anything else. If the server has
+no token configured, every call is 401.
 
 Snapshot reads (decision D7): for sample businesses in DEMO_MODE only, a read may run the agent
 steps due up to `as_of` without the token, each at most once per copy and replayed after that,
@@ -15,10 +16,10 @@ Who is calling (decision D2): until real sign-in exists, a person is chosen with
 `demo: true`, and it is rejected for any real business.
 """
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlmodel import Session, select
 
@@ -38,18 +39,18 @@ from app.api.models.story import (
     SupplierResponseOut,
     UploadKind,
 )
-from app.api.routes import PacksDep, SessionDep
+from app.api.routes import IST, PacksDep, SessionDep
 from app.db.enums import DataBadge, ImportKind, Role
 from app.db.models import Client, User
+from app.passports.businesses import find_business
 from app.passports.importers import ImportRejected
 from app.passports.imports import receive_import
+from app.passports.month import build_month, data_window, to_trace
 from app.ratelimit import UPLOADS, limiter
 from app.runtime.catch_up import token_ok
 from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
 
 router = APIRouter(prefix="/api")
-
-IST = timezone(timedelta(hours=5, minutes=30))
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -91,7 +92,7 @@ RunToken = Depends(require_run_token)
 
 def demo_person(session: Session, business_id: str, person_id: str | None) -> tuple[Client, User]:
     """Decision D2: the `X-Person-Id` header signs in a person of a SAMPLE business only."""
-    client = session.exec(select(Client).where(Client.slug == business_id)).first()
+    client = find_business(session, business_id)
     if client is None:
         raise HTTPException(status_code=404, detail="business not found")
     if not client.is_sample:
@@ -211,8 +212,30 @@ def post_import(
     response_model=FigureTrace,
     tags=["imports"],
 )
-def get_trace(business_id: str, period: str, as_of: AsOf = None) -> FigureTrace:
-    raise _stub("PR 3 (S2 figures and sample)")
+def get_trace(
+    business_id: str,
+    period: Annotated[str, Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")],
+    session: SessionDep,
+    packs: PacksDep,
+    as_of: AsOf = None,
+) -> FigureTrace:
+    """Why each of the month's numbers is what it is: every sale, bill, record and set-off step,
+    whether it counts and why. Sample businesses only until real sign-in exists. `as_of` is held
+    inside the dates the business has files for."""
+    client = find_business(session, business_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="business not found")
+    if not client.is_sample:
+        raise HTTPException(status_code=403, detail="available only for sample businesses")
+    window = data_window(session, client.id)
+    if window is None:
+        raise HTTPException(status_code=404, detail="no government list has been imported yet")
+    try:
+        day = date.fromisoformat(as_of) if as_of else datetime.now(IST).date()
+    except ValueError:
+        raise HTTPException(status_code=422, detail="as_of is not a date") from None
+    day = min(max(day, window[0]), window[1])
+    return to_trace(build_month(session, client, period, day, packs))
 
 
 # ---------- Agent runs (token required) ----------

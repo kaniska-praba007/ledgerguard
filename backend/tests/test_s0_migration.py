@@ -30,6 +30,8 @@ EXPECTED_TABLES = {
     "return_records",
     "sales_records",
     "matches",
+    "originals",
+    "ca_flags",
 }
 
 

@@ -1,0 +1,34 @@
+pack: gst.credit_utilisation
+version: 1
+supersedes: null
+effective_from: '2019-04-01'
+effective_to: null
+released_at: '2026-12-10'
+status: UNVERIFIED
+source:
+  url: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter9/rule88a_v1.00.html
+  citation: >-
+    CGST Act, 2017, section 49 (including sub-section (5)), and CGST Rules, 2017, Rule 88A.
+    UNVERIFIED: neither text was fetched and quoted for this pack. The order below follows the
+    summary in docs/research/02-how-gst-money-moves.md section 5.1 (CA review pending).
+    effective_from is ASSUMED (when Rule 88A is understood to have started), not checked.
+    Section 49:
+    https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_CGST_act/active/chapter10/section49_v1.00.html
+    This pack orders how credit already counted is set off. It does not decide ITC eligibility.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  # applied in this order; each step uses one credit head against the liability heads listed
+  steps:
+  - credit: igst
+    against: [igst]
+  - credit: igst
+    against: [cgst, sgst]
+    split_leftover: true  # how: gst.tolerances split_leftover_credit_evenly
+  - credit: cgst
+    against: [cgst, igst]
+  - credit: sgst
+    against: [sgst, igst]
+golden_tests:
+- gst.credit_utilisation.v1.yaml

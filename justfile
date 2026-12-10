@@ -48,6 +48,20 @@ demo-upload url client="1" *flags:
 demo-upload-hosur url client="1" *flags:
     uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} --set hosur {{flags}}
 
+# Fresh copy of the sample business in the DEMO database (.env.demo). Safe to run again.
+# DATABASE_URL loaded from .env is cleared first: it would win over --env-file.
+# Arg: path to the env file, relative to backend/ or absolute (a worktree has no .env.demo).
+demo-load env="../.env.demo":
+    Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue; uv run --directory backend --env-file "{{env}}" python -m app.scripts.demo_load
+
+# The same, into the dev database (DATABASE_URL from .env)
+demo-load-dev:
+    uv run --directory backend python -m app.scripts.demo_load
+
+# The sample business's files (synthetic) -> data/synthetic/sms-2026-11
+gen-sample:
+    uv run --directory backend python -m app.scripts.gen_sample
+
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
 

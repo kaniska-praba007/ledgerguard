@@ -14,15 +14,19 @@ into MISSING_IN_2B once its date has passed. Passports are opened in OPEN and ne
 one whose bill or record has since matched is reported in `found_since`.
 
 Which record counts for a return period: the GSTR-2B if one has been received, otherwise the
-latest IMS/2A view. Bills count from their invoice date (documents carry no business received
-date yet). A CANDIDATE match opens nothing: it is stored for a person to decide.
+latest IMS/2A view. A bill counts from its received date, or its invoice date if it has none. A
+CANDIDATE match opens nothing: it is stored for a person to decide. A bill whose supplier GSTIN
+fails its check opens no supplier chase: the GSTIN has to be fixed in the books first.
+
+Nothing here depends on today's date: `as_of` bounds the data, and our own settings come from the
+newest released packs (`PackRegistry.settings_date`).
 
 Everything happens in the caller's transaction (the caller commits). This is a service with no
 HTTP trigger: the agent run that calls it (S2 PR 4) puts it behind a verified Decision Card.
 """
 
 from dataclasses import dataclass, field
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Any
 from uuid import uuid4
 
@@ -32,42 +36,38 @@ from app.audit.chain import append_event, link_passport_chain
 from app.db.enums import (
     ActorType,
     AuditEventType,
-    DocType,
     FilingFrequency,
     ImportKind,
     ImsAction,
     PassportState,
     PassportType,
     ReturnSection,
-    RuleStatus,
 )
 from app.db.models import (
     Client,
-    Document,
-    Extraction,
     ImportBatch,
     Match,
     Passport,
     PassportDocument,
     ReturnRecord,
-    RuleResult,
     Supplier,
+)
+from app.passports.bills import (
+    GSTIN_FAILED_REASON,
+    InvoiceBill,
+    government_batches,
+    gstin_check_failed,
+    invoice_bills,
+    rate_failure,
 )
 from app.passports.imports import import_chain_id
 from app.passports.refs import next_passport_ref
-from app.rules.base import TOLERANCES, RuleContext, money_of
-from app.rules.duplicate import KEY_FIELDS
+from app.rules.base import TOLERANCES
 from app.rules.matching import AMOUNTS, Entry, Matching, Pair, match
 from app.rules.packs import PackRegistry
-from app.rules.tax_rate import AMOUNT_DIFFERS_FROM_PACK, RATE_DIFFERS
-from app.rules.tax_rate import RULE as TAX_RATE
 from app.rules.timing import assess, day_after_period, next_period, period_of
 
 TIMING_PACK = "gst.timing_windows"
-# extraction field behind each compared amount
-BILL_AMOUNTS = dict(
-    zip(AMOUNTS, ("taxable_value", "igst_amount", "cgst_amount", "sgst_amount"), strict=True)
-)
 IMS_SUGGESTION = "Reject or keep Pending: a person decides."
 
 
@@ -82,12 +82,6 @@ class Reconciled:
     recategorised: list[Passport] = field(default_factory=list)
     found_since: list[Passport] = field(default_factory=list)
     skipped: dict[int, str] = field(default_factory=dict)  # document id -> why not reconciled
-
-
-@dataclass
-class _Bill:
-    entry: Entry
-    extraction: Extraction
 
 
 class _Run:
@@ -166,56 +160,9 @@ class _Run:
         return passport
 
 
-def _bills(run: _Run) -> list[_Bill]:
-    """Latest extraction of every invoice of the client dated on or before `as_of`."""
-    stmt = (
-        select(Extraction)
-        .join(Document, Document.id == Extraction.document_id)
-        .where(Document.client_id == run.client.id)
-        .order_by(Extraction.document_id, Extraction.version)
-    )
-    latest = {ex.document_id: ex for ex in run.session.exec(stmt)}
-    bills = []
-    for document_id, ex in latest.items():
-        if ex.doc_type != DocType.INVOICE:
-            continue
-        ctx = RuleContext(ex.fields, ex.doc_type, run.packs, run.evaluated_on)
-        gstin, number = ctx.text("supplier_gstin"), ctx.text("invoice_number")
-        day = ctx.valid_date
-        if day is not None and day > run.out.as_of:
-            continue
-        if not (gstin and number and day):
-            run.out.skipped[document_id] = "supplier GSTIN, invoice number or date is missing"
-            continue
-        if ctx.low_confidence(KEY_FIELDS):
-            run.out.skipped[document_id] = "supplier GSTIN, invoice number or date is uncertain"
-            continue
-        amounts = {name: money_of(ex.fields.get(f)) for name, f in BILL_AMOUNTS.items()}
-        bills.append(_Bill(Entry(document_id, gstin.upper(), number, day, amounts), ex))
-    return bills
-
-
 def _batches(run: _Run) -> dict[str, ImportBatch]:
-    """The batch that counts for each return period, from what had been received by `as_of`."""
     last = next_period(run.out.period, int(run.tolerances.value["later_periods_searched"]))
-    stmt = (
-        select(ImportBatch)
-        .where(
-            ImportBatch.client_id == run.client.id,
-            ImportBatch.kind.in_([ImportKind.GSTR_2B.value, ImportKind.IMS_2A_VIEW.value]),
-            ImportBatch.received_on <= run.out.as_of,
-            ImportBatch.period <= last,
-        )
-        .order_by(ImportBatch.received_on, ImportBatch.id)
-    )
-    chosen: dict[str, ImportBatch] = {}
-    for batch in run.session.exec(stmt):
-        current = chosen.get(batch.period)
-        if current is None or not (
-            current.kind == ImportKind.GSTR_2B and batch.kind != ImportKind.GSTR_2B
-        ):
-            chosen[batch.period] = batch
-    return chosen
+    return government_batches(run.session, run.client.id, run.out.as_of, last)
 
 
 def _records(run: _Run, batches: dict[str, ImportBatch]) -> dict[int, ReturnRecord]:
@@ -243,7 +190,7 @@ def _record_subject(r: ReturnRecord) -> str:
 def _store_matches(
     run: _Run,
     result: Matching,
-    bills: dict[int, _Bill],
+    bills: dict[int, InvoiceBill],
     records: dict[int, ReturnRecord],
     batch_period: dict[int, str],
 ) -> None:
@@ -296,12 +243,17 @@ def _value_cases(run: _Run, result: Matching) -> None:
             )
 
 
-def _absent_bill_cases(run: _Run, result: Matching, batches: dict[str, ImportBatch]) -> None:
+def _absent_bill_cases(
+    run: _Run, result: Matching, batches: dict[str, ImportBatch], bills: dict[int, InvoiceBill]
+) -> None:
     with_2b = {p for p, b in batches.items() if b.kind == ImportKind.GSTR_2B}
     stmt = select(Supplier).where(Supplier.client_id == run.client.id)
     frequency = {s.gstin.upper(): s.filing_frequency for s in run.session.exec(stmt)}
     for bill in result.unmatched_bills:
         if period_of(bill.day) != run.out.period:
+            continue
+        if gstin_check_failed(run.session, bills[bill.id].extraction.id):
+            run.out.skipped[bill.id] = GSTIN_FAILED_REASON
             continue
         timing = assess(
             bill.day,
@@ -383,33 +335,15 @@ def _unknown_record_cases(
         run.open(PassportType.UNKNOWN_IN_2B, _record_subject(record), facts)
 
 
-def _rate_cases(run: _Run, bills: dict[int, _Bill]) -> None:
+def _rate_cases(run: _Run, bills: dict[int, InvoiceBill]) -> None:
     for document_id, bill in bills.items():
         if period_of(bill.entry.day) != run.out.period:
             continue
-        stmt = (
-            select(RuleResult)
-            .where(
-                RuleResult.extraction_id == bill.extraction.id,
-                RuleResult.rule_id == TAX_RATE,
-            )
-            .order_by(RuleResult.id.desc())
-        )
-        result = run.session.exec(stmt).first()  # the newest evaluation counts
-        if result is None or result.status != RuleStatus.FAIL:
+        failed = rate_failure(run.session, bill.extraction.id)
+        if failed is None:
             continue
+        result, about_rate = failed
         evidence = result.evidence_refs
-        lines = evidence.get("lines") or [evidence]
-        about_rate = [
-            line
-            for line in lines
-            if any(
-                f["kind"] in (RATE_DIFFERS, AMOUNT_DIFFERS_FROM_PACK)
-                for f in line.get("failures", [])
-            )
-        ]
-        if not about_rate:  # only the bill's own arithmetic is off: not a rate question
-            continue
         keep = ("line", "hsn_code", "taxable_value", "rate_percent", "printed_rate_percent",
                 "charged_tax", "expected_tax")  # fmt: skip
         passport = run.open(
@@ -439,14 +373,13 @@ def reconcile(
     actor_type: ActorType = ActorType.SYSTEM,
     actor_id: str = "reconcile",
 ) -> Reconciled:
-    """`as_of` is the business date the data is read at; `evaluated_on` (default today) picks our
-    own DESIGN_CHOICE settings."""
+    """`as_of` is the business date the data is read at; `evaluated_on` (default: the newest
+    release of our settings) picks our own DESIGN_CHOICE settings."""
     out = Reconciled(period=period, as_of=as_of, has_records=False)
-    run = _Run(
-        session, client, packs, out,
-        evaluated_on or datetime.now(UTC).date(), actor_type, actor_id,
-    )  # fmt: skip
-    bills = {b.entry.id: b for b in _bills(run)}
+    evaluated_on = evaluated_on or packs.settings_date()
+    run = _Run(session, client, packs, out, evaluated_on, actor_type, actor_id)
+    found, out.skipped = invoice_bills(session, client.id, as_of, packs, evaluated_on)
+    bills = {b.entry.id: b for b in found}
     _rate_cases(run, bills)  # needs no government record
 
     batches = _batches(run)
@@ -466,7 +399,7 @@ def reconcile(
                 if found is not None and found.state != PassportState.CLOSED:
                     out.found_since.append(found)
         if out.has_records:  # without this period's record, "absent" would mean nothing
-            _absent_bill_cases(run, result, batches)
+            _absent_bill_cases(run, result, batches, bills)
             _unknown_record_cases(run, result, records, batches[period])
 
     if run.new_matches or out.opened or out.recategorised:

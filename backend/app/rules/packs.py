@@ -109,6 +109,11 @@ class PackRegistry:
         status = self.versions(pack_id)[-1].status
         return "EVALUATION_DATE" if status == "DESIGN_CHOICE" else "VALID_DATE"
 
+    def settings_date(self) -> date:
+        """The day the newest of our own (DESIGN_CHOICE) settings took effect. Passing it as
+        `evaluated_on` makes a result depend on the released packs, never on today's date."""
+        return max(p.effective_from for p in self.all() if p.status == "DESIGN_CHOICE")
+
     def resolve(self, pack_id: str, on_date: date, *, evaluated_on: date | None = None) -> Pack:
         """The version in force, K2. Regulatory packs (UNVERIFIED, VERIFIED) resolve by `on_date`,
         the invoice or tax-period date. DESIGN_CHOICE packs are our own settings, not law, so they

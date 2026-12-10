@@ -47,13 +47,16 @@ def supplier(session: Session, client: Client, gstin: str, frequency: str) -> No
     session.commit()
 
 
-def store_bill(session: Session, client: Client, fields: dict) -> Document:
+def store_bill(
+    session: Session, client: Client, fields: dict, *, received_on: date | None = None
+) -> Document:
     """A document with one extraction, with the rules run on it."""
     content = json.dumps(fields, sort_keys=True, default=str).encode()
     digest = sha256(content).hexdigest()
     doc = Document(
         client_id=client.id, sha256=digest, mime="text/plain", size=len(content),
         original_filename="bill.txt", storage_key=digest, content=content,
+        received_on=received_on,
     )  # fmt: skip
     session.add(doc)
     session.flush()
@@ -68,14 +71,18 @@ def store_bill(session: Session, client: Client, fields: dict) -> Document:
     return doc
 
 
-def bill(session, client, number, day, *, gstin=NANDI, taxable="50000.00", igst="9000.00"):
+def bill(
+    session, client, number, day, *,
+    gstin=NANDI, taxable="50000.00", igst="9000.00", received_on=None,
+):  # fmt: skip
     total = str(Decimal(taxable) + Decimal(igst))
     values = {
         "supplier_gstin": gstin, "invoice_number": number, "invoice_date": day,
         "taxable_value": taxable, "igst_amount": igst, "cgst_amount": "0.00",
         "sgst_amount": "0.00", "total_value": total,
     }  # fmt: skip
-    return store_bill(session, client, {k: field(v) for k, v in values.items()})
+    fields = {k: field(v) for k, v in values.items()}
+    return store_bill(session, client, fields, received_on=received_on)
 
 
 def hosur_bill(session, client, bill_id: str) -> Document:

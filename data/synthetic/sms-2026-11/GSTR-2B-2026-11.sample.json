@@ -1,0 +1,135 @@
+{
+  "synthetic": true,
+  "data": {
+    "gstin": "33EXNLE3604R2ZA",
+    "rtnprd": "112026",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "33GYVQC7064Q1ZF",
+          "trdnm": "Hosur Toiletries Agency",
+          "inv": [
+            {
+              "inum": "HTA/1182",
+              "dt": "02-11-2026",
+              "txval": 100000.0,
+              "igst": 0.0,
+              "cgst": 2500.0,
+              "sgst": 2500.0,
+              "imsStatus": "N"
+            }
+          ]
+        },
+        {
+          "ctin": "33GCNCL3637L9ZN",
+          "trdnm": "Krishnagiri Cement Depot",
+          "inv": [
+            {
+              "inum": "KCD-318",
+              "dt": "05-11-2026",
+              "txval": 120000.0,
+              "igst": 0.0,
+              "cgst": 10800.0,
+              "sgst": 10800.0,
+              "imsStatus": "N"
+            }
+          ]
+        },
+        {
+          "ctin": "29LSKCW3901K3ZJ",
+          "trdnm": "Nandi Paint Distributors",
+          "inv": [
+            {
+              "inum": "0431",
+              "dt": "09-11-2026",
+              "txval": 60000.0,
+              "igst": 10800.0,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            },
+            {
+              "inum": "0468",
+              "dt": "16-11-2026",
+              "txval": 54000.0,
+              "igst": 9720.0,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            },
+            {
+              "inum": "0492",
+              "dt": "23-11-2026",
+              "txval": 36000.0,
+              "igst": 6480.0,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            }
+          ]
+        },
+        {
+          "ctin": "33XHFNG2196A5Z9",
+          "trdnm": "Hosur Fasteners Wholesale",
+          "inv": [
+            {
+              "inum": "HFW/207",
+              "dt": "11-11-2026",
+              "txval": 30000.0,
+              "igst": 0.0,
+              "cgst": 2700.0,
+              "sgst": 2700.0,
+              "imsStatus": "N"
+            }
+          ]
+        },
+        {
+          "ctin": "33LHQOH1737B8Z9",
+          "trdnm": "Hosur Tile House",
+          "inv": [
+            {
+              "inum": "HTH-094",
+              "dt": "19-11-2026",
+              "txval": 20000.0,
+              "igst": 0.0,
+              "cgst": 1800.0,
+              "sgst": 1800.0,
+              "imsStatus": "A"
+            }
+          ]
+        },
+        {
+          "ctin": "29GODOE6094V6ZP",
+          "trdnm": "Kaveri Agencies",
+          "inv": [
+            {
+              "inum": "A-045",
+              "dt": "06-11-2026",
+              "txval": 27703.5,
+              "igst": 7756.98,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            }
+          ]
+        },
+        {
+          "ctin": "33OJHSR8974G6ZZ",
+          "trdnm": "Tile seller, Hosur",
+          "inv": [
+            {
+              "inum": "TS/118",
+              "dt": "18-11-2026",
+              "txval": 40000.0,
+              "igst": 0.0,
+              "cgst": 3600.0,
+              "sgst": 3600.0,
+              "imsStatus": "R"
+            }
+          ]
+        }
+      ]
+    },
+    "gendt": "14-12-2026"
+  }
+}

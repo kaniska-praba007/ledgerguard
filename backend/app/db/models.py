@@ -1,9 +1,9 @@
 """LedgerGuard tables (contract: S0). Money is Decimal (Numeric 18,2), never float.
 
 Originals are immutable (non-negotiable 3): `documents`, `document_fingerprints`, `extractions`,
-`decision_cards`, `audit_events`, `import_batches`, `return_records`, `sales_records` and `matches`
-reject ORM updates/deletes here, and Postgres has triggers on the same tables (migrations 0001,
-0002).
+`decision_cards`, `audit_events`, `import_batches`, `return_records`, `sales_records`, `matches`
+and `originals` reject ORM updates/deletes here, and Postgres has triggers on the same tables
+(migrations 0001 to 0003).
 """
 
 from datetime import UTC, date, datetime
@@ -58,6 +58,14 @@ class Client(SQLModel, table=True):
     gstin: str | None = None
     state_code: str | None = None
     default_filing_frequency: str = e.FilingFrequency.UNKNOWN.value
+    town: str | None = None
+    state_name: str | None = None
+    scheme: str | None = None
+    # A copy of a sample business: `sample_of` is the id the story API uses; the newest copy that
+    # is not retired answers to it (app/passports/businesses.py).
+    sample_of: str | None = None
+    copy_no: int | None = None
+    retired_at: datetime | None = None
 
 
 class User(SQLModel, table=True):
@@ -73,6 +81,7 @@ class User(SQLModel, table=True):
     email: str | None = None
     role: str
     slug: str | None = None  # the person id in the story API (X-Person-Id)
+    lang: str | None = None
 
 
 class Document(SQLModel, table=True):
@@ -101,6 +110,24 @@ class Document(SQLModel, table=True):
     channel: str = "web"
     uploaded_by: int | None = Field(default=None, foreign_key="users.id")
     uploaded_at: datetime = Field(default_factory=utcnow)
+    # Business date (IST) the business got the bill. None: reconcile uses the invoice date.
+    received_on: date | None = None
+    external_ref: str | None = None  # sample bills: the manifest id ("hosur-013")
+    badge: str | None = None
+    source: str | None = None
+
+
+class Original(SQLModel, table=True):
+    """File bytes stored once, by SHA-256, and shared by every row that names that hash (storage
+    backend SHARED; sample business copies). Append-only."""
+
+    __tablename__ = "originals"
+    __table_args__ = (CheckConstraint("size <= 5242880", name="ck_originals_max_5mb"),)
+
+    sha256: str = Field(primary_key=True, min_length=64, max_length=64)
+    size: int
+    content: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 class DocumentFingerprint(SQLModel, table=True):
@@ -192,6 +219,7 @@ class Passport(SQLModel, table=True):
     period: str | None = None  # tax period yyyy-mm
     subject_ref: str | None = None  # e.g. "2b:bill:12"; see app/passports/reconcile.py
     expected_by: date | None = None  # TIMING only: when the record is expected
+    external_ref: str | None = None  # sample cases: the story id ("case-0457")
 
 
 class PassportDocument(SQLModel, table=True):
@@ -282,6 +310,36 @@ class Supplier(SQLModel, table=True):
     gstin: str
     name: str
     filing_frequency: str = e.FilingFrequency.UNKNOWN.value
+    slug: str | None = None
+    city: str | None = None
+    state: str | None = None
+    lang: str | None = None
+    wa_number: str | None = None
+
+
+class CaFlag(SQLModel, table=True):
+    """A question only the accountant can answer about one bill. The app never answers it: the
+    answer is a CA_DECIDED audit event (app/passports/decisions.py)."""
+
+    __tablename__ = "ca_flags"
+    __table_args__ = (UniqueConstraint("client_id", "external_ref", name="uq_ca_flags_client_ref"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    external_ref: str
+    period: str
+    document_id: int | None = Field(default=None, foreign_key="documents.id")
+    title: str
+    detail: str
+    amount: Decimal = Field(max_digits=18, decimal_places=2)
+    rule_ref: str
+    # [{id, label, keeps_credit}]
+    options: list[dict[str, Any]] = Field(
+        default_factory=list, sa_column=Column(JSON, nullable=False)
+    )
+    source: str
+    raised_on: date
+    raised_by: int | None = Field(default=None, foreign_key="users.id")
 
 
 class ImportBatch(SQLModel, table=True):
@@ -308,11 +366,13 @@ class ImportBatch(SQLModel, table=True):
     sha256: str = Field(min_length=64, max_length=64)
     original_filename: str
     size: int
-    content: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
+    # None when the bytes are in `originals` under the same sha256
+    content: bytes | None = Field(default=None, sa_column=Column(LargeBinary, nullable=True))
     badge: str
     record_count: int
     findings: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     imported_at: datetime = Field(default_factory=utcnow)
+    external_ref: str | None = None  # sample files: the story id ("upload-2b-nov")
 
 
 class ReturnRecord(SQLModel, table=True):
@@ -396,5 +456,7 @@ class Match(SQLModel, table=True):
 @event.listens_for(SalesRecord, "before_delete")
 @event.listens_for(Match, "before_update")
 @event.listens_for(Match, "before_delete")
+@event.listens_for(Original, "before_update")
+@event.listens_for(Original, "before_delete")
 def _reject_mutation(mapper: Any, connection: Any, target: Any) -> None:
     raise ImmutableError(f"{type(target).__name__} rows are append-only")
