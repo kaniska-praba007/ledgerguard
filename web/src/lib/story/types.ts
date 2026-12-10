@@ -1,9 +1,10 @@
 /**
- * The story contract: what every owner, munim and CA screen reads.
+ * The data contract: what every owner, bookkeeper and CA screen reads.
  *
- * Today `useStory()` fills it from the offline fixtures in `src/lib/mock/story/`.
- * When the API is wired, the same shapes come from the backend (passports, decision
- * cards, uploads), so the screens don't change.
+ * Screens read only through `useStory()` (see `repo.ts`) and write only through `act()`.
+ * Today both are filled from the sample business in `src/lib/mock/`. When the API is wired,
+ * the same shapes come from the backend, so the screens don't change. The contract is
+ * written up for the backend in docs/plans/S1-mock-v3.md ("Data contract").
  *
  * Money is a decimal string in rupees ("9000.00"). The browser never does money
  * arithmetic: every figure is either copied from a bill or produced by the rules
@@ -14,6 +15,7 @@ export type Money = string;
 /** ISO date, yyyy-mm-dd. */
 export type IsoDate = string;
 export type Lang = "ta" | "kn" | "hi" | "en";
+export type PersonId = string;
 
 /** Every figure on screen says where it came from. */
 export interface Sourced<T> {
@@ -27,6 +29,7 @@ export interface Sourced<T> {
 export type DataBadge = "SAMPLE" | "USER_UPLOADED";
 
 export interface Business {
+  id: string;
   name: string;
   town: string;
   state: string;
@@ -34,12 +37,18 @@ export interface Business {
   gstin: string;
   scheme: "regular";
   filing: "monthly";
+  /** Synthetic sample business (always true in the mock). */
+  sample: boolean;
 }
 
+/** Who signs in and gets a home of their own. `family` helps the owner (e.g. photographs bills). */
+export type Role = "owner" | "bookkeeper" | "ca" | "family";
+
 export interface Person {
-  id: "ramesh" | "karthik" | "lakshmi" | "prakash";
+  id: PersonId;
   name: string;
-  role: "owner" | "son" | "munim" | "ca";
+  role: Role;
+  /** Default language for this person; their own explicit choice always wins (see session). */
   lang: Lang;
 }
 
@@ -110,8 +119,36 @@ export interface MonthFigures {
   payBy: IsoDate;
   /** Whether the numbers are final (2B out) or an estimate from the IMS/2A view. */
   basis: "estimate_ims" | "final_2b";
+  /** The cases behind the "stuck" figure. */
+  stuckCaseIds: string[];
   source: string;
 }
+
+/**
+ * The month's fixed dates, for the timeline strip. In production these come from the
+ * rule pack's timing windows (AGENTS.md non-negotiable 9), never from the UI.
+ */
+export type CalendarMarkKind =
+  | "kaaval_check" // the 8th: Kaaval checks what suppliers have filed
+  | "supplier_cutoff" // the 11th: supplier's last day for this month's list
+  | "gov_list" // the 14th: the government's credit list (GSTR-2B)
+  | "pay_by" // the 20th: deposit and 3B
+  | "next_gov_list"; // next month's 14th: where a late fix shows up
+
+export interface CalendarMark {
+  date: IsoDate;
+  kind: CalendarMarkKind;
+}
+
+export interface MonthCalendar {
+  period: string;
+  marks: CalendarMark[];
+  source: string;
+}
+
+// ---------- Cases ----------
+
+export type CaseKind = "supplier_chase" | "unknown_record" | "rate_mismatch";
 
 export type ChaseStage =
   | "chase_now" // before the cut-off: one tap can still save this month's cash
@@ -138,32 +175,42 @@ export interface CaseEvent {
   /** Evidence this event rests on (upload or bill id). */
   evidenceRef?: string;
   /** Set when a person acted (autonomy L2: user and time recorded). */
-  by?: Person["id"];
+  by?: PersonId;
   time?: string;
 }
 
 /** A bill the supplier hasn't reported (supplier chase). */
 export interface ChaseCase {
   id: string;
+  kind: "supplier_chase";
   billId: string;
   supplierId: string;
   amountAtStake: Money;
   stage: ChaseStage;
-  /** The cut-off that matters at the current story date. */
+  /** The cut-off that matters at the current date. */
   fixBy: IsoDate;
   /** The next 2B date the fix would appear in. */
   checkOn: IsoDate;
   /** s.16(4) last date to claim this credit. */
   lastClaimDate: IsoDate;
+  /** Day the owner was first asked to chase. */
+  chasedOn: IsoDate;
+  /** The return in which credit that came back late is claimed. */
+  claimReturnDue: IsoDate;
   /** Day the supplier filed (known only once verified). */
   fixedOn?: IsoDate;
   verifiedOn?: IsoDate;
   events: CaseEvent[];
+  /** English notes behind "For your CA". */
+  caNotes: string[];
 }
 
+export type OwnerImsChoice = "reject" | "pending" | "mine";
+
 /** A record on the owner's GSTIN that matches no bill ("someone used your number"). */
-export interface UnknownRecord {
+export interface UnknownRecordCase {
   id: string;
+  kind: "unknown_record";
   supplierLabel: string;
   supplierGstinMasked: string;
   supplierTown: string;
@@ -180,11 +227,10 @@ export interface UnknownRecord {
   source: string;
 }
 
-export type OwnerImsChoice = "reject" | "pending" | "mine";
-
 /** A bill whose printed rate differs from the rule pack (held out of the four numbers). */
 export interface RateCase {
   id: string;
+  kind: "rate_mismatch";
   billId: string;
   hsn: string;
   printedRate: string;
@@ -196,7 +242,10 @@ export interface RateCase {
   rulePack: { id: string; version: number; status: "VERIFIED" | "UNVERIFIED"; effectiveFrom: IsoDate; citation: string };
   status: "held";
   source: string;
+  caNotes: string[];
 }
+
+export type Case = ChaseCase | UnknownRecordCase | RateCase;
 
 /** An accountant-only judgement (never concluded by the app). */
 export interface CaFlag {
@@ -217,32 +266,62 @@ export interface UploadRecord {
   /** Tax period, yyyy-mm. */
   period?: string;
   at?: IsoDate;
-  by?: Person["id"];
+  by?: PersonId;
   badge?: DataBadge;
   fileName?: string;
   /** Roadmap items are shown as "coming soon", never as working samples. */
   roadmap?: boolean;
-  /** Short English facts for the CA and munim; translated labels wrap them on screen. */
+  /** Short English facts for the CA and bookkeeper; translated labels wrap them on screen. */
   findings?: string[];
 }
 
 export interface MonthClose {
   closedOn: IsoDate;
   ownerMinutes: Sourced<number>;
+  /** The CA's sign-off assumed by the sample story (shown labelled), when nobody signed in the demo. */
+  caSignedOff?: { on: IsoDate; by: PersonId };
 }
 
-/** Everything a screen can show, as of one story date. */
+/** The latest bill photographed or forwarded, waiting for the owner's read-back tap. */
+export interface Capture {
+  billId: string;
+  /** The rate case raised on it, if any. */
+  caseId?: string;
+}
+
+/** Everything a screen can show, as of one date. */
 export interface StorySnapshot {
   asOf: IsoDate;
+  /** The dates the sample data covers; outside them the UI says so. */
+  dataWindow: { from: IsoDate; to: IsoDate };
   business: Business;
   people: Person[];
   suppliers: Supplier[];
   bills: Bill[];
   month: MonthFigures;
-  chase: ChaseCase;
-  unknownRecord: UnknownRecord | null;
-  rateCase: RateCase;
+  calendar: MonthCalendar;
+  cases: Case[];
+  latestCapture: Capture | null;
   caFlags: CaFlag[];
   uploads: UploadRecord[];
   close: MonthClose | null;
+  /** The CA's evidence pack for this month. */
+  passportId: string;
 }
+
+// ---------- Actions (writes) ----------
+
+/**
+ * Everything a person can do. Each action is recorded with who and when (autonomy L2:
+ * AGENTS.md non-negotiable 2). Nothing here files, pays or changes an original amount (L3).
+ */
+export type Action =
+  | { type: "chase_opened"; caseId: string; round: 1 | 2; lang: Lang }
+  | { type: "call_chosen"; caseId: string }
+  | { type: "unknown_decided"; caseId: string; choice: OwnerImsChoice }
+  | { type: "unknown_decision_undone"; caseId: string }
+  | { type: "capture_confirmed"; billId: string }
+  | { type: "deposit_confirmed"; period: string }
+  | { type: "portal_action_recorded"; caseId: string }
+  | { type: "ca_decided"; flagId: string; option: string; note: string }
+  | { type: "signed_off"; period: string; note: string };

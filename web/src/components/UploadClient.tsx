@@ -322,7 +322,7 @@ export function UploadClient() {
               <CardDescription>{uploaded.length} file(s)</CardDescription>
             </div>
             <Link
-              href="/"
+              href="/bills"
               className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
             >
               {t("viewAllBills")}

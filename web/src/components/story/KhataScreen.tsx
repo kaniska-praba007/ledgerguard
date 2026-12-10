@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { updateStoryState } from "@/lib/mock/story/store";
-import { useStory } from "@/lib/story/use-story";
+import { caseHref, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
+import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { ClosedStamp } from "./ClosedStamp";
@@ -18,7 +19,10 @@ export function KhataScreen() {
   const t = useTranslations("story.khata");
   const locale = useLocale();
   const { story, state } = useStory();
-  const { month, chase, unknownRecord: unknown, close } = story;
+  const { month, close } = story;
+  const chase = stuckCase(story)!;
+  const unknown = unknownCases(story)[0] ?? null;
+  const supplier = supplierById(story, chase.supplierId);
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
   const closed = chase.stage === "closed";
@@ -38,21 +42,21 @@ export function KhataScreen() {
   const unknownAwaiting = unknown?.status === "awaiting_owner";
 
   return (
-    <div>
-      {kaavalLine()}
+    <div className="@3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] @3xl/app:items-start @3xl/app:gap-8 @3xl/app:pt-6">
+      <div className="@3xl/app:sticky @3xl/app:top-4">{kaavalLine()}</div>
 
       {/* The khata page itself. */}
-      <article className="khata-paper relative mt-3 pr-4 pb-[var(--rule-pitch)] pl-14 leading-[var(--rule-pitch)]">
+      <article className="khata-paper relative mt-3 pr-4 pb-[var(--rule-pitch)] pl-14 leading-[var(--rule-pitch)] @3xl/app:mt-0 @3xl/app:rounded-sm @3xl/app:shadow-[0_1px_0_var(--paper-edge),0_10px_30px_-20px_rgb(31_42_68/0.5)]">
         <header className="flex items-baseline justify-between gap-2">
-          <h1 className="figures text-2xl text-ink">
+          <h1 className="hand text-2xl text-ink">
             {t("title", { month: formatStoryDate(`${month.period}-01`, locale, "month") })}
           </h1>
           <SampleMark />
         </header>
         <p className="text-xs leading-[var(--rule-pitch)] text-ink-soft">
           {month.basis === "final_2b"
-            ? t("basisFinal", { date: d("2026-12-14", "day") })
-            : t("basisEstimate", { date: d("2026-12-08", "day") })}
+            ? t("basisFinal", { date: d(calendarDate(story, "gov_list"), "day") })
+            : t("basisEstimate", { date: d(calendarDate(story, "kaaval_check"), "day") })}
         </p>
 
         <LedgerRow label={t("taxCollected")} amount={rupees(month.taxCollected)} />
@@ -68,7 +72,7 @@ export function KhataScreen() {
           />
           <p className="-mt-1 text-sm leading-[var(--rule-pitch)]">
             {closed ? (
-              <Link href="/closed/0457" className="underline decoration-current/40 underline-offset-4">
+              <Link href={caseHref.closed(chase.id)} className="underline decoration-current/40 underline-offset-4">
                 {t("stuckBack", { date: d(chase.verifiedOn!, "day") })}
               </Link>
             ) : chase.stage === "chase_now" ? (
@@ -76,7 +80,7 @@ export function KhataScreen() {
             ) : (
               t("stuckAfter", { date: d(chase.fixBy) })
             )}{" "}
-            <WhyButton className="-ml-1 text-current" />
+            <WhyButton caseId={chase.id} className="-ml-1 text-current" />
           </p>
         </div>
 
@@ -101,7 +105,7 @@ export function KhataScreen() {
 
         <p className="mt-[var(--rule-pitch)] text-sm leading-[var(--rule-pitch)] text-ink-soft">
           {t("held")}{" "}
-          <Link href="/capture" className="whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4">
+          <Link href={story.latestCapture?.caseId ? caseHref.open(story.latestCapture.caseId) : "/capture"} className="whitespace-nowrap text-ink underline decoration-ink/30 underline-offset-4">
             {t("heldLink")}
           </Link>
         </p>
@@ -130,8 +134,8 @@ export function KhataScreen() {
 
     if (closed) {
       return (
-        <KaavalSays tone="good" actions={<StoryLink href="/closed/0457" variant="secondary">{t("act.seeHow")}</StoryLink>}>
-          {t("say.back", { amount })}
+        <KaavalSays tone="good" actions={<StoryLink href={caseHref.closed(chase.id)} variant="secondary">{t("act.seeHow")}</StoryLink>}>
+          {t("say.back", { amount, supplier: supplier.name })}
         </KaavalSays>
       );
     }
@@ -166,13 +170,13 @@ export function KhataScreen() {
         <>
           <KaavalSays
             tone="alert"
-            actions={<StoryLink href={`/unknown/${unknown.id}`}>{t("act.look")}</StoryLink>}
+            actions={<StoryLink href={caseHref.open(unknown.id)}>{t("act.look")}</StoryLink>}
           >
             {t("say.unknown", { amount: rupees(unknown.tax) })}
           </KaavalSays>
           {!state.chaseOpened && (
             <p className="px-4 pt-2 text-sm text-ink-soft">
-              <Link href="/chase/0457" className="underline decoration-ink/30 underline-offset-4">
+              <Link href={caseHref.open(chase.id)} className="underline decoration-ink/30 underline-offset-4">
                 {t("say.chaseAlso", { amount })}
               </Link>
             </p>
@@ -184,13 +188,13 @@ export function KhataScreen() {
       return (
         <>
           <KaavalSays
-            actions={<StoryLink href="/chase/0457" variant="secondary">{t("act.look")}</StoryLink>}
+            actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{t("act.look")}</StoryLink>}
           >
             {t("say.missed", { amount, toPay: rupees(month.toPay), date: d(chase.fixBy) })}
           </KaavalSays>
           {unknownAwaiting && (
             <p className="px-4 pt-2 text-sm">
-              <Link href={`/unknown/${unknown.id}`} className="text-red-ink underline decoration-current/40 underline-offset-4">
+              <Link href={caseHref.open(unknown.id)} className="text-red-ink underline decoration-current/40 underline-offset-4">
                 {t("say.unknownAlso")}
               </Link>
             </p>
@@ -201,7 +205,7 @@ export function KhataScreen() {
     return (
       <KaavalSays
         tone="alert"
-        actions={<StoryLink href="/chase/0457">{t("act.sendWhatsapp")}</StoryLink>}
+        actions={<StoryLink href={caseHref.open(chase.id)}>{t("act.sendWhatsapp")}</StoryLink>}
       >
         {t("say.chase", { amount })}
       </KaavalSays>

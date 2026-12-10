@@ -4,20 +4,22 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Printer } from "lucide-react";
 import { buildPassport, type PassportFlag } from "@/lib/mock/story/passport";
-import { PASSPORT_ID } from "@/lib/mock/story/fixtures";
-import { stampNow, updateStoryState } from "@/lib/mock/story/store";
-import { billById, useStory } from "@/lib/story/use-story";
+import { act, billById, personById, rateCases, useStory } from "@/lib/story/repo";
+import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { BillImage } from "./BillImage";
+import { CaseNotFound } from "./CaseNotFound";
 
 /**
  * C2: the CA's Exception Passport. Desktop, dense, English evidence: every flag with its
  * original, extracted line, government record, rule, arithmetic and decision card; accountant
  * decisions; the case log; sign-off; export. The owner never sees this screen or its name.
  */
-export function PassportScreen() {
+export function PassportScreen({ passportId }: { passportId?: string }) {
   const t = useTranslations("story.passport");
+  const tApp = useTranslations("app");
+  const tCommon = useTranslations("story.common");
   const locale = useLocale();
   const { story, state } = useStory();
   const { flags, log } = useMemo(() => buildPassport(story, state), [story, state]);
@@ -26,19 +28,20 @@ export function PassportScreen() {
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const personName = (id?: string) => story.people.find((p) => p.id === id)?.name ?? id ?? "";
   const { month } = story;
-  const after2b = story.asOf >= "2026-12-14";
+  const after2b = story.asOf >= calendarDate(story, "gov_list");
   const monthLabel = formatStoryDate(`${month.period}-01`, locale, "month");
   const needsDecision = flags.filter((f) => f.options);
   const allDecided = needsDecision.every((f) => state.caDecisions[f.id]);
-  const storySigned = !state.signedOff && story.asOf >= "2026-12-20";
+  const storySigned = !state.signedOff && !!story.close;
   const signed = !!state.signedOff || storySigned;
+  if (passportId !== undefined && passportId !== story.passportId) return <CaseNotFound />;
 
   const exportJson = () => {
     const pack = {
       sample: true,
       synthetic: true,
       notice: "Synthetic data · simulated filing · not advice",
-      passportId: PASSPORT_ID,
+      passportId: story.passportId,
       asOf: story.asOf,
       business: story.business,
       period: month.period,
@@ -51,7 +54,7 @@ export function PassportScreen() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `exception-passport-${PASSPORT_ID}.sample.json`;
+    a.download = `exception-passport-${story.passportId}.sample.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -59,7 +62,7 @@ export function PassportScreen() {
   return (
     <div className="text-sm">
       <p className="mb-3 hidden border border-ink px-2 py-1 font-semibold print:block">
-        SAMPLE · Synthetic data · simulated filing · not advice
+        {tCommon("sampleData")} · {tApp("complianceBadge")}
       </p>
 
       {/* Header: whose month, and where it stands. */}
@@ -73,7 +76,7 @@ export function PassportScreen() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-sm border border-brass px-1.5 text-xs font-semibold text-brass">SAMPLE</span>
+          <span className="rounded-sm border border-brass px-1.5 text-xs font-semibold text-brass">{tCommon("sample")}</span>
           <span
             className={cn(
               "rounded-sm px-2 py-0.5 text-xs font-semibold",
@@ -92,7 +95,7 @@ export function PassportScreen() {
           { label: t("sum.itc"), value: month.creditConfirmed },
           { label: t("sum.carried"), value: month.stuck, red: true },
           { label: t("sum.cash"), value: month.toPay, strong: true },
-          { label: t("sum.held"), value: story.rateCase.printedTax },
+          { label: t("sum.held"), value: rateCases(story)[0]?.printedTax ?? "0.00" },
         ].map((s) => (
           <div key={s.label} className="bg-[#fbfcfa] px-3 py-2">
             <dt className="text-xs text-ink-soft">{s.label}</dt>
@@ -101,7 +104,7 @@ export function PassportScreen() {
         ))}
       </dl>
       <p className="py-1.5 text-xs text-ink-soft">
-        {after2b ? t("sum.final", { date: d("2026-12-14") }) : t("sum.provisional", { date: d("2026-12-08") })} ·{" "}
+        {after2b ? t("sum.final", { date: d(calendarDate(story, "gov_list")) }) : t("sum.provisional", { date: d(calendarDate(story, "kaaval_check")) })} ·{" "}
         {t("sum.ifFixed", { amount: rupees(month.toPayIfFixed) })} · {t("sum.source")}: {month.source}
       </p>
 
@@ -196,7 +199,7 @@ function usePassportHelpers() {
   const locale = useLocale();
   const { story, state } = useStory();
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
-  const personName = (id?: string) => story.people.find((p) => p.id === id)?.name ?? id ?? "";
+  const personName = (id?: string) => personById(story, id)?.name ?? id ?? "";
   return { t, d, personName, story, state };
 }
 
@@ -341,9 +344,7 @@ function DecisionPanel({ flag }: { flag: PassportFlag }) {
       className="space-y-2 px-3 py-2"
       onSubmit={(e) => {
         e.preventDefault();
-        updateStoryState((s) => ({
-          caDecisions: { ...s.caDecisions, [flag.id]: { ...stampNow("prakash", s.date), option, note: note.trim() } },
-        }));
+        act({ type: "ca_decided", flagId: flag.id, option, note: note.trim() });
       }}
     >
       <fieldset className="space-y-1" lang="en">
@@ -376,30 +377,31 @@ function SignOff({
   after2b: boolean;
   monthLabel: string;
 }) {
-  const { t, d, personName, state } = usePassportHelpers();
+  const { t, d, personName, state, story } = usePassportHelpers();
   const [note, setNote] = useState("");
   if (state.signedOff) {
     return (
       <p className="px-3 py-2 text-settled">
-        {t("signoff.done", { name: personName("prakash"), date: d(state.signedOff.on), time: state.signedOff.time })}
+        {t("signoff.done", { name: personName(state.signedOff.by), date: d(state.signedOff.on), time: state.signedOff.time })}
         {state.signedOff.note && <span className="block text-ink-soft">“{state.signedOff.note}”</span>}
       </p>
     );
   }
-  if (storySigned) {
+  const storySignOff = story.close?.caSignedOff;
+  if (storySigned && storySignOff) {
     return (
       <p className="px-3 py-2 text-settled">
-        {t("signoff.done", { name: personName("prakash"), date: d("2026-12-18"), time: "" })} ({t("signoff.story")})
+        {t("signoff.done", { name: personName(storySignOff.by), date: d(storySignOff.on), time: "" })} ({t("signoff.story")})
       </p>
     );
   }
-  if (!after2b) return <p className="px-3 py-2 text-ink-soft">{t("signoff.before2b", { date: d("2026-12-14") })}</p>;
+  if (!after2b) return <p className="px-3 py-2 text-ink-soft">{t("signoff.before2b", { date: d(calendarDate(story, "gov_list")) })}</p>;
   return (
     <form
       className="space-y-2 px-3 py-2"
       onSubmit={(e) => {
         e.preventDefault();
-        updateStoryState((s) => ({ signedOff: { ...stampNow("prakash", s.date), note: note.trim() } }));
+        act({ type: "signed_off", period: story.month.period, note: note.trim() });
       }}
     >
       {!allDecided && <p className="text-red-ink">{t("signoff.needs")}</p>}

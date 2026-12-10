@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { Mic, X } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { stampNow, updateStoryState, useStoryState } from "@/lib/mock/story/store";
+import { useHydrated } from "@/lib/browser-store";
 import { voiceScriptFor, type VoiceScript } from "@/lib/mock/story/voice-scripts";
+import { act, caseHref, stuckCase, unknownCases, useStory } from "@/lib/story/repo";
 import type { Lang } from "@/lib/story/types";
 import { rupees } from "@/lib/story/format";
 import { cn } from "cn";
@@ -17,13 +19,14 @@ type Phase = "listening" | "heard" | "done";
  * Simulated voice input. Shows a transcript, then reads back what it understood, with any
  * amount as digits, and acts only after the owner taps "Yes" (R9 §2 rule 7).
  */
-export function MicButton() {
+export function MicButton({ variant = "fab" }: { variant?: "fab" | "inline" }) {
   const t = useTranslations("story.mic");
   const tCommon = useTranslations("story.common");
   const locale = useLocale() as Lang;
   const pathname = usePathname();
   const router = useRouter();
-  const state = useStoryState();
+  const { story } = useStory();
+  const hydrated = useHydrated();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("listening");
@@ -44,7 +47,7 @@ export function MicButton() {
   }, [open, phase, script]);
 
   const start = () => {
-    setScript(voiceScriptFor(pathname, state));
+    setScript(voiceScriptFor(pathname, story));
     setPhase("listening");
     setOpen(true);
   };
@@ -52,14 +55,16 @@ export function MicButton() {
   const confirm = () => {
     if (!script) return;
     setPhase("done");
+    const unknown = unknownCases(story)[0];
+    const chase = stuckCase(story);
     if (script.action === "paid") {
-      updateStoryState((s) => ({ depositConfirmed: stampNow("ramesh", s.date) }));
-    } else if (script.action === "reject") {
-      updateStoryState((s) => ({ unknownChoice: { ...stampNow("ramesh", s.date), choice: "reject" } }));
+      act({ type: "deposit_confirmed", period: story.month.period });
+    } else if (script.action === "reject" && unknown) {
+      act({ type: "unknown_decided", caseId: unknown.id, choice: "reject" });
     }
     window.setTimeout(() => {
       setOpen(false);
-      if (script.action === "send") router.push("/chase/0457/send");
+      if (script.action === "send" && chase) router.push(caseHref.send(chase.id));
     }, 1100);
   };
 
@@ -67,16 +72,31 @@ export function MicButton() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={start}
-        aria-haspopup="dialog"
-        className="-mt-6 flex size-14 flex-col items-center justify-center rounded-full bg-brass text-white shadow-[0_3px_0_var(--bahi-deep)] outline-none transition-transform active:translate-y-0.5 active:shadow-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-      >
-        <Mic className="size-6" />
-        <span className="sr-only">{t("speak")}</span>
-      </button>
+      {variant === "fab" ? (
+        <button
+          type="button"
+          onClick={start}
+          aria-haspopup="dialog"
+          className="group -mt-7 flex flex-col items-center gap-0.5 text-xs font-medium text-ink outline-none"
+        >
+          <span className="flex size-14 items-center justify-center rounded-full bg-brass text-white shadow-[0_3px_0_var(--bahi-deep)] transition-transform group-active:translate-y-0.5 group-active:shadow-none group-focus-visible:ring-2 group-focus-visible:ring-ink group-focus-visible:ring-offset-2">
+            <Mic className="size-6" />
+          </span>
+          {t("speak")}
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={start}
+          aria-haspopup="dialog"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brass px-4 text-sm font-medium text-white shadow-[0_2px_0_var(--bahi-deep)] outline-none active:translate-y-px active:shadow-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+        >
+          <Mic className="size-4" />
+          {t("speak")}
+        </button>
+      )}
 
+      {hydrated && createPortal(
       <dialog
         ref={dialogRef}
         aria-label={t("speak")}
@@ -140,7 +160,9 @@ export function MicButton() {
             <p className="mt-4 text-xs text-ink-soft">{t("simulatedNote")}</p>
           </div>
         )}
-      </dialog>
+      </dialog>,
+      document.body
+      )}
     </>
   );
 }

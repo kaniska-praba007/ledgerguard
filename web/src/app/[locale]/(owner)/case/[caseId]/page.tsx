@@ -1,17 +1,9 @@
-import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { ChaseScreen } from "@/components/story/ChaseScreen";
+import { CaseScreen } from "@/components/story/CaseScreen";
 
-// The mock story has one chase case; the API will serve any bill with an open case.
-const CHASE_BILLS = new Set(["0457"]);
-
-export default async function ChasePage({
-  params,
-}: {
-  params: Promise<{ locale: string; billNo: string }>;
-}) {
-  const { locale, billNo } = await params;
+/** Any case, opened by its id alone: from a nudge, a link or the khata page. */
+export default async function CasePage({ params }: { params: Promise<{ locale: string; caseId: string }> }) {
+  const { locale, caseId } = await params;
   setRequestLocale(locale);
-  if (!CHASE_BILLS.has(billNo)) notFound();
-  return <ChaseScreen />;
+  return <CaseScreen caseId={decodeURIComponent(caseId)} />;
 }

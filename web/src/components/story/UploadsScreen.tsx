@@ -3,11 +3,9 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, FileUp } from "lucide-react";
-import { Link } from "@/i18n/navigation";
-import { PASSPORT_ID, UPLOADS } from "@/lib/mock/story/fixtures";
-import { stampNow, updateStoryState } from "@/lib/mock/story/store";
 import type { DataBadge, UploadRecord } from "@/lib/story/types";
-import { billById, supplierById, useStory } from "@/lib/story/use-story";
+import { act, billById, personById, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
+import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 
@@ -47,13 +45,18 @@ async function sha256Hex(file: File): Promise<string> {
 
 /** M1: Lakshmi's upload centre for one client. Every row says where its data came from. */
 export function UploadsScreen() {
-  const t = useTranslations("story.munim");
+  const t = useTranslations("story.bookkeeper");
+  const tShell = useTranslations("story.shell");
   const locale = useLocale();
   const { story, state } = useStory();
   const [files, setFiles] = useState<LocalFile[]>([]);
   const d = (iso: string, style: "weekday" | "day" = "day") => formatStoryDate(iso, locale, style);
   const month = (period: string) => formatStoryDate(`${period}-01`, locale, "month");
-  const personName = (id?: string) => story.people.find((p) => p.id === id)?.name ?? "";
+  /** A name always comes with its role, so nobody has to guess who Lakshmi is. */
+  const personName = (id?: string) => {
+    const p = personById(story, id);
+    return p ? tShell("nameWithRole", { name: p.name, role: tShell(`roles.${p.role}`) }) : "";
+  };
 
   const onFiles = async (list: FileList | null) => {
     if (!list) return;
@@ -72,7 +75,7 @@ export function UploadsScreen() {
         <p className="text-sm text-ink-soft">{t("period", { month: month(story.month.period) })}</p>
 
         <ul className="mt-4 divide-y divide-ink/10 border-y border-ink/10 bg-white">
-          {UPLOADS.map((u) => renderRow(u))}
+          {story.uploads.map((u) => renderRow(u))}
           {files.map((f) => (
             <li key={f.sha256 + f.name} className="grid gap-1 px-4 py-3 sm:grid-cols-[1fr_auto]">
               <div>
@@ -140,14 +143,15 @@ export function UploadsScreen() {
   }
 
   function renderTodo() {
-    const { chase, unknownRecord: rec } = story;
+    const chase = stuckCase(story)!;
+    const rec = unknownCases(story)[0] ?? null;
     const bill = billById(story, chase.billId);
     const supplier = supplierById(story, chase.supplierId);
     const chaseStatus =
       chase.stage === "closed"
         ? t("chaseClosed", { date: d(chase.verifiedOn!) })
         : chase.stage === "missed"
-          ? t("chaseMissed", { date: d("2026-12-11") })
+          ? t("chaseMissed", { date: d(calendarDate(story, "supplier_cutoff")) })
           : state.chaseOpened
             ? t("chaseOpened", { date: d(state.chaseOpened.on) })
             : t("chaseNotYet", { date: d(chase.fixBy, "weekday") });
@@ -172,7 +176,7 @@ export function UploadsScreen() {
                     <p className="mt-1 flex items-center gap-1 text-settled">
                       <Check className="size-4" />
                       {t("imsDoneNote", {
-                        name: personName("lakshmi"),
+                        name: personName(state.imsActedOnPortal.by),
                         date: d(state.imsActedOnPortal.on),
                         time: state.imsActedOnPortal.time,
                       })}
@@ -182,7 +186,7 @@ export function UploadsScreen() {
                       <p className="text-ink-soft">{t("imsPortal")}</p>
                       <button
                         type="button"
-                        onClick={() => updateStoryState((s) => ({ imsActedOnPortal: stampNow("lakshmi", s.date) }))}
+                        onClick={() => act({ type: "portal_action_recorded", caseId: rec.id })}
                         className="mt-1.5 rounded border border-ink/30 px-3 py-1 hover:bg-ink/5"
                       >
                         {t("imsDone")}
@@ -203,25 +207,21 @@ export function UploadsScreen() {
             <p>{t("rateItem")}</p>
           </li>
         </ul>
-        <p className="border-t border-ink/10 px-4 py-2 text-sm">
-          <Link href={`/ca/passport/${PASSPORT_ID}`} locale="en" className="underline decoration-ink/30 underline-offset-4">
-            {t("openPassport")}
-          </Link>
-        </p>
       </aside>
     );
   }
 }
 
 function Badge({ badge }: { badge: DataBadge }) {
+  const t = useTranslations("story.common");
   return (
     <span
       className={cn(
-        "self-start rounded-sm border px-1.5 text-xs font-semibold tracking-wide",
+        "self-start rounded-sm border border-dashed px-1.5 text-xs font-semibold",
         badge === "SAMPLE" ? "border-brass text-brass" : "border-stamp text-stamp"
       )}
     >
-      {badge === "SAMPLE" ? "SAMPLE" : "USER-UPLOADED"}
+      {badge === "SAMPLE" ? t("sample") : t("userUploaded")}
     </span>
   );
 }

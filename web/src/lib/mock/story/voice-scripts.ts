@@ -6,8 +6,8 @@
  * Transcripts follow R9 §4.3 patterns (ASSUMED speech). NEEDS NATIVE REVIEW for every
  * non-English line.
  */
-import type { Lang } from "@/lib/story/types";
-import type { StoryState } from "./store";
+import { caseById, stuckCase } from "@/lib/story/repo";
+import type { Lang, StorySnapshot } from "@/lib/story/types";
 
 export type VoiceAction = "capture" | "paid" | "send" | "reject";
 
@@ -68,14 +68,19 @@ const REJECT: VoiceScript = {
   },
 };
 
-/** Which script the mic plays on this screen, at this point in the story. */
-export function voiceScriptFor(pathname: string, state: StoryState): VoiceScript | null {
+/** Which script the mic plays on this screen, at this point in the month. */
+export function voiceScriptFor(pathname: string, story: StorySnapshot): VoiceScript | null {
   if (pathname.startsWith("/capture")) return CAPTURE;
-  if (pathname.startsWith("/unknown")) return state.unknownChoice ? null : REJECT;
-  if (pathname.startsWith("/chase")) return state.date < "2026-12-11" ? SEND : null;
+  const caseId = pathname.match(/^\/case\/([^/]+)/)?.[1];
+  if (caseId) {
+    const c = caseById(story, caseId);
+    if (c?.kind === "unknown_record") return c.status === "owner_decided" ? null : REJECT;
+    if (c?.kind === "supplier_chase") return c.stage === "chase_now" ? SEND : null;
+    return null;
+  }
   if (pathname.startsWith("/khata")) {
-    if (state.date < "2026-12-11") return SEND;
-    if (state.date >= "2026-12-14" && state.date < "2026-12-20") return PAID;
+    if (stuckCase(story)?.stage === "chase_now") return SEND;
+    if (story.month.basis === "final_2b" && !story.close) return PAID;
   }
   return null;
 }

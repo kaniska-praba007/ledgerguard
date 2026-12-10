@@ -1,21 +1,73 @@
 "use client";
 
-import { useMemo } from "react";
-import { buildSnapshot } from "@/lib/mock/story/snapshot";
-import { useStoryState, type StoryState } from "@/lib/mock/story/store";
-import type { Bill, StorySnapshot, Supplier } from "./types";
-
 /**
- * The single entry point screens use for story data.
+ * The repository: the only way screens read and write business data.
  *
- * Mock mode: built from offline fixtures and the demo date. When the API is wired,
- * this hook fetches the same `StorySnapshot` shape instead (and gains a loading state).
+ * - `useStory()` returns the snapshot for the signed-in person's business, as of today
+ *   (or the Demo menu's date in demo mode).
+ * - `act()` records what a person did, with who and when.
+ *
+ * Mock mode fills both from the sample business in `src/lib/mock/`. When the API is wired,
+ * `useStory()` fetches the same `StorySnapshot` (and gains a loading state) and `act()` posts
+ * the same `Action` (see docs/plans/S1-mock-v3.md, "Data contract").
  */
-export function useStory(): { story: StorySnapshot; state: StoryState } {
-  const state = useStoryState();
-  const story = useMemo(() => buildSnapshot(state), [state]);
-  return { story, state };
+import { useMemo } from "react";
+import { useDemo, demoStore } from "@/lib/demo/demo";
+import { applyAction } from "@/lib/mock/story/actions";
+import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
+import { storyStore, useStoryState, type StoryState } from "@/lib/mock/story/store";
+import { sessionStore, useSessionState } from "@/lib/session/session";
+import type {
+  Action,
+  Bill,
+  Case,
+  ChaseCase,
+  IsoDate,
+  Person,
+  RateCase,
+  StorySnapshot,
+  Supplier,
+  UnknownRecordCase,
+} from "./types";
+
+/** Today's date where the person is, as yyyy-mm-dd. */
+export function todayIso(): IsoDate {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
+
+function requestedDate(demoOn: boolean, state: StoryState): IsoDate {
+  return demoOn ? state.date : todayIso();
+}
+
+export interface StoryView {
+  story: StorySnapshot;
+  state: StoryState;
+  /** The signed-in person, or null before sign-in. */
+  me: Person | null;
+  /** The real date fell outside the sample's dates, so the nearest end is shown. */
+  outsideWindow: boolean;
+}
+
+export function useStory(): StoryView {
+  const state = useStoryState();
+  const demo = useDemo();
+  const { personId } = useSessionState();
+  const requested = requestedDate(demo.on, state);
+  const story = useMemo(() => buildSnapshot(state, requested), [state, requested]);
+  const me = story.people.find((p) => p.id === personId) ?? null;
+  return { story, state, me, outsideWindow: clampToWindow(requested) !== requested };
+}
+
+/** Records an action by the signed-in person, on today's (or the demo's) date. */
+export function act(action: Action) {
+  const state = storyStore.get();
+  const on = clampToWindow(requestedDate(demoStore.get().on, state));
+  const by = sessionStore.get().personId ?? "unknown";
+  applyAction(action, { by, on });
+}
+
+// ---------- Selectors ----------
 
 export function billById(story: StorySnapshot, id: string): Bill {
   const bill = story.bills.find((b) => b.id === id);
@@ -28,3 +80,44 @@ export function supplierById(story: StorySnapshot, id: string): Supplier {
   if (!supplier) throw new Error(`Unknown supplier ${id}`);
   return supplier;
 }
+
+export function personById(story: StorySnapshot, id?: string): Person | undefined {
+  return story.people.find((p) => p.id === id);
+}
+
+/** The first person with a role, e.g. the business's bookkeeper. */
+export function personByRole(story: StorySnapshot, role: Person["role"]): Person | undefined {
+  return story.people.find((p) => p.role === role);
+}
+
+export function caseById(story: StorySnapshot, id: string): Case | undefined {
+  return story.cases.find((c) => c.id === id);
+}
+
+export function chaseCases(story: StorySnapshot): ChaseCase[] {
+  return story.cases.filter((c): c is ChaseCase => c.kind === "supplier_chase");
+}
+
+export function unknownCases(story: StorySnapshot): UnknownRecordCase[] {
+  return story.cases.filter((c): c is UnknownRecordCase => c.kind === "unknown_record");
+}
+
+export function rateCases(story: StorySnapshot): RateCase[] {
+  return story.cases.filter((c): c is RateCase => c.kind === "rate_mismatch");
+}
+
+/** The case behind this month's "stuck" figure (the khata page's red line). */
+export function stuckCase(story: StorySnapshot): ChaseCase | undefined {
+  const id = story.month.stuckCaseIds[0];
+  const c = id ? caseById(story, id) : undefined;
+  return c?.kind === "supplier_chase" ? c : undefined;
+}
+
+/** Owner routes for a case. Every case flow is reachable from its id alone. */
+export const caseHref = {
+  open: (id: string) => `/case/${id}`,
+  send: (id: string, round: 1 | 2 = 1, edit = false) =>
+    `/case/${id}/send${round === 2 || edit ? "?" : ""}${round === 2 ? "round=2" : ""}${round === 2 && edit ? "&" : ""}${edit ? "edit=1" : ""}`,
+  why: (id: string) => `/case/${id}/why`,
+  closed: (id: string) => `/case/${id}/closed`,
+};

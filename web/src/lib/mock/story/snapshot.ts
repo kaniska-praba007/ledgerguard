@@ -5,29 +5,37 @@
  * Story path (R8 §5.1): the supplier misses the 11 Dec cut-off, so ₹9,000 is
  * carried and comes back in the December 2B on 14 Jan.
  */
-import type { CaseEvent, ChaseCase, StorySnapshot, UnknownRecord } from "@/lib/story/types";
+import type { CaseEvent, ChaseCase, IsoDate, StorySnapshot, UnknownRecordCase } from "@/lib/story/types";
 import {
   BILL_0457,
   BILL_CEMENT,
   BUSINESS,
+  CALENDAR_NOV,
   CA_FLAGS,
+  CHASE_CASE_ID,
   CHASE_DATES as D,
+  DATA_WINDOW,
+  LATEST_CAPTURE,
   MONTH_CLOSE,
   MONTH_NOV,
+  PASSPORT_ID,
   PEOPLE,
   RATE_CASE,
+  RATE_CASE_CA_NOTES,
   SUPPLIERS,
   UNKNOWN_RECORD,
   UNKNOWN_RECORD_SHOWN_FROM,
   UPLOADS,
-} from "./fixtures";
+  WHY_0457_CA_NOTES,
+} from "../sample/sri-murugan";
 import type { StoryState } from "./store";
+
+const OWNER_ID = PEOPLE.find((p) => p.role === "owner")!.id;
 
 /** ISO dates compare correctly as strings. */
 const onOrAfter = (asOf: string, date: string) => asOf >= date;
 
-function chaseAt(state: StoryState): ChaseCase {
-  const asOf = state.date;
+function chaseAt(state: StoryState, asOf: IsoDate): ChaseCase {
   const events: CaseEvent[] = [
     {
       at: D.flaggedOn,
@@ -43,7 +51,7 @@ function chaseAt(state: StoryState): ChaseCase {
       at: D.chaseOn,
       kind: "chase_opened",
       note: "Owner opened the Kannada chase message in his own WhatsApp. Whether it was sent is not observable.",
-      by: "ramesh",
+      by: state.chaseOpened?.by ?? OWNER_ID,
       time: state.chaseOpened?.time,
     });
   }
@@ -68,7 +76,7 @@ function chaseAt(state: StoryState): ChaseCase {
         at: D.rechaseOn,
         kind: "rechase_opened",
         note: "Second reminder opened in the owner's WhatsApp.",
-        by: "ramesh",
+        by: state.rechaseOpened?.by ?? OWNER_ID,
         time: state.rechaseOpened?.time,
       },
       {
@@ -93,7 +101,8 @@ function chaseAt(state: StoryState): ChaseCase {
       : "chase_now";
 
   return {
-    id: "case-0457",
+    id: CHASE_CASE_ID,
+    kind: "supplier_chase",
     billId: BILL_0457.id,
     supplierId: BILL_0457.supplierId,
     amountAtStake: BILL_0457.igst,
@@ -101,27 +110,42 @@ function chaseAt(state: StoryState): ChaseCase {
     fixBy: stage === "chase_now" ? D.cutoff : D.nextCutoff,
     checkOn: stage === "chase_now" ? D.firstCheckOn : D.nextCheckOn,
     lastClaimDate: D.lastClaimDate,
+    chasedOn: D.chaseOn,
+    claimReturnDue: D.claimReturnDue,
     fixedOn: stage === "closed" ? D.fixedOn : undefined,
     verifiedOn: stage === "closed" ? D.verifiedOn : undefined,
     events,
+    caNotes: WHY_0457_CA_NOTES,
   };
 }
 
-function unknownAt(state: StoryState): UnknownRecord | null {
-  if (!onOrAfter(state.date, UNKNOWN_RECORD_SHOWN_FROM)) return null;
+function unknownAt(state: StoryState, asOf: IsoDate): UnknownRecordCase | null {
+  if (!onOrAfter(asOf, UNKNOWN_RECORD_SHOWN_FROM)) return null;
   const choice = state.unknownChoice?.choice;
   const status = choice
     ? "owner_decided"
-    : onOrAfter(state.date, UNKNOWN_RECORD.deemedAcceptOn)
+    : onOrAfter(asOf, UNKNOWN_RECORD.deemedAcceptOn)
       ? "deemed_accepted"
       : "awaiting_owner";
   return { ...UNKNOWN_RECORD, status, decision: choice };
 }
 
-export function buildSnapshot(state: StoryState): StorySnapshot {
-  const asOf = state.date;
+/** The date the sample can show: the real (or demo) date, held inside the data window. */
+export function clampToWindow(date: IsoDate): IsoDate {
+  if (date < DATA_WINDOW.from) return DATA_WINDOW.from;
+  if (date > DATA_WINDOW.to) return DATA_WINDOW.to;
+  return date;
+}
+
+export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnapshot {
+  const asOf = clampToWindow(requested);
+  const unknown = unknownAt(state, asOf);
   return {
     asOf,
+    dataWindow: { ...DATA_WINDOW },
+    calendar: CALENDAR_NOV,
+    passportId: PASSPORT_ID,
+    latestCapture: { ...LATEST_CAPTURE },
     business: BUSINESS,
     people: PEOPLE,
     suppliers: SUPPLIERS,
@@ -130,9 +154,7 @@ export function buildSnapshot(state: StoryState): StorySnapshot {
       ...MONTH_NOV,
       basis: onOrAfter(asOf, D.firstCheckOn) ? "final_2b" : "estimate_ims",
     },
-    chase: chaseAt(state),
-    unknownRecord: unknownAt(state),
-    rateCase: RATE_CASE,
+    cases: [chaseAt(state, asOf), ...(unknown ? [unknown] : []), { ...RATE_CASE, caNotes: RATE_CASE_CA_NOTES }],
     caFlags: CA_FLAGS,
     uploads: UPLOADS.filter((u) => u.roadmap || !u.at || onOrAfter(asOf, u.at)),
     close: onOrAfter(asOf, MONTH_CLOSE.closedOn) ? MONTH_CLOSE : null,

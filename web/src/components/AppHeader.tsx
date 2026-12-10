@@ -5,7 +5,6 @@ import { FileText, PlusCircle, ShieldCheck } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { PersonaSwitch } from "@/components/story/PersonaSwitch";
 import { isMockActive } from "@/lib/env";
 import { cn } from "cn";
 
@@ -14,7 +13,7 @@ export function AppHeader() {
   const pathname = usePathname();
   const mockActive = isMockActive();
 
-  const onBills = pathname === "/" || pathname.startsWith("/bills");
+  const onBills = pathname.startsWith("/bills");
   const onUpload = pathname.startsWith("/upload");
 
   return (
@@ -38,13 +37,9 @@ export function AppHeader() {
               </Badge>
             )}
           </div>
-          {mockActive ? (
-            <PersonaSwitch current="munim" tone="desk" />
-          ) : (
-            <span className="hidden text-xs text-amber-900/80 sm:inline">
-              {t("tagline")}
-            </span>
-          )}
+          <span className="hidden text-xs text-amber-900/80 sm:inline">
+            {t("tagline")}
+          </span>
         </div>
       </div>
 
@@ -67,7 +62,7 @@ export function AppHeader() {
         <div className="flex items-center gap-2 sm:gap-3">
           <nav className="hidden items-center gap-1 sm:flex">
             <Link
-              href="/"
+              href="/bills"
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                 onBills
@@ -98,7 +93,7 @@ export function AppHeader() {
       {/* Mobile bottom-style quick switcher bar */}
       <nav className="grid grid-cols-2 border-t border-border bg-background sm:hidden">
         <Link
-          href="/"
+          href="/bills"
           className={cn(
             "flex items-center justify-center gap-1.5 py-2.5 text-sm font-medium transition-colors",
             onBills

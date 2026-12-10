@@ -1,5 +1,7 @@
 /**
- * Offline story fixtures: Ramesh, Sri Murugan Stores & Hardwares, Hosur, November 2026.
+ * The sample business: Ramesh, Sri Murugan Stores & Hardwares, Hosur, November 2026.
+ * One business, as data. Screens never import this file: they read it through the
+ * repository (src/lib/story/repo.ts), so another business, or the API, can replace it.
  *
  * SYNTHETIC. Every figure is copied from a source, never computed here:
  * - Bills: data/synthetic/d1-hosur/manifest.json (hosur-013 = bill 0457, hosur-004 = cement at 28%).
@@ -12,12 +14,13 @@ import type {
   Bill,
   Business,
   CaFlag,
+  MonthCalendar,
   MonthClose,
   MonthFigures,
   Person,
   RateCase,
   Supplier,
-  UnknownRecord,
+  UnknownRecordCase,
   UploadRecord,
 } from "@/lib/story/types";
 
@@ -25,6 +28,8 @@ const MANIFEST = "data/synthetic/d1-hosur/manifest.json";
 const R2_WORKED = "R2 §9 worked example (docs/research/02-how-gst-money-moves.md)";
 
 export const BUSINESS: Business = {
+  id: "sri-murugan",
+  sample: true,
   name: "Sri Murugan Stores & Hardwares",
   town: "Hosur",
   state: "Tamil Nadu",
@@ -36,8 +41,8 @@ export const BUSINESS: Business = {
 
 export const PEOPLE: Person[] = [
   { id: "ramesh", name: "Ramesh", role: "owner", lang: "ta" },
-  { id: "karthik", name: "Karthik", role: "son", lang: "ta" },
-  { id: "lakshmi", name: "Lakshmi", role: "munim", lang: "ta" },
+  { id: "karthik", name: "Karthik", role: "family", lang: "ta" },
+  { id: "lakshmi", name: "Lakshmi", role: "bookkeeper", lang: "ta" },
   { id: "prakash", name: "Prakash", role: "ca", lang: "en" },
 ];
 
@@ -132,8 +137,9 @@ export const BILL_CEMENT: Bill = {
   source: `${MANIFEST} · hosur-004`,
 };
 
-export const RATE_CASE: RateCase = {
+export const RATE_CASE: Omit<RateCase, "caNotes"> = {
   id: "rate-hosur-004",
+  kind: "rate_mismatch",
   billId: "hosur-004",
   hsn: "2523",
   printedRate: "28",
@@ -155,6 +161,7 @@ export const RATE_CASE: RateCase = {
 
 /** The owner's month. All six figures from R2 §9.3–9.4; arithmetic verified there. */
 export const MONTH_NOV: Omit<MonthFigures, "basis"> = {
+  stuckCaseIds: ["case-0457"],
   period: "2026-11",
   taxCollected: "90600.00",
   creditConfirmed: "59000.00",
@@ -183,8 +190,9 @@ export const CHASE_DATES = {
   claimReturnDue: "2027-01-20",
 } as const;
 
-export const UNKNOWN_RECORD: Omit<UnknownRecord, "status" | "decision"> = {
+export const UNKNOWN_RECORD: Omit<UnknownRecordCase, "status" | "decision"> = {
   id: "ims-tiles",
+  kind: "unknown_record",
   supplierLabel: "Tile seller, Hosur",
   supplierGstinMasked: "33•••••••••••••",
   supplierTown: "Hosur",
@@ -275,9 +283,36 @@ export const MONTH_CLOSE: MonthClose = {
     illustrative: true,
     source: "R8 §5.1 step 13: story figure, not measured. Replace with measured owner time.",
   },
+  // R8 §5.1 step 11: the CA reviews 16–18 Dec. Shown as "as in the story" when nobody signed in the demo.
+  caSignedOff: { on: "2026-12-18", by: "prakash" },
 };
 
 export const PASSPORT_ID = "sms-2026-11";
+
+/** The dates this sample covers. Outside them the product shows the nearest end, labelled. */
+export const DATA_WINDOW = { from: "2026-12-08", to: "2027-01-14" } as const;
+
+/**
+ * The month's fixed dates for the timeline strip, copied from the R2 calendar (§4, §10).
+ * In production they come from the rule pack's timing windows, never from the UI.
+ */
+export const CALENDAR_NOV: MonthCalendar = {
+  period: "2026-11",
+  marks: [
+    { date: "2026-12-08", kind: "kaaval_check" },
+    { date: "2026-12-11", kind: "supplier_cutoff" },
+    { date: "2026-12-14", kind: "gov_list" },
+    { date: "2026-12-20", kind: "pay_by" },
+    { date: "2027-01-14", kind: "next_gov_list" },
+  ],
+  source: "R2 §4 and §10 (docs/research/02-how-gst-money-moves.md); rule pack timing windows in production",
+};
+
+/** The bill waiting for the owner's read-back: hosur-004, cement at 28%. */
+export const LATEST_CAPTURE = { billId: "hosur-004", caseId: "rate-hosur-004" } as const;
+
+/** The supplier-chase case for bill 0457. */
+export const CHASE_CASE_ID = "case-0457";
 
 /**
  * "For your CA" notes behind the owner's "Why?" (decision 5, 10 Dec). English, with section

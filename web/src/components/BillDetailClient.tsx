@@ -128,7 +128,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
   return (
     <div className="space-y-6">
       <Link
-        href="/"
+        href="/bills"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-4" />

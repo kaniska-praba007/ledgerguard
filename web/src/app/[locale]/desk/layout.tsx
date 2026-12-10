@@ -1,6 +1,6 @@
 import { DeskShell } from "@/components/story/DeskShell";
 
-/** Lakshmi's screens (M1): desktop, Tamil with GST terms in English. */
-export default function MunimLayout({ children }: { children: React.ReactNode }) {
-  return <DeskShell persona="munim">{children}</DeskShell>;
+/** The bookkeeper's screens: Tamil by default, GST terms in English. */
+export default function DeskLayout({ children }: { children: React.ReactNode }) {
+  return <DeskShell role="bookkeeper">{children}</DeskShell>;
 }

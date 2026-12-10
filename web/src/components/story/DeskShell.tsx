@@ -1,85 +1,89 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { LogOut } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { isMockActive } from "@/lib/env";
-import { PASSPORT_ID } from "@/lib/mock/story/fixtures";
-import { useStory } from "@/lib/story/use-story";
-import { formatStoryDate } from "@/lib/story/format";
+import { useRoleGuard } from "@/components/session/useRoleGuard";
+import { useStory } from "@/lib/story/repo";
+import { signOut } from "@/lib/session/session";
+import type { Role } from "@/lib/story/types";
 import { cn } from "cn";
-import { DemoControl } from "./DemoControl";
+import { ComplianceLine } from "./ComplianceLine";
+import { HeaderDate } from "./HeaderDate";
 import { LampGlyph } from "./LampGlyph";
 import { MockGate } from "./MockGate";
-import { PersonaSwitch, type Persona } from "./PersonaSwitch";
 
-/** Desktop frame for the munim's and CA's screens: plain, dense, same ink. */
-export function DeskShell({ persona, children }: { persona: Exclude<Persona, "owner">; children: React.ReactNode }) {
+/** The bookkeeper's and CA's frame: dense, plain, same ink. Works on a phone, made for a laptop. */
+export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper" | "ca">; children: React.ReactNode }) {
   const t = useTranslations("story.shell");
   const tApp = useTranslations("app");
-  const tCommon = useTranslations("story.common");
-  const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const { story } = useStory();
+  const { me } = useRoleGuard([role]);
 
   const links =
-    persona === "munim"
+    role === "bookkeeper"
       ? [
-          { href: "/munim/uploads", label: t("navUploads") },
-          { href: "/", label: t("navBills") },
+          { href: "/desk", label: t("navUploads") },
+          { href: "/bills", label: t("navBills") },
         ]
-      : [{ href: `/ca/passport/${PASSPORT_ID}`, label: t("navPassport") }];
+      : [{ href: "/ca", label: t("navPassport") }];
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-[#fbfcfa] text-ink">
-      <div className="no-print bg-bahi-deep px-4 py-1 text-[0.72rem] text-paper">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2">
-          <span className="font-medium">{tApp("complianceBadge")}</span>
-          <span className="rounded-sm border border-dashed border-paper/60 px-1">{tCommon("sampleData")}</span>
-        </div>
-      </div>
+      <ComplianceLine />
       <header className="border-b border-ink/10 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-          <div className="flex items-center gap-5">
-            <div className="flex items-center gap-2">
-              <LampGlyph className="size-5" />
-              <span className="font-semibold">LedgerGuard</span>
-              <span className="text-sm text-ink-soft">
-                {story.business.name} · {story.business.gstin}
-              </span>
-            </div>
-            <nav className="flex gap-1 text-sm">
-              {links.map((l) => {
-                const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "rounded px-2 py-1",
-                      active ? "bg-ink/8 font-medium text-ink" : "text-ink-soft hover:text-ink"
-                    )}
-                  >
-                    {l.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-          <div className="no-print flex flex-wrap items-center gap-3">
-            <span className="text-sm tabular-nums text-ink-soft">
-              {formatStoryDate(story.asOf, locale, "weekday")}
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <LampGlyph className="size-5 shrink-0" />
+            <span className="font-semibold">{tApp("name")}</span>
+            <span className="hidden truncate text-sm text-ink-soft sm:inline">
+              {story.business.name} · <span className="tabular-nums">{story.business.gstin}</span>
             </span>
-            <PersonaSwitch current={persona} tone="desk" />
+          </div>
+          <nav className="flex gap-1 text-sm">
+            {links.map((l) => {
+              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-9 items-center rounded px-2.5 whitespace-nowrap",
+                    active ? "bg-ink/8 font-medium text-ink" : "text-ink-soft hover:text-ink"
+                  )}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="no-print ml-auto flex items-center gap-2">
+            <HeaderDate className="text-sm text-ink-soft" />
             <LanguageSwitcher />
+            {me && (
+              <button
+                type="button"
+                onClick={() => {
+                  signOut();
+                  router.replace("/start");
+                }}
+                title={t("signOut")}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-sm hover:bg-ink/5"
+              >
+                <span className="max-sm:sr-only">{t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}</span>
+                <LogOut className="size-4" aria-label={t("signOut")} />
+              </button>
+            )}
           </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-16">
         <MockGate>{children}</MockGate>
       </main>
-      {isMockActive() && <DemoControl className="right-4 bottom-4 items-end" />}
     </div>
   );
 }
