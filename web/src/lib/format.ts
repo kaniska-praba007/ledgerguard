@@ -25,11 +25,15 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/** BCP 47 locale for Intl formatters: "ta" -> "ta-IN". Unknown locales fall back to en-IN. */
+export function intlLocaleFor(locale: string): string {
+  return ["ta", "kn", "hi"].includes(locale) ? `${locale}-IN` : "en-IN";
+}
+
 export function formatDateTime(iso: string, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const intlLocale =
-    locale === "hi" ? "hi-IN" : locale === "kn" ? "kn-IN" : "en-IN";
+  const intlLocale = intlLocaleFor(locale);
   return new Intl.DateTimeFormat(intlLocale, {
     dateStyle: "medium",
     timeStyle: "short",

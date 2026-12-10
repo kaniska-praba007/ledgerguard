@@ -6,12 +6,13 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { cn } from "cn";
 
 const LOCALE_LABELS: Record<AppLocale, string> = {
+  ta: "தமிழ்",
   en: "EN",
   hi: "हिन्दी",
   kn: "ಕನ್ನಡ",
 };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ className }: { className?: string } = {}) {
   const locale = useLocale() as AppLocale;
   const pathname = usePathname();
   const router = useRouter();
@@ -24,7 +25,10 @@ export function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5"
+      className={cn(
+        "inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5",
+        className
+      )}
       role="group"
       aria-label={t("languageLabel")}
     >

@@ -8,8 +8,14 @@ export default getRequestConfig(async ({ requestLocale }) => {
     ? requested
     : routing.defaultLocale;
 
+  // Bill screens' chrome (JSON) plus the story screens' copy (typed TS, under "story").
+  const [base, story] = await Promise.all([
+    import(`../../messages/${locale}.json`),
+    import(`../../messages/story/${locale}.ts`),
+  ]);
+
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: { ...base.default, story: story.default },
   };
 });
