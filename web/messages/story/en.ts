@@ -140,6 +140,27 @@ const en = {
     caIntro: "Rule references, in English, for your CA.",
     openBill: "Open the bill",
   },
+  unknown: {
+    item: "Ceramic tiles",
+    seller: "a tile seller in {town}",
+    recordTitle: "{item} · tax {tax}",
+    recordValue: "Bill value before tax: {taxable}",
+    from: "From: {supplier}, GSTIN {gstin}",
+    noBill: "You have no bill from this seller.",
+    seenIn: "Seen in what suppliers filed, uploaded {date}",
+    deadline: "If nobody acts, it counts as yours on {date}.",
+    deemed: "It counted as yours on {date} because nobody acted. Lakshmi can still reject it before the return is filed.",
+    recommend: "I suggest “I didn't buy it”: there's no bill from this seller in your books.",
+    reject: "I didn't buy it",
+    pending: "Not sure, keep it waiting",
+    mine: "Yes, it's mine",
+    doneReject: "Noted: you didn't buy it ({date}, {time}). Lakshmi will reject it on the GST portal.",
+    donePending: "Noted: keep it waiting ({date}, {time}). Lakshmi will mark it pending so it doesn't count as yours; your CA will look.",
+    doneMine: "Noted: it's yours ({date}, {time}). Ask Karthik to photograph the bill so I can match it.",
+    portalNote: "I don't act on the GST portal myself; Lakshmi does.",
+    change: "Change my answer",
+    nothing: "Nothing unknown on your GST number right now.",
+  },
 };
 
 export default en;
