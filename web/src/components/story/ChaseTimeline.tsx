@@ -11,7 +11,18 @@ import { CaseTimeline, type TimelineStep } from "./CaseTimeline";
  * The chase from the reminder to the government's proof. Before the deadline it is four
  * steps; after a miss it shows the miss and the second round; closed, it is the history.
  */
-export function ChaseTimeline({ chase, className, showTitle = true }: { chase: ChaseCase; className?: string; showTitle?: boolean }) {
+export function ChaseTimeline({
+  chase,
+  className,
+  showTitle = true,
+  compact = false,
+}: {
+  chase: ChaseCase;
+  className?: string;
+  showTitle?: boolean;
+  /** Only the next two steps; the whole case folds under "All steps". */
+  compact?: boolean;
+}) {
   const t = useTranslations("story.timeline");
   const locale = useLocale();
   const { story, state } = useStory();
@@ -94,5 +105,16 @@ export function ChaseTimeline({ chase, className, showTitle = true }: { chase: C
     ];
   }
 
-  return <CaseTimeline steps={steps} title={showTitle ? t("title") : undefined} className={className} />;
+  const title = showTitle ? t("title") : undefined;
+  const next = steps.findIndex((s) => s.state === "waiting");
+  if (!compact || next < 0 || steps.length <= 2) return <CaseTimeline steps={steps} title={title} className={className} />;
+  return (
+    <div className={className}>
+      <CaseTimeline steps={steps.slice(next, next + 2)} title={title} />
+      <details className="mt-2">
+        <summary className="cursor-pointer text-sm text-ink-soft underline underline-offset-4">{t("allSteps")}</summary>
+        <CaseTimeline steps={steps} className="mt-3" />
+      </details>
+    </div>
+  );
 }
