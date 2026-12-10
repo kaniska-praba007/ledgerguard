@@ -11,6 +11,8 @@ decision D7, 10 Dec 2026).
 4. Steps actually run by a read count against the existing PROCESSING rate limit (per client and
    per IP), all of them in one count before any runs: over the limit, nothing runs (429).
    Replays are not runs and cost nothing.
+5. A read shows only the steps due on or before its `as_of`. Stepping back hides later results
+   without deleting them, so stepping forward again replays them.
 
 The store is a port: PR 4 backs it with the `agent_runs` table (unique per client, period, kind).
 """
@@ -79,11 +81,16 @@ def catch_up_on_read(
     store: StepStore,
     run_step: Callable[[StepKey], dict[str, Any]],
     limiter: RateLimiter,
+    *,
+    as_of: str | None = None,
 ) -> CatchUpResult | None:
-    """Run (once) or replay the steps due up to the read's `as_of`. Returns None, and runs
-    nothing, when catch-up isn't allowed for this business (real businesses, or no DEMO_MODE)."""
+    """Run (once) or replay the steps due up to the read's `as_of` (yyyy-mm-dd); steps in `due`
+    that fall after it are neither run nor returned. Returns None, and runs nothing, when
+    catch-up isn't allowed for this business (real businesses, or no DEMO_MODE)."""
     if not catch_up_allowed(business):
         return None
+    if as_of is not None:
+        due = [k for k in due if k.due_on <= as_of]
     ordered = sorted(due, key=lambda k: (k.due_on, k.period, k.run_kind))
     stored = {k: store.get(business.client_id, k) for k in ordered}
     pending = [k for k in ordered if stored[k] is None]

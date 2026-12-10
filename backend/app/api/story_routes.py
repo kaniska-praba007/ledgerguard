@@ -24,6 +24,7 @@ from app.api.models.story import (
     Action,
     ActionResult,
     Case,
+    DecisionView,
     DemoResetOut,
     FigureTrace,
     ImportOut,
@@ -99,6 +100,12 @@ def get_snapshot(
 
 @router.get("/cases/{case_id}", response_model=Case, tags=["story"])
 def get_case(case_id: str, as_of: AsOf = None, x_person_id: PersonHeader = None) -> Case:
+    raise _stub("PR 5 (S2 snapshot and actions)")
+
+
+@router.get("/decisions/{decision_id}", response_model=DecisionView, tags=["story"])
+def get_decision(decision_id: str, x_person_id: PersonHeader = None) -> DecisionView:
+    """ "Why did you do this?": a view of the Decision Card behind a step."""
     raise _stub("PR 5 (S2 snapshot and actions)")
 
 
