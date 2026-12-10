@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, FileUp } from "lucide-react";
 import type { DataBadge, UploadRecord } from "@/lib/story/types";
-import { act, billById, personById, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
+import { act, billById, messageStatus, personById, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
@@ -21,10 +21,8 @@ type FindingKey =
 /** Which translated findings belong to which sample upload (figures from the fixtures). */
 const FINDINGS: Record<string, { key: FindingKey; amount?: string }[]> = {
   "upload-bills-nov": [{ key: "billsSet" }, { key: "billsRate" }],
-  "upload-ims-nov": [
-    { key: "imsMissing", amount: "9000.00" },
-    { key: "imsUnknown", amount: "7200.00" },
-  ],
+  "upload-ims-nov": [{ key: "imsMissing", amount: "9000.00" }],
+  "upload-ims-nov-refresh": [{ key: "imsUnknown", amount: "7200.00" }],
   "upload-2b-nov": [
     { key: "nov2bCredit", amount: "59000.00" },
     { key: "nov2bMissing", amount: "9000.00" },
@@ -147,13 +145,14 @@ export function UploadsScreen() {
     const rec = unknownCases(story)[0] ?? null;
     const bill = billById(story, chase.billId);
     const supplier = supplierById(story, chase.supplierId);
+    const chaseMsg = messageStatus(state, chase.id, 1);
     const chaseStatus =
       chase.stage === "closed"
         ? t("chaseClosed", { date: d(chase.verifiedOn!) })
         : chase.stage === "missed"
           ? t("chaseMissed", { date: d(calendarDate(story, "supplier_cutoff")) })
-          : state.chaseOpened
-            ? t("chaseOpened", { date: d(state.chaseOpened.on) })
+          : chaseMsg.opened
+            ? t("chaseOpened", { date: d(chaseMsg.opened.on) })
             : t("chaseNotYet", { date: d(chase.fixBy, "weekday") });
 
     return (
@@ -169,16 +168,16 @@ export function UploadsScreen() {
           {rec && (
             <li className="px-4 py-3">
               <p>{t("imsItem", { amount: rupees(rec.tax) })}</p>
-              {state.unknownChoice ? (
+              {rec.decided && rec.decision ? (
                 <>
-                  <p className="mt-1 font-medium">{t("imsOwnerSaid", { choice: state.unknownChoice.choice })}</p>
-                  {state.imsActedOnPortal ? (
+                  <p className="mt-1 font-medium">{t("imsOwnerSaid", { choice: rec.decision })}</p>
+                  {rec.portalDone ? (
                     <p className="mt-1 flex items-center gap-1 text-settled">
                       <Check className="size-4" />
                       {t("imsDoneNote", {
-                        name: personName(state.imsActedOnPortal.by),
-                        date: d(state.imsActedOnPortal.on),
-                        time: state.imsActedOnPortal.time,
+                        name: personName(rec.portalDone.by),
+                        date: d(rec.portalDone.on),
+                        time: rec.portalDone.time ?? "",
                       })}
                     </p>
                   ) : (

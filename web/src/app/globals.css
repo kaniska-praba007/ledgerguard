@@ -200,3 +200,37 @@
 @media (prefers-reduced-motion: reduce) {
   .draw-check { animation-duration: 1ms; animation-delay: 0ms; }
 }
+
+/* ---------- Mock v3 P2 motion: each one answers a tap or shows what changed ---------- */
+
+/* Something new appears in place (a question, a choice list). */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in { animation: pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* The countdown ring drains to today's position when the card opens. */
+@keyframes ring-drain {
+  from { stroke-dashoffset: 0; }
+}
+.ring-drain { animation: ring-drain 700ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+
+/* The two futures grow to their size, so the difference is seen before it is read. */
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+.bar-grow { transform-origin: left; animation: bar-grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Shared-element moves between the khata chip, the case card and the WhatsApp card. */
+::view-transition-group(.morph) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-in, .ring-drain, .bar-grow { animation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

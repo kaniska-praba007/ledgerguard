@@ -199,8 +199,9 @@ export const UNKNOWN_RECORD: Omit<UnknownRecordCase, "status" | "decision"> = {
   description: "Ceramic tiles",
   taxable: "40000.00",
   tax: "7200.00",
-  seenIn: "IMS, November (view uploaded 8 Dec)",
-  seenOn: "2026-12-08",
+  // The tile seller filed on 10 Dec, so the record first shows in the IMS view refreshed that day.
+  seenIn: "IMS, November (view refreshed 10 Dec)",
+  seenOn: "2026-12-10",
   deemedAcceptOn: "2026-12-14",
   recommended: "reject",
   source: "R8 §5.1 step 7 (sample record)",
@@ -208,6 +209,8 @@ export const UNKNOWN_RECORD: Omit<UnknownRecordCase, "status" | "decision"> = {
 
 /** Shown to the owner from this date (signature moment 2). */
 export const UNKNOWN_RECORD_SHOWN_FROM = "2026-12-10";
+/** Sample story: the bookkeeper rejects the record on the GST portal (IMS) the next day. */
+export const UNKNOWN_RECORD_PORTAL_ON = "2026-12-11";
 
 export const CA_FLAGS: CaFlag[] = [
   {
@@ -248,10 +251,17 @@ export const UPLOADS: UploadRecord[] = [
     by: "lakshmi",
     badge: "SAMPLE",
     fileName: "IMS-2A-view-2026-11.sample.json",
-    findings: [
-      "Bill 0457 (Nandi Paint Distributors, IGST ₹9,000) not yet in the supplier's return",
-      "1 record matches no bill: ceramic tiles, tax ₹7,200",
-    ],
+    findings: ["Bill 0457 (Nandi Paint Distributors, IGST ₹9,000) not yet in the supplier's return"],
+  },
+  {
+    id: "upload-ims-nov-refresh",
+    kind: "IMS_2A_VIEW",
+    period: "2026-11",
+    at: "2026-12-10",
+    by: "lakshmi",
+    badge: "SAMPLE",
+    fileName: "IMS-2A-view-2026-11-refresh.sample.json",
+    findings: ["1 record matches no bill: ceramic tiles, tax ₹7,200"],
   },
   {
     id: "upload-2b-nov",

@@ -195,6 +195,8 @@ export interface ChaseCase {
   lastClaimDate: IsoDate;
   /** Day the owner was first asked to chase. */
   chasedOn: IsoDate;
+  /** The second reminder, once the case is past its first cut-off and closed. */
+  rechasedOn?: IsoDate;
   /** The return in which credit that came back late is claimed. */
   claimReturnDue: IsoDate;
   /** Day the supplier filed (known only once verified). */
@@ -224,6 +226,10 @@ export interface UnknownRecordCase {
   recommended: "reject";
   status: "awaiting_owner" | "owner_decided" | "deemed_accepted";
   decision?: OwnerImsChoice;
+  /** Who decided and when. `assumed` marks the sample story's default, not a tap. */
+  decided?: { on: IsoDate; by: PersonId; time?: string; assumed?: boolean };
+  /** The bookkeeper recorded the owner's choice on the GST portal (IMS). */
+  portalDone?: { on: IsoDate; by: PersonId; time?: string; assumed?: boolean };
   source: string;
 }
 
@@ -316,7 +322,8 @@ export interface StorySnapshot {
  * AGENTS.md non-negotiable 2). Nothing here files, pays or changes an original amount (L3).
  */
 export type Action =
-  | { type: "chase_opened"; caseId: string; round: 1 | 2; lang: Lang }
+  | { type: "message_opened"; caseId: string; round: 1 | 2; lang: Lang }
+  | { type: "message_sent"; caseId: string; round: 1 | 2 }
   | { type: "call_chosen"; caseId: string }
   | { type: "unknown_decided"; caseId: string; choice: OwnerImsChoice }
   | { type: "unknown_decision_undone"; caseId: string }

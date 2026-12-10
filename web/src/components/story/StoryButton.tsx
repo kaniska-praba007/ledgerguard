@@ -41,3 +41,10 @@ export function StoryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button type="button" className={storyButtonClass(variant, className)} {...props} />;
 }
+
+/**
+ * The screen's main action stays in reach on a phone: pinned just above the bottom bar
+ * (and the mic that rises out of it). On wider screens it sits in the flow.
+ */
+export const stickyActionsClass =
+  "sticky bottom-[5.5rem] z-20 bg-paper/95 py-2 backdrop-blur @3xl/app:static @3xl/app:bg-transparent @3xl/app:py-0 @3xl/app:backdrop-blur-none";

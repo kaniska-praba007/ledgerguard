@@ -1,34 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, Pencil } from "lucide-react";
+import { ChevronDown, ExternalLink, Pencil } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { act, caseById, caseHref, supplierById, useStory } from "@/lib/story/repo";
+import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { SupplierIcon } from "@/components/icons/vocab";
+import { act, billById, caseById, caseHref, messageStatus, supplierOfCase, useStory } from "@/lib/story/repo";
 import {
+  messageIdFor,
   supplierMessage,
   supplierMessageText,
   whatsappLink,
   type ChaseRound,
 } from "@/lib/mock/story/supplier-messages";
 import type { Lang } from "@/lib/story/types";
-import { formatStoryDate } from "@/lib/story/format";
+import { formatStoryDate, pct } from "@/lib/story/format";
 import { cn } from "cn";
 import { CaseNotFound } from "./CaseNotFound";
 import { KaavalSays } from "./KaavalSays";
-import { storyButtonClass } from "./StoryButton";
+import { SentCheck } from "./SentCheck";
+import { Sheet } from "./Sheet";
+import { stickyActionsClass, storyButtonClass } from "./StoryButton";
 
-const MESSAGE_LANGS: { id: Lang; label: string }[] = [
-  { id: "kn", label: "ಕನ್ನಡ" },
-  { id: "ta", label: "தமிழ்" },
-  { id: "hi", label: "हिन्दी" },
-  { id: "en", label: "English" },
-];
+const MESSAGE_LANGS: Lang[] = ["kn", "ta", "hi", "en"];
 
 /**
- * O3b: the WhatsApp hand-off. The owner sees the supplier's-language message, can edit it,
- * then opens his own WhatsApp with it pre-filled and presses send himself (R8 §4.3).
- * We never claim "sent": only the government record closes the case.
+ * O3b: the WhatsApp hand-off. The owner sees the message as it will land, in the supplier's
+ * language (a separate setting from his own), with its meaning in his language. He opens his
+ * own WhatsApp and presses send himself (R8 §4.3). We never claim "sent"; we ask.
  */
 export function SendScreen({ caseId, round, startEditing }: { caseId: string; round: ChaseRound; startEditing: boolean }) {
   const t = useTranslations("story.send");
@@ -36,124 +36,160 @@ export function SendScreen({ caseId, round, startEditing }: { caseId: string; ro
   const locale = useLocale();
   const { story, state } = useStory();
   const found = caseById(story, caseId);
-  const supplierLang = found?.kind === "supplier_chase" ? supplierById(story, found.supplierId).lang : "en";
-  const [lang, setLang] = useState<Lang>(supplierLang);
+  const supplier = found ? supplierOfCase(story, found) : undefined;
+  const [lang, setLang] = useState<Lang>(supplier?.lang ?? "en");
+  const [langOpen, setLangOpen] = useState(false);
   const [editing, setEditing] = useState(startEditing);
   const [edited, setEdited] = useState<string | null>(null);
-  if (found?.kind !== "supplier_chase") return <CaseNotFound />;
-  const chase = found;
-  const supplier = supplierById(story, chase.supplierId);
+  const messageId = found ? messageIdFor(found, round) : null;
+  if (!found || !supplier || !messageId || found.kind === "unknown_record") return <CaseNotFound />;
 
-  const template = supplierMessage(round, lang);
-  const text = edited ?? supplierMessageText(round, lang);
-  const opened = round === 1 ? state.chaseOpened : state.rechaseOpened;
-  const checkOn = formatStoryDate(chase.checkOn, locale, "weekday");
+  const bill = billById(story, found.billId);
+  const template = supplierMessage(messageId, lang);
+  const text = edited ?? supplierMessageText(messageId, lang);
+  const { opened } = messageStatus(state, found.id, round);
+  const d = (iso: string) => formatStoryDate(iso, locale, "weekday");
 
-  const recordOpen = () => act({ type: "chase_opened", caseId: chase.id, round, lang });
+  const gloss =
+    found.kind === "rate_mismatch"
+      ? t("glossRate", { billNo: bill.invoiceNumber, printed: pct(found.printedRate) })
+      : round === 1
+        ? t("glossChase1", { billNo: bill.invoiceNumber, date: d(found.fixBy) })
+        : t("glossChase2", { billNo: bill.invoiceNumber, date: d(found.fixBy) });
+
+  const say = opened ? t("sayOpened") : found.kind === "rate_mismatch" ? t("sayRate", { supplier: supplier.name }) : t("say");
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
-      <KaavalSays>{t("kaaval", { lang })}</KaavalSays>
+      <KaavalSays>{say}</KaavalSays>
 
-      <section className="mx-4">
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-lg font-semibold">{t("title", { supplier: supplier.name })}</h1>
-          {round === 2 && (
-            <span className="text-xs font-medium text-brass">{t("secondTag")}</span>
-          )}
-        </div>
+      <ViewTransition name={`case-${found.id}`} share="morph" default="none">
+        <section className="mx-4 overflow-hidden rounded-xl border border-ink/15 bg-white" aria-labelledby="send-to">
+          {/* "To:" — no number in the link, so WhatsApp asks him to pick the contact. */}
+          <header className="flex items-center gap-3 border-b border-ink/10 px-4 py-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink/5">
+              <SupplierIcon />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h1 id="send-to" className="truncate font-semibold">
+                <span className="font-normal text-ink-soft">{t("to")}: </span>
+                {supplier.name}
+              </h1>
+              <p className="text-xs text-ink-soft">{t("pickInWhatsapp")}</p>
+            </div>
+            {round === 2 && <span className="text-xs font-medium text-brass">{t("secondTag")}</span>}
+          </header>
 
-        <fieldset className="mt-2">
-          <legend className="text-xs text-ink-soft">{t("languageLabel")}</legend>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {MESSAGE_LANGS.map((l) => (
+          {/* The chat as it will look on their side: one outgoing bubble. A preview, not WhatsApp. */}
+          <div className="relative bg-[#ece5dd] px-3 pt-3 pb-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="rounded-sm border border-dashed border-ink/40 bg-white/70 px-1 text-[0.7rem] text-ink-soft">
+                {tCommon("simulated")}
+              </span>
               <button
-                key={l.id}
                 type="button"
-                aria-pressed={l.id === lang}
-                onClick={() => {
-                  setLang(l.id);
-                  setEdited(null);
-                }}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-sm transition-colors",
-                  l.id === lang ? "border-ink bg-ink text-white" : "border-ink/25 hover:bg-white"
-                )}
+                aria-expanded={langOpen}
+                onClick={() => setLangOpen((o) => !o)}
+                className="inline-flex min-h-9 items-center gap-1 rounded-full bg-white px-3 text-sm font-medium shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-brass"
               >
-                {l.label}
-                {l.id === supplier.lang && <span className="ml-1 text-xs opacity-75">· {t("theirs")}</span>}
+                {LOCALE_NAMES[lang]}
+                {lang === supplier.lang && <span className="text-xs font-normal text-ink-soft">· {t("theirs")}</span>}
+                <ChevronDown className={cn("size-4 transition-transform", langOpen && "rotate-180")} />
               </button>
-            ))}
-          </div>
-        </fieldset>
-      </section>
-
-      {/* Preview of what lands in the supplier's chat. Not WhatsApp's own screen. */}
-      <section className="mx-4 rounded-md bg-paper-edge p-3" aria-label={t("previewLabel")}>
-        <div className="flex items-baseline justify-between text-xs text-ink-soft">
-          <span>{t("previewLabel")}</span>
-          <span className="rounded-sm border border-dashed border-current px-1">{tCommon("simulated")}</span>
-        </div>
-        {editing ? (
-          <textarea
-            value={text}
-            onChange={(e) => setEdited(e.target.value)}
-            rows={9}
-            lang={lang}
-            className="mt-2 w-full rounded-md border border-ink/25 bg-white p-3 text-[0.95rem] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brass"
-          />
-        ) : (
-          <div lang={lang} className="relative mt-2 ml-6 rounded-lg rounded-tr-none bg-white p-3 text-[0.95rem] leading-relaxed shadow-sm">
-            {edited ? (
-              <p className="whitespace-pre-wrap">{edited}</p>
-            ) : (
-              <>
-                <p>{template.body}</p>
-                <p className="mt-2 border-t border-ink/10 pt-2 text-sm text-ink-soft" lang="en">
-                  <span className="sr-only">{t("factLabel")}: </span>
-                  {template.factLine}
-                </p>
-              </>
+            </div>
+            {langOpen && (
+              <div className="pop-in mb-2 flex flex-wrap justify-end gap-1.5">
+                {MESSAGE_LANGS.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={l === lang}
+                    onClick={() => {
+                      setLang(l);
+                      setEdited(null);
+                      setLangOpen(false);
+                    }}
+                    className={cn(
+                      "min-h-9 rounded-full border px-3 text-sm",
+                      l === lang ? "border-ink bg-ink text-white" : "border-ink/20 bg-white hover:bg-paper"
+                    )}
+                  >
+                    {LOCALE_NAMES[l]}
+                  </button>
+                ))}
+              </div>
             )}
+            <div
+              lang={lang}
+              className="relative ml-8 rounded-lg rounded-tr-none bg-[#d9fdd3] px-3 py-2 text-[0.97rem] leading-relaxed text-[#111b21] shadow-[0_1px_0.5px_rgb(0_0_0/0.13)] before:absolute before:top-0 before:-right-2 before:border-t-[10px] before:border-r-[10px] before:border-t-[#d9fdd3] before:border-r-transparent"
+            >
+              {edited ? (
+                <p className="whitespace-pre-wrap">{edited}</p>
+              ) : (
+                <>
+                  <p>{template.body}</p>
+                  <p className="mt-2 border-t border-black/10 pt-2 text-sm text-black/60" lang="en">
+                    {template.factLine}
+                  </p>
+                </>
+              )}
+            </div>
           </div>
-        )}
-        <p className="mt-2 text-xs text-ink-soft">{t("previewNote", { supplier: supplier.name })}</p>
-      </section>
+        </section>
+      </ViewTransition>
 
-      <div className="mx-4 flex flex-wrap items-center gap-2">
+      {/* What it says, in his own language. */}
+      <p className="mx-4 border-l-4 border-brass pl-3">
+        <span className="text-sm text-ink-soft">{t("means")}: </span>
+        {gloss}
+      </p>
+
+      <div className={cn("grid grid-cols-[1fr_auto] items-center gap-2 px-4 @3xl/app:flex", stickyActionsClass)}>
         <a
           href={whatsappLink(text, supplier.waNumber)}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={recordOpen}
-          className={storyButtonClass("primary")}
+          onClick={() => act({ type: "message_opened", caseId: found.id, round, lang })}
+          className={storyButtonClass("primary", "min-h-12 px-5 text-base whitespace-nowrap")}
         >
           <ExternalLink className="size-4" />
           {t("open")}
         </a>
-        <button
-          type="button"
-          onClick={() => setEditing((e) => !e)}
-          aria-pressed={editing}
-          className={storyButtonClass("secondary")}
-        >
+        <button type="button" onClick={() => setEditing(true)} className={storyButtonClass("secondary", "min-h-12")}>
           <Pencil className="size-4" />
-          {editing ? t("done") : t("edit")}
+          <span className="max-[430px]:sr-only">{t("edit")}</span>
         </button>
       </div>
 
-      {opened && (
-        <p role="status" className="mx-4 border-l-2 border-settled pl-3 text-sm">
-          <strong className="font-semibold text-settled">{t("opened")}</strong>{" "}
-          <span className="text-ink-soft">{t("notObservable", { date: checkOn })}</span>
-        </p>
-      )}
+      <div className="mx-4">
+        <SentCheck caseId={found.id} round={round} />
+      </div>
 
       <p className="mx-4">
-        <Link href={caseHref.open(chase.id)} className="text-sm text-ink-soft underline decoration-ink/30 underline-offset-4">
-          {t("backToCard")}
+        <Link href={caseHref.open(found.id)} className="text-sm text-ink-soft underline decoration-ink/30 underline-offset-4">
+          {tCommon("back")}
         </Link>
       </p>
+
+      <Sheet open={editing} onClose={() => setEditing(false)} title={t("editTitle")}>
+        <textarea
+          value={text}
+          onChange={(e) => setEdited(e.target.value)}
+          rows={10}
+          lang={lang}
+          className="w-full rounded-md border border-ink/25 bg-white p-3 text-[0.97rem] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-brass"
+        />
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setEditing(false)} className={storyButtonClass("primary", "min-h-12")}>
+            {t("done")}
+          </button>
+          {edited !== null && (
+            <button type="button" onClick={() => setEdited(null)} className={storyButtonClass("quiet")}>
+              {t("resetText")}
+            </button>
+          )}
+        </div>
+      </Sheet>
     </div>
   );
 }
