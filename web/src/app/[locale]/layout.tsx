@@ -3,18 +3,25 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import {
+  Kalam,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Kannada,
+  Noto_Sans_Tamil,
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
-import { AppHeader } from "@/components/AppHeader";
 import "../globals.css";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-sans",
+});
+
+const notoTamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-tamil",
 });
 
 const notoDevanagari = Noto_Sans_Devanagari({
@@ -29,10 +36,17 @@ const notoKannada = Noto_Sans_Kannada({
   variable: "--font-noto-kannada",
 });
 
+// Handwritten figures for the owner's khata page only (₹ amounts and dates written into the ledger).
+const kalam = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-kalam",
+});
+
 export const metadata: Metadata = {
-  title: "LedgerGuard — Shop Bill Checks",
+  title: "LedgerGuard",
   description:
-    "Upload shop bills and track checks with human sign-off. Synthetic data, simulated filing, not advice.",
+    "Your GST credit, chased and closed, in your language. Synthetic data, simulated filing, not advice.",
 };
 
 export function generateStaticParams() {
@@ -57,14 +71,11 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${notoDevanagari.variable} ${notoKannada.variable} h-full antialiased`}
+      className={`${notoSans.variable} ${notoTamil.variable} ${notoDevanagari.variable} ${notoKannada.variable} ${kalam.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>
-          <AppHeader />
-          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
-            {children}
-          </main>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>
