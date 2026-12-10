@@ -137,6 +137,59 @@ export const BILL_CEMENT: Bill = {
   source: `${MANIFEST} · hosur-004`,
 };
 
+/**
+ * hosur-007: Kaveri Agencies, floor tiles and PVC pipe (NS-10: the supplier GSTIN fails its check
+ * character). In P3 it carries the low-confidence question (shop floor or for sale?) and the
+ * learned tiles rule. Figures as in the manifest.
+ */
+export const BILL_TILES_A117: Bill = {
+  id: "hosur-007",
+  invoiceNumber: "A-117",
+  invoiceDate: "2026-11-12",
+  supplierId: "kaveri-agencies",
+  placeOfSupply: "Tamil Nadu (33)",
+  taxable: "30421.50",
+  cgst: "0.00",
+  sgst: "0.00",
+  igst: "5475.87",
+  tax: "5475.87",
+  total: "35897.37",
+  lines: [
+    {
+      hsn: "6907",
+      description: "Ceramic floor tile 600x600, box",
+      quantity: "21",
+      unit: "BOX",
+      unitPrice: "821.50",
+      taxable: "17251.50",
+      cgst: "0.00",
+      sgst: "0.00",
+      igst: "3105.27",
+      cgstRate: "0.00",
+      sgstRate: "0.00",
+      igstRate: "18",
+    },
+    {
+      hsn: "3917",
+      description: "PVC pipe 25 mm, 3 m",
+      quantity: "30",
+      unit: "NOS",
+      unitPrice: "439.00",
+      taxable: "13170.00",
+      cgst: "0.00",
+      sgst: "0.00",
+      igst: "2370.60",
+      cgstRate: "0.00",
+      sgstRate: "0.00",
+      igstRate: "18",
+    },
+  ],
+  imageUrl: "/sample-bills/hosur-007.html",
+  sha256: "509694e46c8d9d749eb09f7663af6077f2f94890add8b1662224bfd46a5d2db5",
+  badge: "SAMPLE",
+  source: `${MANIFEST} · hosur-007 (expected rule GSTIN_CHECKSUM: FAIL)`,
+};
+
 export const RATE_CASE: Omit<RateCase, "caNotes"> = {
   id: "rate-hosur-004",
   kind: "rate_mismatch",

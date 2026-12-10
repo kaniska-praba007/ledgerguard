@@ -9,6 +9,7 @@ import type { CaseEvent, ChaseCase, IsoDate, StorySnapshot, UnknownRecordCase } 
 import {
   BILL_0457,
   BILL_CEMENT,
+  BILL_TILES_A117,
   BUSINESS,
   CALENDAR_NOV,
   CA_FLAGS,
@@ -29,6 +30,7 @@ import {
   UPLOADS,
   WHY_0457_CA_NOTES,
 } from "../sample/sri-murugan";
+import { agentLayerAt } from "./agent";
 import { messageKey, type StoryState } from "./store";
 
 const OWNER_ID = PEOPLE.find((p) => p.role === "owner")!.id;
@@ -162,7 +164,9 @@ export function clampToWindow(date: IsoDate): IsoDate {
 export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnapshot {
   const asOf = clampToWindow(requested);
   const unknown = unknownAt(state, asOf);
+  const chase = chaseAt(state, asOf);
   return {
+    ...agentLayerAt(state, asOf, chase, unknown),
     asOf,
     dataWindow: { ...DATA_WINDOW },
     calendar: CALENDAR_NOV,
@@ -171,12 +175,12 @@ export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnaps
     business: BUSINESS,
     people: PEOPLE,
     suppliers: SUPPLIERS,
-    bills: [BILL_0457, BILL_CEMENT],
+    bills: [BILL_0457, BILL_CEMENT, BILL_TILES_A117],
     month: {
       ...MONTH_NOV,
       basis: onOrAfter(asOf, D.firstCheckOn) ? "final_2b" : "estimate_ims",
     },
-    cases: [chaseAt(state, asOf), ...(unknown ? [unknown] : []), { ...RATE_CASE, caNotes: RATE_CASE_CA_NOTES }],
+    cases: [chase, ...(unknown ? [unknown] : []), { ...RATE_CASE, caNotes: RATE_CASE_CA_NOTES }],
     caFlags: CA_FLAGS,
     uploads: UPLOADS.filter((u) => u.roadmap || !u.at || onOrAfter(asOf, u.at)),
     close: onOrAfter(asOf, MONTH_CLOSE.closedOn) ? MONTH_CLOSE : null,

@@ -26,11 +26,11 @@ export function messageIdFor(c: Case, round: ChaseRound): MessageId | null {
 // accountant can act on it (R8 §4.2). Bill facts from the manifest (hosur-013, hosur-004).
 const FACT_LINE: Record<MessageId, string> = {
   "chase-1":
-    "Bill 0457 · 03-11-2026 · ₹59,000 (IGST ₹9,000) · Buyer GSTIN 33EXNLE3604R2ZA · Please include in your Nov GSTR-1 by Fri 11 Dec.",
+    "Bill 0457 · 03-11-2026 · IGST ₹9,000 · our GSTIN 33EXNLE3604R2ZA · add to Nov GSTR-1 by 11 Dec",
   "chase-2":
-    "Bill 0457 · 03-11-2026 · ₹59,000 (IGST ₹9,000) · Buyer GSTIN 33EXNLE3604R2ZA · Please include in your Dec GSTR-1 by Mon 11 Jan.",
+    "Bill 0457 · 03-11-2026 · IGST ₹9,000 · our GSTIN 33EXNLE3604R2ZA · add to Dec GSTR-1 by 11 Jan",
   "rate-1":
-    "Bill A-045 · 06-11-2026 · HSN 2523 (cement) · IGST charged at 28% on ₹27,703.50 · Our rate list shows 18% from 22-09-2025 · Buyer GSTIN 33EXNLE3604R2ZA · Please check and issue a corrected invoice or credit note if needed.",
+    "Bill A-045 · 06-11-2026 · cement (HSN 2523) at 28%, our rate list 18% · our GSTIN 33EXNLE3604R2ZA · corrected bill please",
 };
 
 const BODY: Record<MessageId, Record<Lang, string>> = {

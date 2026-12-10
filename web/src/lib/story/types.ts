@@ -313,6 +313,160 @@ export interface StorySnapshot {
   close: MonthClose | null;
   /** The CA's evidence pack for this month. */
   passportId: string;
+  /** P3, the agentic layer. Optional: a screen shows nothing when absent. */
+  plan?: PlanItem[];
+  feed?: FeedItem[];
+  proposals?: Proposal[];
+  learnedRules?: LearnedRule[];
+}
+
+// ---------- The agentic layer (P3; shapes mirror backend/app/api/models/story.py) ----------
+
+/**
+ * The facts behind a plan, feed or proposal line, so the screen can write the line in the
+ * reader's language. Ids point at records in the same snapshot; `caseId` and `ruleId` stay on
+ * the item itself. The item's English text is for the CA's log.
+ */
+export interface LineParams {
+  billId?: string;
+  supplierId?: string;
+  uploadId?: string;
+  /** From the rules, never computed on screen. */
+  amount?: Money;
+  count?: number;
+  /** The date the line talks about, e.g. a cut-off. */
+  date?: IsoDate;
+  /** Which chase reminder. */
+  round?: 1 | 2;
+  /** What a person did: an Action `type`. */
+  action?: Action["type"];
+  /** The option a person picked. */
+  answer?: string;
+}
+
+/** The month's scheduled agent runs: 8th, 9th, 14th, 20th, next 14th. */
+export type RunKind = "ims_check" | "chase" | "gov_list" | "deposit" | "closure_check";
+
+/** One scheduled run, ticked once it has run. */
+export interface PlanItem {
+  id: string;
+  runKind: RunKind;
+  dueOn: IsoDate;
+  status: "due" | "done" | "waiting_data" | "skipped";
+  ranOn?: IsoDate;
+  /** English; the screen shows its own words for `runKind`. */
+  summary: string;
+  decisionIds: string[];
+  params?: LineParams;
+}
+
+/** "rule_applied": a learned rule was used; the item carries `ruleId` and can be undone. */
+export type FeedKind =
+  | "bill_read"
+  | "returns_matched"
+  | "mismatch_found"
+  | "message_drafted"
+  | "reminder"
+  | "figures_updated"
+  | "case_verified"
+  | "rule_learned"
+  | "person_acted"
+  | "rule_applied";
+
+export interface FeedActor {
+  type: "agent" | "person" | "system";
+  /** Agent name (EXCEPTION, RESOLUTION, WATCHER, DOCUMENT) or a person id. */
+  id: string;
+}
+
+/** What Kaaval (or a person) did. "Why did you do this?" opens `decisionId`. */
+export interface FeedItem {
+  id: string;
+  at: IsoDate;
+  time?: string;
+  kind: FeedKind;
+  actor: FeedActor;
+  /** English, for the CA's log; the owner's screen builds its own line from kind and refs. */
+  summary: string;
+  caseId?: string;
+  decisionId?: string;
+  evidenceRefs: string[];
+  /** The learned rule a `rule_applied` item used. */
+  ruleId?: string;
+  /** Autonomy of the step. L0–L1 can be undone; L2 carries its approval. */
+  level?: "L0" | "L1" | "L2";
+  /** Set when a person undid an L0–L1 step. */
+  undone?: { by: PersonId; on: IsoDate; time: string };
+  params?: LineParams;
+}
+
+export interface Draft {
+  lang: Lang;
+  text: string;
+  factLine: string;
+  templateId: string;
+}
+
+export interface Decided {
+  by: PersonId;
+  on: IsoDate;
+  time: string;
+}
+
+/** "confirm_reading": low confidence asks one question with two big answers. */
+export type ProposalKind = "send_chase" | "ims_action" | "upload_needed" | "remember_rule" | "close_case" | "confirm_reading";
+
+/** Something Kaaval wants to do that needs a person (L2). Approving records who and when. */
+export interface Proposal {
+  id: string;
+  at: IsoDate;
+  agent: "EXCEPTION" | "RESOLUTION" | "WATCHER";
+  kind: ProposalKind;
+  caseId?: string;
+  ruleId?: string;
+  /** English, for the log; the screen builds its own line. */
+  why: string;
+  decisionId: string;
+  draft?: Draft;
+  approverRoles: Role[];
+  status: "pending" | "approved" | "skipped";
+  decided?: Decided;
+  /** With `confirm_reading`: the bill, the field and the two readings. */
+  question?: { billId: string; field: string; options: string[]; answer?: string };
+  params?: LineParams;
+}
+
+/** A rule remembered after a correction. Never auto-applied before a person accepts it. */
+export interface LearnedRule {
+  id: string;
+  version: number;
+  title: string;
+  scope: string;
+  effect: string;
+  changesTaxOutcome: boolean;
+  status: "proposed" | "active" | "declined" | "awaiting_ca";
+  proposedOn: IsoDate;
+  proposedFrom: string;
+  acceptedBy?: Decided;
+  caApprovedBy?: Decided;
+  source: string;
+}
+
+/**
+ * `GET /api/decisions/{id}`: the parts of a Decision Card
+ * (schemas/decision_card.schema.json) that "Why did you do this?" shows.
+ */
+export interface DecisionView {
+  decisionId: string;
+  agent: string;
+  autonomyLevel: "L0" | "L1" | "L2";
+  /** Ids of bills, uploads or cases the step read. */
+  inputs: string[];
+  /** Rule id and pack, for the CA. */
+  ruleRef?: string;
+  confidence: "high" | "low";
+  verifier: "passed" | "rejected";
+  approval?: Decided;
 }
 
 // ---------- Actions (writes) ----------
@@ -331,4 +485,13 @@ export type Action =
   | { type: "deposit_confirmed"; period: string }
   | { type: "portal_action_recorded"; caseId: string }
   | { type: "ca_decided"; flagId: string; option: string; note: string }
-  | { type: "signed_off"; period: string; note: string };
+  | { type: "signed_off"; period: string; note: string }
+  // P3 (mirror PR #46)
+  | { type: "capture_corrected"; billId: string; field: string; value: string }
+  | { type: "proposal_approved"; proposalId: string; editedText?: string }
+  | { type: "proposal_skipped"; proposalId: string }
+  | { type: "rule_accepted"; ruleId: string }
+  | { type: "rule_declined"; ruleId: string }
+  | { type: "rule_ca_approved"; ruleId: string; note: string }
+  // Undo a reversible (L0–L1) step from the feed.
+  | { type: "step_undone"; feedId: string };

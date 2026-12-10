@@ -364,6 +364,29 @@ class DataWindow(Contract):
 # ---------- ADDED (S2 §2.3): the agentic layer ----------
 
 RunKind = Literal["ims_check", "chase", "gov_list", "deposit", "closure_check"]
+AutonomyLevel = Literal["L0", "L1", "L2"]  # L3 does not exist
+
+
+class Decided(Contract):
+    by: PersonId
+    on: IsoDate
+    time: str
+
+
+class LineParams(Contract):
+    """The facts behind a plan, feed or proposal line, so the screen can write the line in the
+    reader's language. Ids point at records in the same snapshot; `caseId` and `ruleId` stay on
+    the item itself. The item's English text is for the CA's log."""
+
+    bill_id: str | None = None
+    supplier_id: str | None = None
+    upload_id: str | None = None
+    amount: Money | None = None  # from the rules, never computed on screen
+    count: int | None = None
+    date: IsoDate | None = None  # the date the line talks about, e.g. a cut-off
+    round: Literal[1, 2] | None = None  # which chase reminder
+    action: str | None = None  # what a person did: an Action `type`
+    answer: str | None = None  # the option a person picked
 
 
 class PlanItem(Contract):
@@ -374,8 +397,9 @@ class PlanItem(Contract):
     due_on: IsoDate
     status: Literal["due", "done", "waiting_data", "skipped"]
     ran_on: IsoDate | None = None
-    summary: str  # English; the screen wraps it in the person's language
-    decision_ids: list[str] = []
+    summary: str  # English, for the CA's log
+    decision_ids: list[str]
+    params: LineParams | None = None  # ADDED
 
 
 FeedKind = Literal[
@@ -388,6 +412,7 @@ FeedKind = Literal[
     "case_verified",
     "rule_learned",
     "person_acted",
+    "rule_applied",  # a learned rule was used; the item carries `ruleId`
 ]
 
 
@@ -404,10 +429,14 @@ class FeedItem(Contract):
     time: str | None = None
     kind: FeedKind
     actor: FeedActor
-    summary: str  # English
+    summary: str  # English, for the CA's log
     case_id: str | None = None
     decision_id: str | None = None  # "Why did you do this?" opens this card
-    evidence_refs: list[str] = []
+    evidence_refs: list[str]
+    rule_id: str | None = None  # the learned rule this step used
+    level: AutonomyLevel | None = None  # L0 and L1 can be undone; L2 carries its approval
+    undone: Decided | None = None  # set when a person undid an L0 or L1 step
+    params: LineParams | None = None  # ADDED
 
 
 class Draft(Contract):
@@ -417,13 +446,23 @@ class Draft(Contract):
     template_id: str  # e.g. p-chase-01.kn
 
 
-ProposalKind = Literal["send_chase", "ims_action", "upload_needed", "remember_rule", "close_case"]
+ProposalKind = Literal[
+    "send_chase",
+    "ims_action",
+    "upload_needed",
+    "remember_rule",
+    "close_case",
+    "confirm_reading",  # low confidence: one question, two answers
+]
 
 
-class Decided(Contract):
-    by: PersonId
-    on: IsoDate
-    time: str
+class ProposalQuestion(Contract):
+    """The question behind `confirm_reading`. It is answered with `capture_corrected`."""
+
+    bill_id: str
+    field: str
+    options: list[str] = Field(min_length=2, max_length=2)
+    answer: str | None = None
 
 
 class Proposal(Contract):
@@ -435,12 +474,14 @@ class Proposal(Contract):
     kind: ProposalKind
     case_id: str | None = None
     rule_id: str | None = None
-    why: str  # English
+    why: str  # English, for the CA's log
     decision_id: str
     draft: Draft | None = None
     approver_roles: list[Role]
     status: Literal["pending", "approved", "skipped"]
     decided: Decided | None = None
+    question: ProposalQuestion | None = None  # only with `confirm_reading`
+    params: LineParams | None = None  # ADDED
 
 
 class LearnedRule(Contract):
@@ -459,6 +500,20 @@ class LearnedRule(Contract):
     accepted_by: Decided | None = None
     ca_approved_by: Decided | None = None
     source: str
+
+
+class DecisionView(Contract):
+    """The parts of a Decision Card (schemas/decision_card.schema.json) that
+    "Why did you do this?" shows."""
+
+    decision_id: str
+    agent: str
+    autonomy_level: AutonomyLevel
+    inputs: list[str]  # ids of the bills, uploads or cases the step read
+    rule_ref: str | None = None  # rule id and pack, for the CA
+    confidence: Literal["high", "low"]
+    verifier: Literal["passed", "rejected"]
+    approval: Decided | None = None
 
 
 # ---------- The snapshot ----------
@@ -600,6 +655,13 @@ class CaseClosed(_Act):
     note: str
 
 
+class StepUndone(_Act):
+    """Undo a reversible (L0 or L1) step from the feed. An L2 step is not undone this way."""
+
+    type: Literal["step_undone"]
+    feed_id: str
+
+
 Action = Annotated[
     MessageOpened
     | MessageSent
@@ -617,7 +679,8 @@ Action = Annotated[
     | RuleAccepted
     | RuleDeclined
     | RuleCaApproved
-    | CaseClosed,
+    | CaseClosed
+    | StepUndone,
     Field(discriminator="type"),
 ]
 

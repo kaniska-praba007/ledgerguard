@@ -20,6 +20,7 @@ import {
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { cn } from "cn";
+import { ActivityEntry, ActivityPanel } from "./ActivityScreen";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { KaavalSays } from "./KaavalSays";
@@ -70,7 +71,7 @@ export function KhataScreen() {
   const chips = buildChips();
 
   return (
-    <div className="flex flex-col gap-3 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @3xl/app:grid-rows-[auto_1fr] @3xl/app:items-start @3xl/app:gap-x-8 @3xl/app:gap-y-4 @3xl/app:pt-6">
+    <div className="flex flex-col gap-3 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @6xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)] @3xl/app:grid-rows-[auto_1fr] @3xl/app:items-start @3xl/app:gap-x-8 @3xl/app:gap-y-4 @3xl/app:pt-6">
       <div className="@3xl/app:col-start-1 @3xl/app:row-start-1">{kaavalLine()}</div>
 
       <div className="space-y-3 @3xl/app:col-start-2 @3xl/app:row-span-2 @3xl/app:row-start-1">
@@ -161,7 +162,12 @@ export function KhataScreen() {
 
       </div>
 
-      <div className="@3xl/app:col-start-1 @3xl/app:row-start-2">{chipList()}</div>
+      <div className="@3xl/app:col-start-1 @3xl/app:row-start-2">
+        {chipList()}
+        <ActivityEntry className="@6xl/app:hidden" />
+      </div>
+
+      <ActivityPanel className="hidden @6xl/app:col-start-3 @6xl/app:row-span-2 @6xl/app:row-start-1 @6xl/app:block" />
     </div>
   );
 

@@ -191,6 +191,24 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 
 **Repository functions the screens call:** `useStory() → {story, state, me, outsideWindow}`, `act(action)`, and pure selectors over the snapshot (`billById, supplierById, personById, personByRole, caseById, chaseCases, unknownCases, rateCases, stuckCase`) plus `supplierOfCase(story, case)` (the supplier a chase or rate case is about) and `messageStatus(state, caseId, round) → {opened?, sent?}`, and `caseHref.{open, send, why, closed}`. Rate cases use the same `message_opened` / `message_sent` actions with `round: 1` for "ask for a corrected bill".
 
+**P3, the agentic layer (shapes mirror PR #46).** The snapshot carries four optional lists. Each English `summary` / `why` / `title` goes to the CA's log; the owner's screen builds its own line from the item's `kind` and the records it points at, in the reader's language.
+
+| Field | Shape |
+|---|---|
+| `plan` | `PlanItem {id, runKind: ims_check \| chase \| gov_list \| deposit \| closure_check, dueOn, status, ranOn?, summary, decisionIds[]}` |
+| `feed` | `FeedItem {id, at, time?, kind, actor {type, id}, summary, caseId?, decisionId?, evidenceRefs[]}` |
+| `proposals` | `Proposal {id, at, agent, kind, caseId?, ruleId?, why, decisionId, draft?, approverRoles[], status, decided?}` |
+| `learnedRules` | `LearnedRule {id, version, title, scope, effect, changesTaxOutcome, status, proposedOn, proposedFrom, acceptedBy?, caApprovedBy?, source}` |
+
+P3 actions: `capture_corrected`, `proposal_approved`, `proposal_skipped`, `rule_accepted`, `rule_declined`, `rule_ca_approved` (as in #46). A `send_chase` proposal is approved by `message_opened` (the approval is opening WhatsApp with the draft), and an `ims_action` proposal by `unknown_decided`.
+
+**Additions to #46**, adopted by the backend contract (03aed80, `backend/tests/test_s2_contract.py`) with the same shapes:
+1. `FeedKind` gains `rule_applied`; `FeedItem` gains `ruleId?`, `level?: L0 | L1 | L2` and `undone?: {by, on, time}`. Without them the screen cannot show "Done. Undo?" or say which rule it used.
+2. Action `step_undone {feedId}`: undo a reversible (L0–L1) step. #46 has undo only for the tiles answer.
+3. `ProposalKind` gains `confirm_reading`, with `question?: {billId, field, options[], answer?}`: low confidence asks one question with two big answers. The answer is the existing `capture_corrected`.
+4. `GET /api/decisions/{id}` → `DecisionView {decisionId, agent, autonomyLevel, inputs[], ruleRef?, confidence: high | low, verifier: passed | rejected, approval?}`: what "Why did you do this?" shows (a view of the Decision Card).
+5. Optional `params?: LineParams` on `PlanItem`, `FeedItem` and `Proposal`: `{billId?, supplierId?, uploadId?, amount?, count?, date?, round?, action?, answer?}`, so the server names counts and amounts and the screen does not infer them from `evidenceRefs`. In `types.ts`; no screen reads it yet.
+
 **Proposed REST mapping** (for lane A/B to confirm in a contract PR; not built here)
 
 | Call | Returns |
@@ -202,6 +220,41 @@ The screens never import fixtures. They read one snapshot and send actions, thro
 | `POST /api/businesses/{id}/actions` | body `Action`; returns the new `StorySnapshot` and the recorded `{by, at}` |
 
 Client-only state, never sent: the demo layer (`lg.demo.v1`, sessionStorage) and the device's language before sign-in.
+
+## 6. Status after P3 (10 Dec 2026)
+
+Start P4 from this section and §3–§5; no chat history is needed.
+
+**Done.**
+- P1 #45 (merged): demo layer, role homes, remembered language, the four-locale string check, the data contract.
+- P2 #47 (merged): owner screens at a glance.
+- P3 #48 (open, `feat/mock-v3-p3`), two parts:
+  - Copy cuts: a shorter fact line, the next two timeline steps, "From the photo".
+  - The agentic layer: What Kaaval did, the month's plan, proposals, autonomy badges with Undo, one low-confidence question, and learned rules.
+- The backend mirrors the P3 shapes (03aed80, on the same branch): `plan`, `feed`, `proposals`, `learnedRules`, `DecisionView`, `step_undone`, and optional `params?: LineParams` on plan items, feed items and proposals (no screen reads `params` yet).
+
+**Next: P4–P6** (full scope in §3).
+- **P4 The network:** supplier page `/s/[token]`; team card; bookkeeper home (client switcher, work queue, checklist, friendly file labels); CA workspace and the passport fixes (#3, #24–#27); the roadmap card. Findings marked P4 in §1.
+- **P5 Onboarding, connections and rules:** simulated sign-in, owner onboarding (REG-06, Udyam, data paths, invites), connections and consents, custom rules.
+- **P6 Hands-free:** mic as a primary mode, speaker button, voice Yes / No confirmation.
+- **Cut order:** if time runs short, cut P6 first, then trim P5 (to sign-in, REG-06, the three data paths and consents, with custom rules as one worked example). P4 is not cut.
+- Branch each phase from `origin/main` after the previous PR merges (`feat/mock-v3-p4`, and so on).
+
+**Contract rule.** Any change to `web/src/lib/story/types.ts` (a field, an interface, a union member, an `Action` type) turns the backend drift test `backend/tests/test_s2_contract.py` red until `backend/app/api/models/story.py` mirrors it on the same branch. Make the web and backend changes together, or ask lane A/B to push the mirror to your branch before the PR merges. Run `just test` to see it.
+
+**Two checks for review.**
+1. Bill A-117 (hosur-007) fails its GSTIN check (NS-10). The feed reports it; the bookkeeper's follow-up (ask Kaveri for a corrected bill, with Ramesh's OK) is P4 work.
+2. After the 11 Dec cut-off, the story assumes Ramesh sent the first reminder on 9 Dec (as the P2 chase timeline does). The feed shows that approval as given on 9 Dec with no clock time, because it is the story's assumption, not a tap.
+
+**Learned rules act only inside the app.**
+- "Shop-floor tile bills go to Prakash" (effect `route_to_ca`) only puts the bill in Prakash's (the CA's) queue in the app. It is L1 and can be undone.
+- Anything that leaves the app needs Ramesh's OK every time, including a corrected-bill request to Kaveri. A learned rule may draft it, never send it.
+- The Kaveri rule's effect is `draft_corrected_bill_request`. Its proposal says "Next time I'll draft it; you OK each send". Checked on 10 Dec: no code path sends on a rule.
+
+**P4 note: the CA's tiles decision** (`CA_FLAGS` `p5-own-shop-tiles`, ₹3,600).
+- The default path is as R2, unchanged: the credit is blocked and reversed.
+- If the CA picks "not blocked", the snapshot changes: credit confirmed becomes ₹62,600 (₹59,000 + ₹3,600) and cash to pay becomes ₹28,000 (₹31,600 − ₹3,600).
+- The owner's khata shows those figures too, from the same snapshot.
 
 ## Out of scope
 Backend, API wiring, real OTP, real speech recognition, real uploads (browser-only, labelled), real WhatsApp numbers, any write to `rulepacks/`, `schemas/` or `data/`.

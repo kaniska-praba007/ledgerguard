@@ -1,4 +1,367 @@
 {
+  "plan": [
+    {
+      "id": "run-ims-8",
+      "runKind": "ims_check",
+      "dueOn": "2026-12-08",
+      "summary": "Check suppliers' filings (IMS) against your bills",
+      "decisionIds": [
+        "d-ims-08"
+      ],
+      "status": "done",
+      "ranOn": "2026-12-08"
+    },
+    {
+      "id": "run-chase-9",
+      "runKind": "chase",
+      "dueOn": "2026-12-09",
+      "summary": "Draft reminders for bills missing from suppliers' returns",
+      "decisionIds": [
+        "d-0457-draft-1"
+      ],
+      "status": "done",
+      "ranOn": "2026-12-09"
+    },
+    {
+      "id": "run-2b-14",
+      "runKind": "gov_list",
+      "dueOn": "2026-12-14",
+      "summary": "Read the November GSTR-2B and finalise the figures",
+      "decisionIds": [
+        "d-2b-14"
+      ],
+      "status": "done",
+      "ranOn": "2026-12-14"
+    },
+    {
+      "id": "run-deposit-20",
+      "runKind": "deposit",
+      "dueOn": "2026-12-20",
+      "summary": "Tax to pay ready for the 20th",
+      "decisionIds": [],
+      "status": "done",
+      "ranOn": "2026-12-20"
+    },
+    {
+      "id": "run-closure-14",
+      "runKind": "closure_check",
+      "dueOn": "2027-01-14",
+      "summary": "Check the December GSTR-2B for late bills",
+      "decisionIds": [
+        "d-0457-verified"
+      ],
+      "status": "done",
+      "ranOn": "2027-01-14"
+    }
+  ],
+  "feed": [
+    {
+      "id": "f-ims-08",
+      "at": "2026-12-08",
+      "time": "09:05",
+      "kind": "returns_matched",
+      "actor": {
+        "type": "agent",
+        "id": "EXCEPTION"
+      },
+      "summary": "Matched November bills with suppliers' IMS filings",
+      "decisionId": "d-ims-08",
+      "evidenceRefs": [
+        "upload-ims-nov"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-0457-flag",
+      "at": "2026-12-08",
+      "time": "09:06",
+      "kind": "mismatch_found",
+      "actor": {
+        "type": "agent",
+        "id": "EXCEPTION"
+      },
+      "summary": "Bill 0457 (Nandi Paint) missing from the supplier's filing",
+      "caseId": "case-0457",
+      "decisionId": "d-0457-flag",
+      "evidenceRefs": [
+        "hosur-013"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-a117-gstin",
+      "at": "2026-12-08",
+      "time": "09:06",
+      "kind": "mismatch_found",
+      "actor": {
+        "type": "agent",
+        "id": "EXCEPTION"
+      },
+      "summary": "Bill A-117 (Kaveri): supplier GSTIN fails its check character",
+      "decisionId": "d-a117-gstin",
+      "evidenceRefs": [
+        "hosur-007"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-0457-draft-1",
+      "at": "2026-12-09",
+      "time": "08:00",
+      "kind": "message_drafted",
+      "actor": {
+        "type": "agent",
+        "id": "RESOLUTION"
+      },
+      "summary": "Drafted a Kannada reminder to Nandi Paint for bill 0457",
+      "caseId": "case-0457",
+      "decisionId": "d-0457-draft-1",
+      "evidenceRefs": [
+        "round-1"
+      ],
+      "level": "L2"
+    },
+    {
+      "id": "f-cement-read",
+      "at": "2026-12-09",
+      "time": "11:20",
+      "kind": "bill_read",
+      "actor": {
+        "type": "agent",
+        "id": "DOCUMENT"
+      },
+      "summary": "Read Kaveri bill A-045 from Karthik's photo",
+      "decisionId": "d-cement-read",
+      "evidenceRefs": [
+        "hosur-004"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-cement-flag",
+      "at": "2026-12-09",
+      "time": "11:20",
+      "kind": "mismatch_found",
+      "actor": {
+        "type": "agent",
+        "id": "EXCEPTION"
+      },
+      "summary": "Bill A-045: cement at 28%, rate list 18%; held",
+      "caseId": "rate-hosur-004",
+      "decisionId": "d-cement-read",
+      "evidenceRefs": [
+        "hosur-004"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "p-tiles-decided",
+      "at": "2026-12-10",
+      "kind": "person_acted",
+      "actor": {
+        "type": "person",
+        "id": "ramesh"
+      },
+      "summary": "ramesh: unknown_decided reject",
+      "caseId": "ims-tiles",
+      "evidenceRefs": [
+        "unknown_decided",
+        "reject"
+      ],
+      "level": "L2"
+    },
+    {
+      "id": "f-tiles-flag",
+      "at": "2026-12-10",
+      "time": "09:00",
+      "kind": "mismatch_found",
+      "actor": {
+        "type": "agent",
+        "id": "EXCEPTION"
+      },
+      "summary": "A tiles record on the GSTIN with no bill in the books",
+      "caseId": "ims-tiles",
+      "decisionId": "d-tiles-ims",
+      "evidenceRefs": [
+        "upload-ims-nov-refresh"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "p-tiles-portal",
+      "at": "2026-12-11",
+      "kind": "person_acted",
+      "actor": {
+        "type": "person",
+        "id": "lakshmi"
+      },
+      "summary": "lakshmi: portal_action_recorded",
+      "caseId": "ims-tiles",
+      "evidenceRefs": [
+        "portal_action_recorded"
+      ],
+      "level": "L2"
+    },
+    {
+      "id": "f-0457-carried",
+      "at": "2026-12-11",
+      "time": "23:59",
+      "kind": "figures_updated",
+      "actor": {
+        "type": "agent",
+        "id": "WATCHER"
+      },
+      "summary": "Nandi missed the GSTR-1 cut-off; ₹9,000 carried to January",
+      "caseId": "case-0457",
+      "decisionId": "d-0457-carried",
+      "evidenceRefs": [
+        "carried"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-2b-14",
+      "at": "2026-12-14",
+      "time": "09:00",
+      "kind": "figures_updated",
+      "actor": {
+        "type": "agent",
+        "id": "WATCHER"
+      },
+      "summary": "November figures final from the GSTR-2B",
+      "decisionId": "d-2b-14",
+      "evidenceRefs": [
+        "final"
+      ],
+      "level": "L0"
+    },
+    {
+      "id": "f-0457-draft-2",
+      "at": "2027-01-09",
+      "time": "08:00",
+      "kind": "message_drafted",
+      "actor": {
+        "type": "agent",
+        "id": "RESOLUTION"
+      },
+      "summary": "Drafted the second reminder to Nandi Paint",
+      "caseId": "case-0457",
+      "decisionId": "d-0457-draft-2",
+      "evidenceRefs": [
+        "round-2"
+      ],
+      "level": "L2"
+    },
+    {
+      "id": "f-0457-verified",
+      "at": "2027-01-14",
+      "time": "09:00",
+      "kind": "case_verified",
+      "actor": {
+        "type": "agent",
+        "id": "WATCHER"
+      },
+      "summary": "Bill 0457 is in the December GSTR-2B; ₹9,000 credit back",
+      "caseId": "case-0457",
+      "decisionId": "d-0457-verified",
+      "evidenceRefs": [
+        "upload-2b-dec"
+      ],
+      "level": "L0"
+    }
+  ],
+  "proposals": [
+    {
+      "id": "prop-0457-1",
+      "at": "2026-12-09",
+      "agent": "RESOLUTION",
+      "kind": "send_chase",
+      "caseId": "case-0457",
+      "why": "Bill 0457 missing from Nandi's filing; cut-off 11 Dec",
+      "decisionId": "d-0457-draft-1",
+      "draft": {
+        "lang": "kn",
+        "text": "ನಮಸ್ಕಾರ, ನಾನು ಹೊಸೂರಿನ ಶ್ರೀ ಮುರುಗನ್ ಸ್ಟೋರ್ಸ್‌ನ ರಮೇಶ್. ನಿಮ್ಮ ಬಿಲ್ ನಂ. 0457 (03-11-2026, ₹59,000) ನಿಮ್ಮ GSTR-1 ನಲ್ಲಿ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಶುಕ್ರವಾರ 11ನೇ ತಾರೀಖಿನೊಳಗೆ ಸೇರಿಸಿ. ಧನ್ಯವಾದಗಳು.",
+        "factLine": "Bill 0457 · 03-11-2026 · IGST ₹9,000 · our GSTIN 33EXNLE3604R2ZA · add to Nov GSTR-1 by 11 Dec",
+        "templateId": "p-chase-01.kn"
+      },
+      "approverRoles": [
+        "owner"
+      ],
+      "status": "approved",
+      "decided": {
+        "by": "ramesh",
+        "on": "2026-12-09",
+        "time": ""
+      }
+    },
+    {
+      "id": "prop-tiles-ims",
+      "at": "2026-12-10",
+      "agent": "EXCEPTION",
+      "kind": "ims_action",
+      "caseId": "ims-tiles",
+      "why": "No bill in the books for this record; suggest reject",
+      "decisionId": "d-tiles-ims",
+      "approverRoles": [
+        "owner"
+      ],
+      "status": "approved",
+      "decided": {
+        "by": "ramesh",
+        "on": "2026-12-10",
+        "time": ""
+      }
+    },
+    {
+      "id": "prop-a117-use",
+      "at": "2026-12-14",
+      "agent": "EXCEPTION",
+      "kind": "confirm_reading",
+      "why": "Floor tiles on A-117: the bill does not say if they are stock or for the shop floor",
+      "decisionId": "d-a117-use",
+      "approverRoles": [
+        "owner",
+        "bookkeeper"
+      ],
+      "status": "pending",
+      "question": {
+        "billId": "hosur-007",
+        "field": "use",
+        "options": [
+          "for_sale",
+          "shop_floor"
+        ]
+      }
+    },
+    {
+      "id": "prop-rule-tiles",
+      "at": "2026-12-14",
+      "agent": "EXCEPTION",
+      "kind": "remember_rule",
+      "ruleId": "rule-tiles-to-ca",
+      "why": "Always put shop-floor tile bills in the CA's list to check (inside the app)",
+      "decisionId": "d-rule-tiles",
+      "approverRoles": [
+        "owner"
+      ],
+      "status": "pending"
+    }
+  ],
+  "learnedRules": [
+    {
+      "id": "rule-tiles-to-ca",
+      "version": 1,
+      "title": "Always put shop-floor tile bills in the CA's list to check (inside the app)",
+      "scope": "description:shop-floor tiles",
+      "effect": "route_to_ca",
+      "changesTaxOutcome": false,
+      "status": "proposed",
+      "proposedOn": "2026-12-14",
+      "proposedFrom": "ca-flag:p5-own-shop-tiles",
+      "source": "Sample story (sri-murugan-agent.ts); clock times ASSUMED"
+    }
+  ],
   "asOf": "2027-01-14",
   "dataWindow": {
     "from": "2026-12-08",
@@ -158,6 +521,53 @@
       "sha256": "4245ee9043b9414bcffd6cdcdcdb0f5fd654ca1db48d9d5ab18c5bc12282e719",
       "badge": "SAMPLE",
       "source": "data/synthetic/d1-hosur/manifest.json · hosur-004"
+    },
+    {
+      "id": "hosur-007",
+      "invoiceNumber": "A-117",
+      "invoiceDate": "2026-11-12",
+      "supplierId": "kaveri-agencies",
+      "placeOfSupply": "Tamil Nadu (33)",
+      "taxable": "30421.50",
+      "cgst": "0.00",
+      "sgst": "0.00",
+      "igst": "5475.87",
+      "tax": "5475.87",
+      "total": "35897.37",
+      "lines": [
+        {
+          "hsn": "6907",
+          "description": "Ceramic floor tile 600x600, box",
+          "quantity": "21",
+          "unit": "BOX",
+          "unitPrice": "821.50",
+          "taxable": "17251.50",
+          "cgst": "0.00",
+          "sgst": "0.00",
+          "igst": "3105.27",
+          "cgstRate": "0.00",
+          "sgstRate": "0.00",
+          "igstRate": "18"
+        },
+        {
+          "hsn": "3917",
+          "description": "PVC pipe 25 mm, 3 m",
+          "quantity": "30",
+          "unit": "NOS",
+          "unitPrice": "439.00",
+          "taxable": "13170.00",
+          "cgst": "0.00",
+          "sgst": "0.00",
+          "igst": "2370.60",
+          "cgstRate": "0.00",
+          "sgstRate": "0.00",
+          "igstRate": "18"
+        }
+      ],
+      "imageUrl": "/sample-bills/hosur-007.html",
+      "sha256": "509694e46c8d9d749eb09f7663af6077f2f94890add8b1662224bfd46a5d2db5",
+      "badge": "SAMPLE",
+      "source": "data/synthetic/d1-hosur/manifest.json · hosur-007 (expected rule GSTIN_CHECKSUM: FAIL)"
     }
   ],
   "month": {
@@ -188,6 +598,7 @@
       "checkOn": "2027-01-14",
       "lastClaimDate": "2027-11-30",
       "chasedOn": "2026-12-09",
+      "rechasedOn": "2027-01-09",
       "claimReturnDue": "2027-01-20",
       "fixedOn": "2027-01-12",
       "verifiedOn": "2027-01-14",
@@ -251,12 +662,23 @@
       "description": "Ceramic tiles",
       "taxable": "40000.00",
       "tax": "7200.00",
-      "seenIn": "IMS, November (view uploaded 8 Dec)",
-      "seenOn": "2026-12-08",
+      "seenIn": "IMS, November (view refreshed 10 Dec)",
+      "seenOn": "2026-12-10",
       "deemedAcceptOn": "2026-12-14",
       "recommended": "reject",
       "source": "R8 §5.1 step 7 (sample record)",
-      "status": "deemed_accepted"
+      "status": "owner_decided",
+      "decision": "reject",
+      "decided": {
+        "on": "2026-12-10",
+        "by": "ramesh",
+        "assumed": true
+      },
+      "portalDone": {
+        "on": "2026-12-11",
+        "by": "lakshmi",
+        "assumed": true
+      }
     },
     {
       "id": "rate-hosur-004",
@@ -330,7 +752,18 @@
       "badge": "SAMPLE",
       "fileName": "IMS-2A-view-2026-11.sample.json",
       "findings": [
-        "Bill 0457 (Nandi Paint Distributors, IGST ₹9,000) not yet in the supplier's return",
+        "Bill 0457 (Nandi Paint Distributors, IGST ₹9,000) not yet in the supplier's return"
+      ]
+    },
+    {
+      "id": "upload-ims-nov-refresh",
+      "kind": "IMS_2A_VIEW",
+      "period": "2026-11",
+      "at": "2026-12-10",
+      "by": "lakshmi",
+      "badge": "SAMPLE",
+      "fileName": "IMS-2A-view-2026-11-refresh.sample.json",
+      "findings": [
         "1 record matches no bill: ceramic tiles, tax ₹7,200"
       ]
     },

@@ -13,6 +13,7 @@
  */
 import { useMemo } from "react";
 import { useDemo, demoStore } from "@/lib/demo/demo";
+import { DECISIONS } from "@/lib/mock/sample/sri-murugan-agent";
 import { applyAction } from "@/lib/mock/story/actions";
 import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
 import { messageKey, storyStore, useStoryState, type Stamp, type StoryState } from "@/lib/mock/story/store";
@@ -22,8 +23,12 @@ import type {
   Bill,
   Case,
   ChaseCase,
+  DecisionView,
+  FeedItem,
   IsoDate,
+  LearnedRule,
   Person,
+  Proposal,
   RateCase,
   StorySnapshot,
   Supplier,
@@ -126,6 +131,29 @@ export function messageStatus(state: StoryState, caseId: string, round: 1 | 2): 
   return { opened: state.opened[key], sent: state.sent[key] };
 }
 
+// ---------- The agentic layer (P3) ----------
+
+/**
+ * The Decision Card behind a step, as "Why did you do this?" shows it. Mock: a fixture table.
+ * API: `GET /api/decisions/{id}` (see the data contract).
+ */
+export function decisionById(id: string | undefined): DecisionView | undefined {
+  return id ? DECISIONS[id] : undefined;
+}
+
+export function pendingProposals(story: StorySnapshot): Proposal[] {
+  return (story.proposals ?? []).filter((p) => p.status === "pending");
+}
+
+export function ruleById(story: StorySnapshot, id: string | undefined): LearnedRule | undefined {
+  return id ? story.learnedRules?.find((r) => r.id === id) : undefined;
+}
+
+/** Newest first, for the "What Kaaval did" feed. */
+export function feedNewestFirst(story: StorySnapshot): FeedItem[] {
+  return [...(story.feed ?? [])].reverse();
+}
+
 /** Owner routes for a case. Every case flow is reachable from its id alone. */
 export const caseHref = {
   open: (id: string) => `/case/${id}`,
@@ -134,3 +162,6 @@ export const caseHref = {
   why: (id: string) => `/case/${id}/why`,
   closed: (id: string) => `/case/${id}/closed`,
 };
+
+/** The owner's "What Kaaval did" screen. */
+export const ACTIVITY_HREF = "/activity";

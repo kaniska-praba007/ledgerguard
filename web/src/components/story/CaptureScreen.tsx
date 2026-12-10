@@ -101,7 +101,10 @@ function ReadBack({ billId }: { billId?: string }) {
               </div>
             ))}
           </dl>
-          <p className="px-4 pb-2 text-xs text-ink-soft">{t("fromPhoto")}</p>
+          <p className="flex items-center gap-1.5 px-4 pb-2 text-xs text-ink-soft">
+            <Camera className="size-3.5" aria-hidden="true" />
+            {t("fromPhoto")}
+          </p>
         </section>
       </ViewTransition>
 

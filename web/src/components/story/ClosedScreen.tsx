@@ -34,7 +34,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
         <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{tKhata("chips.bill", { billNo: bill.invoiceNumber, supplier: supplier.name })}</StoryLink>}>
           {t("notYet", { date: d(chase.checkOn, "weekday") })}
         </KaavalSays>
-        <ChaseTimeline chase={chase} className="mx-4" />
+        <ChaseTimeline chase={chase} compact className="mx-4" />
       </div>
     );
   }

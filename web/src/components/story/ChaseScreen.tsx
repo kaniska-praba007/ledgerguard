@@ -132,7 +132,7 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
         )}
       </div>
 
-      <ChaseTimeline chase={chase} className="mx-4 mt-6 @3xl/app:mx-0 @3xl/app:mt-0" />
+      <ChaseTimeline chase={chase} compact className="mx-4 mt-6 @3xl/app:mx-0 @3xl/app:mt-0" />
 
       <Sheet open={callOpen} onClose={() => setCallOpen(false)} title={t("callTitle")}>
         <ol className="list-decimal space-y-2 pl-5 text-lg leading-relaxed">

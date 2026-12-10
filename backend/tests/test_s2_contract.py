@@ -7,8 +7,10 @@ its mock source for the API with no screen change.
 """
 
 import json
+import os
 import re
 from pathlib import Path
+from typing import get_args
 
 import pytest
 from fastapi.testclient import TestClient
@@ -46,6 +48,7 @@ def test_s2_contract_mock_snapshot_roundtrips(day):
 def test_s2_contract_nullable_kept_optional_omitted():
     raw = _fixture("2026-12-09")
     raw["latestCapture"], raw["close"] = None, None
+    del raw["plan"], raw["feed"]
     out = m.StorySnapshot.model_validate(raw).model_dump(mode="json")
     assert out["latestCapture"] is None and out["close"] is None  # TS: X | null, always present
     chase = next(c for c in out["cases"] if c["kind"] == "supplier_chase")
@@ -101,6 +104,26 @@ MIRRORS = {
     "MonthClose": m.MonthClose,
     "Capture": m.Capture,
     "StorySnapshot": m.StorySnapshot,
+    "LineParams": m.LineParams,
+    "PlanItem": m.PlanItem,
+    "FeedActor": m.FeedActor,
+    "FeedItem": m.FeedItem,
+    "Draft": m.Draft,
+    "Decided": m.Decided,
+    "Proposal": m.Proposal,
+    "LearnedRule": m.LearnedRule,
+    "DecisionView": m.DecisionView,
+}
+
+# String unions in types.ts whose values must match exactly.
+UNIONS = {
+    "Role": m.Role,
+    "CalendarMarkKind": m.CalendarMarkKind,
+    "ChaseStage": m.ChaseStage,
+    "OwnerImsChoice": m.OwnerImsChoice,
+    "RunKind": m.RunKind,
+    "FeedKind": m.FeedKind,
+    "ProposalKind": m.ProposalKind,
 }
 
 # The S2 additions (plan §2.3), all optional. Anything else extra on the backend side is drift.
@@ -111,13 +134,21 @@ ADDED = {
     "RateCase": {"events"},
     "CaFlag": {"decision"},
     "UploadRecord": {"sha256"},
-    "StorySnapshot": {"plan", "feed", "proposals", "learnedRules"},
 }
 
 
+def _types_ts() -> str:
+    """types.ts (read-only). A backend-only checkout may skip; CI may not."""
+    if not TYPES_TS.exists():
+        if os.environ.get("CI"):
+            pytest.fail(f"{TYPES_TS} is missing, so contract drift can't be checked")
+        pytest.skip("web/ not checked out")
+    return TYPES_TS.read_text("utf-8")
+
+
 def _ts_interfaces() -> dict[str, dict[str, bool]]:
-    """{interface: {field: optional}} from types.ts (read-only)."""
-    text = TYPES_TS.read_text("utf-8")
+    """{interface: {field: optional}} from types.ts."""
+    text = _types_ts()
     return {
         name: {f: bool(q) for f, q in FIELD.findall(body)} for name, body in INTERFACE.findall(text)
     }
@@ -129,8 +160,6 @@ def _model_fields(model) -> dict[str, bool]:
 
 @pytest.mark.parametrize("name", sorted(MIRRORS))
 def test_s2_contract_matches_types_ts(name):
-    if not TYPES_TS.exists():
-        pytest.skip("web/ not checked out")
     ts = _ts_interfaces()[name]
     py = _model_fields(MIRRORS[name])
     added = ADDED.get(name, set())
@@ -142,16 +171,47 @@ def test_s2_contract_matches_types_ts(name):
 
 
 def test_s2_contract_action_types_match_types_ts():
-    if not TYPES_TS.exists():
-        pytest.skip("web/ not checked out")
-    text = TYPES_TS.read_text("utf-8")
+    text = _types_ts()
     ts_types = set(re.findall(r'\{ type: "(\w+)"', text))
     ours = {a.model_fields["type"].annotation.__args__[0] for a in m.Action.__args__[0].__args__}
     assert ts_types <= ours
-    assert ours - ts_types == {
-        "capture_corrected", "proposal_approved", "proposal_skipped",
-        "rule_accepted", "rule_declined", "rule_ca_approved", "case_closed",
-    }  # fmt: skip
+    assert ours - ts_types == {"case_closed"}  # S2 decision D1; no screen sends it yet
+
+
+@pytest.mark.parametrize("name", sorted(UNIONS))
+def test_s2_contract_unions_match_types_ts(name):
+    text = re.sub(r"//[^\n]*", "", _types_ts())  # comments may hold semicolons
+    body = re.search(rf"export type {name} =(.*?);", text, re.S).group(1)
+    assert set(re.findall(r'"(\w+)"', body)) == set(get_args(UNIONS[name]))
+
+
+# ---------- The agentic layer ----------
+
+
+def test_s2_contract_line_params_are_optional_and_money_is_a_string():
+    item = {
+        "id": "f-0457-carried",
+        "at": "2026-12-11",
+        "kind": "figures_updated",
+        "actor": {"type": "agent", "id": "WATCHER"},
+        "summary": "Nandi missed the GSTR-1 cut-off; carried to January",
+        "caseId": "case-0457",
+        "evidenceRefs": [],
+        "level": "L0",
+        "params": {"billId": "hosur-013", "amount": "9000.00", "date": "2027-01-11"},
+    }
+    assert m.FeedItem.model_validate(item).model_dump(mode="json") == item
+    for bad in ({**item, "params": {"amount": 9000}}, {**item, "level": "L3"}):
+        with pytest.raises(ValidationError):
+            m.FeedItem.model_validate(bad)
+
+
+def test_s2_contract_confirm_reading_has_exactly_two_answers():
+    question = {"billId": "hosur-007", "field": "use", "options": ["for_sale", "shop_floor"]}
+    assert m.ProposalQuestion.model_validate(question).model_dump(mode="json") == question
+    for options in (["for_sale"], ["for_sale", "shop_floor", "both"]):
+        with pytest.raises(ValidationError):
+            m.ProposalQuestion.model_validate({**question, "options": options})
 
 
 # ---------- Actions ----------
@@ -169,6 +229,7 @@ MOCK_ACTIONS = [
     {"type": "signed_off", "period": "2026-11", "note": "Reviewed"},
     {"type": "proposal_approved", "proposalId": "pr-1"},
     {"type": "case_closed", "caseId": "case-0457", "note": "In the December 2B"},
+    {"type": "step_undone", "feedId": "f-a117-to-ca"},
 ]
 
 
@@ -201,6 +262,7 @@ def test_s2_contract_routes_in_openapi():
         "/api/me/prefs",
         "/api/businesses/{business_id}/snapshot",
         "/api/cases/{case_id}",
+        "/api/decisions/{decision_id}",
         "/api/businesses/{business_id}/actions",
         "/api/businesses/{business_id}/imports",
         "/api/businesses/{business_id}/figures/{period}/trace",
@@ -214,6 +276,7 @@ def test_s2_contract_routes_in_openapi():
 
 def test_s2_contract_stubs_answer_501():
     assert client.get("/api/businesses/sri-murugan/snapshot?as_of=2026-12-09").status_code == 501
+    assert client.get("/api/decisions/d-ims-08").status_code == 501
     action = {"type": "call_chosen", "caseId": "case-0457"}
     assert client.post("/api/businesses/sri-murugan/actions", json=action).status_code == 501
     bad = {"type": "file_return"}

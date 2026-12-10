@@ -8,6 +8,8 @@ on:
 # Their steps are skipped until backend/pyproject.toml or web/package.json exists.
 # hashFiles() is not allowed in a job-level `if`, hence the detect step.
 jobs:
+  # No `paths` filter, on purpose: backend tests compare web/src/lib/story/types.ts with the API
+  # models (backend/tests/test_s2_contract.py), so a web-only change must run them too.
   backend:
     runs-on: ubuntu-latest
     services:

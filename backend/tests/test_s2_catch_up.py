@@ -141,6 +141,26 @@ def test_d7_store_refuses_a_second_run_of_the_same_step():
         store.put(1, NOV[0], {"n": 2})
 
 
+def test_d7_stepping_back_hides_later_steps_and_forward_replays_them(demo_on, limits):
+    store, run = OnceStore(), Runner()
+
+    def read(as_of):
+        return catch_up_on_read(_request(), SAMPLE, NOV, store, run, limits, as_of=as_of)
+
+    on_14th = read("2026-12-14")
+    assert on_14th.ran == NOV[:3]  # the 20th and the closure check are not due yet
+
+    back = read("2026-12-09")
+    assert back.replayed == NOV[:2] and back.ran == []  # only the 8th and 9th are shown
+    assert back.results == on_14th.results[:2]
+    assert len(store.rows) == 3  # the 14th is hidden, not deleted
+
+    forward = read("2026-12-14")
+    assert forward.replayed == NOV[:3] and forward.ran == []
+    assert forward.results == on_14th.results
+    assert run.calls == NOV[:3]  # nothing ran a second time
+
+
 # ---------- 3. Runs count against the existing rate limit; replays don't ----------
 
 
