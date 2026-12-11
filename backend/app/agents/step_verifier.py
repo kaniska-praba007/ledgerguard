@@ -54,6 +54,8 @@ def _schema(card: Mapping, output: Any, req: AgentStepRequest) -> list[str]:
         json.dumps(output, ensure_ascii=False).encode("utf-8")
     except (TypeError, ValueError):
         return ["the output cannot be stored as text"]
+    if output == {"unreadable": True}:  # our runtime's mark for a reply it could not parse
+        return ["the reply was not complete JSON (cut off, or not JSON at all)"]
     problems = _check_schema(card)
     problems += [
         f"output {e.json_path}: {e.message}"

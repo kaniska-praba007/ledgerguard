@@ -1,0 +1,22 @@
+pack: ops.agent_budget
+version: 2
+supersedes: 1
+effective_from: '2026-12-12'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. The numbers are ASSUMED limits. v2 raises max_output_tokens from
+    800 to 4096, because a model's thinking tokens count against it. In live runs on synthetic
+    data on 2026-12-11, replies stopped at 800 with the JSON half written. The daily cost cap is
+    not here; it comes from AGENT_DAILY_COST_CAP_USD.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  max_model_steps_per_run: 12
+  max_tokens_per_run: 40000
+  max_tokens_per_day: 200000
+  max_output_tokens: 4096
+golden_tests: []
