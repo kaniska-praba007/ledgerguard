@@ -749,7 +749,8 @@ Branch `feat/S2-A-learning` from origin/main after 5b merges. Lanes A and B. It 
 - **The proposal's card** is an `ASK_OWNER` step (L1: it asks). The recorded OK is `accepted_by` and the date on the rule's new version.
 - **After 3 undos** the rule goes back to `proposed`, so it stops applying until someone accepts it again. The number is in the new pack `ops.learning` (ASSUMED).
 - `ops.approver_matrix` v2 adds who may accept, decline and CA-approve a rule.
-- The sample business has no such pair, so `learnedRules` stays empty in the demo story and the swap test is unchanged.
+- **Added 11 Dec (the tiles).** On the 14th the Matcher asks "for sale or for the shop floor?" about a tile bill that has an open CA question: in the sample, the ₹3,600 bill `sms-007`, not A-117 as in the mock. "Shop floor" keeps it held for the CA's decision and offers "Shop-floor tile bills go to Prakash", which then puts that supplier's later tile bills on the CA's list at L1, with Undo. The wording of the CA's question is in the new pack `ops.ca_routing` (UNVERIFIED). The sample has no later tile bill, so the demo shows the offer, not the routing.
+- **Added 11 Dec (the learning pair).** The sample has two more nil-rated bills from "Hosur Salt Traders" (synthetic), so no figure moves: S-212 with the 14 Dec 2B as T-212, and S-231 in the 14 Jan list as T-231. Confirm and accept on the 14th, and S-231 matches by itself. The 14 Jan check now looks at unclear matches too. These, and the tiles bill id, are listed in the swap test.
 
 ## PR 7 plan: channels (Sat 12 Dec, waiting for OK)
 A channel port in `backend/app/channels/` (lane A), provider-agnostic like the runtime. Adapters: `web` (exists), `telegram`, `whatsapp`. Every channel acts through the **same action service as the web (5b)**, so the approver matrix, L2 approvals and audit events are the same everywhere. A channel adds no permission of its own.

@@ -39,6 +39,7 @@ from app.db.enums import (
 )
 from app.db.models import (
     Approval,
+    AuditEvent,
     CaFlag,
     Client,
     Document,
@@ -50,9 +51,15 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports import learning
-from app.passports.bills import gstin_check_failed
-from app.passports.decisions import record_ca_decision, record_owner_answer, withdraw_owner_answer
+from app.passports import ca_routing, learning
+from app.passports.bills import gstin_check_failed, invoice_bills
+from app.passports.decisions import (
+    ca_decision,
+    record_ca_decision,
+    record_owner_answer,
+    withdraw_owner_answer,
+    withdrawn_flags,
+)
 from app.passports.reconcile import reconcile
 from app.passports.snapshot import case_stages
 from app.passports.taps import Tap, real_taps
@@ -492,7 +499,8 @@ def _learn_from(d: Doer, document: Document, record: ReturnRecord) -> None:
     )
     pattern = numbering.derive(number, record.invoice_no, tolerances)
     gstin = record.supplier_gstin
-    if pattern is None or not learning.worth_proposing(d.session, d.client.id, gstin, pattern):
+    key = f"numbering:{gstin.upper()}"
+    if pattern is None or not learning.worth_proposing(d.session, d.client.id, key, pattern):
         return
     period = period_of(record.invoice_date)
 
@@ -574,10 +582,57 @@ def _answer_gstin(d: Doer, document: Document, asked: dict[str, Any], value: str
     return record
 
 
+def _answer_use(d: Doer, document: Document, value: str) -> Record:
+    """For sale, or for the shop floor?"""
+    bill_id = document.external_ref or f"doc-{document.id}"
+    asked = _question(d, bill_id, "use")
+    if asked is None:
+        raise _no("there is no open question about what this bill's goods are for")
+    if d.role not in asked["approverRoles"]:
+        raise Refused(403, f"only {' or '.join(asked['approverRoles'])} can answer this")
+    if value not in ca_routing.OPTIONS:
+        raise Refused(422, "answer 'for_sale' or 'shop_floor'")
+    data = {"proposal_id": asked["id"], "bill_id": bill_id, "field": "use", "value": value}
+    if value == "for_sale":  # the CA's own question, if there is one, stays theirs to answer
+        return Record("capture_corrected", data=data)
+
+    bills, _ = invoice_bills(d.session, d.client.id, d.day, d.packs, d.packs.settings_date())
+    bill = next(b for b in bills if b.entry.id == document.id)
+    gone = withdrawn_flags(d.session, d.client.id, d.day)
+    stmt = select(CaFlag).where(CaFlag.client_id == d.client.id, CaFlag.document_id == document.id)
+    if not any(f.id not in gone for f in d.session.exec(stmt)):
+        ca_routing.raise_flag(d.session, d.client.id, bill, d.day, f"use-{bill_id}", d.packs)
+    gstin = bill.entry.gstin.upper()
+    pattern = {
+        "supplier_gstin": gstin,
+        "hsn": sorted(ca_routing.settings(d.packs)["ask_use_hsn"]),
+    }
+    if learning.worth_proposing(d.session, d.client.id, f"route-ca:{gstin}", pattern):
+        period = period_of(bill.entry.day)
+
+        def offer(event_id: int) -> None:
+            run_answer(
+                d.session,
+                d.client,
+                period,
+                d.day,
+                f"answer:{event_id}",
+                d.packs,
+                d.settings,
+                d.runtime,
+                lambda ctx: ca_routing.offer_rule(ctx, bill, f"a-{event_id}"),
+            )
+
+        d.then = offer
+    return Record("capture_corrected", data=data)
+
+
 def _capture_corrected(d: Doer, a: m.CaptureCorrected) -> Record:
     document = _bill(d, a.bill_id)
     if a.field.startswith("return_record:"):
         return _answer_match(d, document, a.field, a.value)
+    if a.field == "use":
+        return _answer_use(d, document, a.value)
     asked = _question(d, a.bill_id, a.field)
     if asked and asked["kind"] == "confirm_reading" and a.field == "supplier_gstin":
         return _answer_gstin(d, document, asked, a.value)
@@ -603,7 +658,11 @@ def _capture_confirmed(d: Doer, a: m.CaptureConfirmed) -> Record:
 def _ca_decided(d: Doer, a: m.CaDecided) -> Record:
     stmt = select(CaFlag).where(CaFlag.client_id == d.client.id, CaFlag.external_ref == a.flag_id)
     flag = d.session.exec(stmt).first()
-    if flag is None or flag.raised_on > d.day:
+    if (
+        flag is None
+        or flag.raised_on > d.day
+        or flag.id in withdrawn_flags(d.session, d.client.id, d.day)
+    ):
         raise Refused(404, "no such question for the CA on this date")
     if a.option not in {o["id"] for o in flag.options}:
         raise Refused(422, f"{a.option!r} is not an option of this question")
@@ -667,13 +726,62 @@ def _step_undone(d: Doer, a: m.StepUndone) -> Record:
     if item["level"] == "L2":
         raise _no("a step that needed a person's OK is not undone this way")
     if item["kind"] == "rule_applied":
-        _unmatch(d, a.feed_id)
+        if not _unroute(d, a.feed_id):
+            _unmatch(d, a.feed_id)
     elif item["level"] == "L1":
         # only a change we can really reverse: "ready to sign" goes back to being checked
         if item["kind"] != "case_verified" or passport.state != PassportState.READY_TO_SIGN:
             raise _no("this step cannot be undone")
         d.move(passport, PassportState.RECHECKING)
     return Record("step_undone", passport, item.get("caseId"), data={"feed_id": a.feed_id})
+
+
+def _unroute(d: Doer, feed_id: str) -> bool:
+    """Take a bill off the CA's list again, if a rule put it there. False: not that kind of step."""
+    stmt = select(AuditEvent).where(
+        AuditEvent.client_id == d.client.id,
+        AuditEvent.event_type == AuditEventType.CA_ROUTED.value,
+    )
+    routed = next(
+        (e.payload for e in d.session.exec(stmt) if e.payload["feed_id"] == feed_id), None
+    )
+    if routed is None:
+        return False
+    flag = d.session.get(CaFlag, routed["flag_id"])
+    if ca_decision(d.session, flag, EVER) is not None:
+        raise _no("the CA has already answered about this bill")
+    append_event(
+        d.session,
+        chain_id=doc_chain_id(routed["document_id"]),
+        client_id=d.client.id,
+        event_type=AuditEventType.CA_ROUTE_UNDONE,
+        actor_type=ActorType.USER,
+        actor_id=str(d.user.id),
+        payload={
+            "document_id": routed["document_id"],
+            "flag_id": flag.id,
+            "on": d.day,
+            "undid": routed["rule_key"],
+            "rule_version": routed["rule_version"],
+        },
+    )
+    period = flag.period
+
+    def follow_up(event_id: int) -> None:
+        run_answer(
+            d.session,
+            d.client,
+            period,
+            d.day,
+            f"answer:{event_id}",
+            d.packs,
+            d.settings,
+            d.runtime,
+            lambda ctx: learning.after_undo(ctx, routed),
+        )
+
+    d.then = follow_up
+    return True
 
 
 def _unmatch(d: Doer, feed_id: str) -> None:

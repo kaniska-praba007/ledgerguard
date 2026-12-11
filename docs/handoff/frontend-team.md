@@ -14,7 +14,7 @@ Written 11 Dec 2026. The frontend team starts after backend PR 5 (snapshot, acti
 - **P3 (the agentic layer)** shipped:
   - "What Kaaval did": one tap from the khata page on a phone, a side panel on desktop. It shows what needs you, the month's plan, every step with "Why did you do this?", and the rules Kaaval remembers.
   - Autonomy and approvals: steps that reach another person show whose OK, with date and time. Learned-rule steps say "Done by me" and offer Undo.
-  - Learning: Kaveri A-117's floor tiles ask one question with two answers (for sale, or for the shop floor).
+  - Learning: the floor tiles on the ₹3,600 shop-floor tiles bill ask one question with two answers (for sale, or for the shop floor). The mock still shows this question on A-117; that is wrong, and the API asks it on the ₹3,600 bill (`sms-007`).
 - **The backend is live** on Render (https://ledgerguard-api-q81c.onrender.com, endpoint list at `/docs`):
   - bill reading, rules, Decision Cards and the audit chain;
   - imports of GSTR-2B, IMS, GSTR-1 and sales files; reconcile; the four numbers with a trace;
@@ -41,11 +41,13 @@ If there are two of you, one takes P4 and the other takes P5.
 
 ## P4 notes
 
-- **A-117 is the "wrong GSTIN printed on the bill" case.** The bookkeeper confirms the GSTIN problem first. Then the owner asks Kaveri Agencies for a corrected bill. That request is L2, so it needs the owner's recorded OK.
+- **A-117 is only the "wrong GSTIN printed on the bill" case.** The tiles question is not on it. The bookkeeper confirms the GSTIN problem first. Then the owner asks Kaveri Agencies for a corrected bill. That request is L2, so it needs the owner's recorded OK.
 - **The CA's tiles decision (the ₹3,600 shop-floor tiles bill):**
   - by default, the numbers stay as R2;
   - if the CA picks "not blocked", credit confirmed becomes ₹62,600 and cash to pay ₹28,000, on the owner's screen too;
   - until the CA decides, the text says "held for the CA's decision", never "blocked". The app never decides whether credit is allowed; a named person does.
+- **The tiles question** (`confirm_reading`, `billId: "sms-007"`, `field: "use"`): answer with `capture_corrected` and `for_sale` or `shop_floor`. After `shop_floor` the bill stays held for the CA's decision, and a `remember_rule` proposal appears: "Shop-floor tile bills go to Prakash".
+- **The learning demo** (bills only the API has, `sms-008` and `sms-009`): on 14 Dec confirm the `confirm_match` about S-212 / T-212, accept the rule it offers, then step to 14 Jan: S-231 has matched by itself, with a `rule_applied` line, Undo and "Why?". Reset the demo to run it again.
 - **A-045 (rate differs from the expected rate)** follows the mock's rate-mismatch flow. Confirm the next step with the backend's PR 5 notes.
 - **Agent names** (Kaaval, Reader, Matcher, Chaser, Explainer) are translated from their `id`, like any other UI text.
 - **The "Why?" view** shows the Decision Card together with the amount and message text, which PR 5 provides.

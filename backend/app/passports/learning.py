@@ -1,7 +1,8 @@
-"""What the matcher learned from people (S2 PR 6): numbering rules, one per supplier per business.
+"""What the matcher learned from people (S2 PR 6), per business: how a supplier numbers bills
+(here) and which bills go to the accountant (app/passports/ca_routing.py).
 
-A rule is proposed when a person confirms a match the rules could not make, and does nothing until
-a person accepts it. An active rule confirms later matches at L1, each with its own Decision Card
+A rule is proposed after a person's answer, and does nothing until a person accepts it. An active
+numbering rule confirms later matches at L1, each with its own Decision Card
 naming the rule and version, and each can be undone. Rows are versions and are never edited.
 """
 
@@ -65,9 +66,8 @@ def add_version(session: Session, previous: LearnedRuleRow, **changes: Any) -> L
     return row
 
 
-def worth_proposing(session: Session, client_id: int, gstin: str, pattern: dict[str, Any]) -> bool:
+def worth_proposing(session: Session, client_id: int, key: str, pattern: dict[str, Any]) -> bool:
     """Not if the same pattern is already proposed, in use or was declined."""
-    key = f"numbering:{gstin.upper()}"
     return not any(r.rule_key == key and r.pattern == pattern for r in current(session, client_id))
 
 
@@ -83,7 +83,7 @@ def _ask(ctx: Ctx, row_values: dict[str, Any], why: str, facts: DraftFacts) -> s
         "matcher",
         "ASK_OWNER",
         why,
-        reason="A person's answer showed how this supplier numbers bills.",
+        reason="A person's answer suggests something worth remembering.",
         about=f"rule:{row_values['rule_key']}",
         facts=facts,
         versions={key: row_values["version"]},
@@ -98,27 +98,24 @@ def _ask(ctx: Ctx, row_values: dict[str, Any], why: str, facts: DraftFacts) -> s
     return outcome.decision_id if outcome.card and outcome.status == "done" else None
 
 
-def propose(
+def offer(
     ctx: Ctx,
-    gstin: str,
+    *,
+    key: str,
+    title: str,
+    scope: str,
+    effect: str,
     pattern: dict[str, Any],
-    bill_number: str,
-    record_number: str,
+    why: str,
+    facts: DraftFacts,
     proposed_from: str,
 ) -> None:
-    key = f"numbering:{gstin.upper()}"
+    """Ask a person whether to remember something. The rule does nothing until they accept."""
     stmt = select(LearnedRuleRow.version).where(
         LearnedRuleRow.client_id == ctx.client.id, LearnedRuleRow.rule_key == key
     )
     earlier = max(ctx.session.exec(stmt), default=0)
-    supplier = _supplier(ctx, gstin)
-    name = supplier.name if supplier else "this supplier"
-    why = (
-        f"You said record {record_number} is bill {bill_number}. Shall I remember that for this "
-        f"supplier, {numbering.describe(pattern)}?"
-    )
-    values = {"rule_key": key, "version": earlier + 1}
-    decision_id = _ask(ctx, values, why, DraftFacts(bill_numbers=(bill_number, record_number)))
+    decision_id = _ask(ctx, {"rule_key": key, "version": earlier + 1}, why, facts)
     if decision_id is None:
         return
     ctx.session.add(
@@ -127,17 +124,45 @@ def propose(
             rule_key=key,
             version=earlier + 1,
             supersedes=earlier or None,
-            title=f"{name}: {numbering.describe(pattern)}",
-            scope=f"supplier:{(supplier.slug if supplier else None) or gstin.upper()}",
-            effect=EFFECT,
+            title=title,
+            scope=scope,
+            effect=effect,
             pattern=pattern,
-            changes_tax_outcome=settings(ctx.packs, ctx.day)["numbering_changes_tax_outcome"],
+            # neither kind of rule decides tax: one reads a number, the other only routes
+            changes_tax_outcome=settings(ctx.packs, ctx.day)["changes_tax_outcome"][effect],
             status=LearnedRuleStatus.PROPOSED.value,
             effective_on=ctx.day,
             proposed_on=ctx.day,
             proposed_from=proposed_from,
             decision_id=decision_id,
         )
+    )
+
+
+def propose(
+    ctx: Ctx,
+    gstin: str,
+    pattern: dict[str, Any],
+    bill_number: str,
+    record_number: str,
+    proposed_from: str,
+) -> None:
+    """A numbering rule, from a match a person confirmed."""
+    supplier = _supplier(ctx, gstin)
+    name = supplier.name if supplier else "this supplier"
+    offer(
+        ctx,
+        key=f"numbering:{gstin.upper()}",
+        title=f"{name}: {numbering.describe(pattern)}",
+        scope=f"supplier:{(supplier.slug if supplier else None) or gstin.upper()}",
+        effect=EFFECT,
+        pattern=pattern,
+        why=(
+            f"You said record {record_number} is bill {bill_number}. Shall I remember that for "
+            f"this supplier, {numbering.describe(pattern)}?"
+        ),
+        facts=DraftFacts(bill_numbers=(bill_number, record_number)),
+        proposed_from=proposed_from,
     )
 
 
@@ -239,7 +264,9 @@ def application(session: Session, client_id: int, feed_id: str) -> dict[str, Any
 def _undone(session: Session, client_id: int, rule_key: str, version: int) -> int:
     stmt = select(AuditEvent).where(
         AuditEvent.client_id == client_id,
-        AuditEvent.event_type == AuditEventType.MATCH_ANSWERED,
+        AuditEvent.event_type.in_(
+            [AuditEventType.MATCH_ANSWERED.value, AuditEventType.CA_ROUTE_UNDONE.value]
+        ),
     )
     return sum(
         1
@@ -249,12 +276,13 @@ def _undone(session: Session, client_id: int, rule_key: str, version: int) -> in
 
 
 def after_undo(ctx: Ctx, applied: dict[str, Any]) -> None:
-    """A person undid a match a rule made: ask about that pair again, and after enough undos stop
-    using the rule until someone says to carry on."""
-    bill = ctx.bills.get(applied["document_id"])
-    record = ctx.session.get(ReturnRecord, applied["record_id"])
-    if bill is not None:
-        ask_match(ctx, bill, record, f"again-{ctx.prefix}")
+    """A person undid what a rule did: ask about a match again, and after enough undos stop using
+    the rule until someone says to carry on."""
+    if "record_id" in applied:  # it was a match
+        bill = ctx.bills.get(applied["document_id"])
+        record = ctx.session.get(ReturnRecord, applied["record_id"])
+        if bill is not None:
+            ask_match(ctx, bill, record, f"again-{ctx.prefix}")
     rule = next(
         (
             r
@@ -269,8 +297,8 @@ def after_undo(ctx: Ctx, applied: dict[str, Any]) -> None:
     if count < int(settings(ctx.packs, ctx.day)["ask_again_after_undos"]):
         return
     why = (
-        f"You have undone my numbering rule for this supplier {count} times, so I have stopped "
-        f"using it. Shall I use it again?"
+        f"You have undone this rule {count} times, so I have stopped using it. "
+        f"Shall I use it again?"
     )
     values = {"rule_key": rule.rule_key, "version": rule.version + 1}
     decision_id = _ask(ctx, values, why, DraftFacts(numbers=(str(count),)))

@@ -19,6 +19,21 @@
               "imsStatus": "N"
             }
           ]
+        },
+        {
+          "ctin": "33RQSYK3362S1Z2",
+          "trdnm": "Hosur Salt Traders",
+          "inv": [
+            {
+              "inum": "T-231",
+              "dt": "28-11-2026",
+              "txval": 900.0,
+              "igst": 0.0,
+              "cgst": 0.0,
+              "sgst": 0.0,
+              "imsStatus": "N"
+            }
+          ]
         }
       ]
     },

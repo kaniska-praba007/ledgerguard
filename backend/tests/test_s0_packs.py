@@ -321,6 +321,7 @@ def test_k1_all_starter_packs_load_with_expected_status():
         "gst.tolerances": "DESIGN_CHOICE",
         "ops.agent_budget": "DESIGN_CHOICE",
         "ops.approver_matrix": "DESIGN_CHOICE",
+        "ops.ca_routing": "UNVERIFIED",
         "ops.learning": "DESIGN_CHOICE",
         "ops.agent_schedule": "DESIGN_CHOICE",
         "ops.draft_checks": "DESIGN_CHOICE",

@@ -641,9 +641,9 @@ def ask_match(ctx: Ctx, bill: InvoiceBill, record: ReturnRecord, key: str) -> No
 
 def _report_candidates(ctx: Ctx) -> int:
     """A record that might be a bill: use a rule this business accepted, else ask."""
-    from app.passports import learning  # learning builds on this module
+    from app.passports import ca_routing, learning  # both build on this module
 
-    count = 0
+    count = ca_routing.apply_rules(ctx)
     applied: set[int] = set()
     for pair in ctx.reconciled.candidates:
         bill = ctx.bills.get(pair.bill.id)
@@ -1067,6 +1067,9 @@ def gov_list(ctx: Ctx) -> RunOutput:
                  params={"bill_id": bill_id(t.bill), "amount": f"{tax:.2f}"})  # fmt: skip
         carried += 1
     _report_all(ctx)
+    from app.passports import ca_routing
+
+    ca_routing.ask_use(ctx)
     ctx.out.summary = f"GSTR-2B read: figures final, {carried} bills carried forward."
     return ctx.out
 
@@ -1179,6 +1182,7 @@ def closure_check(ctx: Ctx) -> RunOutput:
                  evidence=[bill_id(bill)],
                  params={"bill_id": bill_id(bill), "amount": f"{tax:.2f}"})  # fmt: skip
         verified += 1
+    _report_candidates(ctx)  # a bill reported late may need a rule, or a person
     ctx.out.summary = f"Later GSTR-2B checked: {verified} bills verified."
     return ctx.out
 

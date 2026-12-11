@@ -39,7 +39,7 @@ from app.db.models import (
     User,
 )
 from app.passports import learning
-from app.passports.decisions import ca_decision
+from app.passports.decisions import ca_decision, withdrawn_flags
 from app.passports.month import TIMING_PACK, build_month, data_window
 from app.passports.sample import ROLES
 from app.passports.taps import Tap, story_of, taps
@@ -655,7 +655,10 @@ class _Builder:
             CaFlag.client_id == self.client.id, CaFlag.raised_on <= self.as_of
         )
         out = []
+        gone = withdrawn_flags(self.session, self.client.id, self.as_of)
         for f in self.session.exec(stmt.order_by(CaFlag.id)):
+            if f.id in gone:
+                continue
             found = ca_decision(self.session, f, self.as_of)
             decision = None
             if found:
