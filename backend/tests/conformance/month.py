@@ -6,6 +6,7 @@ import os
 import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from itertools import zip_longest
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -43,6 +44,7 @@ class Month:
     words: dict = field(default_factory=dict)
     models: dict = field(default_factory=dict)  # decision id -> (runtime, fallback)
     rejected: int = 0
+    rejections: list = field(default_factory=list)  # (decision id, failed check, problems)
     calls: int = 0
 
     def decided(self) -> dict:
@@ -164,6 +166,8 @@ def _read(session: Session, month: Month) -> None:
     for e in session.exec(select(AuditEvent).order_by(AuditEvent.id)):
         if e.event_type == "CARD_REJECTED":
             month.rejected += 1
+            p = e.payload
+            month.rejections.append((p["decision_id"], p["failed_check"], p["problems"]))
             continue
         month.audit.append((e.chain_id, e.event_type, e.actor_type, e.actor_id))
         if "output" in e.payload and "decision_id" in e.payload:
@@ -191,7 +195,8 @@ def _renumber(month: Month) -> None:
             return type(value)(walk(v) for v in value)
         return value
 
-    for name in ("cards", "approvals", "passports", "audit", "screens", "words", "models"):
+    decided = ("cards", "approvals", "passports", "audit", "screens")
+    for name in (*decided, "words", "models", "rejections"):
         setattr(month, name, walk(getattr(month, name)))
 
 
@@ -236,4 +241,18 @@ def differences(a: Month, b: Month) -> list[str]:
                 min(len(mine), len(theirs)),
             )
             found.append(f"{name}: {len(mine)} against {len(theirs)}, first difference at {at}")
+    return found
+
+
+def every_difference(a: Month, b: Month) -> list[str]:
+    """Each decided item that is not the same, with both values. Nothing is left out."""
+    found = []
+    for name, mine in a.decided().items():
+        theirs = b.decided()[name]
+        if isinstance(mine, dict):
+            pairs = [(k, mine.get(k), theirs.get(k)) for k in sorted(mine.keys() | theirs.keys())]
+        else:
+            pairs = list(enumerate(zip_longest(mine, theirs)))
+            pairs = [(i, x, y) for i, (x, y) in pairs]
+        found += [f"{name} [{key}]: Local {x!r}, Lyzr {y!r}" for key, x, y in pairs if x != y]
     return found

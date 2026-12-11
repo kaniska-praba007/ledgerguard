@@ -48,6 +48,16 @@ def test_s3_lyzr_sends_the_documented_request():
     assert reply.tokens_in >= lyzr.OVERHEAD_TOKENS and reply.tokens_out > 0
 
 
+@pytest.mark.parametrize(("reported", "counted"), [(5000, 5000), (1, None), (None, None)])
+def test_s3_lyzr_budget_takes_the_larger_of_lyzrs_count_and_the_estimate(reported, counted):
+    answer = {"response": "{}", "prompt_tokens": reported, "completion_tokens": reported}
+    client = _client(lambda r: httpx.Response(200, json=answer))
+    reply = LyzrText("k", "a", "m", client).complete(**ASK)
+    estimate = estimate_tokens("S\n\nU") + lyzr.OVERHEAD_TOKENS
+    assert reply.tokens_in == (counted or estimate)
+    assert reply.tokens_out == (counted or estimate_tokens("{}"))
+
+
 @pytest.mark.parametrize(("text", "tokens"), [("", 0), ("a", 1), ("abcd", 2), ("நன்றி", 5)])
 def test_s3_lyzr_token_estimate_rounds_up(text, tokens):
     assert estimate_tokens(text) == tokens

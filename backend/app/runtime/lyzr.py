@@ -13,7 +13,9 @@ Lyzr's docs, read 11 Dec 2026:
   means no memory between calls.
 - https://docs.lyzr.ai/enterprise/adk/providers/providers : Lyzr's managed credential ids, e.g.
   `lyzr_openai`. Documented for their Python SDK; UNVERIFIED for the REST API.
-No token counts come back, so they are ESTIMATED from the size of the text, rounding up.
+The docs mention no token counts, but a live answer (11 Dec 2026) carried prompt_tokens and
+completion_tokens. The budget takes the larger of those and an ESTIMATE from the size of the
+text, rounded up.
 """
 
 import math
@@ -39,13 +41,19 @@ CREDENTIAL_ID = "lyzr_openai"
 # ASSUMED, and deliberately high: English is nearer 4 bytes a token, and a Tamil or Kannada
 # character is 3 bytes.
 BYTES_PER_TOKEN = 3
-# Added to each question for what Lyzr puts around it (the agent's own instructions). ASSUMED.
-OVERHEAD_TOKENS = 500
+# Added to each question for what Lyzr puts around it (the agent's own instructions). ASSUMED,
+# a little above the 624 tokens Lyzr counted for a one-line message on 11 Dec 2026.
+OVERHEAD_TOKENS = 700
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL)
 
 
 def estimate_tokens(text: str) -> int:
     return math.ceil(len(text.encode("utf-8")) / BYTES_PER_TOKEN)
+
+
+def _count(body: Mapping, name: str) -> int:
+    value = body.get(name)
+    return value if isinstance(value, int) else 0
 
 
 def agent_id_var(agent_id: str) -> str:
@@ -74,7 +82,8 @@ class LyzrText:
                 },
             )
             response.raise_for_status()
-            text = response.json()["response"]
+            body = response.json()
+            text = body["response"]
             if not isinstance(text, str) or not text.strip():
                 raise RuntimeError("no text")
         except Exception as exc:  # network, quota, an unexpected answer: the template is used
@@ -86,8 +95,10 @@ class LyzrText:
             text,
             self.provider,
             self.model,
-            tokens_in=estimate_tokens(message) + OVERHEAD_TOKENS,
-            tokens_out=estimate_tokens(text),
+            tokens_in=max(
+                _count(body, "prompt_tokens"), estimate_tokens(message) + OVERHEAD_TOKENS
+            ),
+            tokens_out=max(_count(body, "completion_tokens"), estimate_tokens(text)),
         )
 
 
