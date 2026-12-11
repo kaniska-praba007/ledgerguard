@@ -1,0 +1,53 @@
+# Agents are config, not code (schemas/agent_registry.schema.json). A released version is never
+# edited: add agents.v2.yaml. Highest level is L2; L3 cannot be written here.
+registry: agents
+version: 4
+supersedes: 3
+released_at: "2026-12-11"
+agents:
+  - id: kaaval
+    name: Kaaval
+    job: Plans and runs the month, and reminds people when something is needed.
+    card_agent: WATCHER
+    max_level: L1
+    tools: [read_calendar, read_imports, read_cases, read_figures, send_reminder]
+    actions: [SEND_REMINDER, UPDATE_CASE_STAGE, SCHEDULE_RECHECK, NO_ACTION, ABSTAIN]
+    prompts: [p-upload-nudge-01, p-kaaval-note-01]
+
+  - id: reader
+    name: Reader
+    job: Reads bills and runs the checks on what it read.
+    card_agent: DOCUMENT
+    max_level: L1
+    tools: [read_document]
+    actions: [OPEN_PASSPORT, ASK_OWNER, REQUEST_RETAKE, NO_ACTION, ABSTAIN]
+    prompts: [p-bill-classify-01, p-bill-read-01, p-bill-reread-01]
+
+  - id: matcher
+    name: Matcher
+    job: Matches bills with government records and asks when a match is unclear.
+    card_agent: EXCEPTION
+    max_level: L2
+    tools: [read_case, read_records, open_case, update_case, ask_person, propose_ims_action]
+    actions:
+      [OPEN_PASSPORT, UPDATE_CASE_STAGE, SUGGEST_IMS_ACTION, ASK_OWNER, ASK_BOOKKEEPER,
+       ROUTE_TO_ACCOUNTANT, NO_ACTION, ABSTAIN]
+    prompts: [p-candidate-match-01, p-bookkeeper-gstin-01, p-matcher-note-01]
+
+  - id: chaser
+    name: Chaser
+    job: Drafts messages to suppliers for the owner to send, and reads their replies.
+    card_agent: RESOLUTION
+    max_level: L2
+    tools: [read_case, read_reply, record_evidence, draft_message]
+    actions: [DRAFT_SUPPLIER_QUERY, RECORD_EVIDENCE, NO_ACTION, ABSTAIN]
+    prompts: [p-chase-r1-01, p-chase-r2-01, p-corrected-bill-01, p-corrected-bill-02, p-reply-reader-01]
+
+  - id: explainer
+    name: Explainer
+    job: Answers "Why?" and writes the month's summary and the CA's case notes.
+    card_agent: WATCHER
+    max_level: L0
+    tools: [read_card, read_figures, read_case]
+    actions: [NO_ACTION, ABSTAIN]
+    prompts: [p-why-01, p-month-summary-01, p-ca-note-01]

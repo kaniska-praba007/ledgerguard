@@ -96,6 +96,23 @@ def person(u: User) -> m.Person:
                     lang=_lang(u.lang))  # fmt: skip
 
 
+def case_stages(session: Session, p: Passport, as_of: date) -> dict[str, date]:
+    """Stage -> the business date the case reached it, as of the date."""
+    stmt = (
+        select(AuditEvent)
+        .where(
+            AuditEvent.chain_id == p.ref,
+            AuditEvent.event_type == AuditEventType.CASE_STAGE_CHANGED,
+        )
+        .order_by(AuditEvent.seq)
+    )
+    return {
+        e.payload["stage"]: date.fromisoformat(e.payload["on"])
+        for e in session.exec(stmt)
+        if e.payload["on"] <= as_of.isoformat()
+    }
+
+
 class _Builder:
     def __init__(
         self, session: Session, client: Client, requested: date, packs: PackRegistry
@@ -175,12 +192,7 @@ class _Builder:
         return out
 
     def stages(self, p: Passport) -> dict[str, date]:
-        """Stage -> the business date the case reached it, as of the date."""
-        out: dict[str, date] = {}
-        for e in self.events(p.ref, AuditEventType.CASE_STAGE_CHANGED):
-            if e.payload["on"] <= self.as_of.isoformat():
-                out[e.payload["stage"]] = date.fromisoformat(e.payload["on"])
-        return out
+        return case_stages(self.session, p, self.as_of)
 
     def batch_ref(self, batch: ImportBatch) -> str:
         return batch.external_ref or f"import-{batch.id}"
@@ -749,6 +761,7 @@ class _Builder:
         for item in items:
             if t := undone.get(item.id):
                 item.undone = m.Decided(by=t.by, on=t.on.isoformat(), time=t.time or "")
+        listed = {self.case_ref(p) for p, _ in self.passports}
         for t in self.taps:
             # The story's own chase taps show on the case timeline, not in the feed.
             if t.assumed and t.type not in ("unknown_decided", "portal_action_recorded"):
@@ -762,7 +775,7 @@ class _Builder:
                     kind="person_acted",
                     actor=m.FeedActor(type="person", id=t.by),
                     summary=f"{self.name_of.get(t.by, t.by)}: {t.type.replace('_', ' ')}",
-                    case_id=t.case_id,
+                    case_id=t.case_id if t.case_id in listed else None,
                     evidence_refs=[t.type, *extra],
                     level="L2",
                 )
@@ -811,7 +824,7 @@ class _Builder:
                     found, status = t, "approved" if t.data["choice"] == "reject" else "skipped"
                 elif t.type == "unknown_decision_undone":
                     found, status = None, None
-            if named and t.type == "proposal_approved":
+            if named and t.type in ("proposal_approved", "message_opened"):
                 found, status = t, "approved"
             elif named and t.type == "proposal_skipped":
                 found, status = t, "skipped"

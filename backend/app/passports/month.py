@@ -7,7 +7,13 @@ from sqlmodel import Session, select
 
 from app.api.models.common import PackRef
 from app.api.models.story import FigureTrace, TraceFigure, TraceLine
-from app.db.enums import FilingFrequency, ImportKind, ReturnSection
+from app.db.enums import (
+    ClosedReason,
+    FilingFrequency,
+    ImportKind,
+    PassportState,
+    ReturnSection,
+)
 from app.db.models import (
     CaFlag,
     Client,
@@ -26,7 +32,8 @@ from app.passports.bills import (
     invoice_bills,
     rate_failure,
 )
-from app.passports.decisions import ca_decision, owner_answer
+from app.passports.decisions import ca_decision, confirmed_matches, owner_answer
+from app.passports.taps import real_taps
 from app.rules.base import TOLERANCES, money_of
 from app.rules.figures import (
     ZERO,
@@ -105,6 +112,18 @@ def _hold(
     if rate_failure(session, bill.extraction.id) is not None:
         case = passports.get(f"rate:bill:{bill.document.id}")
         name = (case.external_ref or case.ref) if case else ref
+        # Only a person releases the hold: the CA closing the case by accepting the printed rate.
+        # A revised invoice is a bill of its own, and the original stays held.
+        if (
+            case is not None
+            and case.state == PassportState.CLOSED
+            and case.closed_reason == ClosedReason.OVERRIDDEN
+            and any(
+                t.type == "case_closed" and t.case_id == name
+                for t in real_taps(session, case.client_id, as_of)
+            )
+        ):
+            return None, f"The CA accepted the printed rate and closed rate case {name}."
         return (
             f"Held: rate case {name}, the rate printed on the bill differs from the rate list.",
             None,
@@ -209,6 +228,7 @@ def build_month(
         utilisation=utilisation,
         tolerances=tolerances,
         windows=windows,
+        confirmed=confirmed_matches(session, client.id, as_of),
     )
 
 

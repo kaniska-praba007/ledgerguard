@@ -562,4 +562,27 @@ export type Action =
   | { type: "rule_declined"; ruleId: string }
   | { type: "rule_ca_approved"; ruleId: string; note: string }
   // Undo a reversible (L0–L1) step from the feed.
-  | { type: "step_undone"; feedId: string };
+  | { type: "step_undone"; feedId: string }
+  // The CA, or the owner if no CA is linked, closes a case.
+  | { type: "case_closed"; caseId: string; note: string };
+
+// ---------- Supplier page (Simulated) ----------
+
+export interface SupplierLinkOut {
+  caseId: string;
+  round: 1 | 2;
+  token: string;
+  path: string; // "/s/<token>"
+}
+
+export interface SupplierPageOut {
+  caseId: string;
+  round: 1 | 2;
+  businessName: string;
+  supplierName: string;
+  billNo: string;
+  billDate: string;
+  total: Money | null;
+  lang: Lang;
+  simulated: boolean;
+}

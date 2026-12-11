@@ -221,6 +221,7 @@ class AuditEventType(StrEnum):
     CASE_STAGE_CHANGED = "CASE_STAGE_CHANGED"  # an agent moved a case: missed, carried, verified
     PROCESSING_WAITING = "PROCESSING_WAITING"  # no model may be called now; read later
     SUPPLIER_SAID = "SUPPLIER_SAID"  # the supplier page's answer: evidence only (S2 PR 5)
+    MATCH_ANSWERED = "MATCH_ANSWERED"  # a person said whether a record is the same purchase
     PREFS_CHANGED = "PREFS_CHANGED"  # a person chose a language (S2 PR 5)
     ACTION_RECORDED = "ACTION_RECORDED"  # a person's tap: who, business date and time (S2 PR 5)
 
