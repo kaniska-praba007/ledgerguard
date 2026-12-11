@@ -136,12 +136,15 @@ def live_section(local: Month, fixtures: Month) -> tuple[list[str], bool]:
     sent: list[int] = []
     statuses: Counter = Counter()
     fields: set[str] = set()
+    tokens: Counter = Counter()
 
     def answered(response: httpx.Response) -> None:
         statuses[response.status_code] += 1
         response.read()
         if response.status_code == 200:
-            fields.update(response.json())
+            body = response.json()
+            fields.update(body)
+            tokens.update({k: v for k, v in body.items() if k.endswith("_tokens")})
 
     hooks = {"request": [lambda r: sent.append(1)], "response": [answered]}
     model = os.environ.get("LYZR_MODEL") or lyzr.MODEL
@@ -189,6 +192,7 @@ def live_section(local: Month, fixtures: Month) -> tuple[list[str], bool]:
         "- Credits actually used: **not measured here.** Lyzr documents no API for reading "
         "credit use, and its answers carried only these fields: "
         f"{', '.join(sorted(fields)) or 'none'}. The figure is in Lyzr Studio.",
+        f"- Tokens Lyzr counted in the month's answers: {tokens['total_tokens']}.",
         f"- At the published ${USD_PER_RUN} a run, {calls} calls would be about "
         f"${calls * USD_PER_RUN} (ASSUMED, not a bill).",
         "",
@@ -263,8 +267,9 @@ def main() -> int:
         "- **Lyzr is used only for sample businesses**, whose data is synthetic, until its",
         "  data-retention terms are known. Its documentation does not state them. Any other",
         "  business is handled by Local even when Lyzr is switched on.",
-        "- Lyzr returns no token counts, so the spending limit uses an estimate from the size of",
-        "  the text, rounded up (ASSUMED).",
+        "- For the spending limit, each Lyzr call counts as the larger of the tokens Lyzr",
+        "  reports and an estimate from the size of the text, rounded up (ASSUMED). Lyzr's",
+        "  documentation does not mention the reported counts.",
         "- Reading bills stays on Local. This compares the monthly work after reading.",
         "- One synthetic month, one business.",
         "",
