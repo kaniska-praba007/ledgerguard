@@ -1,0 +1,4640 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LedgerGuard AI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload Documents",
+        "description": "Store originals (immutable, SHA-256). All-or-nothing: any file over 5 MB fails the batch\nwith 413 and nothing is stored. Identical bytes for the same client return the existing\ndocument with `duplicate_of` set. Each new document gets a DOCUMENT_UPLOADED audit event in\nthe same transaction. Every file counts towards the hourly upload limit (429). While no model\nmay be called (kill switch or daily limit), a new bill is also marked as waiting to be read.",
+        "operationId": "upload_documents_documents_post",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_documents_documents_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadBatchResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "hourly upload limit reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Documents",
+        "operationId": "list_documents_documents_get",
+        "parameters": [
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentOut"
+                  },
+                  "title": "Response List Documents Documents Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document",
+        "operationId": "get_document_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document File",
+        "description": "The original bytes, re-verified against the stored SHA-256 on every read.",
+        "operationId": "get_document_file_documents__document_id__file_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bill-images/{token}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Bill Image",
+        "description": "An uploaded bill's original by its signed, short-lived link (the snapshot's `imageUrl`).\nNo sign-in header: the link is the permission.",
+        "operationId": "get_bill_image_bill_images__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/extractions": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Extractions",
+        "description": "Every extraction version of a document, oldest first. Versions are append-only.",
+        "operationId": "list_extractions_documents__document_id__extractions_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExtractionOut"
+                  },
+                  "title": "Response List Extractions Documents  Document Id  Extractions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/process": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Process",
+        "description": "Accept the document and process it in the background: classify, extract, run the rules,\nverify and store one Decision Card, all in one transaction. Poll `/results` for DONE or FAILED.\nProcessing again adds a new extraction version; earlier ones are kept.\n\nWith the kill switch on, or today's model limit reached, the answer is WAITING: the bill is\nkept and is read later.",
+        "operationId": "process_documents__document_id__process_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "already processing"
+          },
+          "429": {
+            "description": "hourly processing limit reached"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/results": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Results",
+        "description": "Status of the latest run, plus the latest extraction: fields with confidence, and each rule\nresult with its pack id, version and status, its plain-language message, and `hedged` while\nthe pack is UNVERIFIED. 404 until processing has been asked for.",
+        "operationId": "get_results_documents__document_id__results_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passports": {
+      "get": {
+        "tags": [
+          "passports"
+        ],
+        "summary": "List Passports",
+        "operationId": "list_passports_passports_get",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PassportOut"
+                  },
+                  "title": "Response List Passports Passports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passports/{ref}": {
+      "get": {
+        "tags": [
+          "passports"
+        ],
+        "summary": "Get Passport",
+        "operationId": "get_passport_passports__ref__get",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passports/{ref}/lineage": {
+      "get": {
+        "tags": [
+          "passports"
+        ],
+        "summary": "Get Lineage",
+        "operationId": "get_lineage_passports__ref__lineage_get",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LineageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/passports/{ref}/approvals": {
+      "get": {
+        "tags": [
+          "passports"
+        ],
+        "summary": "List Approvals",
+        "operationId": "list_approvals_passports__ref__approvals_get",
+        "parameters": [
+          {
+            "name": "ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovalOut"
+                  },
+                  "title": "Response List Approvals Passports  Ref  Approvals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/decision-cards/{decision_id}": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get Decision Card",
+        "description": "The card exactly as stored, so its hash can be recomputed from the answer. An approval is\nrecorded beside the card, never written into it. Only a person of the card's business.",
+        "operationId": "get_decision_card_decision_cards__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionCardOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Me",
+        "operationId": "get_me_api_me_get",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/prefs": {
+      "put": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Put Prefs",
+        "operationId": "put_prefs_api_me_prefs_put",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Prefs-Input"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prefs-Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/snapshot": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Snapshot",
+        "operationId": "get_snapshot_api_businesses__business_id__snapshot_get",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorySnapshot"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_api_cases__case_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ChaseCase"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnknownRecordCase"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RateCase"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "supplier_chase": "#/components/schemas/ChaseCase",
+                      "unknown_record": "#/components/schemas/UnknownRecordCase",
+                      "rate_mismatch": "#/components/schemas/RateCase"
+                    }
+                  },
+                  "title": "Response Get Case Api Cases  Case Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/decisions/{decision_id}": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Decision",
+        "description": "\"Why did you do this?\": a view of the Decision Card behind a step.",
+        "operationId": "get_decision_api_decisions__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/actions": {
+      "post": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Post Action",
+        "description": "Records who and when. `as_of` (DEMO_MODE, sample businesses only) is the story date the\naction is filed under; the wall-clock time is recorded too. 403: not this person's to do.\n409: not possible in the case's present state. A refused action changes nothing.",
+        "operationId": "post_action_api_businesses__business_id__actions_post",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/MessageOpened"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MessageSent"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CallChosen"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnknownDecided"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UnknownDecisionUndone"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CaptureConfirmed"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DepositConfirmed"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PortalActionRecorded"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CaDecided"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SignedOff"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CaptureCorrected"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposalApproved"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ProposalSkipped"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RuleAccepted"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RuleDeclined"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RuleCaApproved"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CaseClosed"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StepUndone"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "message_opened": "#/components/schemas/MessageOpened",
+                    "message_sent": "#/components/schemas/MessageSent",
+                    "call_chosen": "#/components/schemas/CallChosen",
+                    "unknown_decided": "#/components/schemas/UnknownDecided",
+                    "unknown_decision_undone": "#/components/schemas/UnknownDecisionUndone",
+                    "capture_confirmed": "#/components/schemas/CaptureConfirmed",
+                    "deposit_confirmed": "#/components/schemas/DepositConfirmed",
+                    "portal_action_recorded": "#/components/schemas/PortalActionRecorded",
+                    "ca_decided": "#/components/schemas/CaDecided",
+                    "signed_off": "#/components/schemas/SignedOff",
+                    "capture_corrected": "#/components/schemas/CaptureCorrected",
+                    "proposal_approved": "#/components/schemas/ProposalApproved",
+                    "proposal_skipped": "#/components/schemas/ProposalSkipped",
+                    "rule_accepted": "#/components/schemas/RuleAccepted",
+                    "rule_declined": "#/components/schemas/RuleDeclined",
+                    "rule_ca_approved": "#/components/schemas/RuleCaApproved",
+                    "case_closed": "#/components/schemas/CaseClosed",
+                    "step_undone": "#/components/schemas/StepUndone"
+                  }
+                },
+                "title": "Action"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/imports": {
+      "post": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Post Import",
+        "description": "GSTR-2B (portal JSON or Excel), IMS/2A view, GSTR-1 JSON or a sales register CSV. The\noriginal is stored with its SHA-256 and never edited. Bookkeeper only; sample businesses only\nuntil real sign-in exists. A file that cannot be read exactly is rejected whole (422).",
+        "operationId": "post_import_api_businesses__business_id__imports_post",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "IMS_2A_VIEW",
+                "GSTR_2B",
+                "BILLS",
+                "BANK_STATEMENT",
+                "GSTR_1",
+                "SALES_REGISTER"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_post_import_api_businesses__business_id__imports_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/figures/{period}/trace": {
+      "get": {
+        "tags": [
+          "imports"
+        ],
+        "summary": "Get Trace",
+        "description": "Why each of the month's numbers is what it is: every sale, bill, record and set-off step,\nwhether it counts and why. Only a person of the (sample) business. `as_of` is held inside the\ndates the business has files for.",
+        "operationId": "get_trace_api_businesses__business_id__figures__period__trace_get",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "period",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Period"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FigureTrace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Get Agents",
+        "description": "The agent registry: each agent's job, tools, prompts and highest autonomy level. It holds\nno business data, so it needs no sign-in.",
+        "operationId": "get_agents_api_agents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentInfo"
+                  },
+                  "type": "array",
+                  "title": "Response Get Agents Api Agents Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agent-runs/tick": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Post Tick",
+        "description": "Daily trigger (GitHub Actions schedule): runs whatever is due today, for every business,\nand reads any bills that were left waiting while no model could be called. Idempotent: a run\nhappens once per (business, period, kind).",
+        "operationId": "post_tick_api_agent_runs_tick_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/businesses/{business_id}/runs": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Post Runs",
+        "description": "Run as of date X: every run due up to that date, in date order. Idempotent.",
+        "operationId": "post_runs_api_businesses__business_id__runs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunsResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/{case_id}/supplier-link": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Supplier Link",
+        "description": "The owner's link for the supplier. It sends nothing.",
+        "operationId": "get_supplier_link_api_cases__case_id__supplier_link_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "round",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2,
+              "minimum": 1,
+              "default": 1,
+              "title": "Round"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierLinkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/supplier-responses/{token}": {
+      "get": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Get Supplier Page",
+        "operationId": "get_supplier_page_api_supplier_responses__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierPageOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Post Supplier Response",
+        "description": "The supplier page (Simulated). Recorded as evidence on the case; never closes it.",
+        "operationId": "post_supplier_response_api_supplier_responses__token__post",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierResponseIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierResponseOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/demo/reset": {
+      "post": {
+        "tags": [
+          "story"
+        ],
+        "summary": "Post Demo Reset",
+        "description": "DEMO_MODE, sample businesses only: a fresh copy of the sample business (decision D5).\nNothing is deleted; the oldest copies are retired.",
+        "operationId": "post_demo_reset_api_businesses__business_id__demo_reset_post",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gstin/check": {
+      "post": {
+        "tags": [
+          "gstin"
+        ],
+        "summary": "Post Gstin Check",
+        "description": "Check the owner's own GSTIN at onboarding, or a supplier GSTIN on an uploaded bill.\nThe result is labelled `live`, `test` or `offline`.",
+        "operationId": "post_gstin_check_api_gstin_check_post",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GstinCheckIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GstinCheckOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/channels": {
+      "get": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Get My Channels",
+        "description": "What can be connected here, and what this person has connected.",
+        "operationId": "get_my_channels_api_me_channels_get",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyChannels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/channels/telegram/link": {
+      "post": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Post Telegram Link",
+        "description": "A new one-time code. 429: too many codes. 503: Telegram is not set up on this server.",
+        "operationId": "post_telegram_link_api_me_channels_telegram_link_post",
+        "parameters": [
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelLinkCode"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/channels/{channel}": {
+      "delete": {
+        "tags": [
+          "channels"
+        ],
+        "summary": "Delete My Channel",
+        "description": "Disconnect this person's chats. Nothing more is sent to them.",
+        "operationId": "delete_my_channel_api_me_channels__channel__delete",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "telegram",
+              "type": "string",
+              "title": "Channel"
+            }
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyChannels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/businesses/{business_id}/ask": {
+      "post": {
+        "tags": [
+          "ask"
+        ],
+        "summary": "Post Ask",
+        "description": "A question about this business, answered from its own facts with citations. Eligibility,\nlegal advice and filing are refused. 401: not a person of this business. 429: too many\nquestions.",
+        "operationId": "post_ask_api_businesses__business_id__ask_post",
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
+              "title": "As Of"
+            },
+            "description": "Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window."
+          },
+          {
+            "name": "X-Person-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Demo sign-in (decision D2): a person slug. Sample businesses only.",
+              "title": "X-Person-Id"
+            },
+            "description": "Demo sign-in (decision D2): a person slug. Sample businesses only."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Answer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit/verify": {
+      "get": {
+        "tags": [
+          "audit"
+        ],
+        "summary": "Get Audit Verify",
+        "operationId": "get_audit_verify_api_audit_verify_get",
+        "parameters": [
+          {
+            "name": "chain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "A passport ref, or doc:<id>",
+              "title": "Chain"
+            },
+            "description": "A passport ref, or doc:<id>"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditVerifyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/deep": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Deep Health",
+        "description": "503 when the database cannot be reached or its schema is behind the code.",
+        "operationId": "deep_health_health_deep_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeepHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActionResult": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ActionType": {
+        "type": "string",
+        "enum": [
+          "ASK_OWNER",
+          "REQUEST_RETAKE",
+          "DRAFT_SUPPLIER_QUERY",
+          "ROUTE_TO_ACCOUNTANT",
+          "SUGGEST_IMS_ACTION",
+          "SCHEDULE_RECHECK",
+          "RECORD_EVIDENCE",
+          "UPDATE_CASE_STAGE",
+          "SEND_REMINDER",
+          "ASK_BOOKKEEPER",
+          "OPEN_PASSPORT",
+          "NO_ACTION",
+          "ABSTAIN"
+        ],
+        "title": "ActionType"
+      },
+      "Agent": {
+        "type": "string",
+        "enum": [
+          "DOCUMENT",
+          "EXCEPTION",
+          "RESOLUTION",
+          "WATCHER"
+        ],
+        "title": "Agent"
+      },
+      "AgentInfo": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "AiFact": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "AiWritten": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Answer": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ApprovalOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "passport_id": {
+            "type": "integer",
+            "title": "Passport Id"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "action_type": {
+            "type": "string",
+            "title": "Action Type"
+          },
+          "requested_by": {
+            "type": "string",
+            "title": "Requested By"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ApprovalStatus"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "passport_id",
+          "action_type",
+          "requested_by",
+          "status"
+        ],
+        "title": "ApprovalOut"
+      },
+      "ApprovalStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "APPROVED",
+          "REJECTED"
+        ],
+        "title": "ApprovalStatus"
+      },
+      "AskIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ta",
+                  "kn",
+                  "hi",
+                  "en"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AskIn"
+      },
+      "AuditBreakOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "AuditVerifyOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "AutonomyLevel": {
+        "type": "string",
+        "enum": [
+          "L0",
+          "L1",
+          "L2"
+        ],
+        "title": "AutonomyLevel"
+      },
+      "Bill": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "BillLine": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Body_post_import_api_businesses__business_id__imports_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_post_import_api_businesses__business_id__imports_post"
+      },
+      "Body_upload_documents_documents_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "binary",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_documents_documents_post"
+      },
+      "Business": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CaDecided": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "ca_decided",
+            "title": "Type"
+          },
+          "flagId": {
+            "type": "string",
+            "title": "Flagid"
+          },
+          "option": {
+            "type": "string",
+            "title": "Option"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "flagId",
+          "option",
+          "note"
+        ],
+        "title": "CaDecided"
+      },
+      "CaFlag": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CaFlagDecision": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CaFlagOption": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CalendarMark": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CallChosen": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "call_chosen",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId"
+        ],
+        "title": "CallChosen"
+      },
+      "Capture": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "CaptureConfirmed": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "capture_confirmed",
+            "title": "Type"
+          },
+          "billId": {
+            "type": "string",
+            "title": "Billid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "billId"
+        ],
+        "title": "CaptureConfirmed"
+      },
+      "CaptureCorrected": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "capture_corrected",
+            "title": "Type"
+          },
+          "billId": {
+            "type": "string",
+            "title": "Billid"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "billId",
+          "field",
+          "value"
+        ],
+        "title": "CaptureCorrected",
+        "description": "The person corrects what was READ from a bill (a new extraction version). The stored\noriginal never changes; an amount is never taken from voice without this confirmation."
+      },
+      "CardApproval": {
+        "properties": {
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "required"
+        ],
+        "title": "CardApproval"
+      },
+      "CardInputs": {
+        "properties": {
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Ids"
+          },
+          "rule_pack_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rule Pack Versions"
+          },
+          "snapshot_as_of": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot As Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evidence_ids",
+          "rule_pack_versions"
+        ],
+        "title": "CardInputs"
+      },
+      "CaseClosed": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "case_closed",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId",
+          "note"
+        ],
+        "title": "CaseClosed",
+        "description": "Decision D1: the CA, or the owner if no CA is linked, closes a verified case."
+      },
+      "CaseEvent": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ChannelLinkCode": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ChaseCase": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Claim": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "cites": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cites"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "cites"
+        ],
+        "title": "Claim"
+      },
+      "ClosedBy": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ClosedReason": {
+        "type": "string",
+        "enum": [
+          "RESOLVED",
+          "OVERRIDDEN",
+          "NOT_AN_ISSUE"
+        ],
+        "title": "ClosedReason"
+      },
+      "Confidence": {
+        "type": "string",
+        "enum": [
+          "RULE_VERIFIED",
+          "UNCERTAIN",
+          "NEEDS_PROFESSIONAL_REVIEW"
+        ],
+        "title": "Confidence"
+      },
+      "ConsentNotice": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DataWindow": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Decided": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DecisionCardOut": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "passport_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passport Id"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/Agent"
+          },
+          "autonomy_level": {
+            "$ref": "#/components/schemas/AutonomyLevel"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/CardInputs"
+          },
+          "tools_called": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ToolCall"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tools Called"
+          },
+          "hypotheses": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Hypothesis"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypotheses"
+          },
+          "proposed_action": {
+            "$ref": "#/components/schemas/ProposedAction"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rationale"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "verifier": {
+            "$ref": "#/components/schemas/VerifierResult"
+          },
+          "approval": {
+            "$ref": "#/components/schemas/CardApproval"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "prev_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prev Hash"
+          },
+          "hash": {
+            "type": "string",
+            "title": "Hash"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "passport_id",
+          "ts",
+          "agent",
+          "autonomy_level",
+          "inputs",
+          "proposed_action",
+          "confidence",
+          "verifier",
+          "approval",
+          "model",
+          "prev_hash",
+          "hash"
+        ],
+        "title": "DecisionCardOut"
+      },
+      "DecisionModel": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DecisionView": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DeepHealth": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DemoResetOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "DepositConfirmed": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "deposit_confirmed",
+            "title": "Type"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "period"
+        ],
+        "title": "DepositConfirmed"
+      },
+      "DocType": {
+        "type": "string",
+        "enum": [
+          "INVOICE",
+          "CREDIT_NOTE",
+          "BILL_OF_SUPPLY",
+          "NOT_INVOICE"
+        ],
+        "title": "DocType"
+      },
+      "DocumentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "client_id": {
+            "type": "integer",
+            "title": "Client Id"
+          },
+          "sha256": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Sha256"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "original_filename": {
+            "type": "string",
+            "title": "Original Filename"
+          },
+          "channel": {
+            "type": "string",
+            "title": "Channel"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "client_id",
+          "sha256",
+          "mime",
+          "size",
+          "original_filename",
+          "channel",
+          "uploaded_at"
+        ],
+        "title": "DocumentOut"
+      },
+      "DocumentRole": {
+        "type": "string",
+        "enum": [
+          "ORIGINAL",
+          "CORRECTION",
+          "CREDIT_NOTE",
+          "SUPPLIER_REPLY"
+        ],
+        "title": "DocumentRole"
+      },
+      "Draft": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Explanation": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ExtractedField": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/LineEntry"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "confidence"
+        ],
+        "title": "ExtractedField",
+        "description": "`value` is a string for every field except `line_items`, whose value is a list of lines,\neach line a mapping of LINE_FIELD_NAMES to a LineEntry. For `line_items` the confidence is\nthe extractor's confidence in the line list as a whole."
+      },
+      "ExtractionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "doc_type": {
+            "$ref": "#/components/schemas/DocType"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExtractedField"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "model_name": {
+            "type": "string",
+            "title": "Model Name"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "decision_card_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Card Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "hsn_descriptions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hsn Descriptions",
+            "description": "Official description of each HSN or SAC code on this bill's lines, from a copy of the GST portal's directory (UNVERIFIED). A code it does not list is left out. For reading only: no check depends on it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "version",
+          "doc_type",
+          "fields",
+          "model_name",
+          "prompt_version",
+          "created_at"
+        ],
+        "title": "ExtractionOut"
+      },
+      "FeedActor": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "FeedItem": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "FigureTrace": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "GstinCheckIn": {
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "title": "Businessid"
+          },
+          "gstin": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Gstin"
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "own_business",
+              "supplier_on_bill"
+            ],
+            "title": "Subject",
+            "description": "own_business: the GSTIN the person typed about their business at onboarding. supplier_on_bill: the supplier GSTIN read from a bill this business uploaded."
+          },
+          "documentId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentid",
+            "description": "The bill. Required for supplier_on_bill."
+          },
+          "consentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consentid",
+            "description": "The id of the consent notice the person agreed to."
+          },
+          "pincode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{5}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pincode",
+            "description": "Optional, from the onboarding address. Used only to compare its State with the GSTIN's; not stored and not sent anywhere."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "businessId",
+          "gstin",
+          "subject"
+        ],
+        "title": "GstinCheckIn"
+      },
+      "GstinCheckOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Hypothesis": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "title": "Cause"
+          },
+          "supports": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supports"
+          },
+          "against": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Against"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cause",
+          "supports",
+          "against",
+          "rank"
+        ],
+        "title": "Hypothesis"
+      },
+      "ImportOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "LearnedRule": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "LineEntry": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "uncertain": {
+            "type": "boolean",
+            "title": "Uncertain",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "confidence"
+        ],
+        "title": "LineEntry",
+        "description": "One field of one line item, with its own confidence."
+      },
+      "LineParams": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "LineageDocument": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/DocumentRole"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "extractions": {
+            "items": {
+              "$ref": "#/components/schemas/LineageExtraction"
+            },
+            "type": "array",
+            "title": "Extractions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "role",
+          "sha256",
+          "extractions"
+        ],
+        "title": "LineageDocument"
+      },
+      "LineageExtraction": {
+        "properties": {
+          "extraction_id": {
+            "type": "integer",
+            "title": "Extraction Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResultOut"
+            },
+            "type": "array",
+            "title": "Rule Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "extraction_id",
+          "version",
+          "rule_results"
+        ],
+        "title": "LineageExtraction"
+      },
+      "LineageOut": {
+        "properties": {
+          "passport_ref": {
+            "type": "string",
+            "title": "Passport Ref"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/LineageDocument"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passport_ref",
+          "documents"
+        ],
+        "title": "LineageOut",
+        "description": "RQ-03: every displayed number traces document → extraction version → rule result."
+      },
+      "LinkedChannel": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Me": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "MessageOpened": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "message_opened",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "round": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Round"
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "kn",
+              "hi",
+              "en"
+            ],
+            "title": "Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId",
+          "round",
+          "lang"
+        ],
+        "title": "MessageOpened"
+      },
+      "MessageSent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "message_sent",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "round": {
+            "type": "integer",
+            "enum": [
+              1,
+              2
+            ],
+            "title": "Round"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId",
+          "round"
+        ],
+        "title": "MessageSent"
+      },
+      "MigrationHealth": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ModelHealth": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ModelInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "raw_output_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Output Ref"
+          },
+          "runtime": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "local",
+                  "lyzr"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime"
+          },
+          "prompt_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Sha256"
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "prompt_version"
+        ],
+        "title": "ModelInfo"
+      },
+      "MonthCalendar": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "MonthClose": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "MonthFigures": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "MyChannels": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "OwnerDecision": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "PackRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PackStatus"
+          },
+          "hedged": {
+            "type": "boolean",
+            "title": "Hedged",
+            "description": "UNVERIFIED packs may only show hedged wording and cannot close a passport alone.",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "status",
+          "hedged"
+        ],
+        "title": "PackRef",
+        "description": "Which rule-pack version produced a result (K1, K2)."
+      },
+      "PackStatus": {
+        "type": "string",
+        "enum": [
+          "UNVERIFIED",
+          "VERIFIED",
+          "DESIGN_CHOICE"
+        ],
+        "title": "PackStatus"
+      },
+      "PassportOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "client_id": {
+            "type": "integer",
+            "title": "Client Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PassportType"
+          },
+          "state": {
+            "$ref": "#/components/schemas/PassportState"
+          },
+          "closed_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClosedReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "attempt_count": {
+            "type": "integer",
+            "title": "Attempt Count"
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResultOut"
+            },
+            "type": "array",
+            "title": "Rule Results",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ref",
+          "client_id",
+          "type",
+          "state",
+          "version",
+          "attempt_count",
+          "opened_at"
+        ],
+        "title": "PassportOut"
+      },
+      "PassportState": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "WAITING_OWNER",
+          "WAITING_SUPPLIER",
+          "RECHECKING",
+          "READY_TO_SIGN",
+          "CLOSED"
+        ],
+        "title": "PassportState"
+      },
+      "PassportType": {
+        "type": "string",
+        "enum": [
+          "VALUE_MISMATCH",
+          "TAX_TYPE",
+          "GSTIN_INVALID",
+          "MISSING_FIELD",
+          "DUPLICATE",
+          "MISSING_IN_2B",
+          "UNKNOWN_IN_2B",
+          "TIMING",
+          "SPLIT_MERGE",
+          "CREDIT_NOTE_UNMATCHED",
+          "RATE_MISMATCH"
+        ],
+        "title": "PassportType"
+      },
+      "Person": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "PlanItem": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "PortalActionRecorded": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "portal_action_recorded",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId"
+        ],
+        "title": "PortalActionRecorded"
+      },
+      "Prefs-Input": {
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ta",
+              "kn",
+              "hi",
+              "en"
+            ],
+            "title": "Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lang"
+        ],
+        "title": "Prefs"
+      },
+      "Prefs-Output": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ProcessResponse": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProcessingStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status"
+        ],
+        "title": "ProcessResponse",
+        "description": "202: the run was accepted. Poll `/documents/{id}/results` for the outcome."
+      },
+      "ProcessingStatus": {
+        "type": "string",
+        "enum": [
+          "PROCESSING",
+          "DONE",
+          "FAILED",
+          "WAITING"
+        ],
+        "title": "ProcessingStatus",
+        "description": "Derived from audit events (app/processing.py); not a column."
+      },
+      "PromptRef": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Proposal": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ProposalApproved": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "proposal_approved",
+            "title": "Type"
+          },
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          },
+          "editedText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Editedtext"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "proposalId"
+        ],
+        "title": "ProposalApproved"
+      },
+      "ProposalQuestion": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ProposalSkipped": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "proposal_skipped",
+            "title": "Type"
+          },
+          "proposalId": {
+            "type": "string",
+            "title": "Proposalid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "proposalId"
+        ],
+        "title": "ProposalSkipped"
+      },
+      "ProposedAction": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "ProposedAction"
+      },
+      "RateCase": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "RatePackRef": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Rationale": {
+        "properties": {
+          "claims": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Claim"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claims"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Rationale"
+      },
+      "Recorded": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Refusal": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ResultsOut": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProcessingStatus"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "doc_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraction_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Id"
+          },
+          "extraction_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Version"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "processed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processed At"
+          },
+          "fields": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExtractedField"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "rule_results": {
+            "items": {
+              "$ref": "#/components/schemas/RuleResultView"
+            },
+            "type": "array",
+            "title": "Rule Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status",
+          "doc_type",
+          "extraction_id",
+          "extraction_version",
+          "decision_id",
+          "processed_at",
+          "fields",
+          "rule_results"
+        ],
+        "title": "ResultsOut",
+        "description": "`status` and `error` describe the latest run. The other fields hold the latest successful\nrun, and are empty if there has been none."
+      },
+      "RuleAccepted": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rule_accepted",
+            "title": "Type"
+          },
+          "ruleId": {
+            "type": "string",
+            "title": "Ruleid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "ruleId"
+        ],
+        "title": "RuleAccepted"
+      },
+      "RuleCaApproved": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rule_ca_approved",
+            "title": "Type"
+          },
+          "ruleId": {
+            "type": "string",
+            "title": "Ruleid"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "ruleId",
+          "note"
+        ],
+        "title": "RuleCaApproved"
+      },
+      "RuleDeclined": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "rule_declined",
+            "title": "Type"
+          },
+          "ruleId": {
+            "type": "string",
+            "title": "Ruleid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "ruleId"
+        ],
+        "title": "RuleDeclined"
+      },
+      "RuleResultOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RuleStatus"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "evidence_refs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Evidence Refs",
+            "default": {}
+          },
+          "pack_ref": {
+            "$ref": "#/components/schemas/PackRef"
+          },
+          "valid_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Date"
+          },
+          "learned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Learned At"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "status",
+          "pack_ref",
+          "valid_date",
+          "learned_at",
+          "evaluated_at"
+        ],
+        "title": "RuleResultOut",
+        "description": "Money values travel as strings (Decimal), never floats."
+      },
+      "RuleResultView": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RuleStatus"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "evidence_refs": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Evidence Refs",
+            "default": {}
+          },
+          "pack_ref": {
+            "$ref": "#/components/schemas/PackRef"
+          },
+          "valid_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Date"
+          },
+          "learned_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Learned At"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Evaluated At"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "hedged": {
+            "type": "boolean",
+            "title": "Hedged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "rule_id",
+          "status",
+          "pack_ref",
+          "valid_date",
+          "learned_at",
+          "evaluated_at",
+          "message",
+          "hedged"
+        ],
+        "title": "RuleResultView"
+      },
+      "RuleStatus": {
+        "type": "string",
+        "enum": [
+          "PASS",
+          "FAIL",
+          "UNCERTAIN"
+        ],
+        "title": "RuleStatus"
+      },
+      "RunsResult": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "SignOff": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "SignedOff": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "signed_off",
+            "title": "Type"
+          },
+          "period": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$",
+            "title": "Period"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "period",
+          "note"
+        ],
+        "title": "SignedOff"
+      },
+      "Sourced_int_": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "StepUndone": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "step_undone",
+            "title": "Type"
+          },
+          "feedId": {
+            "type": "string",
+            "title": "Feedid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "feedId"
+        ],
+        "title": "StepUndone",
+        "description": "Undo a reversible (L0 or L1) step from the feed. An L2 step is not undone this way."
+      },
+      "StorySnapshot": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "Supplier": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "SupplierLinkOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "SupplierPageOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "SupplierResponseIn": {
+        "properties": {
+          "choice": {
+            "type": "string",
+            "enum": [
+              "added",
+              "something_wrong"
+            ],
+            "title": "Choice"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "choice"
+        ],
+        "title": "SupplierResponseIn"
+      },
+      "SupplierResponseOut": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "ToolCall": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "args_hash": {
+            "type": "string",
+            "title": "Args Hash"
+          },
+          "result_ref": {
+            "type": "string",
+            "title": "Result Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tool",
+          "args_hash",
+          "result_ref"
+        ],
+        "title": "ToolCall"
+      },
+      "TraceFigure": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "TraceLine": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "UnknownDecided": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "unknown_decided",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          },
+          "choice": {
+            "type": "string",
+            "enum": [
+              "reject",
+              "pending",
+              "mine"
+            ],
+            "title": "Choice"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId",
+          "choice"
+        ],
+        "title": "UnknownDecided"
+      },
+      "UnknownDecisionUndone": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "unknown_decision_undone",
+            "title": "Type"
+          },
+          "caseId": {
+            "type": "string",
+            "title": "Caseid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "caseId"
+        ],
+        "title": "UnknownDecisionUndone"
+      },
+      "UnknownRecordCase": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "UploadBatchResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UploadResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "UploadBatchResponse"
+      },
+      "UploadRecord": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "UploadResponse": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/DocumentOut"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "title": "UploadResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VerifierResult": {
+        "properties": {
+          "schema_ok": {
+            "type": "boolean",
+            "title": "Schema Ok"
+          },
+          "citations_valid": {
+            "type": "boolean",
+            "title": "Citations Valid"
+          },
+          "action_in_allowed_set": {
+            "type": "boolean",
+            "title": "Action In Allowed Set"
+          },
+          "linter_ok": {
+            "type": "boolean",
+            "title": "Linter Ok"
+          },
+          "arithmetic_recomputed": {
+            "type": "boolean",
+            "title": "Arithmetic Recomputed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schema_ok",
+          "citations_valid",
+          "action_in_allowed_set",
+          "linter_ok",
+          "arithmetic_recomputed"
+        ],
+        "title": "VerifierResult"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

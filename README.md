@@ -7,7 +7,7 @@ LedgerGuard turns a small business's bills into accountant-ready records and fol
 - Originals are never changed. Each is stored with its SHA-256.
 - All data in this repository is **synthetic**. Simulations are labelled in the app.
 
-Architecture: [docs/architecture.md](docs/architecture.md). Orchestrator test results: [docs/eval/conformance.md](docs/eval/conformance.md).
+Architecture: [docs/architecture.md](docs/architecture.md). Backend guide: [docs/backend/](docs/backend/README.md). How-tos: [docs/howto/](docs/howto/README.md). [Contributing](CONTRIBUTING.md). Orchestrator test results: [docs/eval/conformance.md](docs/eval/conformance.md).
 
 ## What you need
 
