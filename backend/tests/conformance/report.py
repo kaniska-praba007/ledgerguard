@@ -8,7 +8,10 @@ import argparse
 import os
 import subprocess
 import sys
+import uuid
+from collections import Counter
 from datetime import date
+from decimal import Decimal
 
 import httpx
 
@@ -20,7 +23,7 @@ from app.runtime import lyzr
 from app.runtime.lyzr import LyzrRuntime
 from app.scripts import lyzr_sync
 from tests.conformance.hostile import HostileRuntime
-from tests.conformance.month import Month, differences, run_month
+from tests.conformance.month import Month, differences, every_difference, run_month
 from tests.conformance.stand_in import local_runtime, lyzr_runtime
 
 REPORT = REPO_ROOT / "docs" / "eval" / "conformance.md"
@@ -47,16 +50,19 @@ def reworded(a: Month, b: Month) -> int:
     return sum(a.words.get(d) != b.words.get(d) for d in a.words)
 
 
+COMPARED = (
+    ("cards", "Decisions (agent, action, autonomy level, inputs, citations)"),
+    ("approvals", "Approvals (what, status, who approved)"),
+    ("passports", "Cases (type, state, who closed)"),
+    ("audit events", "Audit events, in order (rejections apart)"),
+    ("figures, cases and proposals", "Screens (figures, case stages, proposals)"),
+)
+
+
 def comparison(base: Month, other: Month, name: str) -> list[str]:
     same = {k: base.decided()[k] == other.decided()[k] for k in base.decided()}
     rows = [f"| What was compared | Count | Local = {name} |", "|---|---|---|"]
-    for key, label in (
-        ("cards", "Decisions (agent, action, autonomy level, inputs, citations)"),
-        ("approvals", "Approvals (what, status, who approved)"),
-        ("passports", "Cases (type, state, who closed)"),
-        ("audit events", "Audit events, in order (rejections apart)"),
-        ("figures, cases and proposals", "Screens (figures, case stages, proposals)"),
-    ):
+    for key, label in COMPARED:
         rows.append(
             f"| {label} | {len(base.decided()[key])} | {'yes' if same[key] else '**NO**'} |"
         )
@@ -93,7 +99,31 @@ def fixtures_section(local: Month, lz: Month, hostile: Month, runtime: HostileRu
     ]
 
 
-def live_section(local: Month) -> tuple[list[str], bool]:
+# Lyzr's published price for a simple agent run (docs.lyzr.ai/enterprise/get-started/pricing,
+# read 11 Dec 2026). Their credits page describes per-token billing instead, so an amount worked
+# out from this is ASSUMED.
+USD_PER_RUN = Decimal("0.06")
+
+
+def test_call(key: str, agent_id: str) -> None:
+    """One call before the month, so a refused credential shows Lyzr's own words."""
+    response = httpx.post(
+        lyzr.BASE_URL + lyzr.CHAT_PATH,
+        headers={"x-api-key": key},
+        json={
+            "user_id": "ledgerguard",
+            "agent_id": agent_id,
+            "session_id": f"{agent_id}-{uuid.uuid4().hex}",
+            "message": 'Answer with this JSON only: {"text": "ok"}',
+        },
+        timeout=60,
+    )
+    print(f"test call: HTTP {response.status_code}: {response.text[:600]}")
+    if response.status_code != 200 or not response.json().get("response"):
+        raise SystemExit("The test call failed, so the month was not run. Nothing was written.")
+
+
+def live_section(local: Month, fixtures: Month) -> tuple[list[str], bool]:
     key = os.environ.get("LYZR_API_KEY")
     if not key:
         raise SystemExit("LYZR_API_KEY is not set (see .env.example)")
@@ -101,30 +131,86 @@ def live_section(local: Month) -> tuple[list[str], bool]:
         agents = lyzr_sync.plan(client, os.environ)
     if any(a.action != "same" for a in agents):
         raise SystemExit("Lyzr's agents do not match the registry. Run `just lyzr-sync` first.")
+    ids = {a.agent_id: a.lyzr_id for a in agents}
+    test_call(key, ids["chaser"])
+    sent: list[int] = []
+    statuses: Counter = Counter()
+    fields: set[str] = set()
+
+    def answered(response: httpx.Response) -> None:
+        statuses[response.status_code] += 1
+        response.read()
+        if response.status_code == 200:
+            fields.update(response.json())
+
+    hooks = {"request": [lambda r: sent.append(1)], "response": [answered]}
     model = os.environ.get("LYZR_MODEL") or lyzr.MODEL
     runtime = LyzrRuntime(
-        key, {a.agent_id: a.lyzr_id for a in agents}, elsewhere=local_runtime(), model=model
+        key,
+        ids,
+        elsewhere=local_runtime(),
+        model=model,
+        client=httpx.Client(timeout=lyzr.TIMEOUT_S, event_hooks=hooks),
     )
     month = run_month(runtime)
-    found = differences(local, month)
-    ok = not found and accepted(month) > 0
+    found = every_difference(local, month)
+    used, asked = accepted(month), accepted(local)
+    ok = not found and used > 0
+    calls = len(sent) + 1  # the month's calls and the test call
+    answers = ", ".join(f"HTTP {s}: {n}" for s, n in sorted(statuses.items())) or "none"
+
+    def same(m: Month, name: str) -> str:
+        return "identical" if local.decided()[name] == m.decided()[name] else "**DIFFERENT**"
+
     lines = [
         "## Results from the live run (real calls to Lyzr, synthetic data)",
         "",
         f"Run on {date.today().isoformat()} at commit {commit()}. Model `{model}` through Lyzr's "
         f"managed credential. Verdict: **{'passed' if ok else 'FAILED'}**.",
         "",
-        *comparison(local, month, "live Lyzr"),
+        "### Fixtures and live, side by side (each against Local)",
+        "| Compared with Local | Fixtures (no calls) | Live (real Lyzr) |",
+        "|---|---|---|",
+        *(
+            f"| {label} | {same(fixtures, name)} | {same(month, name)} |"
+            for name, label in COMPARED
+        ),
+        f"| Steps worded by the runtime, of {asked} that ask for wording | {accepted(fixtures)} "
+        f"| {used} |",
+        f"| Outputs worded differently from Local | {reworded(local, fixtures)} "
+        f"| {reworded(local, month)} |",
+        f"| Answers our checks rejected | {fixtures.rejected} | {month.rejected} |",
         "",
-        f"- Calls to Lyzr: {month.calls}. Steps where Lyzr's wording passed our checks and was "
-        f"used: {accepted(month)} (Local with stand-ins: {accepted(local)}).",
-        f"- Lyzr answers our checks rejected: {month.rejected}. "
-        "Those steps used the fixed wording.",
+        "Local words its steps with our own standard text in both columns.",
+        "",
+        "### Calls and credits",
+        f"- Calls to Lyzr: **{calls}** ({len(sent)} for the month, 1 test call before it). "
+        f"Answers to the month's calls: {answers}.",
+        "- Credits actually used: **not measured here.** Lyzr documents no API for reading "
+        "credit use, and its answers carried only these fields: "
+        f"{', '.join(sorted(fields)) or 'none'}. The figure is in Lyzr Studio.",
+        f"- At the published ${USD_PER_RUN} a run, {calls} calls would be about "
+        f"${calls * USD_PER_RUN} (ASSUMED, not a bill).",
+        "",
+        "### Differences in decisions, approvals or audit events",
+        *([f"- {d}" for d in found] or ["- None."]),
+        "",
+        "### Lyzr answers our checks rejected",
+        *(
+            [
+                f"- `{decision}`: failed check `{check}`: {'; '.join(map(str, problems))}"
+                for decision, check, problems in month.rejections
+            ]
+            or ["- None."]
+        ),
     ]
-    if found:
-        lines += ["- Differences:", *(f"  - {d}" for d in found)]
-    if not accepted(month):
-        lines.append("- No Lyzr answer was used, so this run compares nothing.")
+    missed = [d for d, (_, f) in month.models.items() if f and not local.models.get(d, (0, 1))[1]]
+    if missed:
+        lines += [
+            "",
+            f"Steps that fell back to our fixed wording on live Lyzr: {len(missed)} "
+            f"({', '.join(f'`{d}`' for d in sorted(missed))}).",
+        ]
     return lines, ok
 
 
@@ -143,7 +229,7 @@ def main() -> int:
     local, lz, runtime = run_month(local_runtime()), run_month(lyzr_runtime()), HostileRuntime()
     hostile = run_month(runtime)
     ok = not differences(local, lz) and not differences(local, hostile) and accepted(hostile) == 0
-    live, live_ok = live_section(local) if args.live else (kept_live_section(), True)
+    live, live_ok = live_section(local, lz) if args.live else (kept_live_section(), True)
     registry, library = load_registry(), load_library()
     prompts = ", ".join(
         f"{p.id} v{p.version}"
