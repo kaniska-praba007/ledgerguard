@@ -99,7 +99,12 @@ must show the live/test/offline label). GSTR-2B fetch. QR signature verification
   `backend/app/reference.py`. Not copied into the Docker image until something calls them (lane C).
 
 ### Follow-ups
-- **Contract, needs an OK:** to show the datasets, optional `pincode` on `GstinCheckIn` with
-  `addressMatches` on `GstinCheckOut`, and HSN descriptions on `ExtractionOut`.
+- **9b (approved 11 Dec 2026).** Done: optional `pincode` on `GstinCheckIn` with `addressMatches`
+  on `GstinCheckOut`, `hsn_descriptions` on `ExtractionOut`, the datasets in the Docker image, and
+  a live cap that defaults to 5 a day; and the providers: Sandbox first (`key_live` key: live,
+  otherwise test), gstinapi.in as fallback (`GSTIN_FALLBACK_PROVIDER_KEY`), then offline. No call
+  to either has been made with a real key. The consent line (`ops.gstin_verification` v2) names
+  the services; a live lookup is only for the business's own GSTIN or a supplier's on an uploaded
+  bill; each check is a `GSTIN_CHECKED` audit event naming the service that answered.
 - E-invoice signed-QR verification, once NIC or GSTN publishes a production key.
 

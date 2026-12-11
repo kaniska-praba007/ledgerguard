@@ -108,6 +108,25 @@ def test_gstin_check_is_limited_per_person(api, monkeypatch):
     assert call("lakshmi", "10.0.0.9") == 200
 
 
+@pytest.mark.parametrize(
+    ("pincode", "matches"),
+    [("635109", True), ("560001", False)],  # Hosur is in Tamil Nadu (33); Bengaluru is not
+)
+def test_gstin_check_compares_the_address_state(api, pincode, matches):
+    got = _check(api, pincode=pincode).json()
+    assert got["stateCode"] == "33" and got["addressMatches"] is matches
+
+
+@pytest.mark.parametrize("body", [{}, {"pincode": "999999"}])
+def test_gstin_check_says_nothing_about_an_address_it_cannot_place(api, body):
+    assert "addressMatches" not in _check(api, **body).json()
+
+
+@pytest.mark.parametrize("pincode", ["63510", "ABCDEF", "035109"])
+def test_gstin_check_refuses_a_pincode_that_is_not_one(api, pincode):
+    assert _check(api, pincode=pincode).status_code == 422
+
+
 def test_gstin_check_rejects_unknown_keys(api):
     assert _check(api, surprise="x").status_code == 422
 

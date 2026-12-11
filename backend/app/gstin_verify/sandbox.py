@@ -1,11 +1,11 @@
-"""Sandbox.co.in's TEST service: mock data, so every result is labelled `test`.
+"""Sandbox.co.in, the first provider asked. A `key_live` key reaches the real service and its
+results are labelled `live`; any other key goes to the test service (mock data, labelled `test`).
 
 Docs read 2026-12-11:
 https://developer.sandbox.co.in/api-reference/authenticate
 https://developer.sandbox.co.in/api-reference/gst/compliance/endpoints/public/search_gstin
-https://developer.sandbox.co.in/guides/developer-resources/test_environment
+https://developer.sandbox.co.in/guides/developer-resources/environments
 The test host answers only requests that match its saved examples; anything else is a 404.
-The host is fixed to the test one, so a live key put here by mistake still reaches test only.
 """
 
 import httpx
@@ -17,20 +17,25 @@ from app.gstin_verify.port import (
     taxpayer_from_gstn,
 )
 
-BASE_URL = "https://test-api.sandbox.co.in"
+TEST_URL = "https://test-api.sandbox.co.in"
+LIVE_URL = "https://api.sandbox.co.in"
+LIVE_KEY_PREFIX = "key_live"
 SEARCH_PATH = "/gst/compliance/public/gstin/search"
 NO_RECORDS = "FO8000"
 
 
 class SandboxProvider:
-    source = "test"
+    service = "sandbox"
 
     def __init__(self, key: str, secret: str, client: httpx.Client) -> None:
         self._key, self._secret, self._client = key, secret, client
+        live = key.startswith(LIVE_KEY_PREFIX)
+        self.source = "live" if live else "test"
+        self._base = LIVE_URL if live else TEST_URL
 
     def _post(self, path: str, headers: dict, body: dict | None = None) -> httpx.Response:
         try:
-            return self._client.post(BASE_URL + path, headers=headers, json=body)
+            return self._client.post(self._base + path, headers=headers, json=body)
         except httpx.HTTPError as exc:
             raise ProviderUnavailable(f"sandbox: {type(exc).__name__}") from None
 
@@ -48,7 +53,7 @@ class SandboxProvider:
         # The token goes in `authorization` as it is, with no "Bearer".
         headers = {"x-api-key": self._key, "authorization": self._token()}
         response = self._post(SEARCH_PATH, headers, {"gstin": gstin})
-        if response.status_code == 404:
+        if response.status_code == 404 and self.source == "test":
             raise NotInTestData("sandbox test data has no example for this request")
         if response.status_code != 200:
             raise ProviderUnavailable(f"sandbox search: HTTP {response.status_code}")

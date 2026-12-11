@@ -218,6 +218,7 @@ def test_k5_reprocessing_adds_a_version_and_chains_the_new_card_onto_the_last(ap
     got = client.get(f"/documents/{doc_id}/extractions", params={"client_id": cid}).json()
     assert [e["version"] for e in got] == [1, 2]
     assert got[0]["fields"]["line_items"]["value"][0]["hsn_code"]["value"] == "2523"
+    assert "CEMENT" in got[0]["hsn_descriptions"]["2523"].upper()  # from the official directory
     with Session(engine) as s:
         cards = {c.decision_id: c.card for c in s.exec(select(DecisionCard))}
     first, second = (cards[e["decision_card_id"]] for e in got)
