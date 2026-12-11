@@ -770,6 +770,8 @@ PRs, each from origin/main after the previous merges: **7.0** contract → **7a*
 - `DELETE /api/me/channels/{channel}` unlinks.
 
 ### 7a Telegram, the full bot
+**Built.** As built, beyond the text below: `/day` only reads (a date the agents have not reached says so, because a step runs once and everyone sees it); a reset also puts a person's chosen language back, while the link stays; the upload storage moved to `app/uploads.py`, shared with the web.
+
 **Data (migration 0007, new tables only):**
 - `channel_links`: business slug, person slug, channel, chat id, linked or unlinked, time. Append-only. It holds slugs, not row ids, so **a link survives a demo reset**.
 - `link_codes`: SHA-256 of the code, person, expiry, used_at.
