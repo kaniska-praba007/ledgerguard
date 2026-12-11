@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
+from app.api.ask_routes import router as ask_router
 from app.api.channel_routes import router as channel_router
 from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
@@ -54,6 +55,7 @@ app.include_router(router)
 app.include_router(story_router)
 app.include_router(gstin_router)
 app.include_router(channel_router)
+app.include_router(ask_router)
 
 
 @app.get("/health")

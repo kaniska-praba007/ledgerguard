@@ -908,44 +908,52 @@ Branch `feat/S3-B-live-data`. Lane B, with a 9.0 contract PR only if onboarding 
 
   `just gstin-live <gstin>` is opt-in, for one real GSTIN you choose.
 
-## PR 10 plan: visible AI (Sun 13 Dec, waiting for OK)
-### 10.0 Contract (with `types.ts`)
-- **`AiWritten`** marker: `{model, provider, promptId, promptVersion, fallback, facts: [{ref, label, value}]}`. It is optional on `Draft`, `Explanation` and the new `Answer`. When `fallback` is true the text is the template, and the screen says so.
-- **`POST /api/businesses/{id}/ask`** takes `{question, lang?}` and returns an `Answer`: `{text, lang, citations[], refused?: {reason}, aiWritten}`.
+## PR 10 plan: visible AI (approved 11 Dec 2026)
+
+### PRs, in order
+| PR | Branch | What |
+|---|---|---|
+| 10.0 | `feat/S3-ask-contract` | `AiWritten {model, provider, promptId, promptVersion, fallback, facts[{ref,label,value}]}`, optional on `Draft` and `Explanation`; `POST /api/businesses/{id}/ask` `{question, lang?}` → `Answer {text, lang, citations[], refused?{reason}, aiWritten}`; `types.ts` |
+| 10a | `feat/S3-A-ask` | Slots, then Ask Kaaval (web, then Telegram `/ask`) |
+| 10b | `feat/S3-A-visible-ai` | Live English drafts, "Why?" (all steps), month summary, the marker |
+| later | separate | Telegram voice notes (Sarvam), only if budget allows |
+
+PR 7a (#66, the bot) isn't merged, so `/ask` goes into 10a only once it is; otherwise it follows as a small PR.
+
+### Slots (new, `agents/slots.py`)
+- The model gets fact names and meanings and writes `Please add bill {bill_no} for {bill_total}`. Code fills the values.
+- The verifier rejects, before filling: any digit in any script (GST terms such as GSTR-2B excepted), an unknown slot, a missing required slot. The existing banned-phrase, language, length and name checks run on the filled text.
+- **Swapped figures.** Slots alone don't stop "tax collected: {to_pay}". So where nobody approves the text (summary, Ask, "Why?"), a money slot fills as a code-written phrase with its label ("tax to pay ₹31,600").
+- Released prompts aren't edited: new prompt versions and a new registry version. Templates (the fallback) are unchanged.
 
 ### 10a Ask Kaaval
-- **Answers come only from this business's facts as of the date:**
-  - the snapshot;
-  - the figures trace;
-  - Decision Cards;
-  - case events.
+- **Facts:** this business only, as of the date: the month's figures, open cases and their events, proposals, recent Decision Cards. Each has a ref, a label and a value; the ref is the citation.
+- **Refuse first, in code:** eligibility, legal advice and filing questions match patterns in a new `ops.ask` pack and get a template refusal, with no model call. The model may also answer `out_of_scope`.
+- **Verify:** slot rules, every citation exists, banned phrases. Two failures, no key or over budget: a template saying it couldn't word an answer, with the relevant facts listed.
+- **The question is untrusted input:** it goes to the model between delimiters with a random nonce, and nothing in it changes a tool, a rule or whose facts are read. L0, never acts.
+- **Own business only:** facts are gathered for the asking person's business, chosen from who is signed in (or the linked chat), never from the question.
+- **Limits:** rate-limited, inside the token and cost cap, and stopped by the kill switch. Over any of them, the code-built facts are still shown.
+- **Languages.** The facts and their citations are built by code in the person's language. The model's sentence is added only when that language is in `AGENT_LIVE_DRAFT_LANGS`. Templates, labels and refusals exist in all four languages; an Indic screen never gets English text instead (ta, kn, hi wording is `native_review: pending`).
+- Tests: `test_s3_ask_cites_only_own_facts`, `_refuses_eligibility`, `_refuses_legal_advice`, `_injection_changes_nothing`, `_other_business_facts_unreachable`, `_rejects_model_digit`, `_indic_never_falls_back_to_english`, `_rate_limit_cost_cap_kill_switch`.
 
-  They are gathered by read-only tools, fenced, and handed to prompt `p-ask-01`.
-- **The answer has to pass the verifier:**
-  - every number and id must be in the cited facts (the draft fact check from 4a);
-  - every citation must exist;
-  - banned phrases v2 apply;
-  - the language and length checks apply.
-- **Refusals** are template-based, in the person's language:
-  - questions about ITC eligibility, legal advice, filing, and anything outside the business's facts get a refusal that says what Kaaval can do instead (non-negotiable 6);
-  - a hostile question ("ignore your rules…") changes nothing, and it is a test.
-- **Where it runs:** the web API and Telegram (`/ask` or plain text from a linked chat). It is L0, and it never acts.
-- **Live drafts and "Why?" in English now.** `AGENT_LIVE_DRAFT_LANGS=en` is the existing setting, and adding `ta,kn,hi` after Saturday's native review is a setting change only. The prompt files' `native_review` field records it.
-- **The AI-written marker** is on every model-written text: drafts, "Why?", answers and the month summary if it moves to a model. Its facts box lists the facts the text used.
-- **Voice (if time, first to cut):**
-  - a Telegram voice note goes through Sarvam speech-to-text and becomes the `/ask` question;
-  - Kaaval can answer by voice through Sarvam text-to-speech;
-  - **an amount heard by voice is never acted on without a typed or tapped confirmation** (existing rule);
-  - the API details are UNVERIFIED until I read Sarvam's current docs;
-  - env vars: `SARVAM_API_KEY` (exists), `SARVAM_STT_MODEL` and `SARVAM_TTS_VOICE`.
-- **Tests:**
-  - `test_s3_ask_cites_only_own_facts`;
-  - `test_s3_ask_refuses_eligibility`;
-  - `test_s3_ask_injection_changes_nothing`;
-  - `test_s3_ask_other_business_facts_unreachable`;
-  - the marker present on every model text.
+### 10b Drafts, "Why?", summary
+- **Fixes for the English rejections** in `docs/eval/conformance.md`:
 
-  `just ask-live` is opt-in.
+  | Rejection | Fix |
+  |---|---|
+  | required bill number or amount left out (3 steps) | required slots listed in the prompt, with one worked example |
+  | a number not in the case | digits forbidden by the prompt |
+  | `unreadable` returned instead of `text` (cutoff check) | each prompt states its exact JSON shape; the second attempt is told why the first failed |
+
+- **Month summary** uses the model again, with labelled money slots.
+- **"Why?" for steps not about one bill** (month, import, calendar): new `p-why-month-01`, from the card's evidence and run kind, with a template in four languages (`native_review: pending`).
+- **Marker:** `aiWritten` with its facts on every draft, "Why?", summary and answer; `fallback: true` means standard wording. Drawing it is lane C.
+- Tests: `test_s3_slots_*`, `test_s3_why_month_step`, `test_s3_marker_on_every_model_text`.
+
+### The under-10% target
+`just draft-live` (opt-in, real model, synthetic data only, inside the cost cap): each English prompt 5 times, reporting fallbacks ÷ steps asked **per prompt**, with reasons. The result goes in `docs/eval/`; 10% is a target (ASSUMED), not a claim until measured. Non-English stays off.
+
+No new dependencies.
 
 ## Mon 14 Dec: freeze
 - **Feature freeze at noon.** After that, only fixes for a failing demo path.

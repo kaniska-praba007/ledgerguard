@@ -402,11 +402,31 @@ export interface FeedItem {
   params?: LineParams;
 }
 
+/** One fact a text was written from. Code builds it; `ref` is what a citation names. */
+export interface AiFact {
+  ref: string;
+  label: string;
+  value: string;
+}
+
+/** The marker on text a model may have written. Show the facts under the text. */
+export interface AiWritten {
+  /** The model, or "template" when no model was called. */
+  model: string;
+  provider: string;
+  promptId: string;
+  promptVersion?: number;
+  /** True: the text is the standard wording, not a model's. */
+  fallback: boolean;
+  facts: AiFact[];
+}
+
 export interface Draft {
   lang: Lang;
   text: string;
   factLine: string;
   templateId: string;
+  aiWritten?: AiWritten;
 }
 
 export interface Decided {
@@ -507,6 +527,7 @@ export interface Explanation {
   text: string;
   templateId: string;
   fallback: boolean;
+  aiWritten?: AiWritten;
 }
 
 export interface PromptRef {
@@ -606,4 +627,26 @@ export interface ChannelLinkCode {
   code: string;
   deepLink: string; // https://t.me/<bot>?start=<code>
   expiresAt: string;
+}
+
+// ---------- Ask Kaaval (S3) ----------
+
+export type RefusalReason = "itc_eligibility" | "legal_advice" | "filing" | "out_of_scope";
+
+export interface AskIn {
+  question: string; // 1 to 500 characters
+  lang?: Lang; // default: the person's language
+}
+
+export interface Refusal {
+  reason: RefusalReason;
+}
+
+// From the business's own facts only. It never acts.
+export interface Answer {
+  lang: Lang;
+  text: string; // in `lang`: the model's sentence, or the standard wording
+  citations: string[]; // refs in aiWritten.facts that the answer rests on
+  refused?: Refusal;
+  aiWritten: AiWritten;
 }
