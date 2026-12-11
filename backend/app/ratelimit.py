@@ -33,6 +33,7 @@ UPLOADS = Limit("RATE_LIMIT_UPLOADS_PER_HOUR", "uploads")
 PROCESSING = Limit("RATE_LIMIT_PROCESS_PER_HOUR", "processing runs")
 SUPPLIER_REPLIES = Limit("RATE_LIMIT_SUPPLIER_PER_HOUR", "supplier replies")
 DEMO_RESETS = Limit("RATE_LIMIT_RESETS_PER_HOUR", "demo resets")
+LINK_CODES = Limit("RATE_LIMIT_LINK_CODES_PER_HOUR", "chat link codes")
 
 
 def per_hour(limit: Limit) -> int:
@@ -69,7 +70,7 @@ class RateLimiter:
 
     def acquire(
         self,
-        request: Request,
+        request: Request | None,
         limit: Limit,
         client_id: int,
         cost: int = 1,
@@ -77,10 +78,12 @@ class RateLimiter:
     ) -> Callable[[], None]:
         """Count `cost` units, or raise 429 and count nothing. Returns a function that gives them
         back, for a call that turns out to do no work. `who` counts by that name (a person)
-        instead of by client_id."""
+        instead of by client_id. Without a request (a chat message, whose address is the chat
+        service's) it counts by `who` and by client_id."""
         maximum = per_hour(limit)
-        ip = client_ip(request)
-        keys = [(limit.env_var, who or f"client:{client_id}"), (limit.env_var, f"ip:{ip}")]
+        ip = client_ip(request) if request else None
+        second = f"ip:{ip}" if ip else f"client:{client_id}"
+        keys = [(limit.env_var, who or f"client:{client_id}"), (limit.env_var, second)]
         with self._lock:
             now = self.clock()
             if len(self._hits) > SWEEP_ABOVE:

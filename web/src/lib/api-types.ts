@@ -574,7 +574,7 @@ export interface paths {
         post?: never;
         /**
          * Delete My Channel
-         * @description Disconnect this person's chat. Nothing more is sent to it.
+         * @description Disconnect this person's chats. Nothing more is sent to them.
          */
         delete: operations["delete_my_channel_api_me_channels__channel__delete"];
         options?: never;
@@ -598,6 +598,23 @@ export interface paths {
          *     questions.
          */
         post: operations["post_ask_api_businesses__business_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/audit/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Audit Verify */
+        get: operations["get_audit_verify_api_audit_verify_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -681,6 +698,12 @@ export interface components {
             question: string;
             /** Lang */
             lang?: ("ta" | "kn" | "hi" | "en") | null;
+        };
+        AuditBreakOut: {
+            [key: string]: unknown;
+        };
+        AuditVerifyOut: {
+            [key: string]: unknown;
         };
         /**
          * AutonomyLevel
@@ -986,6 +1009,13 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Hsn Descriptions
+             * @description Official description of each HSN or SAC code on this bill's lines, from a copy of the GST portal's directory (UNVERIFIED). A code it does not list is left out. For reading only: no check depends on it.
+             */
+            hsn_descriptions?: {
+                [key: string]: string;
+            } | null;
         };
         FeedActor: {
             [key: string]: unknown;
@@ -1018,6 +1048,11 @@ export interface components {
              * @description The id of the consent notice the person agreed to.
              */
             consentId?: string | null;
+            /**
+             * Pincode
+             * @description Optional, from the onboarding address. Used only to compare its State with the GSTIN's; not stored and not sent anywhere.
+             */
+            pincode?: string | null;
         };
         GstinCheckOut: {
             [key: string]: unknown;
@@ -2689,6 +2724,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_audit_verify_api_audit_verify_get: {
+        parameters: {
+            query: {
+                /** @description A passport ref, or doc:<id> */
+                chain: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditVerifyOut"];
                 };
             };
             /** @description Validation Error */

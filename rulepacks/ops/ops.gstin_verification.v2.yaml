@@ -1,0 +1,28 @@
+pack: ops.gstin_verification
+version: 2
+supersedes: 1
+effective_from: '2026-12-12'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. As version 1, but the consent line now names the outside service the
+    GSTIN is sent to, because gstinapi.in does not say what it keeps. Changing the line needs a
+    new id. The app reads the newest released version at once.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  cache_max_age_days: 30
+  consent_notice:
+    id: gstin-consent-2
+    text: 'We will send this GSTIN to an outside lookup service, {services}, and keep the
+      registered name, trade name, State and status it returns. We cannot say what the service
+      keeps of what we send.'
+  service_names:
+    sandbox: Sandbox (sandbox.co.in)
+    gstinapi.in: gstinapi.in
+  fallback_joiner: ', or if that does not answer, '
+golden_tests:
+- ops.gstin_verification.v2.yaml

@@ -1,0 +1,15 @@
+{
+  "success": true,
+  "gstin": "{GSTIN}",
+  "credits_remaining": 9,
+  "response_ms": 100,
+  "data": {
+    "gstin": "{GSTIN}",
+    "legal_name": "SYNTHETIC TRADERS PRIVATE LIMITED",
+    "trade_name": "SYNTHETIC TRADERS",
+    "status": "Active",
+    "taxpayer_type": "Regular",
+    "state_code": "33",
+    "address": "SYNTHETIC ADDRESS, NOT KEPT"
+  }
+}

@@ -64,3 +64,9 @@ class ExtractionOut(BaseModel):
     prompt_version: str
     decision_card_id: str | None = None
     created_at: datetime
+    hsn_descriptions: dict[str, str] | None = Field(
+        default=None,
+        description="Official description of each HSN or SAC code on this bill's lines, from a "
+        "copy of the GST portal's directory (UNVERIFIED). A code it does not list is left out. "
+        "For reading only: no check depends on it.",
+    )
