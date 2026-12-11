@@ -29,6 +29,8 @@ ACTIONS = {
     "p-month-summary-01": "NO_ACTION",
     "p-ca-note-01": "NO_ACTION",
     "p-upload-nudge-01": "SEND_REMINDER",
+    "p-matcher-note-01": "OPEN_PASSPORT",
+    "p-kaaval-note-01": "UPDATE_CASE_STAGE",
 }
 
 GOOD_DRAFT = LIBRARY["p-chase-r1-01"].eval_cases[0]["model_output"]

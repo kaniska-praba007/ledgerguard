@@ -7,6 +7,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
+from app.db.session import get_session
 from app.main import app
 from app.ratelimit import PROCESSING, RateLimiter
 from app.runtime.catch_up import (
@@ -94,8 +95,9 @@ def test_d7_sample_outside_demo_mode_never_runs_on_read(limits, monkeypatch):
     assert run.calls == []
 
 
-def test_d7_run_endpoints_need_token_for_every_business(demo_on, monkeypatch):
+def test_d7_run_endpoints_need_token_for_every_business(demo_on, monkeypatch, session):
     monkeypatch.setenv(RUN_TOKEN_ENV, "s3cret-token")
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: session)
     client = TestClient(app)
     for path in ("/api/agent-runs/tick", "/api/businesses/sri-murugan/runs?as_of=2026-12-14"):
         assert client.post(path).status_code == 401  # DEMO_MODE doesn't lift it

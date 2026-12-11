@@ -25,6 +25,7 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["live: calls a real model; runs only when AGENT_LIVE_TEST=1"]
 
 [tool.ruff]
 line-length = 100

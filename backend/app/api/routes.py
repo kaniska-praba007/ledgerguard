@@ -18,6 +18,7 @@ from fastapi import (
 from sqlmodel import Session, select
 
 from app import processing
+from app.agents.metering import paused_reason
 from app.api.models.decision_card import DecisionCardOut
 from app.api.models.documents import (
     DocumentOut,
@@ -65,10 +66,11 @@ def get_runtime(request: Request) -> AgentRuntime:
         from app.agents.config import ModelConfig, ModelNotConfigured
         from app.agents.document import DocumentAgent
         from app.agents.llm import GeminiClient
+        from app.agents.metering import MeteredClient
         from app.runtime.local import LocalRuntime
 
         try:
-            agent = DocumentAgent(GeminiClient(), ModelConfig.from_env())
+            agent = DocumentAgent(MeteredClient(GeminiClient()), ModelConfig.from_env())
         except (ModelNotConfigured, RuntimeError) as exc:
             raise HTTPException(status_code=503, detail=f"model not configured: {exc}") from None
         runtime = request.app.state.runtime = LocalRuntime(agent)
@@ -121,11 +123,13 @@ def upload_documents(
     files: list[UploadFile],
     client_id: int,
     session: SessionDep,
+    packs: PacksDep,
 ) -> UploadBatchResponse:
     """Store originals (immutable, SHA-256). All-or-nothing: any file over 5 MB fails the batch
     with 413 and nothing is stored. Identical bytes for the same client return the existing
     document with `duplicate_of` set. Each new document gets a DOCUMENT_UPLOADED audit event in
-    the same transaction. Every file counts towards the hourly upload limit (429)."""
+    the same transaction. Every file counts towards the hourly upload limit (429). While no model
+    may be called (kill switch or daily limit), a new bill is also marked as waiting to be read."""
     _require_client(session, client_id)
     limiter.acquire(request, UPLOADS, client_id, cost=len(files))
     storage = PostgresByteaStorage(session)
@@ -196,6 +200,10 @@ def upload_documents(
     except BaseException:
         session.rollback()
         raise
+    if reason := paused_reason(session, packs):
+        for item in items:
+            if item.duplicate_of is None and item.document.mime in SUPPORTED_MIMES:
+                processing.mark_waiting(session, session.get(Document, item.document.id), reason)
     return UploadBatchResponse(items=items)
 
 
@@ -299,10 +307,16 @@ def process(
 ) -> ProcessResponse:
     """Accept the document and process it in the background: classify, extract, run the rules,
     verify and store one Decision Card, all in one transaction. Poll `/results` for DONE or FAILED.
-    Processing again adds a new extraction version; earlier ones are kept."""
+    Processing again adds a new extraction version; earlier ones are kept.
+
+    With the kill switch on, or today's model limit reached, the answer is WAITING: the bill is
+    kept and is read later."""
     doc = _get_doc(session, client_id, document_id)
     if doc.mime not in SUPPORTED_MIMES:
         raise HTTPException(status_code=415, detail=f"cannot process {doc.mime}")
+    if reason := paused_reason(session, packs):
+        processing.mark_waiting(session, doc, reason)
+        return ProcessResponse(document_id=document_id, status=ProcessingStatus.WAITING)
     give_back = limiter.acquire(request, PROCESSING, client_id)
     try:
         seq = processing.start_processing(session, doc)

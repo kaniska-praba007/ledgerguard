@@ -28,6 +28,8 @@ class DocPart:
 class ModelResponse:
     text: str  # the model's raw JSON text
     model: str
+    tokens_in: int = 0
+    tokens_out: int = 0
 
 
 class ModelClient(Protocol):
@@ -90,7 +92,15 @@ class GeminiClient:
                     model=model, contents=contents, config=config
                 )
                 if resp.text:
-                    return ModelResponse(resp.text, model)
+                    usage = getattr(resp, "usage_metadata", None)
+                    return ModelResponse(
+                        resp.text,
+                        model,
+                        getattr(usage, "prompt_token_count", 0) or 0,
+                        # thinking tokens are billed as output
+                        (getattr(usage, "candidates_token_count", 0) or 0)
+                        + (getattr(usage, "thoughts_token_count", 0) or 0),
+                    )
                 last = RuntimeError("model returned no text")
             except Exception as exc:  # network, quota, safety block: retry once, then raise
                 last = exc
