@@ -115,6 +115,7 @@ MIRRORS = {
     "LearnedRule": m.LearnedRule,
     "DecisionView": m.DecisionView,
     "Explanation": m.Explanation,
+    "DecisionModel": m.DecisionModel,
     "PromptRef": m.PromptRef,
     "AgentInfo": m.AgentInfo,
 }
