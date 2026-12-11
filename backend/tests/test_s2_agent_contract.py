@@ -174,3 +174,31 @@ def test_s2_agent_info_and_explanation_roundtrip():
     assert m.AgentInfo.model_validate(agent).model_dump(mode="json") == agent
     why = {"lang": "ta", "text": "…", "templateId": "p-why-01", "fallback": True}
     assert m.Explanation.model_validate(why).model_dump(mode="json") == why
+
+
+# ---------- PR 5.0: the "Why?" view and a closed rate case ----------
+
+
+def test_k5_decision_view_carries_the_model_amount_and_message():
+    view = m.DecisionView.model_validate(
+        {
+            "decisionId": "dc-2-2026-11-chase-20261209-1",
+            "agent": "RESOLUTION",
+            "autonomyLevel": "L2",
+            "inputs": ["case-0457"],
+            "confidence": "high",
+            "verifier": "passed",
+            "model": {"name": "template", "promptId": "p-chase-r1-01", "fallback": True},
+            "amount": "9000.00",
+            "message": {"lang": "kn", "text": "x", "factLine": "y", "templateId": "t"},
+        }
+    )
+    wire = view.model_dump(mode="json")
+    assert wire["model"] == {"name": "template", "promptId": "p-chase-r1-01", "fallback": True}
+    assert wire["amount"] == "9000.00" and wire["message"]["factLine"] == "y"
+    assert "summary" not in wire
+
+
+def test_s2_contract_a_rate_case_can_be_closed_by_a_person():
+    assert m.RateCase.model_fields["status"].annotation.__args__ == ("held", "closed")
+    assert "passport_closed" in m.RateCase.model_fields
