@@ -52,6 +52,7 @@ from app.db.models import (
     Client,
     Document,
 )
+from app.passports import practice
 from app.passports.actions import Doer, Refused, perform
 from app.passports.ask import answer, texts
 from app.passports.month import data_window
@@ -643,10 +644,24 @@ class Bot:
         if again:  # say which bill it was
             ex = latest_extraction(self.session, document_id)
             earlier = result_text(self.session, ex, lang) if ex else None
-            self.send(who.chat_id, "\n\n".join(t for t in (say(lang, "duplicate"), earlier) if t))
+            note = self._practice_note(document_id, lang)
+            parts = (say(lang, "duplicate"), earlier, note)
+            self.send(who.chat_id, "\n\n".join(t for t in parts if t))
             return
         self.send(who.chat_id, say(lang, "got_file"))
-        self.send(who.chat_id, self._read(document_id, client_id, person, lang))
+        reply = self._read(document_id, client_id, person, lang)
+        parts = (reply, self._practice_note(document_id, lang))
+        self.send(who.chat_id, "\n\n".join(t for t in parts if t))
+
+    def _practice_note(self, document_id: int, lang: str) -> str | None:
+        """Said once a bill has been read, if it stays out of the business's numbers."""
+        doc = self.session.get(Document, document_id)
+        if latest_extraction(self.session, document_id) is None:
+            return None
+        if not practice.is_practice(self.session, doc):
+            return None
+        client = self.session.get(Client, doc.client_id)
+        return say(lang, "practice", business=practice.short_name(client))
 
     def _read(self, document_id: int, client_id: int, person: str, lang: str) -> str:
         """Run the web's pipeline on it, and say what came of it."""

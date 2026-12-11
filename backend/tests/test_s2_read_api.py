@@ -69,7 +69,7 @@ def test_k5_why_joins_the_card_with_the_amount_and_message_from_the_audit_log(
     # the Explainer, in the owner's language
     assert view["explanation"]["lang"] == "ta" and "0457" in view["explanation"]["text"]
     assert view["explanation"]["templateId"] == "p-why-02"
-    assert view["ruleRef"].startswith("gst.timing_windows v")
+    assert view["ruleRef"].startswith("GST filing dates (")
 
 
 def test_k5_the_explanation_is_written_once_per_language(api, session, business):

@@ -51,7 +51,7 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports import ca_routing, learning
+from app.passports import ca_routing, learning, practice
 from app.passports.bills import gstin_check_failed, invoice_bills
 from app.passports.decisions import (
     ca_decision,
@@ -384,7 +384,9 @@ def _portal_done(d: Doer, a: m.PortalActionRecorded) -> Record:
 
 
 def _bill(d: Doer, bill_id: str) -> Document:
-    stmt = select(Document).where(Document.client_id == d.client.id)
+    stmt = select(Document).where(
+        Document.client_id == d.client.id, practice.counted(d.session, d.client.id)
+    )
     found = d.session.exec(stmt.where(Document.external_ref == bill_id)).first()
     if found is None and bill_id.startswith("doc-") and bill_id[4:].isdigit():
         found = d.session.exec(stmt.where(Document.id == int(bill_id[4:]))).first()

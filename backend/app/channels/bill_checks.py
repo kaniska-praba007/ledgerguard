@@ -11,6 +11,7 @@ from app.dates import day_text
 from app.db.enums import RuleStatus
 from app.db.models import Document, Extraction, RuleResult
 from app.rules.base import money_of
+from app.rules.names import rule_name
 from app.rules.tax_rate import AMOUNT_DIFFERS
 
 # rule id -> the check a person would name
@@ -52,7 +53,7 @@ def checks_of(session: Session, extraction_id: int) -> Checked:
         check = CHECKS[r.rule_id]
         if r.status == RuleStatus.FAIL:
             problem = "amount" if check == "rate" and _only_amounts(r.evidence_refs) else check
-            failed.setdefault(problem, f"{r.pack_id} v{r.pack_version}")
+            failed.setdefault(problem, rule_name(r.pack_id, r.pack_version))
         elif r.status == RuleStatus.UNCERTAIN:
             uncertain.append(check)
     wrong = {_check_of(p) for p in failed}

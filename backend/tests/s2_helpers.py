@@ -48,7 +48,12 @@ def supplier(session: Session, client: Client, gstin: str, frequency: str) -> No
 
 
 def store_bill(
-    session: Session, client: Client, fields: dict, *, received_on: date | None = None
+    session: Session,
+    client: Client,
+    fields: dict,
+    *,
+    received_on: date | None = None,
+    badge: str | None = None,
 ) -> Document:
     """A document with one extraction, with the rules run on it."""
     content = json.dumps(fields, sort_keys=True, default=str).encode()
@@ -56,7 +61,7 @@ def store_bill(
     doc = Document(
         client_id=client.id, sha256=digest, mime="text/plain", size=len(content),
         original_filename="bill.txt", storage_key=digest, content=content,
-        received_on=received_on,
+        received_on=received_on, badge=badge,
     )  # fmt: skip
     session.add(doc)
     session.flush()

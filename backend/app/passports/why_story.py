@@ -29,6 +29,7 @@ from app.db.models import (
     Supplier,
 )
 from app.rules.base import TOLERANCES, money_of
+from app.rules.names import rule_name
 from app.rules.packs import PackRegistry
 from app.rules.timing import day_after_period, first_day, next_period
 from app.runtime.port import DraftFacts
@@ -94,7 +95,7 @@ def _version(packs: PackRegistry, pack: str, versions: dict, on: date) -> str:
     version = versions.get(pack)
     if version is None:
         version = packs.resolve(pack, on, evaluated_on=packs.settings_date()).version
-    return f"{pack} v{version}"
+    return rule_name(pack, version)
 
 
 def _build(kind: str, lang: str, rule: str, about: str, facts: DraftFacts, **fill: str) -> Story:
@@ -188,7 +189,7 @@ def story_of(
             names=names,
             numbers=(line["hsn_code"], printed, listed),
         )
-        rule = f"{pack['id']} v{pack['version']}"
+        rule = rule_name(pack["id"], pack["version"])
         fill |= {"hsn": line["hsn_code"], "printed": printed, "listed": listed}
         return _build("rate", lang, rule, about, facts, **fill)
 

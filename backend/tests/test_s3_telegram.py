@@ -439,10 +439,10 @@ def test_s3_telegram_why_cites_the_rule_that_decided_and_says_it_plainly(owner):
     assert "has not added bill 0457 to their GST filing yet." in missing
     assert "If they add it by 11 Dec 2026, the ₹9,000 credit should show on 14 Dec 2026" in missing
     assert "you would pay ₹9,000 less" in missing
-    assert "Rule: gst.timing_windows v" in missing and "gst.tolerances" not in missing
+    assert "Rule: GST filing dates (" in missing and "matching limits" not in missing
     rate = text_of(owner.say("/why A-045"))
     assert "charges 28% tax on HSN 2523, but the rate list shows 18%" in rate
-    assert "Rule: gst.tax_rates_demo v" in rate and "gst.tolerances" not in rate
+    assert "Rule: GST rate list (" in rate and "matching limits" not in rate
     for reply in (missing, rate):  # no line is a bare amount
         assert not [line for line in reply.splitlines() if re.fullmatch(r"₹[\d,.]+", line)]
 
@@ -454,7 +454,8 @@ def test_s3_telegram_why_in_other_languages_is_the_template(api, telegram, lang)
     chat.say("/day 9 Dec")
     for number in ("0457", "A-045"):
         reply = text_of(chat.say(f"/why {number}"))
-        assert number in reply and "gst." in reply and "has not" not in reply
+        assert number in reply and ", v" in reply and "has not" not in reply
+        assert "gst." not in reply
 
 
 def test_s3_telegram_every_card_on_the_14th_can_say_why(owner):
@@ -645,9 +646,10 @@ def test_s3_telegram_upload_a_photo_or_a_pdf_to_a_read_bill(session, owner, read
     assert "Date: 10 Nov 2025 · Total: ₹" in result and "Tax: ₹" in result
     assert "• the rate charged differs from the rate list" in result
     assert "Send /why INV-1001" in result and "in the app" not in result
+    assert result.endswith("Practice upload: read and checked, not added to Sri Murugan's numbers.")
     why = text_of(owner.say("/why INV-1001"))
     assert "the rate charged differs from the rate list" in why
-    assert "Rule: gst.tax_rates_demo v" in why
+    assert "Rule: GST rate list (" in why
     [doc] = uploaded(session)
     assert doc.mime == ("image/jpeg" if kind == "photo" else "application/pdf")
     assert doc.content == data and session.get(User, doc.uploaded_by).slug == OWNER

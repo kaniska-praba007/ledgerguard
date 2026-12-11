@@ -33,6 +33,7 @@ from app.db.models import (
 )
 from app.passports.taps import real_taps
 from app.passports.why_story import Story, document_id, extraction_of, story_of
+from app.rules.names import rule_name
 from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime, StepTask
 
@@ -97,7 +98,7 @@ def _rule_ref(event: AuditEvent, card: dict[str, Any], story: Story | None) -> s
     versions = card["inputs"]["rule_pack_versions"]
     for key, version in versions.items():
         if key.startswith("learned:"):
-            return f"{key} v{version}"
+            return rule_name(key, version)
     if story:
         return story.rule
     if event.payload["prompt_id"] in ("p-upload-nudge-01", "p-kaaval-note-01"):
@@ -106,7 +107,7 @@ def _rule_ref(event: AuditEvent, card: dict[str, Any], story: Story | None) -> s
         pack = "gst.tolerances"
     else:
         return None
-    return f"{pack} v{versions[pack]}" if pack in versions else None
+    return rule_name(pack, versions[pack]) if pack in versions else None
 
 
 def _explanation(

@@ -38,7 +38,7 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports import bill_links, learning
+from app.passports import bill_links, learning, practice
 from app.passports.decisions import ca_decision, withdrawn_flags
 from app.passports.month import TIMING_PACK, build_month, data_window
 from app.passports.sample import ROLES
@@ -159,7 +159,10 @@ class _Builder:
         stmt = (
             select(Extraction, Document)
             .join(Document, Document.id == Extraction.document_id)
-            .where(Document.client_id == self.client.id)
+            .where(
+                Document.client_id == self.client.id,
+                practice.counted(self.session, self.client.id),
+            )
             .order_by(Extraction.document_id, Extraction.version)
         )
         latest = {ex.document_id: (doc, ex) for ex, doc in self.session.exec(stmt)}
