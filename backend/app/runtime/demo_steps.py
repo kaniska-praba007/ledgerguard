@@ -24,10 +24,11 @@ def catch_up(
     up_to: date,
     packs: PackRegistry,
     runtime: AgentRuntime,
-) -> None:
+) -> bool:
+    """True if any step ran just now."""
     ref = BusinessRef(client.id, client.is_sample)
     if not catch_up_allowed(ref):
-        return
+        return False
     due = {
         StepKey(d.period, f"{d.kind}|{d.trigger_ref}", d.due_on.isoformat()): d
         for d in due_runs(session, client, up_to, packs)
@@ -52,4 +53,5 @@ def catch_up(
         )
         return {}
 
-    catch_up_on_read(request, ref, list(due), Runs(), run, limiter, as_of=up_to.isoformat())
+    done = catch_up_on_read(request, ref, list(due), Runs(), run, limiter, as_of=up_to.isoformat())
+    return bool(done and done.ran)

@@ -60,3 +60,13 @@ If there are two of you, one takes P4 and the other takes P5.
 - No secrets in code or chat. Synthetic data only: no real bills or GSTINs.
 - Check every PR on its Vercel preview on a phone before asking for a merge.
 - Check the exact submission time for 15 Dec.
+
+## Connect Telegram (S3, PR 7a)
+
+The API side is live once the Telegram settings are on the server. The web needs one small piece:
+
+- `GET /api/me/channels`: show **Connect Telegram** only if `available` includes `telegram`. If `linked` has an entry, show "Connected" and a **Disconnect** button (`DELETE /api/me/channels/telegram`).
+- **Connect Telegram** calls `POST /api/me/channels/telegram/link` and opens `deepLink`. The code lasts 10 minutes and works once.
+- All three take the `X-Person-Id` header, like the other routes.
+- Label it as sample data: the chat shows the demo business only.
+

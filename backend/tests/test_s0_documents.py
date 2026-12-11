@@ -126,9 +126,9 @@ def test_k6_duplicate_in_same_batch_writes_event_and_rolls_back_with_failure(
         types = [e.event_type for e in s.exec(select(AuditEvent).order_by(AuditEvent.id)).all()]
         assert types == ["DOCUMENT_UPLOADED", "DOCUMENT_DUPLICATE_RECEIVED"]
 
-    import app.api.routes as routes
+    import app.uploads as uploads
 
-    real = routes.append_event
+    real = uploads.append_event
     calls = {"n": 0}
 
     def fail_second(*a, **k):
@@ -137,7 +137,7 @@ def test_k6_duplicate_in_same_batch_writes_event_and_rolls_back_with_failure(
             raise RuntimeError("audit write failed")
         return real(*a, **k)
 
-    monkeypatch.setattr(routes, "append_event", fail_second)
+    monkeypatch.setattr(uploads, "append_event", fail_second)
     assert _up(client, cid, b"a-bytes", b"b-bytes").status_code == 500  # dup event, then upload
     with Session(engine) as s:  # the duplicate event written before the failure is rolled back too
         assert len(s.exec(select(AuditEvent)).all()) == 2
@@ -205,12 +205,12 @@ def test_k6_upload_writes_audit_event_same_transaction(api, engine, monkeypatch)
         assert verify_chain(events) == []
 
     # a failure after the document row is written leaves neither row behind
-    import app.api.routes as routes
+    import app.uploads as uploads
 
     def boom(*a, **k):
         raise RuntimeError("audit write failed")
 
-    monkeypatch.setattr(routes, "append_event", boom)
+    monkeypatch.setattr(uploads, "append_event", boom)
     r = _up(client, cid, b"never-stored")
     assert r.status_code == 500
     with Session(engine) as s:
