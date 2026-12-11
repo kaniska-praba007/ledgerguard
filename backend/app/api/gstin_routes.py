@@ -5,9 +5,9 @@
 - a supplier GSTIN is accepted only if it is the one read from a bill that business uploaded;
 - a limit per person and per caller address (`RATE_LIMIT_GSTIN_PER_HOUR`).
 
-A provider is asked only if the environment names one (`GSTIN_PROVIDER`), behind the cache,
-consent and the daily cap on live calls (app/gstin_verify/service.py). Otherwise the answer is
-offline.
+Providers are asked only if the environment switches them on (`GSTIN_PROVIDER`), behind the
+cache, consent and the daily cap on live calls (app/gstin_verify/service.py). Otherwise the
+answer is offline.
 """
 
 from typing import Annotated
@@ -21,7 +21,7 @@ from app.api.story_routes import PersonHeader, demo_person
 from app.db.models import Client, Document, Extraction
 from app.gstin_verify.port import GstinProvider
 from app.gstin_verify.service import check_gstin_for
-from app.gstin_verify.settings import GstinSettings, provider_from_env
+from app.gstin_verify.settings import GstinSettings, providers_from_env
 from app.ratelimit import Limit, limiter, per_hour
 
 GSTIN_CHECKS = Limit("RATE_LIMIT_GSTIN_PER_HOUR", "GSTIN checks")
@@ -31,12 +31,12 @@ GstinSettings.from_env()  # so does an unknown provider or a cap that is not a n
 router = APIRouter(prefix="/api")
 
 
-def get_gstin_provider() -> GstinProvider | None:
-    """Tests override this with a provider on recorded fixtures; CI never makes a live call."""
-    return provider_from_env()
+def get_gstin_providers() -> list[GstinProvider]:
+    """Tests override this with providers on recorded fixtures; CI never makes a live call."""
+    return providers_from_env()
 
 
-ProviderDep = Annotated[GstinProvider | None, Depends(get_gstin_provider)]
+ProvidersDep = Annotated[list[GstinProvider], Depends(get_gstin_providers)]
 
 
 def _require_on_bill(session: Session, client: Client, document_id: int | None, gstin: str) -> None:
@@ -58,7 +58,7 @@ def post_gstin_check(
     body: GstinCheckIn,
     session: SessionDep,
     packs: PacksDep,
-    provider: ProviderDep,
+    providers: ProvidersDep,
     x_person_id: PersonHeader = None,
 ) -> GstinCheckOut:
     """Check the owner's own GSTIN at onboarding, or a supplier GSTIN on an uploaded bill.
@@ -67,4 +67,6 @@ def post_gstin_check(
     limiter.acquire(request, GSTIN_CHECKS, client.id, who=f"person:{client.id}:{person.slug}")
     if body.subject == "supplier_on_bill":
         _require_on_bill(session, client, body.document_id, body.gstin)
-    return check_gstin_for(session, client, person, body, packs, GstinSettings.from_env(), provider)
+    return check_gstin_for(
+        session, client, person, body, packs, GstinSettings.from_env(), providers
+    )

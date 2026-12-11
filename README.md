@@ -103,9 +103,10 @@ Names only. Put values in `.env` locally and in the host's dashboard when deploy
 | `AGENT_RUNTIME` | `local` or `lyzr` (sample businesses only) | `local` |
 | `LYZR_API_KEY`, `LYZR_AGENT_ID_MATCHER`, `LYZR_AGENT_ID_CHASER`, `LYZR_AGENT_ID_EXPLAINER` | Lyzr; `just lyzr-sync` prints the IDs | Those agents use standard wording |
 | `LYZR_PROVIDER_ID`, `LYZR_MODEL`, `LYZR_LLM_CREDENTIAL_ID` | Override the model Lyzr uses | Lyzr's managed credential |
-| `GSTIN_PROVIDER` | `offline`, `sandbox` or `live` | `offline`: nothing is sent anywhere |
-| `GSTIN_SANDBOX_API_KEY`, `GSTIN_SANDBOX_API_SECRET` | Sandbox test lookups | |
-| `GSTIN_PROVIDER_URL`, `GSTIN_PROVIDER_KEY`, `GSTIN_LIVE_DAILY_CAP` | Live lookups (no provider chosen yet); with no cap, none are made | |
+| `GSTIN_PROVIDER` | `offline`, or `sandbox` to switch lookups on | `offline`: nothing is sent anywhere |
+| `GSTIN_SANDBOX_API_KEY`, `GSTIN_SANDBOX_API_SECRET` | Sandbox, asked first. A `key_live` key is real, a `key_test` key test data | |
+| `GSTIN_FALLBACK_PROVIDER_KEY` | gstinapi.in, asked when Sandbox does not answer | |
+| `GSTIN_LIVE_DAILY_CAP` | Real lookups allowed a day | 5 |
 | `GSTIN_SMOKE_GSTIN` | The GSTIN `just gstin-live` looks up | |
 | `RATE_LIMIT_UPLOADS_PER_HOUR`, `RATE_LIMIT_PROCESS_PER_HOUR`, `RATE_LIMIT_SUPPLIER_PER_HOUR`, `RATE_LIMIT_RESETS_PER_HOUR`, `RATE_LIMIT_GSTIN_PER_HOUR`, `RATE_LIMIT_AUDIT_PER_HOUR` | Request limits | Built-in limits |
 | `PROCESSING_TIMEOUT_SECONDS` | When a stuck bill reads as failed | 600 |

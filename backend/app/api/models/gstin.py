@@ -42,6 +42,12 @@ class GstinCheckIn(Contract):
     consent_id: str | None = Field(
         default=None, description="The id of the consent notice the person agreed to."
     )
+    pincode: str | None = Field(
+        default=None,
+        pattern=r"^[1-9][0-9]{5}$",
+        description="Optional, from the onboarding address. Used only to compare its State with "
+        "the GSTIN's; not stored and not sent anywhere.",
+    )
 
 
 class ConsentNotice(Contract):
@@ -70,3 +76,9 @@ class GstinCheckOut(Contract):
     )
     reason: GstinReason | None = Field(default=None, description="Why the registry was not asked.")
     consent_notice: ConsentNotice | None = None
+    address_matches: bool | None = Field(
+        default=None,
+        description="Is the pincode in the GSTIN's State, going by the India Post directory "
+        "(UNVERIFIED copy)? Absent without a pincode, or when the pincode is not in it. false is "
+        "a reason to ask the person to look again.",
+    )
