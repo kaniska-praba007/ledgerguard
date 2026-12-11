@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
+from app.api.audit_routes import router as audit_router
 from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
@@ -52,6 +53,7 @@ add_cors(app)
 app.include_router(router)
 app.include_router(story_router)
 app.include_router(gstin_router)
+app.include_router(audit_router)
 
 
 @app.get("/health")

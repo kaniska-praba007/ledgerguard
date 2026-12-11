@@ -65,8 +65,14 @@ gen-sample:
 eval set="D2":
     uv run --directory backend python -m eval.run --set {{set}}
 
-verify-audit:
-    uv run --directory backend python -m app.audit.verify
+# Recompute every audit chain and name the first broken link (read-only). Arg: env var name
+verify-audit var="DATABASE_URL":
+    uv run --directory backend python -m app.audit.verify {{var}}
+
+# DEMO: edit one audit event so that verify-audit catches it. Refuses anything but a SQLite file.
+# Steps: docs/runbook.md
+audit-tamper *where:
+    uv run --directory backend python -m app.scripts.audit_tamper {{where}}
 
 # Test the GSTIN check algorithm against GSTINs in data/private/gstins.txt (prints counts only)
 check-gstin-algo:
