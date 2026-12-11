@@ -19,6 +19,7 @@ from sqlmodel import Session
 from app.agents.budget import AgentSettings, RunBudget
 from app.agents.document import CLASSIFY_PROMPT, ESCALATE_PROMPT, EXTRACT_PROMPT
 from app.agents.llm import ModelClient, ModelResponse
+from app.agents.prompts import load_library
 from app.agents.record import usage_today
 from app.db.models import ModelCallRow
 from app.rules.packs import PackRegistry
@@ -80,14 +81,14 @@ class MeteredClient:
         meter = _METER.get()
         if meter and (reason := meter.budget.why_not(settings)):
             raise ModelPaused(reason)
-        prompt = PROMPTS.get(step, step)
+        prompt = load_library()[PROMPTS[step]]
         call = ModelCall(
-            prompt_id=prompt,
-            prompt_version=int(prompt.rsplit("-", 1)[1]) if prompt in PROMPTS.values() else 0,
+            prompt_id=prompt.id,
+            prompt_version=prompt.version,
             provider="gemini",
             model=model,
             input_sha256=sha256(system.encode("utf-8") + document.data).hexdigest(),
-            prompt_sha256=sha256(system.encode("utf-8")).hexdigest(),
+            prompt_sha256=prompt.sha256,
             outcome="ERROR",
         )
         if meter:

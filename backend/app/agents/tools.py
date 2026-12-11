@@ -33,6 +33,14 @@ TOOLS: Mapping[str, str] = {
 }
 
 
+# What a tool can reach: only look, change something in the app, or affect someone outside.
+KINDS: Mapping[str, str] = {"L0": "read", "L1": "internal", "L2": "external"}
+
+
+def kind_of(tool: str) -> str:
+    return KINDS[TOOLS[tool]]
+
+
 class ToolNotAllowed(Exception):
     pass
 

@@ -8,6 +8,7 @@ from sqlmodel import Session, select
 
 from app.agents.llm import ModelResponse, RecordedClient
 from app.agents.metering import MeteredClient
+from app.agents.prompts import load_library
 from app.agents.record import usage_today
 from app.db.models import Document, ModelCallRow
 from app.runtime.catch_up import RUN_TOKEN_ENV
@@ -54,7 +55,13 @@ def test_s2_every_reading_call_is_recorded_and_counted(api):  # noqa: F811
     rows = calls(engine)
     assert len(rows) == len(recorded.calls) >= 2
     assert {(r.agent_id, r.run_kind, r.outcome) for r in rows} == {("reader", "DOCUMENT", "OK")}
-    assert rows[0].prompt_id == "p-classify-01" and rows[0].prompt_sha256 and rows[0].output_sha256
+    first = load_library()["p-bill-classify-01"]  # versioned like every other model call
+    assert (rows[0].prompt_id, rows[0].prompt_version, rows[0].prompt_sha256) == (
+        first.id,
+        first.version,
+        first.sha256,
+    )
+    assert rows[0].output_sha256
     with Session(engine) as s:
         assert usage_today(s)[0] == 1200 * len(rows)
 

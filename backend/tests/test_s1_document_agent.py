@@ -7,6 +7,7 @@ from app.agents.card import hash_ok
 from app.agents.config import ModelConfig
 from app.agents.document import DocumentAgent, normalise
 from app.agents.llm import RecordedClient
+from app.agents.prompts import load_library
 from app.agents.verifier import VerifyContext, verify_card
 from app.db.enums import RuleStatus
 from app.runtime.local import LocalRuntime
@@ -74,7 +75,7 @@ def test_rq04_extraction_keeps_per_field_confidence_and_flags_uncertain_by_pack_
     assert entry == {"value": "INV-1001", "confidence": 0.6, "uncertain": True}
     assert result.extraction.fields["supplier_name"]["uncertain"] is False  # floor 0.80 (pack)
     assert result.extraction.doc_type == "INVOICE"
-    assert result.extraction.prompt_version == "p-extract-02"
+    assert result.extraction.prompt_version == "p-bill-read-01"
 
 
 def test_rq04_line_items_follow_the_per_line_contract():
@@ -100,7 +101,8 @@ def test_k5_the_card_names_model_prompt_and_every_model_call():
     result, _ = run(mf.cement_bill())
     card = result.card
     assert card["model"]["name"] == "gemini-3.8-flash"
-    assert card["model"]["prompt_version"] == "p-extract-02" and card["model"]["temperature"] == 0
+    assert card["model"]["prompt_version"] == "p-bill-read-01" and card["model"]["temperature"] == 0
+    assert card["model"]["prompt_sha256"] == load_library()["p-bill-read-01"].sha256
     assert [t["tool"] for t in card["tools_called"]] == ["model:classify", "model:extract"]
     assert card["model"]["raw_output_ref"] == card["tools_called"][1]["result_ref"]
     assert card["model"]["raw_output_ref"].removeprefix("sha256:") in result.raw_outputs

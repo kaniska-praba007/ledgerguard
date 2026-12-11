@@ -42,6 +42,7 @@ from app.agents.loop import LISTS, Result, plan_id, plan_item, run_up_to
 from app.agents.prompts import load_library
 from app.agents.registry import load_registry
 from app.agents.textmodel import text_model_from_env
+from app.agents.tools import kind_of
 from app.api.models.story import (
     Action,
     ActionResult,
@@ -318,6 +319,7 @@ def get_agents() -> list[AgentInfo]:
             job=a.job,
             card_agent=a.card_agent,
             tools=list(a.tools),
+            tool_kinds={t: kind_of(t) for t in a.tools},
             max_level=a.max_level,
             prompts=[
                 PromptRef(id=p, version=library[p].version, sha256=library[p].sha256)
