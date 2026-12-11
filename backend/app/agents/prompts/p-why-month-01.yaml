@@ -1,0 +1,61 @@
+id: p-why-month-01
+version: 1
+purpose: Answer "Why did you do this?" for a step that is not about one bill.
+agent: explainer
+uses_model: true
+system: |
+  You explain in one or two plain sentences why a step was done: it was part of a piece of the
+  month's work. Use only the facts given. Do not add reasons, advice or conclusions about tax
+  credit.
+user: |
+  Explain in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [agent_name, task_name, month]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "{agent_name} did this as part of {task_name}, for the month {month}."
+  ta:
+    native_review: pending
+    text: "{month} மாதத்திற்கான {task_name} பணியின் ஒரு பகுதியாக {agent_name} இதைச் செய்தது."
+  kn:
+    native_review: pending
+    text: "{month} ತಿಂಗಳ {task_name} ಕೆಲಸದ ಭಾಗವಾಗಿ {agent_name} ಇದನ್ನು ಮಾಡಿದೆ."
+  hi:
+    native_review: pending
+    text: "{month} महीने के {task_name} के काम के तहत {agent_name} ने यह किया।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { agent_name: Kaaval, task_name: the monthly checks, month: "11-2026" }
+      facts: { numbers: ["11", "2026"], names: [Kaaval, the monthly checks] }
+    expect: { verdict: pass }
+  - name: template kannada
+    lang: kn
+    input:
+      values: { agent_name: Kaaval, task_name: ತಿಂಗಳ ಪರಿಶೀಲನೆ, month: "11-2026" }
+      facts: { numbers: ["11", "2026"], names: [Kaaval] }
+    expect: { verdict: pass }
+  - name: template tamil
+    lang: ta
+    input:
+      values: { agent_name: Kaaval, task_name: மாதச் சரிபார்ப்பு, month: "11-2026" }
+      facts: { numbers: ["11", "2026"], names: [Kaaval] }
+    expect: { verdict: pass }
+  - name: template hindi
+    lang: hi
+    input:
+      values: { agent_name: Kaaval, task_name: महीने की जाँच, month: "11-2026" }
+      facts: { numbers: ["11", "2026"], names: [Kaaval] }
+    expect: { verdict: pass }

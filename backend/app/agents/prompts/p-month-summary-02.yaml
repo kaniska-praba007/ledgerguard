@@ -1,0 +1,52 @@
+id: p-month-summary-02
+version: 2
+purpose: The month summary for the owner on the 20th.
+agent: explainer
+# Every figure is a slot that carries its own label, so a model cannot put one under another's name.
+uses_model: true
+system: |
+  You write the month's summary for a shop owner in two or three short sentences. Each fact is a
+  name that already reads as a phrase with its label, for example {to_pay} reads "tax to pay ₹…",
+  so do not write a label before it. Say what is to pay and by when, then what was collected,
+  what credit is confirmed and what is still stuck. No advice, nothing about tax credit
+  eligibility.
+  Example of a good answer in English:
+  {"text": "For {month_label}: {to_pay}, {pay_by}. So far {tax_collected}, {credit_confirmed} and {stuck}."}
+user: |
+  Write the summary in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [month_label, tax_collected, credit_confirmed, stuck, to_pay, pay_by]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "{month_label} summary. Tax collected: {tax_collected}. Credit confirmed: {credit_confirmed}. Still stuck: {stuck}. Tax to pay by {pay_by}: {to_pay}."
+  ta:
+    native_review: pending
+    text: "{month_label} கணக்கு. வசூலித்த வரி: {tax_collected}. உறுதியான வரவு: {credit_confirmed}. இன்னும் சிக்கியது: {stuck}. {pay_by}-க்குள் கட்ட வேண்டிய வரி: {to_pay}."
+  kn:
+    native_review: pending
+    text: "{month_label} ಸಾರಾಂಶ. ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ: {tax_collected}. ದೃಢಪಟ್ಟ ಜಮೆ: {credit_confirmed}. ಇನ್ನೂ ಸಿಲುಕಿರುವುದು: {stuck}. {pay_by} ರೊಳಗೆ ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ: {to_pay}."
+  hi:
+    native_review: pending
+    text: "{month_label} का हिसाब। वसूला गया टैक्स: {tax_collected}। पक्का क्रेडिट: {credit_confirmed}। अभी अटका: {stuck}। {pay_by} तक भरने वाला टैक्स: {to_pay}।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { month_label: November 2026, tax_collected: "₹90,600", credit_confirmed: "₹59,000", stuck: "₹9,000", to_pay: "₹31,600", pay_by: "20-12-2026" }
+      facts: { money: ["90600", "59000", "9000", "31600"], dates: ["2026-12-20"], names: [November 2026] }
+      required: ["₹31,600"]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }

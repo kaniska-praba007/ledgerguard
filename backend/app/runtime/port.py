@@ -125,6 +125,7 @@ class AgentStepRequest:
     tools: Any  # app.agents.tools.Toolbox: this agent's read tools
     pack_versions: Mapping[str, int]  # what the card must record, registry version included
     max_output_tokens: int = 800
+    retry: tuple[str, ...] = ()  # why the checks refused the last attempt
     calls: list[ModelCall] = field(default_factory=list)  # the runtime reports its calls here
     learned_rules: list[dict[str, Any]] = field(default_factory=list)
 
