@@ -15,6 +15,7 @@ BASE_URL = "https://www.gstinapi.in"
 
 class GstinApiProvider:
     source = "live"
+    service = "gstinapi.in"
 
     def __init__(self, key: str, client: httpx.Client) -> None:
         self._key, self._client = key, client

@@ -25,6 +25,8 @@ NO_RECORDS = "FO8000"
 
 
 class SandboxProvider:
+    service = "sandbox"
+
     def __init__(self, key: str, secret: str, client: httpx.Client) -> None:
         self._key, self._secret, self._client = key, secret, client
         live = key.startswith(LIVE_KEY_PREFIX)

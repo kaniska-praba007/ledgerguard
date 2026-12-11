@@ -5,12 +5,14 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.api.gstin_routes import get_gstin_providers
 from app.api.models.gstin import GstinCheckIn
-from app.db.models import GstinLookup, User
+from app.audit.chain import verify_all
+from app.db.models import AuditEvent, GstinLookup, User
 from app.db.session import get_session
 from app.gstin_verify.gstinapi import BASE_URL as GSTINAPI_URL
 from app.gstin_verify.gstinapi import GstinApiProvider
@@ -27,7 +29,17 @@ from tests.rule_helpers import PACKS
 from tests.s2_helpers import OUR_GSTIN, business
 
 FIXTURES = Path(__file__).parent / "fixtures" / "gstin"
-CONSENT = "gstin-consent-1"
+CONSENT = "gstin-consent-2:gstinapi.in"
+BOTH = "gstin-consent-2:sandbox+gstinapi.in"
+
+
+def onboarding(session):
+    """A real (not sample) business that has not saved its GSTIN yet."""
+    client = business(session, sample=False)
+    client.gstin = None
+    session.add(client)
+    session.commit()
+    return client
 
 
 def _unlisted(serial: int) -> str:
@@ -207,7 +219,7 @@ def test_gstinapi_request_and_what_is_kept():
 def test_the_fallback_is_not_asked_when_sandbox_answers(session):
     first, a = sandbox_live()
     second, b = live()
-    out = ask(session, business(session, sample=False), [first, second], _unlisted(1))
+    out = ask(session, onboarding(session), [first, second], _unlisted(1), consent=BOTH)
     assert (out.source, out.outcome) == ("live", "found")
     assert len(a.requests) == 1 and b.requests == []
 
@@ -215,18 +227,21 @@ def test_the_fallback_is_not_asked_when_sandbox_answers(session):
 def test_the_fallback_answers_when_sandbox_does_not_and_both_calls_count(session):
     first, a = sandbox_live(None, status=503)
     second, b = live()
-    real = business(session, sample=False)
-    out = ask(session, real, [first, second], _unlisted(1), cap=2)
+    real = onboarding(session)
+    out = ask(session, real, [first, second], _unlisted(1), consent=BOTH, cap=2)
     assert (out.source, out.outcome) == ("live", "found")
     assert len(a.requests) == len(b.requests) == 1
-    assert ask(session, real, [first, second], _unlisted(2), cap=2).reason == "daily_limit_reached"
-    again = ask(session, real, [first, second], _unlisted(1), cap=2)
+    assert (
+        ask(session, real, [first, second], _unlisted(2), consent=BOTH, cap=2).reason
+        == "daily_limit_reached"
+    )
+    again = ask(session, real, [first, second], _unlisted(1), consent=BOTH, cap=2)
     assert again.cached and len(b.requests) == 1  # the cache comes first
 
 
 def test_when_neither_answers_the_check_is_offline(session):
     providers = [sandbox_live(None, status=503)[0], live(None, status=502)[0]]
-    out = ask(session, business(session, sample=False), providers, _unlisted(1))
+    out = ask(session, onboarding(session), providers, _unlisted(1), consent=BOTH)
     assert (out.source, out.reason) == ("offline", "provider_unavailable")
     assert out.format_ok and out.state_code == "33"
 
@@ -237,6 +252,49 @@ def test_sample_data_is_never_passed_on_to_the_live_fallback(session):
     out = ask(session, business(session), [first, second], OUR_GSTIN)
     assert (out.source, out.reason) == ("offline", "not_in_test_data")
     assert len(a.requests) == 1 and b.requests == []
+
+
+# ---------- Consent names the service; only their own GSTINs; the audit event ----------
+
+
+def _events(session) -> list[dict]:
+    stmt = select(AuditEvent).where(AuditEvent.event_type == "GSTIN_CHECKED")
+    return [e.payload for e in session.exec(stmt.order_by(AuditEvent.seq))]
+
+
+def test_the_consent_line_names_who_will_be_asked(session):
+    real = onboarding(session)
+    alone = ask(session, real, live()[0], _unlisted(1), consent=None).consent_notice
+    assert alone.id == CONSENT and "gstinapi.in" in alone.text and "Sandbox" not in alone.text
+    chain = [sandbox_live()[0], live()[0]]
+    both = ask(session, real, chain, _unlisted(1), consent=None).consent_notice
+    assert both.id == BOTH
+    assert "Sandbox (sandbox.co.in), or if that does not answer, gstinapi.in" in both.text
+    # agreeing to Sandbox and gstinapi.in is not what was asked when only one is set up
+    assert ask(session, real, live()[0], _unlisted(1), consent=BOTH).reason == "consent_needed"
+
+
+def test_a_live_lookup_of_someone_elses_gstin_as_your_own_is_refused(session):
+    provider, recorded = live()
+    saved = business(session, sample=False)  # has saved its own GSTIN
+    with pytest.raises(HTTPException) as raised:
+        ask(session, saved, provider, _unlisted(1))
+    assert raised.value.status_code == 422 and recorded.requests == []
+
+
+def test_the_audit_event_says_which_service_answered(session):
+    real = onboarding(session)
+    chain = [sandbox_live(None, status=503)[0], live()[0]]
+    ask(session, real, chain, _unlisted(1), consent=BOTH)
+    ask(session, real, chain, _unlisted(1), consent=BOTH)  # from the cache
+    ask(session, real, sandbox_live()[0], _unlisted(2), consent="gstin-consent-2:sandbox")
+    ask(session, real, None, _unlisted(3))
+    got = _events(session)
+    assert [e["service"] for e in got] == ["gstinapi.in", "gstinapi.in", "sandbox", "offline"]
+    assert [e["sent_to"] for e in got] == [["sandbox", "gstinapi.in"], [], ["sandbox"], []]
+    assert [e["source"] for e in got] == ["live", "live", "live", "offline"]
+    assert _unlisted(1) not in repr(got) and "SYNTHETIC TRADERS" not in repr(got)
+    assert verify_all(session)[2] == []
 
 
 # ---------- Never send synthetic GSTINs live ----------
@@ -251,7 +309,7 @@ def test_every_synthetic_gstin_in_the_repo_is_listed():
 
 def test_synthetic_gstin_never_reaches_live(session):
     provider, recorded = live()
-    real = business(session, sample=False)
+    real = onboarding(session)
     out = ask(session, real, provider, OUR_GSTIN)
     assert (out.source, out.reason) == ("offline", "sample_data")
     assert recorded.requests == []
@@ -265,17 +323,17 @@ def test_a_sample_business_never_reaches_live(session):
 
 def test_a_real_business_never_reaches_the_test_service(session):
     provider, recorded = sandbox()
-    out = ask(session, business(session, sample=False), provider, _unlisted(1))
+    out = ask(session, onboarding(session), provider, _unlisted(1))
     assert out.reason == "offline_only" and recorded.requests == []
 
 
 # ---------- Consent, cache, cap ----------
 
 
-@pytest.mark.parametrize("consent", [None, "gstin-consent-0"])
+@pytest.mark.parametrize("consent", [None, "gstin-consent-1"])
 def test_no_live_lookup_without_the_current_consent(session, consent):
     provider, recorded = live()
-    real = business(session, sample=False)
+    real = onboarding(session)
     out = ask(session, real, provider, _unlisted(1), consent=consent)
     assert (out.source, out.reason) == ("offline", "consent_needed")
     assert out.consent_notice.id == CONSENT and "\n" not in out.consent_notice.text
@@ -284,7 +342,7 @@ def test_no_live_lookup_without_the_current_consent(session, consent):
 
 def test_a_live_lookup_records_who_agreed_and_when(session):
     provider, _ = live()
-    real = business(session, sample=False)
+    real = onboarding(session)
     out = ask(session, real, provider, _unlisted(1))
     assert (out.source, out.outcome, out.cached) == ("live", "found", False)
     assert out.legal_name == "SYNTHETIC TRADERS PRIVATE LIMITED" and out.reason is None
@@ -302,7 +360,7 @@ def test_only_the_agreed_fields_are_stored():
 
 def test_the_cache_answers_first(session):
     provider, recorded = live()
-    real = business(session, sample=False)
+    real = onboarding(session)
     ask(session, real, provider, _unlisted(1))
     again = ask(session, real, provider, _unlisted(1), consent=None, cap=0)
     assert again.cached and again.source == "live" and again.outcome == "found"
@@ -322,7 +380,7 @@ def test_a_not_found_answer_is_cached_and_a_failure_is_not(session):
 
 
 def test_every_live_call_counts_towards_the_daily_cap(session):
-    real = business(session, sample=False)
+    real = onboarding(session)
     failing, calls = live(None, status=503)
     assert ask(session, real, failing, _unlisted(1), cap=2).reason == "provider_unavailable"
     working, recorded = live()
@@ -342,7 +400,7 @@ def test_the_daily_cap_defaults_to_five_and_zero_means_none(monkeypatch):
 
 def test_a_cap_of_zero_means_no_live_calls(session):
     provider, recorded = live()
-    out = ask(session, business(session, sample=False), provider, _unlisted(1), cap=0)
+    out = ask(session, onboarding(session), provider, _unlisted(1), cap=0)
     assert out.reason == "daily_limit_reached" and recorded.requests == []
 
 

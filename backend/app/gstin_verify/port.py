@@ -25,6 +25,7 @@ class NotInTestData(ProviderUnavailable):
 
 class GstinProvider(Protocol):
     source: Literal["live", "test"]
+    service: str  # who is asked, for the audit event and the consent line
 
     def lookup(self, gstin: str) -> Taxpayer | None:
         """None: the registry has no such GSTIN. Raises ProviderUnavailable otherwise."""
