@@ -146,7 +146,7 @@ def test_s2_get_agents():
     body = TestClient(app).get("/api/agents").json()
     chaser = next(a for a in body if a["id"] == "chaser")
     assert chaser["name"] == "Chaser" and chaser["cardAgent"] == "RESOLUTION"
-    assert chaser["maxLevel"] == "L2" and chaser["registryVersion"] == 1
+    assert chaser["maxLevel"] == "L2" and chaser["registryVersion"] == 2
     assert {"id": CHASE, "version": 1, "sha256": LIBRARY[CHASE].sha256} in chaser["prompts"]
 
 

@@ -14,6 +14,7 @@ class ProcessingStatus(StrEnum):
     PROCESSING = "PROCESSING"
     DONE = "DONE"
     FAILED = "FAILED"
+    WAITING = "WAITING"  # stored, not read yet: no model may be called now
 
 
 class Role(StrEnum):
@@ -217,6 +218,8 @@ class AuditEventType(StrEnum):
     CA_DECIDED = "CA_DECIDED"  # the accountant answered a CA flag (S2)
     OWNER_ANSWERED = "OWNER_ANSWERED"  # the owner's answer about an unknown record (S2)
     AGENT_STEP_FAILED = "AGENT_STEP_FAILED"  # even the template failed; nothing changed (S2)
+    CASE_STAGE_CHANGED = "CASE_STAGE_CHANGED"  # an agent moved a case: missed, carried, verified
+    PROCESSING_WAITING = "PROCESSING_WAITING"  # no model may be called now; read later
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

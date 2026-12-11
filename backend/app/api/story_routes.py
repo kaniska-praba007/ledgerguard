@@ -2,7 +2,8 @@
 additions in docs/plans/S2-backend-for-mock-v3.md §2.3.
 
 Bodies are 501 stubs until the PR that implements them, so the OpenAPI document already shows
-the shapes lane C builds against. Imports work (PR 2), and so does the figures trace (PR 3).
+the shapes lane C builds against. Imports work (PR 2), the figures trace (PR 3) and the agent
+runs (PR 4).
 The agent-run routes require the secret token (`AGENT_RUN_TOKEN`, sent as
 `Authorization: Bearer <token>`) and answer 401 without it, before anything else. If the server has
 no token configured, every call is 401.
@@ -16,15 +17,31 @@ Who is calling (decision D2): until real sign-in exists, a person is chosen with
 `demo: true`, and it is rejected for any real business.
 """
 
+import logging
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Path,
+    Query,
+    Request,
+    UploadFile,
+)
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import Engine
 from sqlmodel import Session, select
 
+from app import processing
+from app.agents.budget import AgentSettings
+from app.agents.loop import LISTS, Result, plan_id, plan_item, run_up_to
 from app.agents.prompts import load_library
 from app.agents.registry import load_registry
+from app.agents.textmodel import text_model_from_env
 from app.api.models.story import (
     Action,
     ActionResult,
@@ -43,16 +60,21 @@ from app.api.models.story import (
     SupplierResponseOut,
     UploadKind,
 )
-from app.api.routes import IST, PacksDep, SessionDep
+from app.api.routes import IST, PacksDep, SessionDep, get_runtime
 from app.db.enums import DataBadge, ImportKind, Role
-from app.db.models import Client, User
+from app.db.models import Client, Document, User
 from app.passports.businesses import find_business
 from app.passports.importers import ImportRejected
 from app.passports.imports import receive_import
 from app.passports.month import build_month, data_window, to_trace
 from app.ratelimit import UPLOADS, limiter
+from app.rules.packs import PackRegistry
 from app.runtime.catch_up import token_ok
+from app.runtime.local import LocalRuntime
+from app.runtime.port import AgentRuntime
 from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
 
@@ -92,6 +114,34 @@ def require_run_token(
 
 
 RunToken = Depends(require_run_token)
+
+
+def get_loop_runtime(request: Request) -> AgentRuntime:
+    """The runtime of the monthly loop. Without model keys it writes with the templates."""
+    runtime = getattr(request.app.state, "loop_runtime", None)
+    if runtime is None:
+        runtime = request.app.state.loop_runtime = LocalRuntime(model=text_model_from_env())
+    return runtime
+
+
+LoopRuntimeDep = Annotated[AgentRuntime, Depends(get_loop_runtime)]
+
+
+def _run(
+    session: Session, client: Client, up_to: date, packs: PackRegistry, runtime: AgentRuntime
+) -> Result:
+    return run_up_to(session, client, up_to, packs, AgentSettings.from_env(), runtime)
+
+
+def _after_import(
+    bind: Engine, client_id: int, up_to: date, packs: PackRegistry, runtime: AgentRuntime
+) -> None:
+    """A government list arrived: run what is due, in the background. Never fails the import."""
+    with Session(bind) as session:
+        try:
+            _run(session, session.get(Client, client_id), up_to, packs, runtime)
+        except Exception:
+            log.exception("agent run after an import failed for business %s", client_id)
 
 
 def demo_person(session: Session, business_id: str, person_id: str | None) -> tuple[Client, User]:
@@ -164,6 +214,8 @@ def post_import(
     file: UploadFile,
     session: SessionDep,
     packs: PacksDep,
+    background: BackgroundTasks,
+    runtime: LoopRuntimeDep,
     x_person_id: PersonHeader = None,
 ) -> ImportOut:
     """GSTR-2B (portal JSON or Excel), IMS/2A view, GSTR-1 JSON or a sales register CSV. The
@@ -208,6 +260,15 @@ def post_import(
         findings=batch.findings,
     )
     session.commit()
+    if out.kind in LISTS:
+        background.add_task(
+            _after_import,
+            session.get_bind(),
+            client.id,
+            today.astimezone(IST).date(),
+            packs,
+            runtime,
+        )
     return out
 
 
@@ -271,13 +332,55 @@ def get_agents() -> list[AgentInfo]:
 # ---------- Agent runs (token required) ----------
 
 
+def _runs_out(as_of: date, results: list[tuple[str, Result]]) -> RunsResult:
+    ran, already = [], []
+    for business, result in results:
+        ran += [item for run in result.ran if (item := plan_item(run, business))]
+        already += [plan_id(r, business) for r in result.already_done if plan_item(r, business)]
+    return RunsResult(as_of=as_of.isoformat(), ran=ran, already_done=already)
+
+
 @router.post(
     "/agent-runs/tick", response_model=RunsResult, tags=["agents"], dependencies=[RunToken]
 )
-def post_tick() -> RunsResult:
-    """Daily trigger (GitHub Actions schedule): runs whatever is due today, for every business.
-    Idempotent: a run happens once per (business, period, kind)."""
-    raise _stub("PR 4 (S2 agent loop)")
+def post_tick(
+    request: Request,
+    background: BackgroundTasks,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+) -> RunsResult:
+    """Daily trigger (GitHub Actions schedule): runs whatever is due today, for every business,
+    and reads any bills that were left waiting while no model could be called. Idempotent: a run
+    happens once per (business, period, kind)."""
+    today = datetime.now(IST).date()
+    stmt = select(Client.id).where(Client.retired_at.is_(None)).order_by(Client.id)
+    results = []
+    for client_id in list(session.exec(stmt)):
+        try:
+            client = session.get(Client, client_id)
+            business = client.slug or str(client_id)
+            results.append((business, _run(session, client, today, packs, runtime)))
+        except Exception:  # one business must not stop the others
+            session.rollback()
+            log.exception("tick failed for business %s", client_id)
+    if waiting := processing.waiting_documents(session, packs):
+        try:
+            reader = get_runtime(request)
+        except HTTPException:
+            log.warning("%s bills are waiting but no model is set up", len(waiting))
+        else:
+            for document_id in waiting:
+                seq = processing.start_processing(session, session.get(Document, document_id))
+                background.add_task(
+                    processing.run_processing,
+                    session.get_bind(),
+                    document_id,
+                    seq,
+                    reader,
+                    packs,
+                )
+    return _runs_out(today, results)
 
 
 @router.post(
@@ -286,9 +389,23 @@ def post_tick() -> RunsResult:
     tags=["agents"],
     dependencies=[RunToken],
 )
-def post_runs(business_id: str, as_of: AsOf = None) -> RunsResult:
+def post_runs(
+    business_id: str,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    as_of: AsOf = None,
+) -> RunsResult:
     """Run as of date X: every run due up to that date, in date order. Idempotent."""
-    raise _stub("PR 4 (S2 agent loop)")
+    client = find_business(session, business_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="business not found")
+    try:
+        day = date.fromisoformat(as_of) if as_of else datetime.now(IST).date()
+    except ValueError:
+        raise HTTPException(status_code=422, detail="as_of is not a date") from None
+    business = client.slug or str(client.id)
+    return _runs_out(day, [(business, _run(session, client, day, packs, runtime))])
 
 
 # ---------- Supplier page and demo ----------

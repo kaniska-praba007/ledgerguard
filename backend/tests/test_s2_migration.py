@@ -9,9 +9,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlmodel import Session
 
 from alembic import command
+from app.agents.budget import AgentSettings
+from app.agents.loop import run_up_to
 from app.passports.month import build_month
 from app.passports.sample import load_sample
 from app.rules.packs import load_packs
+from app.runtime.local import LocalRuntime
 from tests.test_s0_migration import BACKEND
 
 SEED = (
@@ -174,6 +177,22 @@ def test_s2_postgres_sample_business_loads(pg_url, monkeypatch):
             session.commit()
         month = build_month(session, client, "2026-11", date(2026, 12, 14), packs)
     assert (month.credit_confirmed.value, month.to_pay.value) == (59000, 31600)
+
+
+def test_s2_postgres_the_sample_month_runs(pg_url, monkeypatch):
+    """The loop on Postgres, which checks the foreign keys that SQLite lets pass."""
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    monkeypatch.setenv("DATABASE_URL", pg_url)
+    command.upgrade(_config(pg_url), "head")
+    packs = load_packs()
+    with Session(create_engine(pg_url)) as session:
+        client = load_sample(session, packs)
+        session.commit()
+        args = (client, date(2027, 1, 14), packs, AgentSettings(), LocalRuntime())
+        first = run_up_to(session, *args)
+        assert first.ran and {r.status for r in first.ran} == {"DONE"}
+        assert run_up_to(session, *args).ran == []
 
 
 AGENT_RUN = (

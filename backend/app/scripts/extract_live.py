@@ -18,6 +18,7 @@ from pathlib import Path
 from app.agents.config import ModelConfig, ModelNotConfigured
 from app.agents.document import DocumentAgent
 from app.agents.llm import GeminiClient, ModelClient, RecordingClient
+from app.agents.metering import MeteredClient, ModelPaused
 from app.rules.base import RuleContext
 from app.rules.packs import load_packs
 from app.rules.service import run_rules
@@ -45,13 +46,17 @@ def main(argv: list[str], client: ModelClient | None = None) -> int:
     except (ModelNotConfigured, RuntimeError) as exc:  # names the missing setting, never a value
         print(f"not configured: {exc} (see .env.example)", file=sys.stderr)
         return 2
-    live = RecordingClient(inner)
+    live = RecordingClient(MeteredClient(inner))  # the kill switch stops this too
     packs, today = load_packs(), datetime.now(UTC).date()
     req = DocumentRequest(
         document_id=0, client_id=0, sha256=sha256(data).hexdigest(), mime=mime, content=data,
         packs=packs, evaluated_on=today,
     )  # fmt: skip
-    run = DocumentAgent(live, config).run(req)
+    try:
+        run = DocumentAgent(live, config).run(req)
+    except ModelPaused as exc:
+        print(f"no model call was made: {exc}", file=sys.stderr)
+        return 2
 
     print(f"models: extract={config.extract} escalate={config.escalate}")
     print(f"classification: {dict(run.classification)}")

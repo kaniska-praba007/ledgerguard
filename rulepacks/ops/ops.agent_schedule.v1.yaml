@@ -1,0 +1,28 @@
+pack: ops.agent_schedule
+version: 1
+supersedes: null
+effective_from: '2024-10-01'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: >-
+    Internal setting: which agent run happens when. The 8th and 9th, and the 7-day limit, are our
+    own choices (the limit is ASSUMED, not measured). Days that come from the law are not copied
+    here: they are read from gst.timing_windows through `timing_key`.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  # months_after: 1 is the month after the tax period. Each run has either `day` or `timing_key`.
+  runs:
+    - { kind: IMS_CHECK, months_after: 1, day: 8 }
+    - { kind: CHASE, months_after: 1, day: 9 }
+    - { kind: CUTOFF_CHECK, months_after: 1, timing_key: gstr1_due_date.monthly_day_of_following_month }
+    - { kind: GOV_LIST, months_after: 1, timing_key: gstr2b_generation.day_of_following_month }
+    - { kind: DEPOSIT, months_after: 1, timing_key: gstr3b_monthly_due_day_of_month.day }
+    - { kind: CLOSURE_CHECK, months_after: 2, timing_key: gstr2b_generation.day_of_following_month }
+  # NS-31: a case is not moved on a government list older than this on the day of the run.
+  list_stale_after_days: 7
+golden_tests: []

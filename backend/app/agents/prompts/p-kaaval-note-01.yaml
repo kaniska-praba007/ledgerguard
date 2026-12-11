@@ -1,0 +1,27 @@
+id: p-kaaval-note-01
+version: 1
+purpose: One line, written by code from rule results, for a step of Kaaval that needs no model.
+agent: kaaval
+uses_model: false
+input_schema:
+  type: object
+  required: [note]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "{note}"
+eval_cases:
+  - name: template english
+    lang: en
+    input:
+      values: { note: "Bill 0457 from Nandi Paint Distributors is not in the government list yet." }
+      facts: { bill_numbers: ["0457"], names: [Nandi Paint Distributors] }
+    expect: { verdict: pass }

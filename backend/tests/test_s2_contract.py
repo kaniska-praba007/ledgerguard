@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from pydantic import TypeAdapter, ValidationError
 
 from app.api.models import story as m
+from app.db.session import get_session
 from app.main import app
 from app.runtime.catch_up import RUN_TOKEN_ENV
 from app.runtime.local import LocalRuntime
@@ -299,13 +300,15 @@ RUN_ROUTES = ["/api/agent-runs/tick", "/api/businesses/sri-murugan/runs?as_of=20
 
 
 @pytest.mark.parametrize("path", RUN_ROUTES)
-def test_s2_run_routes_need_token(path, monkeypatch):
+def test_s2_run_routes_need_token(path, monkeypatch, session):
     monkeypatch.setenv(RUN_TOKEN_ENV, "s3cret-token")
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: session)
     assert client.post(path).status_code == 401
     assert client.post(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
     assert client.post(path, headers={"Authorization": "Basic s3cret-token"}).status_code == 401
     ok = client.post(path, headers={"Authorization": "Bearer s3cret-token"})
-    assert ok.status_code == 501  # past the token check; implemented in PR 4
+    # past the token check: an empty database has no business to run
+    assert ok.status_code == (200 if path.endswith("tick") else 404)
 
 
 @pytest.mark.parametrize("path", RUN_ROUTES)

@@ -97,6 +97,11 @@ test-db:
 extract-live file *flags:
     uv run --directory backend python -m app.scripts.extract_live (Resolve-Path "{{file}}").Path {{flags}}
 
+# REAL model calls (Gemini, then Groq) for one supplier draft and one reply reading, on synthetic
+# data; both must pass the guardrails. Needs keys and model names in .env. Not run in CI.
+agents-live:
+    $env:AGENT_LIVE_TEST = "1"; uv run --directory backend python -m pytest -v -rs -s tests/test_live_agents.py
+
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}
