@@ -17,3 +17,6 @@ eval/runs/
 
 # Scratch scripts (never commit)
 check-*.ps1
+
+# A local SQLite database (see README)
+*.db
