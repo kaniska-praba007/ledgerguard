@@ -3,7 +3,7 @@
 Lane: C (with A/B for the backend gaps) · Issue: none (user brief, 11 Dec 2026) · Author: kaniskapraba-007 · Date: 2026-12-11
 
 ## Goal
-Turn the mock v3 screens into the full app: every role's screen reads and writes the live API, in four languages, with honest states when something is slow, off or simulated. Submission is 15 Dec 2026 (check the exact time).
+Turn the mock v3 screens into the full app: every role's screen reads and writes the live API, in four languages, with honest states when something is slow, off or simulated. Submission is 15 Dec 2026 (check the exact time); the prototype must be live by Mon 14 Dec, 12:00.
 
 The work is split into issues in [docs/issues-backlog.md](../issues-backlog.md); IDs like `F-03` below point there.
 
@@ -225,15 +225,16 @@ Proposed endpoints (they don't exist yet; the shapes are settled in B-04's contr
 
 ## 6. Cut lines
 
+The prototype is the 3-minute demo in [demo/storyboard.md](../demo/storyboard.md). Every screen in it must work on the live API by Mon 14 Dec, 12:00.
+
 | Tier | What |
 |---|---|
-| **Must, by 15 Dec** | Swap (F-01, F-18), khata (F-02), needs (F-03), approvals (F-04), Ask Kaaval typed (F-05), What Kaaval did (F-06), supplier page (F-08), bookkeeper desk (F-09), CA workspace (F-10), Connect Telegram (F-13), demo stepper (F-17) |
-| **Should, by 15 Dec if the musts are done** | Uploads (F-07, with B-01), keep-warm (B-03), onboarding (F-11, F-12), settings (F-14), agents screen (F-15), audit view (F-16), speaker button (F-20), native-review fixes and ta/kn/hi live drafts (B-02) |
-| **Post-hackathon** | Voice questions and Sarvam voice (B-04, F-19), WhatsApp (B-05, F-21), bill of supply (B-06), per-person demo copies (B-07), everything else in the backlog's post-hackathon list |
+| **Must (the prototype, 15 Dec)** | The 10 issues in [issues-backlog.md](../issues-backlog.md): F-01 swap foundation, F-02 khata, F-03 what needs me, F-04 approvals and send, F-18 go live (Person 1); F-08 supplier page, F-17 demo stepper, F-13 Connect Telegram card, F-10 CA (tiles decision, A-045 release, sign-off), F-06 What Kaaval did (Person 2) |
+| **Later** | Everything else: the rest of every screen in section 3, Ask Kaaval on the web (the demo uses Telegram `/ask`), uploads on the web (the demo uses Telegram), onboarding, settings, agents and audit screens (scene 9 may use the API page and the terminal), voice, WhatsApp, and all backend items |
 
-**Cut order if time runs short:** speaker button → audit view → agents screen → onboarding step 4 (Udyam) → onboarding altogether → uploads. Never cut khata, approvals, the CA decision or the supplier page.
+**Trimmed in the prototype:** section 3.3 (CA) to the tiles decision, the A-045 release and sign-off; section 3.6 (connections) to the Connect Telegram card. The rest of both is F-22 and F-23.
 
-**Dates:** the swap lands on a preview by Sun 13 Dec; feature freeze Mon 14 Dec at noon; after that only demo-path fixes.
+**Dates:** F-01 merged Sat 12 Dec by 14:00; the whole storyboard walked on a Vercel preview by Sun 13 Dec 21:00; F-18 live Mon 14 Dec 11:00; only fixes until 12:00. The repo owner fixes any contract gap the swap uncovers, the same day.
 
 ## Out of scope
 Real sign-in and real businesses, filing or paying, GST portal or bank connections, custom rules in plain words, multi-client views.

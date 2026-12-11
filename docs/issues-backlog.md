@@ -1,88 +1,49 @@
 # Issues backlog
 
-The work left on LedgerGuard, split between **Person 1** (the core owner flow and the mock-to-live swap) and **Person 2** (onboarding, connections, CA and bookkeeper screens, and the backend). The screens are specified in [plans/S3-frontend-app.md](plans/S3-frontend-app.md).
+The work left on LedgerGuard for **Person 1** and **Person 2**, in two parts: the **Prototype (15 Dec)**, which wires the finished backend into the web app for the 3-minute demo in [demo/storyboard.md](demo/storyboard.md), and **Later**. Screens are specified in [plans/S3-frontend-app.md](plans/S3-frontend-app.md).
+
+Only the 10 prototype items are created as GitHub issues (milestone `Prototype`). Later items stay in this file until someone picks them up.
 
 Each issue has two prompts to paste into any AI coding tool opened on this repository. The **planning prompt** writes a plan and waits. After you approve the plan, the **starting prompt** builds it and opens a PR.
 
-Sizes: S is about half a day, M about a day, L about two days (ASSUMED estimates). In totals S = 1, M = 2, L = 4 points.
+Sizes: S is about half a day, M about a day, L about two days (ASSUMED estimates). In totals S = 1, M = 2, L = 4 points. Signed bill-image links are already merged (#76).
 
-Signed bill-image links are already merged (#76), so there is no issue for them.
+## Prototype (15 Dec)
 
-## Balance
+Person 1: 5 issues, 12 points. Person 2: 5 issues, 8 points. The split follows the brief; F-01 and F-04 are the large ones.
 
-| Milestone | Person 1 | Person 2 |
-|---|---|---|
-| Submission | 11 issues, 22 points | 11 issues, 21 points |
-| Post-hackathon | 2 issues, 3 points | 17 issues, 44 points |
-
-Submission work is split evenly. After the hackathon Person 2 holds nearly all of it, because it is backend work; B-12, B-15 and B-16 are the easiest to hand to Person 1.
-
-The Submission list is more than two people are likely to finish by 15 Dec (about 11 person-days each, by the estimates above, in under four days) unless the AI tools make it much faster. Do every **Must** first; cut the **Should** items in the order given in the plan.
-
-## Order
-
-**Submission** (15 Dec; feature freeze 14 Dec at noon).
+### Day plan
 
 | Day | Person 1 | Person 2 |
 |---|---|---|
-| Fri 11 | F-01 swap foundation (merge first: almost everything needs it) | F-13 connections; B-01 upload id; send the ta/kn/hi text out for native review |
-| Sat 12 | F-17 stepper, F-02 khata, F-04 approvals | F-09 bookkeeper desk, F-10 CA workspace |
-| Sun 13 | F-03 needs, F-06 activity, F-08 supplier page, F-05 Ask; whole story on a preview | Finish F-10; B-02 native fixes; F-14 settings |
-| Mon 14 | F-18 go live; then F-07 uploads, F-20 speaker | B-03 keep-warm; then F-11, F-12 onboarding, F-15, F-16 |
+| Sat 12 | F-01 (merged by 14:00), then F-02 | F-08 first (needs no `X-Person-Id`, doesn't wait on F-01); then F-17 and F-13 after F-01; start F-10 |
+| Sun 13 | F-03, F-04 | Finish F-10; then F-06 after F-04. **The whole storyboard walked on a Vercel preview by 21:00** |
+| Mon 14 | F-18 live by 11:00; only fixes until 12:00 | Fixes |
+| Repo owner | Fixes any contract gap the swap uncovers, the same day | |
 
-**Post-hackathon.** B-07 then B-19 (real sign-in) before any real data. Then B-04 → F-19 (voice) and B-05 → F-21 (WhatsApp). The rest by need.
+If F-01 is late, F-08 and a local build of F-10 against the mock carry on; nothing else can start.
 
-## All issues
+### Prototype issues
 
-| ID | GitHub | Title | Owner | Size | Milestone | Tier | Depends on |
-|---|---|---|---|---|---|---|---|
-| F-01 | — | Swap foundation: the web reads the live snapshot | Person 1 | L | Submission | Must | — |
-| F-02 | — | Khata: the four numbers and their "Why?" from the API | Person 1 | M | Submission | Must | F-01 |
-| F-03 | — | "What needs me" screen | Person 1 | S | Submission | Must | F-01 |
-| F-04 | — | Approvals and case flows write to the API | Person 1 | L | Submission | Must | F-01 |
-| F-05 | — | Ask Kaaval screen (typed) | Person 1 | M | Submission | Must | F-01 |
-| F-06 | — | "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why | Person 1 | M | Submission | Must | F-01, F-04 |
-| F-07 | — | Uploads on the live API, with the practice-upload label | Person 1 | M | Submission | Should | F-01, B-01 |
-| F-08 | — | Supplier page /s/[token] | Person 1 | M | Submission | Must | F-01 |
-| F-17 | — | Demo date stepper and reset on the live API | Person 1 | S | Submission | Must | F-01 |
-| F-18 | — | Finish the swap: preview sign-off, remove the mock gate, go live | Person 1 | S | Submission | Must | F-02, F-03, F-04, F-06, F-08, F-09, F-10, F-17 |
-| F-20 | — | Speaker button: read out the four numbers and what needs me | Person 1 | S | Submission | Should | F-02, F-03, F-14 |
-| F-09 | — | Bookkeeper desk: the A-117 GSTIN follow-up, candidate matches, uploads | Person 2 | L | Submission | Must | F-01 |
-| F-10 | — | CA workspace: tiles decision, A-045 release, passport closing, case notes | Person 2 | L | Submission | Must | F-01 |
-| F-11 | — | Onboarding 1: mobile and OTP, GST certificate, GSTIN check with consent | Person 2 | M | Submission | Should | F-01 |
-| F-12 | — | Onboarding 2: optional Udyam, three data paths, invites | Person 2 | M | Submission | Should | F-11 |
-| F-13 | — | Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent | Person 2 | M | Submission | Must | F-01 |
-| F-14 | — | Settings: language per person, voice on or off | Person 2 | S | Submission | Should | F-01 |
-| F-15 | — | Agents screen from /api/agents | Person 2 | S | Submission | Should | F-01 |
-| F-16 | — | Audit verify view | Person 2 | S | Submission | Should | F-01 |
-| B-01 | — | Let the web reach the upload routes for the sample business | Person 2 | S | Submission | Should | — |
-| B-02 | — | Apply native-review fixes and turn on Tamil, Kannada and Hindi live drafts | Person 2 | M | Submission | Should | — |
-| B-03 | — | Switch on keep-warm for judging and check the demo | Person 2 | S | Submission | Should | — |
-| F-19 | — | Voice questions to Ask Kaaval and read-out through the backend | Person 1 | M | Post-hackathon | — | F-05, F-20, B-04 |
-| F-21 | — | WhatsApp consent and send in the web app | Person 1 | S | Post-hackathon | — | B-05, F-13, F-04 |
-| B-04 | — | Sarvam speech-to-text and text-to-speech: Telegram voice notes and web endpoints | Person 2 | L | Post-hackathon | — | — |
-| B-05 | — | WhatsApp 7b: thin Cloud API layer with consent, approval and replies as evidence | Person 2 | L | Post-hackathon | — | — |
-| B-06 | #34 | NS-24: a composition bill of supply is NOT_APPLICABLE for tax rules | Person 2 | M | Post-hackathon | — | — |
-| B-07 | — | Per-person demo copies | Person 2 | M | Post-hackathon | — | — |
-| B-08 | — | Link a supplier's revised invoice or credit note to a rate case (NS-08) | Person 2 | M | Post-hackathon | — | — |
-| B-09 | — | Show the value-mismatch and wrong-GSTIN cases on screen | Person 2 | M | Post-hackathon | — | — |
-| B-10 | — | Split or merged invoices and unmatched credit notes (NS-01, NS-05) | Person 2 | L | Post-hackathon | — | B-09 |
-| B-11 | — | Agent loop gaps: draft after the kill switch, more Undo, tile-rule routing | Person 2 | M | Post-hackathon | — | — |
-| B-12 | — | Schedule the daily agent tick | Person 2 | S | Post-hackathon | — | — |
-| B-13 | — | Stronger draft checks: swapped values and made-up names | Person 2 | M | Post-hackathon | — | B-02 |
-| B-14 | — | Kaaval model planner | Person 2 | M | Post-hackathon | — | — |
-| B-15 | — | E-invoice signed QR verification | Person 2 | M | Post-hackathon | — | — |
-| B-16 | — | Confirm the outside services live: GSTIN providers and Lyzr data terms | Person 2 | S | Post-hackathon | — | — |
-| B-17 | #25 | Contract and database follow-ups from the PR #24 review | Person 2 | L | Post-hackathon | — | — |
-| B-18 | #26 | GSP test-environment adapter for GSTR-2B and GSTIN search | Person 2 | L | Post-hackathon | — | — |
-| B-19 | — | Real sign-in | Person 2 | L | Post-hackathon | — | B-07 |
-| B-20 | — | Read the GST registration certificate for onboarding | Person 2 | M | Post-hackathon | — | F-11 |
+| ID | GitHub | Title | Owner | Size | Storyboard scenes | Depends on |
+|---|---|---|---|---|---|---|
+| F-01 | — | Swap foundation: the web reads the live snapshot | Person 1 | L | all web scenes (1, 3, 4, 5, 6, 7) | — |
+| F-02 | — | Khata: the four numbers and their "Why?" from the API | Person 1 | M | 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording) | F-01 |
+| F-03 | — | "What needs me" screen | Person 1 | S | 3 (the chase), 5 (the two questions) | F-01 |
+| F-04 | — | Approvals and case flows write to the API | Person 1 | L | 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule) | F-01 |
+| F-18 | — | Finish the swap: preview sign-off, remove the mock gate, go live | Person 1 | S | all | F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17 |
+| F-06 | — | "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why | Person 2 | M | 7 (it learned: Done by me, Undo, Why?) | F-01, F-04 |
+| F-08 | — | Supplier page /s/[token] | Person 2 | M | 4 (the supplier page, Kannada) | — |
+| F-10 | — | CA workspace: the tiles decision, the A-045 release and sign-off | Person 2 | M | 6 (the CA decides; A-045) | F-01 |
+| F-13 | — | Connections: the Connect Telegram card | Person 2 | S | judge quick-start (link Telegram), scene 2 and 8 run on the linked bot | F-01 |
+| F-17 | — | Demo date stepper and reset on the live API | Person 2 | S | 3, 5, 7 (9 Dec, 14 Dec, 14 Jan) | F-01 |
 
-## Submission: Person 1
+### Prototype: Person 1
 
 ### F-01: Swap foundation: the web reads the live snapshot
 
-**Owner:** Person 1 · **Size:** L · **Milestone:** Submission · **Depends on:** nothing  
+**Owner:** Person 1 · **Size:** L · **Milestone:** Prototype · **Depends on:** nothing  
+**Storyboard scenes:** all web scenes (1, 3, 4, 5, 6, 7)  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-01-swap-foundation-the-web-reads.md`
 
 **Why:** Every screen still reads fixtures. Nothing else can go live until the one read path and its loading and error states do.
@@ -94,6 +55,7 @@ The Submission list is more than two people are likely to finish by 15 Dec (abou
 - [ ] The 'Sample data' mark shows when business.sample is true; the data-window notice shows outside dataWindow.
 - [ ] Mock mode still works exactly as before.
 - [ ] Checked on a Vercel preview on a phone against the live API.
+- [ ] The storyboard scenes this serves (all web scenes (1, 3, 4, 5, 6, 7)) can be played on a Vercel preview.
 
 <details><summary>Planning prompt</summary>
 
@@ -101,6 +63,7 @@ The Submission list is more than two people are likely to finish by 15 Dec (abou
 You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
 
 Task F-01: Swap foundation: the web reads the live snapshot
+Storyboard scenes: all web scenes (1, 3, 4, 5, 6, 7)
 Why: Every screen still reads fixtures. Nothing else can go live until the one read path and its loading and error states do.
 Done when:
 - With NEXT_PUBLIC_USE_MOCK=false, useStory() fetches GET /api/businesses/sri-murugan/snapshot?as_of= with the X-Person-Id header, and GET /api/me.
@@ -109,9 +72,11 @@ Done when:
 - The 'Sample data' mark shows when business.sample is true; the data-window notice shows outside dataWindow.
 - Mock mode still works exactly as before.
 - Checked on a Vercel preview on a phone against the live API.
+- The storyboard scenes this serves (all web scenes (1, 3, 4, 5, 6, 7)) can be played on a Vercel preview.
 
 Read these first:
 - AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
 - docs/plans/S3-frontend-app.md (sections 1, 2, 4)
 - web/src/lib/story/repo.ts
 - web/src/lib/story/types.ts
@@ -134,6 +99,7 @@ You are working on LedgerGuard, in this repository. It turns a small business's 
 The plan in docs/plans/S3-F-01-swap-foundation-the-web-reads.md is approved. Build it.
 
 Task F-01: Swap foundation: the web reads the live snapshot
+Storyboard scenes: all web scenes (1, 3, 4, 5, 6, 7)
 Why: Every screen still reads fixtures. Nothing else can go live until the one read path and its loading and error states do.
 Done when:
 - With NEXT_PUBLIC_USE_MOCK=false, useStory() fetches GET /api/businesses/sri-murugan/snapshot?as_of= with the X-Person-Id header, and GET /api/me.
@@ -142,8 +108,9 @@ Done when:
 - The 'Sample data' mark shows when business.sample is true; the data-window notice shows outside dataWindow.
 - Mock mode still works exactly as before.
 - Checked on a Vercel preview on a phone against the live API.
+- The storyboard scenes this serves (all web scenes (1, 3, 4, 5, 6, 7)) can be played on a Vercel preview.
 
-Read AGENTS.md and docs/plans/S3-F-01-swap-foundation-the-web-reads.md first. Run `git fetch`, then create the branch feat/F-01-swap-foundation-the-web-reads from origin/main.
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-01-swap-foundation-the-web-reads.md first. Run `git fetch`, then create the branch feat/F-01-swap-foundation-the-web-reads from origin/main.
 
 Rules:
 - Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
@@ -161,7 +128,8 @@ Commit, push, and open a pull request titled "F-01: Swap foundation: the web rea
 
 ### F-02: Khata: the four numbers and their "Why?" from the API
 
-**Owner:** Person 1 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 1 · **Size:** M · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-02-khata-the-four-numbers-and.md`
 
 **Why:** The home screen is the first thing a judge and an owner see; its figures must come from the rules, with their proof.
@@ -172,6 +140,7 @@ Commit, push, and open a pull request titled "F-01: Swap foundation: the web rea
 - [ ] basis estimate_ims shows 'Estimate until the 14th'; stuck says when it comes back and links to the case.
 - [ ] After the CA's 'not blocked' decision the screen shows ₹62,600 and ₹28,000.
 - [ ] The browser does no money arithmetic.
+- [ ] The storyboard scenes this serves (1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)) can be played on a Vercel preview.
 
 <details><summary>Planning prompt</summary>
 
@@ -179,6 +148,7 @@ Commit, push, and open a pull request titled "F-01: Swap foundation: the web rea
 You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
 
 Task F-02: Khata: the four numbers and their "Why?" from the API
+Storyboard scenes: 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)
 Why: The home screen is the first thing a judge and an owner see; its figures must come from the rules, with their proof.
 Done when:
 - On 14 Dec /khata shows ₹90,600 tax collected, ₹59,000 credit confirmed, ₹9,000 stuck, ₹31,600 to pay, all from snapshot.month.
@@ -186,11 +156,13 @@ Done when:
 - basis estimate_ims shows 'Estimate until the 14th'; stuck says when it comes back and links to the case.
 - After the CA's 'not blocked' decision the screen shows ₹62,600 and ₹28,000.
 - The browser does no money arithmetic.
+- The storyboard scenes this serves (1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)) can be played on a Vercel preview.
 
 This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
 
 Read these first:
 - AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
 - docs/plans/S3-frontend-app.md (section 3.1, O-1)
 - web/src/components/story/KhataScreen.tsx
 - web/src/lib/story/repo.ts
@@ -212,6 +184,7 @@ You are working on LedgerGuard, in this repository. It turns a small business's 
 The plan in docs/plans/S3-F-02-khata-the-four-numbers-and.md is approved. Build it.
 
 Task F-02: Khata: the four numbers and their "Why?" from the API
+Storyboard scenes: 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)
 Why: The home screen is the first thing a judge and an owner see; its figures must come from the rules, with their proof.
 Done when:
 - On 14 Dec /khata shows ₹90,600 tax collected, ₹59,000 credit confirmed, ₹9,000 stuck, ₹31,600 to pay, all from snapshot.month.
@@ -219,8 +192,9 @@ Done when:
 - basis estimate_ims shows 'Estimate until the 14th'; stuck says when it comes back and links to the case.
 - After the CA's 'not blocked' decision the screen shows ₹62,600 and ₹28,000.
 - The browser does no money arithmetic.
+- The storyboard scenes this serves (1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording)) can be played on a Vercel preview.
 
-Read AGENTS.md and docs/plans/S3-F-02-khata-the-four-numbers-and.md first. Run `git fetch`, then create the branch feat/F-02-khata-the-four-numbers-and from origin/main.
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-02-khata-the-four-numbers-and.md first. Run `git fetch`, then create the branch feat/F-02-khata-the-four-numbers-and from origin/main.
 
 Rules:
 - Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
@@ -238,7 +212,8 @@ Commit, push, and open a pull request titled "F-02: Khata: the four numbers and 
 
 ### F-03: "What needs me" screen
 
-**Owner:** Person 1 · **Size:** S · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 1 · **Size:** S · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** 3 (the chase), 5 (the two questions)  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-03-what-needs-me-screen.md`
 
 **Why:** An owner should see in one place what is waiting for them, with one button each.
@@ -248,6 +223,7 @@ Commit, push, and open a pull request titled "F-02: Khata: the four numbers and 
 - [ ] Each item has one primary button and 'Why?'.
 - [ ] Empty state: 'Nothing needs you' with the date of the next check from snapshot.plan.
 - [ ] An item leaves the list only when the API's new snapshot says it is decided.
+- [ ] The storyboard scenes this serves (3 (the chase), 5 (the two questions)) can be played on a Vercel preview.
 
 <details><summary>Planning prompt</summary>
 
@@ -255,17 +231,20 @@ Commit, push, and open a pull request titled "F-02: Khata: the four numbers and 
 You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
 
 Task F-03: "What needs me" screen
+Storyboard scenes: 3 (the chase), 5 (the two questions)
 Why: An owner should see in one place what is waiting for them, with one button each.
 Done when:
 - New route /needs and a block on /khata list pending proposals and questions whose approverRoles include the signed-in role, most urgent first.
 - Each item has one primary button and 'Why?'.
 - Empty state: 'Nothing needs you' with the date of the next check from snapshot.plan.
 - An item leaves the list only when the API's new snapshot says it is decided.
+- The storyboard scenes this serves (3 (the chase), 5 (the two questions)) can be played on a Vercel preview.
 
 This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
 
 Read these first:
 - AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
 - docs/plans/S3-frontend-app.md (section 3.1, O-2)
 - web/src/lib/story/types.ts
 - web/src/lib/story/repo.ts
@@ -286,14 +265,16 @@ You are working on LedgerGuard, in this repository. It turns a small business's 
 The plan in docs/plans/S3-F-03-what-needs-me-screen.md is approved. Build it.
 
 Task F-03: "What needs me" screen
+Storyboard scenes: 3 (the chase), 5 (the two questions)
 Why: An owner should see in one place what is waiting for them, with one button each.
 Done when:
 - New route /needs and a block on /khata list pending proposals and questions whose approverRoles include the signed-in role, most urgent first.
 - Each item has one primary button and 'Why?'.
 - Empty state: 'Nothing needs you' with the date of the next check from snapshot.plan.
 - An item leaves the list only when the API's new snapshot says it is decided.
+- The storyboard scenes this serves (3 (the chase), 5 (the two questions)) can be played on a Vercel preview.
 
-Read AGENTS.md and docs/plans/S3-F-03-what-needs-me-screen.md first. Run `git fetch`, then create the branch feat/F-03-what-needs-me-screen from origin/main.
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-03-what-needs-me-screen.md first. Run `git fetch`, then create the branch feat/F-03-what-needs-me-screen from origin/main.
 
 Rules:
 - Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
@@ -311,7 +292,8 @@ Commit, push, and open a pull request titled "F-03: 'What needs me' screen" that
 
 ### F-04: Approvals and case flows write to the API
 
-**Owner:** Person 1 · **Size:** L · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 1 · **Size:** L · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-04-approvals-and-case-flows-write.md`
 
 **Why:** Human approval is the product's core promise; taps must be recorded on the server with who and when.
@@ -324,6 +306,9 @@ Commit, push, and open a pull request titled "F-03: 'What needs me' screen" that
 - [ ] 403 and 409 show the reason and change nothing.
 - [ ] The A-117 corrected-bill request (case gstin-hosur-007; its proposal has no caseId) can be approved and sent once the bookkeeper has confirmed the problem.
 - [ ] Nothing opens WhatsApp without the owner's tap; a case shows closed only when verifiedOn is set.
+- [ ] Scene 4: the owner's case shows the supplier's answer ('supplier says added') from the supplier_said event and stays open; the send screen gets the supplier link from GET /api/cases/{id}/supplier-link.
+- [ ] Scene 5: the two questions on 14 Dec work: confirm_match (is T-212 bill S-212?) and confirm_reading on sms-007 (for sale or the shop floor; shop floor keeps it 'held for the CA's decision'), both answered with capture_corrected; the rule offer is accepted or declined (rule_accepted, rule_declined); Undo uses step_undone.
+- [ ] The storyboard scenes this serves (3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)) can be played on a Vercel preview.
 
 <details><summary>Planning prompt</summary>
 
@@ -331,6 +316,7 @@ Commit, push, and open a pull request titled "F-03: 'What needs me' screen" that
 You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
 
 Task F-04: Approvals and case flows write to the API
+Storyboard scenes: 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)
 Why: Human approval is the product's core promise; taps must be recorded on the server with who and when.
 Done when:
 - act() posts POST /api/businesses/sri-murugan/actions?as_of= and replaces the snapshot with the returned one.
@@ -340,11 +326,15 @@ Done when:
 - 403 and 409 show the reason and change nothing.
 - The A-117 corrected-bill request (case gstin-hosur-007; its proposal has no caseId) can be approved and sent once the bookkeeper has confirmed the problem.
 - Nothing opens WhatsApp without the owner's tap; a case shows closed only when verifiedOn is set.
+- Scene 4: the owner's case shows the supplier's answer ('supplier says added') from the supplier_said event and stays open; the send screen gets the supplier link from GET /api/cases/{id}/supplier-link.
+- Scene 5: the two questions on 14 Dec work: confirm_match (is T-212 bill S-212?) and confirm_reading on sms-007 (for sale or the shop floor; shop floor keeps it 'held for the CA's decision'), both answered with capture_corrected; the rule offer is accepted or declined (rule_accepted, rule_declined); Undo uses step_undone.
+- The storyboard scenes this serves (3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)) can be played on a Vercel preview.
 
 This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
 
 Read these first:
 - AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
 - docs/plans/S3-frontend-app.md (section 3.1, O-3, and section 4)
 - web/src/lib/story/types.ts
 - web/src/lib/story/repo.ts
@@ -367,6 +357,7 @@ You are working on LedgerGuard, in this repository. It turns a small business's 
 The plan in docs/plans/S3-F-04-approvals-and-case-flows-write.md is approved. Build it.
 
 Task F-04: Approvals and case flows write to the API
+Storyboard scenes: 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)
 Why: Human approval is the product's core promise; taps must be recorded on the server with who and when.
 Done when:
 - act() posts POST /api/businesses/sri-murugan/actions?as_of= and replaces the snapshot with the returned one.
@@ -376,8 +367,11 @@ Done when:
 - 403 and 409 show the reason and change nothing.
 - The A-117 corrected-bill request (case gstin-hosur-007; its proposal has no caseId) can be approved and sent once the bookkeeper has confirmed the problem.
 - Nothing opens WhatsApp without the owner's tap; a case shows closed only when verifiedOn is set.
+- Scene 4: the owner's case shows the supplier's answer ('supplier says added') from the supplier_said event and stays open; the send screen gets the supplier link from GET /api/cases/{id}/supplier-link.
+- Scene 5: the two questions on 14 Dec work: confirm_match (is T-212 bill S-212?) and confirm_reading on sms-007 (for sale or the shop floor; shop floor keeps it 'held for the CA's decision'), both answered with capture_corrected; the rule offer is accepted or declined (rule_accepted, rule_declined); Undo uses step_undone.
+- The storyboard scenes this serves (3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule)) can be played on a Vercel preview.
 
-Read AGENTS.md and docs/plans/S3-F-04-approvals-and-case-flows-write.md first. Run `git fetch`, then create the branch feat/F-04-approvals-and-case-flows-write from origin/main.
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-04-approvals-and-case-flows-write.md first. Run `git fetch`, then create the branch feat/F-04-approvals-and-case-flows-write from origin/main.
 
 Rules:
 - Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
@@ -393,9 +387,545 @@ Commit, push, and open a pull request titled "F-04: Approvals and case flows wri
 
 </details>
 
+### F-18: Finish the swap: preview sign-off, remove the mock gate, go live
+
+**Owner:** Person 1 · **Size:** S · **Milestone:** Prototype · **Depends on:** F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17  
+**Storyboard scenes:** all  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-18-finish-the-swap-preview-sign.md`
+
+**Why:** The last step, done carefully so production never shows a half-swapped app.
+
+**Acceptance criteria**
+- [ ] just smoke-live <api> passes.
+- [ ] The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
+- [ ] MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
+- [ ] CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
+- [ ] The storyboard scenes this serves (all) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-18: Finish the swap: preview sign-off, remove the mock gate, go live
+Storyboard scenes: all
+Why: The last step, done carefully so production never shows a half-swapped app.
+Done when:
+- just smoke-live <api> passes.
+- The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
+- MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
+- CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
+- The storyboard scenes this serves (all) can be played on a Vercel preview.
+
+This depends on: F-02 "Khata: the four numbers and their "Why?" from the API"; F-03 ""What needs me" screen"; F-04 "Approvals and case flows write to the API"; F-06 ""What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why"; F-08 "Supplier page /s/[token]"; F-10 "CA workspace: the tiles decision, the A-045 release and sign-off"; F-13 "Connections: the Connect Telegram card"; F-17 "Demo date stepper and reset on the live API". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 4)
+- docs/runbook.md
+- docs/howto/deploy.md
+- web/src/components/story/MockGate.tsx
+
+Then write a short plan to docs/plans/S3-F-18-finish-the-swap-preview-sign.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-18-finish-the-swap-preview-sign.md is approved. Build it.
+
+Task F-18: Finish the swap: preview sign-off, remove the mock gate, go live
+Storyboard scenes: all
+Why: The last step, done carefully so production never shows a half-swapped app.
+Done when:
+- just smoke-live <api> passes.
+- The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
+- MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
+- CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
+- The storyboard scenes this serves (all) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-18-finish-the-swap-preview-sign.md first. Run `git fetch`, then create the branch feat/F-18-finish-the-swap-preview-sign from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-18: Finish the swap: preview sign-off, remove the mock gate, go live" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### Prototype: Person 2
+
+### F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
+
+**Owner:** Person 2 · **Size:** M · **Milestone:** Prototype · **Depends on:** F-01, F-04  
+**Storyboard scenes:** 7 (it learned: Done by me, Undo, Why?)  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-06-what-kaaval-did-on-the.md`
+
+**Why:** It shows that the product is agentic and that every step can be checked or undone.
+
+**Acceptance criteria**
+- [ ] /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
+- [ ] 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
+- [ ] Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
+- [ ] After the learning path (F-04 answers and accepts the rule on 14 Dec), stepping to 14 Jan shows S-231 matched by itself: 'Done by me', with Undo and 'Why?'. If bill 0457 is verified on 14 Jan, the case shows 'credit is back'.
+- [ ] The storyboard scenes this serves (7 (it learned: Done by me, Undo, Why?)) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
+Storyboard scenes: 7 (it learned: Done by me, Undo, Why?)
+Why: It shows that the product is agentic and that every step can be checked or undone.
+Done when:
+- /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
+- 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
+- Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
+- After the learning path (F-04 answers and accepts the rule on 14 Dec), stepping to 14 Jan shows S-231 matched by itself: 'Done by me', with Undo and 'Why?'. If bill 0457 is verified on 14 Jan, the case shows 'credit is back'.
+- The storyboard scenes this serves (7 (it learned: Done by me, Undo, Why?)) can be played on a Vercel preview.
+
+This depends on: F-01 "Swap foundation: the web reads the live snapshot"; F-04 "Approvals and case flows write to the API". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 3.1, O-6)
+- docs/handoff/frontend-team.md
+- web/src/components/story/ActivityScreen.tsx
+- web/src/components/story/agentText.ts
+- web/src/lib/story/types.ts
+
+Then write a short plan to docs/plans/S3-F-06-what-kaaval-did-on-the.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-06-what-kaaval-did-on-the.md is approved. Build it.
+
+Task F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
+Storyboard scenes: 7 (it learned: Done by me, Undo, Why?)
+Why: It shows that the product is agentic and that every step can be checked or undone.
+Done when:
+- /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
+- 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
+- Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
+- After the learning path (F-04 answers and accepts the rule on 14 Dec), stepping to 14 Jan shows S-231 matched by itself: 'Done by me', with Undo and 'Why?'. If bill 0457 is verified on 14 Jan, the case shows 'credit is back'.
+- The storyboard scenes this serves (7 (it learned: Done by me, Undo, Why?)) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-06-what-kaaval-did-on-the.md first. Run `git fetch`, then create the branch feat/F-06-what-kaaval-did-on-the from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-06: 'What Kaaval did' on the live API: plan, feed, proposals, learned rules, Undo, Why" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-08: Supplier page /s/[token]
+
+**Owner:** Person 2 · **Size:** M · **Milestone:** Prototype · **Depends on:** nothing  
+**Storyboard scenes:** 4 (the supplier page, Kannada)  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-08-supplier-page-s-token.md`
+
+**Why:** It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
+
+**Acceptance criteria**
+- [ ] /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
+- [ ] GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
+- [ ] Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
+- [ ] States: bad or expired link, already sent, 429, error.
+- [ ] Needs no X-Person-Id and does not depend on F-01: build it as a standalone page. To get a test link, the repo owner (or you, with curl) calls GET /api/cases/{id}/supplier-link with X-Person-Id: ramesh for the 0457 chase case on the 9 Dec copy.
+- [ ] Showing the supplier's answer on the owner's case ('supplier says added', still open) is part of F-04, not this issue.
+- [ ] The storyboard scenes this serves (4 (the supplier page, Kannada)) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-08: Supplier page /s/[token]
+Storyboard scenes: 4 (the supplier page, Kannada)
+Why: It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
+Done when:
+- /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
+- GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
+- Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
+- States: bad or expired link, already sent, 429, error.
+- Needs no X-Person-Id and does not depend on F-01: build it as a standalone page. To get a test link, the repo owner (or you, with curl) calls GET /api/cases/{id}/supplier-link with X-Person-Id: ramesh for the 0457 chase case on the 9 Dec copy.
+- Showing the supplier's answer on the owner's case ('supplier says added', still open) is part of F-04, not this issue.
+- The storyboard scenes this serves (4 (the supplier page, Kannada)) can be played on a Vercel preview.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 3.4)
+- web/src/lib/story/types.ts (SupplierPageOut, SupplierLinkOut)
+- backend/app/api/story_routes.py
+- web/src/proxy.ts
+
+Then write a short plan to docs/plans/S3-F-08-supplier-page-s-token.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-08-supplier-page-s-token.md is approved. Build it.
+
+Task F-08: Supplier page /s/[token]
+Storyboard scenes: 4 (the supplier page, Kannada)
+Why: It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
+Done when:
+- /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
+- GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
+- Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
+- States: bad or expired link, already sent, 429, error.
+- Needs no X-Person-Id and does not depend on F-01: build it as a standalone page. To get a test link, the repo owner (or you, with curl) calls GET /api/cases/{id}/supplier-link with X-Person-Id: ramesh for the 0457 chase case on the 9 Dec copy.
+- Showing the supplier's answer on the owner's case ('supplier says added', still open) is part of F-04, not this issue.
+- The storyboard scenes this serves (4 (the supplier page, Kannada)) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-08-supplier-page-s-token.md first. Run `git fetch`, then create the branch feat/F-08-supplier-page-s-token from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-08: Supplier page /s/[token]" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-10: CA workspace: the tiles decision, the A-045 release and sign-off
+
+**Owner:** Person 2 · **Size:** M · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** 6 (the CA decides; A-045)  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-10-ca-workspace-the-tiles-decision.md`
+
+**Why:** Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
+
+**Acceptance criteria**
+- [ ] /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it). Only these three things are in scope.
+- [ ] Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
+- [ ] A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
+- [ ] Sign-off: signed_off for the period, disabled while a flag is undecided. (Closing other cases, rule_ca_approved and case notes are F-23, later.)
+- [ ] The tiles bill shows evidence, rule (with pack status, UNVERIFIED shown), amounts, decision, with who and when; A-045 shows 28% charged against 18% in the rate list with its pack citation.
+- [ ] English, desktop first (1440px).
+- [ ] The storyboard scenes this serves (6 (the CA decides; A-045)) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-10: CA workspace: the tiles decision, the A-045 release and sign-off
+Storyboard scenes: 6 (the CA decides; A-045)
+Why: Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
+Done when:
+- /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it). Only these three things are in scope.
+- Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
+- A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
+- Sign-off: signed_off for the period, disabled while a flag is undecided. (Closing other cases, rule_ca_approved and case notes are F-23, later.)
+- The tiles bill shows evidence, rule (with pack status, UNVERIFIED shown), amounts, decision, with who and when; A-045 shows 28% charged against 18% in the rate list with its pack citation.
+- English, desktop first (1440px).
+- The storyboard scenes this serves (6 (the CA decides; A-045)) can be played on a Vercel preview.
+
+This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 3.3)
+- docs/plans/S2-backend-for-mock-v3.md (PR 5 plan, 5b: A-045 and case progress)
+- web/src/lib/story/types.ts
+- web/src/components/story/PassportScreen.tsx
+- web/src/lib/mock/story/passport.ts
+
+Then write a short plan to docs/plans/S3-F-10-ca-workspace-the-tiles-decision.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-10-ca-workspace-the-tiles-decision.md is approved. Build it.
+
+Task F-10: CA workspace: the tiles decision, the A-045 release and sign-off
+Storyboard scenes: 6 (the CA decides; A-045)
+Why: Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
+Done when:
+- /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it). Only these three things are in scope.
+- Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
+- A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
+- Sign-off: signed_off for the period, disabled while a flag is undecided. (Closing other cases, rule_ca_approved and case notes are F-23, later.)
+- The tiles bill shows evidence, rule (with pack status, UNVERIFIED shown), amounts, decision, with who and when; A-045 shows 28% charged against 18% in the rate list with its pack citation.
+- English, desktop first (1440px).
+- The storyboard scenes this serves (6 (the CA decides; A-045)) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-10-ca-workspace-the-tiles-decision.md first. Run `git fetch`, then create the branch feat/F-10-ca-workspace-the-tiles-decision from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-10: CA workspace: the tiles decision, the A-045 release and sign-off" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-13: Connections: the Connect Telegram card
+
+**Owner:** Person 2 · **Size:** S · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** judge quick-start (link Telegram), scene 2 and 8 run on the linked bot  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-13-connections-the-connect-telegram-card.md`
+
+**Why:** The Telegram bot is built but cannot be connected from the web.
+
+**Acceptance criteria**
+- [ ] New route /connections with only the Connect Telegram card (the WhatsApp, GSTIN-consent and Coming cards are F-22, later).
+- [ ] The card shows only if GET /api/me/channels lists telegram in available; Connect calls POST /api/me/channels/telegram/link and opens deepLink (valid 10 minutes, one use); once linked it shows Connected and Disconnect (DELETE /api/me/channels/telegram).
+- [ ] Labelled sample data: the chat shows the demo business only; after a demo reset it says to connect again.
+- [ ] A judge can link the bot from a phone and send /numbers.
+- [ ] The storyboard scenes this serves (judge quick-start (link Telegram), scene 2 and 8 run on the linked bot) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-13: Connections: the Connect Telegram card
+Storyboard scenes: judge quick-start (link Telegram), scene 2 and 8 run on the linked bot
+Why: The Telegram bot is built but cannot be connected from the web.
+Done when:
+- New route /connections with only the Connect Telegram card (the WhatsApp, GSTIN-consent and Coming cards are F-22, later).
+- The card shows only if GET /api/me/channels lists telegram in available; Connect calls POST /api/me/channels/telegram/link and opens deepLink (valid 10 minutes, one use); once linked it shows Connected and Disconnect (DELETE /api/me/channels/telegram).
+- Labelled sample data: the chat shows the demo business only; after a demo reset it says to connect again.
+- A judge can link the bot from a phone and send /numbers.
+- The storyboard scenes this serves (judge quick-start (link Telegram), scene 2 and 8 run on the linked bot) can be played on a Vercel preview.
+
+This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 3.6)
+- docs/handoff/frontend-team.md (Connect Telegram)
+- web/src/lib/story/types.ts (MyChannels, ChannelLinkCode)
+- rulepacks/ops/ops.gstin_verification.v2.yaml
+
+Then write a short plan to docs/plans/S3-F-13-connections-the-connect-telegram-card.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-13-connections-the-connect-telegram-card.md is approved. Build it.
+
+Task F-13: Connections: the Connect Telegram card
+Storyboard scenes: judge quick-start (link Telegram), scene 2 and 8 run on the linked bot
+Why: The Telegram bot is built but cannot be connected from the web.
+Done when:
+- New route /connections with only the Connect Telegram card (the WhatsApp, GSTIN-consent and Coming cards are F-22, later).
+- The card shows only if GET /api/me/channels lists telegram in available; Connect calls POST /api/me/channels/telegram/link and opens deepLink (valid 10 minutes, one use); once linked it shows Connected and Disconnect (DELETE /api/me/channels/telegram).
+- Labelled sample data: the chat shows the demo business only; after a demo reset it says to connect again.
+- A judge can link the bot from a phone and send /numbers.
+- The storyboard scenes this serves (judge quick-start (link Telegram), scene 2 and 8 run on the linked bot) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-13-connections-the-connect-telegram-card.md first. Run `git fetch`, then create the branch feat/F-13-connections-the-connect-telegram-card from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-13: Connections: the Connect Telegram card" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-17: Demo date stepper and reset on the live API
+
+**Owner:** Person 2 · **Size:** S · **Milestone:** Prototype · **Depends on:** F-01  
+**Storyboard scenes:** 3, 5, 7 (9 Dec, 14 Dec, 14 Jan)  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-17-demo-date-stepper-and-reset.md`
+
+**Why:** The demo walks one month; stepping the date is how the agents' work appears.
+
+**Acceptance criteria**
+- [ ] The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
+- [ ] Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
+- [ ] Shown only when Me.demo and business.sample are true.
+- [ ] While a step runs the screen says Kaaval is catching up.
+- [ ] The storyboard scenes this serves (3, 5, 7 (9 Dec, 14 Dec, 14 Jan)) can be played on a Vercel preview.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-17: Demo date stepper and reset on the live API
+Storyboard scenes: 3, 5, 7 (9 Dec, 14 Dec, 14 Jan)
+Why: The demo walks one month; stepping the date is how the agents' work appears.
+Done when:
+- The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
+- Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
+- Shown only when Me.demo and business.sample are true.
+- While a step runs the screen says Kaaval is catching up.
+- The storyboard scenes this serves (3, 5, 7 (9 Dec, 14 Dec, 14 Jan)) can be played on a Vercel preview.
+
+This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/demo/storyboard.md (the 3-minute demo this work serves)
+- docs/plans/S3-frontend-app.md (section 3.10)
+- web/src/components/demo/DemoLayer.tsx
+- web/src/lib/demo/demo.ts
+- docs/howto/demo-data.md
+
+Then write a short plan to docs/plans/S3-F-17-demo-date-stepper-and-reset.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-17-demo-date-stepper-and-reset.md is approved. Build it.
+
+Task F-17: Demo date stepper and reset on the live API
+Storyboard scenes: 3, 5, 7 (9 Dec, 14 Dec, 14 Jan)
+Why: The demo walks one month; stepping the date is how the agents' work appears.
+Done when:
+- The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
+- Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
+- Shown only when Me.demo and business.sample are true.
+- While a step runs the screen says Kaaval is catching up.
+- The storyboard scenes this serves (3, 5, 7 (9 Dec, 14 Dec, 14 Jan)) can be played on a Vercel preview.
+
+Read AGENTS.md, docs/demo/storyboard.md and docs/plans/S3-F-17-demo-date-stepper-and-reset.md first. Run `git fetch`, then create the branch feat/F-17-demo-date-stepper-and-reset from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-17: Demo date stepper and reset on the live API" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+## Later
+
+Not created as issues now. Order when picked up: B-07 then B-19 (real sign-in) before any real data; B-04 then F-19 (voice); B-05 then F-21 (WhatsApp).
+
+| ID | GitHub | Title | Why |
+|---|---|---|---|
+| F-05 | — | Ask Kaaval screen (typed) | It is the most visible AI in the demo, and the API is already built. |
+| F-07 | — | Uploads on the live API, with the practice-upload label | Judges will try their own photo; it has to work and say honestly that it doesn't change the sample month. |
+| F-09 | — | Bookkeeper desk: the A-117 GSTIN follow-up, candidate matches, uploads | The corrected-bill request cannot be drafted until the bookkeeper confirms the GSTIN problem, and unclear matches need a person. |
+| F-11 | — | Onboarding 1: mobile and OTP, GST certificate, GSTIN check with consent | A new owner has to get in without typing much, and must agree before their GSTIN is sent to a lookup service. |
+| F-12 | — | Onboarding 2: optional Udyam, three data paths, invites | The product works with or without past data, and the bookkeeper and CA need a way in. |
+| F-14 | — | Settings: language per person, voice on or off | Each person keeps their own language, and it must never flip mid-flow. |
+| F-15 | — | Agents screen from /api/agents | Shows who does what and what no agent can ever do. |
+| F-16 | — | Audit verify view | A visible check that the record wasn't edited. |
+| F-19 | — | Voice questions to Ask Kaaval and read-out through the backend | Hands-free use at the shop counter. |
+| F-20 | — | Speaker button: read out the four numbers and what needs me | Many owners would rather hear it than read it. |
+| F-21 | — | WhatsApp consent and send in the web app | The screens for the WhatsApp layer. |
+| F-22 | — | Connections: WhatsApp, GSTIN lookup consent and 'Coming' cards | The rest of the connections screen, cut from the prototype. |
+| F-23 | — | CA workspace: closing other cases, rule approvals, case notes, full passport | The rest of the CA workspace, cut from the prototype. |
+| B-01 | — | Let the web reach the upload routes for the sample business | The /documents routes need a numeric client_id. The web knows the sample business only by its slug, and a demo reset changes the number, so uploads can't target it. |
+| B-02 | — | Apply native-review fixes and turn on Tamil, Kannada and Hindi live drafts | All ta, kn and hi wording is an unreviewed draft, so those languages only get fixed templates. Needs a native speaker's notes for each language: if you don't have them, ask for them and stop. |
+| B-03 | — | Switch on keep-warm for judging and check the demo | The free server sleeps after 15 minutes; the first judge would wait about a minute. |
+| B-04 | — | Sarvam speech-to-text and text-to-speech: Telegram voice notes and web endpoints | Voice is how many owners would use this (NS-27, RQ-23). |
+| B-05 | — | WhatsApp 7b: thin Cloud API layer with consent, approval and replies as evidence | Owners live in WhatsApp. On hold until a Meta test number and an approved message template exist. |
+| B-06 | #34 | NS-24: a composition bill of supply is NOT_APPLICABLE for tax rules | A bill that charges no tax by law currently reads as UNCERTAIN, as if something were wrong. |
+| B-07 | — | Per-person demo copies | Everyone shares one sample business, so one visitor's approvals and resets change what another sees. |
+| B-08 | — | Link a supplier's revised invoice or credit note to a rate case (NS-08) | A rate case can only be closed by the CA accepting the printed rate; nothing can attach the corrected document. |
+| B-09 | — | Show the value-mismatch and wrong-GSTIN cases on screen | VALUE_MISMATCH and the A-117 GSTIN case exist in the database but are left out of the snapshot. |
+| B-10 | — | Split or merged invoices and unmatched credit notes (NS-01, NS-05) | Suppliers split invoices and issue credit notes; today credit-note rows are stored and not matched. |
+| B-11 | — | Agent loop gaps: draft after the kill switch, more Undo, tile-rule routing | Three known gaps in the agent loop from S2. |
+| B-12 | — | Schedule the daily agent tick | Nothing calls POST /api/agent-runs/tick, so a real month would not advance by itself. |
+| B-13 | — | Stronger draft checks: swapped values and made-up names | Two real values swapped in a supplier draft can pass the check, and a made-up name in Indic script is not caught. |
+| B-14 | — | Kaaval model planner | The month's plan comes from a fixed schedule; a planner could choose which cases to work first. |
+| B-15 | — | E-invoice signed QR verification | It would confirm an invoice is registered, but no official production public key had been found. |
+| B-16 | — | Confirm the outside services live: GSTIN providers and Lyzr data terms | No call to either GSTIN provider has been made with a real key, and Lyzr's data terms are unknown, so Lyzr is used for sample data only. |
+| B-17 | #25 | Contract and database follow-ups from the PR #24 review | Gaps in the first contracts that grow riskier once real data arrives. Rule-pack immutability from this list is already done (PR 11). |
+| B-18 | #26 | GSP test-environment adapter for GSTR-2B and GSTIN search | Shows the path from uploaded files to a real data provider, with test data only. |
+| B-19 | — | Real sign-in | The demo header is not a password, so no real business can use the app. |
+| B-20 | — | Read the GST registration certificate for onboarding | Onboarding only simulates reading the certificate. |
+
+### Full text of the later items
+
 ### F-05: Ask Kaaval screen (typed)
 
-**Owner:** Person 1 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 1 · **Size:** M · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-05-ask-kaaval-screen-typed.md`
 
 **Why:** It is the most visible AI in the demo, and the API is already built.
@@ -465,83 +995,9 @@ Commit, push, and open a pull request titled "F-05: Ask Kaaval screen (typed)" t
 
 </details>
 
-### F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
-
-**Owner:** Person 1 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01, F-04  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-06-what-kaaval-did-on-the.md`
-
-**Why:** It shows that the product is agentic and that every step can be checked or undone.
-
-**Acceptance criteria**
-- [ ] /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
-- [ ] 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
-- [ ] Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
-- [ ] The learning path works: on 14 Dec confirm the S-212 / T-212 match, accept the rule, step to 14 Jan, S-231 shows rule_applied with Undo.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
-Why: It shows that the product is agentic and that every step can be checked or undone.
-Done when:
-- /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
-- 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
-- Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
-- The learning path works: on 14 Dec confirm the S-212 / T-212 match, accept the rule, step to 14 Jan, S-231 shows rule_applied with Undo.
-
-This depends on: F-01 "Swap foundation: the web reads the live snapshot"; F-04 "Approvals and case flows write to the API". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.1, O-6)
-- docs/handoff/frontend-team.md
-- web/src/components/story/ActivityScreen.tsx
-- web/src/components/story/agentText.ts
-- web/src/lib/story/types.ts
-
-Then write a short plan to docs/plans/S3-F-06-what-kaaval-did-on-the.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-06-what-kaaval-did-on-the.md is approved. Build it.
-
-Task F-06: "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why
-Why: It shows that the product is agentic and that every step can be checked or undone.
-Done when:
-- /activity renders plan, feed, proposals and learnedRules from the snapshot, with lines written from kind and params in the person's language.
-- 'Why did you do this?' calls GET /api/decisions/{id} and shows the explanation, amount, message and whether the wording was a model's or standard.
-- Undo appears only on L0-L1 steps and shows the reason if refused; L2 steps show whose OK.
-- The learning path works: on 14 Dec confirm the S-212 / T-212 match, accept the rule, step to 14 Jan, S-231 shows rule_applied with Undo.
-
-Read AGENTS.md and docs/plans/S3-F-06-what-kaaval-did-on-the.md first. Run `git fetch`, then create the branch feat/F-06-what-kaaval-did-on-the from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-06: 'What Kaaval did' on the live API: plan, feed, proposals, learned rules, Undo, Why" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
 ### F-07: Uploads on the live API, with the practice-upload label
 
-**Owner:** Person 1 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01, B-01  
+**Owner:** Person 1 · **Size:** M · **Milestone:** Later · **Depends on:** F-01, B-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-07-uploads-on-the-live-api.md`
 
 **Why:** Judges will try their own photo; it has to work and say honestly that it doesn't change the sample month.
@@ -616,302 +1072,9 @@ Commit, push, and open a pull request titled "F-07: Uploads on the live API, wit
 
 </details>
 
-### F-08: Supplier page /s/[token]
-
-**Owner:** Person 1 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-08-supplier-page-s-token.md`
-
-**Why:** It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
-
-**Acceptance criteria**
-- [ ] /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
-- [ ] GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
-- [ ] Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
-- [ ] States: bad or expired link, already sent, 429, error.
-- [ ] The owner's send screen gets the link from GET /api/cases/{id}/supplier-link; the case then shows the supplier's answer and does not close.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-08: Supplier page /s/[token]
-Why: It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
-Done when:
-- /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
-- GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
-- Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
-- States: bad or expired link, already sent, 429, error.
-- The owner's send screen gets the link from GET /api/cases/{id}/supplier-link; the case then shows the supplier's answer and does not close.
-
-This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.4)
-- web/src/lib/story/types.ts (SupplierPageOut, SupplierLinkOut)
-- backend/app/api/story_routes.py
-- web/src/proxy.ts
-
-Then write a short plan to docs/plans/S3-F-08-supplier-page-s-token.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-08-supplier-page-s-token.md is approved. Build it.
-
-Task F-08: Supplier page /s/[token]
-Why: It is the network part of the story: the supplier answers without an account, and their word is evidence, not closure.
-Done when:
-- /s/<token> opens with no sign-in and no locale in the URL, in the lang the API returns.
-- GET /api/supplier-responses/{token} gives the page; POST sends {choice: added | something_wrong, note?}.
-- Shows only business name, supplier name, bill number, date and total; labelled Simulated; has a one-line privacy notice.
-- States: bad or expired link, already sent, 429, error.
-- The owner's send screen gets the link from GET /api/cases/{id}/supplier-link; the case then shows the supplier's answer and does not close.
-
-Read AGENTS.md and docs/plans/S3-F-08-supplier-page-s-token.md first. Run `git fetch`, then create the branch feat/F-08-supplier-page-s-token from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-08: Supplier page /s/[token]" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-### F-17: Demo date stepper and reset on the live API
-
-**Owner:** Person 1 · **Size:** S · **Milestone:** Submission · **Depends on:** F-01  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-17-demo-date-stepper-and-reset.md`
-
-**Why:** The demo walks one month; stepping the date is how the agents' work appears.
-
-**Acceptance criteria**
-- [ ] The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
-- [ ] Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
-- [ ] Shown only when Me.demo and business.sample are true.
-- [ ] While a step runs the screen says Kaaval is catching up.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-17: Demo date stepper and reset on the live API
-Why: The demo walks one month; stepping the date is how the agents' work appears.
-Done when:
-- The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
-- Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
-- Shown only when Me.demo and business.sample are true.
-- While a step runs the screen says Kaaval is catching up.
-
-This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.10)
-- web/src/components/demo/DemoLayer.tsx
-- web/src/lib/demo/demo.ts
-- docs/howto/demo-data.md
-
-Then write a short plan to docs/plans/S3-F-17-demo-date-stepper-and-reset.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-17-demo-date-stepper-and-reset.md is approved. Build it.
-
-Task F-17: Demo date stepper and reset on the live API
-Why: The demo walks one month; stepping the date is how the agents' work appears.
-Done when:
-- The Demo menu's dates (9, 10, 11, 14, 20 Dec, 14 Jan) drive as_of on every read and write.
-- Reset calls POST /api/businesses/{id}/demo/reset and switches to the returned businessId; 410 offers Reload.
-- Shown only when Me.demo and business.sample are true.
-- While a step runs the screen says Kaaval is catching up.
-
-Read AGENTS.md and docs/plans/S3-F-17-demo-date-stepper-and-reset.md first. Run `git fetch`, then create the branch feat/F-17-demo-date-stepper-and-reset from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-17: Demo date stepper and reset on the live API" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-### F-18: Finish the swap: preview sign-off, remove the mock gate, go live
-
-**Owner:** Person 1 · **Size:** S · **Milestone:** Submission · **Depends on:** F-02, F-03, F-04, F-06, F-08, F-09, F-10, F-17  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-18-finish-the-swap-preview-sign.md`
-
-**Why:** The last step, done carefully so production never shows a half-swapped app.
-
-**Acceptance criteria**
-- [ ] just smoke-live <api> passes.
-- [ ] The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
-- [ ] MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
-- [ ] CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-18: Finish the swap: preview sign-off, remove the mock gate, go live
-Why: The last step, done carefully so production never shows a half-swapped app.
-Done when:
-- just smoke-live <api> passes.
-- The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
-- MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
-- CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
-
-This depends on: F-02 "Khata: the four numbers and their "Why?" from the API"; F-03 ""What needs me" screen"; F-04 "Approvals and case flows write to the API"; F-06 ""What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why"; F-08 "Supplier page /s/[token]"; F-09 "Bookkeeper desk: the A-117 GSTIN follow-up, candidate matches, uploads"; F-10 "CA workspace: tiles decision, A-045 release, passport closing, case notes"; F-17 "Demo date stepper and reset on the live API". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 4)
-- docs/runbook.md
-- docs/howto/deploy.md
-- web/src/components/story/MockGate.tsx
-
-Then write a short plan to docs/plans/S3-F-18-finish-the-swap-preview-sign.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-18-finish-the-swap-preview-sign.md is approved. Build it.
-
-Task F-18: Finish the swap: preview sign-off, remove the mock gate, go live
-Why: The last step, done carefully so production never shows a half-swapped app.
-Done when:
-- just smoke-live <api> passes.
-- The whole story is walked on a Vercel preview on a phone in Tamil and Kannada, and the CA screens on desktop in English; findings fixed.
-- MockGate is removed and production uses the live API; mock mode can still be turned on with NEXT_PUBLIC_USE_MOCK=true.
-- CORS_ALLOWED_ORIGINS on Render includes the production and preview origins.
-
-Read AGENTS.md and docs/plans/S3-F-18-finish-the-swap-preview-sign.md first. Run `git fetch`, then create the branch feat/F-18-finish-the-swap-preview-sign from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-18: Finish the swap: preview sign-off, remove the mock gate, go live" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-### F-20: Speaker button: read out the four numbers and what needs me
-
-**Owner:** Person 1 · **Size:** S · **Milestone:** Submission · **Depends on:** F-02, F-03, F-14  
-**Labels:** `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-F-20-speaker-button-read-out-the.md`
-
-**Why:** Many owners would rather hear it than read it.
-
-**Acceptance criteria**
-- [ ] A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
-- [ ] Without a voice for that language it says 'Voice not available on this phone'.
-- [ ] Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-20: Speaker button: read out the four numbers and what needs me
-Why: Many owners would rather hear it than read it.
-Done when:
-- A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
-- Without a voice for that language it says 'Voice not available on this phone'.
-- Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
-
-This depends on: F-02 "Khata: the four numbers and their "Why?" from the API"; F-03 ""What needs me" screen"; F-14 "Settings: language per person, voice on or off". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 5)
-- docs/research/09-voice-and-character.md
-- web/src/components/story/MicButton.tsx
-
-Then write a short plan to docs/plans/S3-F-20-speaker-button-read-out-the.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-20-speaker-button-read-out-the.md is approved. Build it.
-
-Task F-20: Speaker button: read out the four numbers and what needs me
-Why: Many owners would rather hear it than read it.
-Done when:
-- A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
-- Without a voice for that language it says 'Voice not available on this phone'.
-- Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
-
-Read AGENTS.md and docs/plans/S3-F-20-speaker-button-read-out-the.md first. Run `git fetch`, then create the branch feat/F-20-speaker-button-read-out-the from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-20: Speaker button: read out the four numbers and what needs me" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-## Submission: Person 2
-
 ### F-09: Bookkeeper desk: the A-117 GSTIN follow-up, candidate matches, uploads
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-09-bookkeeper-desk-the-a-117.md`
 
 **Why:** The corrected-bill request cannot be drafted until the bookkeeper confirms the GSTIN problem, and unclear matches need a person.
@@ -992,89 +1155,9 @@ Commit, push, and open a pull request titled "F-09: Bookkeeper desk: the A-117 G
 
 </details>
 
-### F-10: CA workspace: tiles decision, A-045 release, passport closing, case notes
-
-**Owner:** Person 2 · **Size:** L · **Milestone:** Submission · **Depends on:** F-01  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-10-ca-workspace-tiles-decision-a.md`
-
-**Why:** Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
-
-**Acceptance criteria**
-- [ ] /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it).
-- [ ] Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
-- [ ] A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
-- [ ] Passport closing: case_closed per verified case, rule_ca_approved where asked, signed_off for the period; sign-off is disabled while a flag is undecided.
-- [ ] Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
-- [ ] Each flag reads evidence, rule (with pack status, UNVERIFIED shown), arithmetic, decision, with who and when.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-10: CA workspace: tiles decision, A-045 release, passport closing, case notes
-Why: Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
-Done when:
-- /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it).
-- Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
-- A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
-- Passport closing: case_closed per verified case, rule_ca_approved where asked, signed_off for the period; sign-off is disabled while a flag is undecided.
-- Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
-- Each flag reads evidence, rule (with pack status, UNVERIFIED shown), arithmetic, decision, with who and when.
-
-This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.3)
-- docs/plans/S2-backend-for-mock-v3.md (PR 5 plan, 5b: A-045 and case progress)
-- web/src/lib/story/types.ts
-- web/src/components/story/PassportScreen.tsx
-- web/src/lib/mock/story/passport.ts
-
-Then write a short plan to docs/plans/S3-F-10-ca-workspace-tiles-decision-a.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-10-ca-workspace-tiles-decision-a.md is approved. Build it.
-
-Task F-10: CA workspace: tiles decision, A-045 release, passport closing, case notes
-Why: Only a named CA decides credit questions and closes cases; the app never concludes eligibility.
-Done when:
-- /ca and /ca/passport/[id] are built from the snapshot, trace and decisions (GET /passports* answers 501; don't use it).
-- Tiles (₹3,600, bill sms-007): the CA picks an option with a note (ca_decided). Until then every screen says 'held for the CA's decision', never 'blocked'. 'Not blocked' moves the owner's numbers to ₹62,600 and ₹28,000.
-- A-045 (case rate-hosur-004): the CA releases it with case_closed and a note accepting the printed rate.
-- Passport closing: case_closed per verified case, rule_ca_approved where asked, signed_off for the period; sign-off is disabled while a flag is undecided.
-- Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
-- Each flag reads evidence, rule (with pack status, UNVERIFIED shown), arithmetic, decision, with who and when.
-
-Read AGENTS.md and docs/plans/S3-F-10-ca-workspace-tiles-decision-a.md first. Run `git fetch`, then create the branch feat/F-10-ca-workspace-tiles-decision-a from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-10: CA workspace: tiles decision, A-045 release, passport closing, case notes" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
 ### F-11: Onboarding 1: mobile and OTP, GST certificate, GSTIN check with consent
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-11-onboarding-1-mobile-and-otp.md`
 
 **Why:** A new owner has to get in without typing much, and must agree before their GSTIN is sent to a lookup service.
@@ -1150,7 +1233,7 @@ Commit, push, and open a pull request titled "F-11: Onboarding 1: mobile and OTP
 
 ### F-12: Onboarding 2: optional Udyam, three data paths, invites
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Submission · **Depends on:** F-11  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** F-11  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-12-onboarding-2-optional-udyam-three.md`
 
 **Why:** The product works with or without past data, and the bookkeeper and CA need a way in.
@@ -1219,85 +1302,9 @@ Commit, push, and open a pull request titled "F-12: Onboarding 2: optional Udyam
 
 </details>
 
-### F-13: Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent
-
-**Owner:** Person 2 · **Size:** M · **Milestone:** Submission · **Depends on:** F-01  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-13-connections-and-consents-telegram-linking.md`
-
-**Why:** The Telegram bot is built but cannot be connected from the web.
-
-**Acceptance criteria**
-- [ ] New route /connections.
-- [ ] Connect Telegram shows only if GET /api/me/channels lists telegram in available; it calls POST /api/me/channels/telegram/link and opens deepLink; shows Connected and Disconnect (DELETE /api/me/channels/telegram).
-- [ ] The WhatsApp card says it opens the person's own WhatsApp and they press send.
-- [ ] The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
-- [ ] GST portal and bank are 'Coming' cards with no fake connect.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-13: Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent
-Why: The Telegram bot is built but cannot be connected from the web.
-Done when:
-- New route /connections.
-- Connect Telegram shows only if GET /api/me/channels lists telegram in available; it calls POST /api/me/channels/telegram/link and opens deepLink; shows Connected and Disconnect (DELETE /api/me/channels/telegram).
-- The WhatsApp card says it opens the person's own WhatsApp and they press send.
-- The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
-- GST portal and bank are 'Coming' cards with no fake connect.
-
-This depends on: F-01 "Swap foundation: the web reads the live snapshot". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.6)
-- docs/handoff/frontend-team.md (Connect Telegram)
-- web/src/lib/story/types.ts (MyChannels, ChannelLinkCode)
-- rulepacks/ops/ops.gstin_verification.v2.yaml
-
-Then write a short plan to docs/plans/S3-F-13-connections-and-consents-telegram-linking.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-13-connections-and-consents-telegram-linking.md is approved. Build it.
-
-Task F-13: Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent
-Why: The Telegram bot is built but cannot be connected from the web.
-Done when:
-- New route /connections.
-- Connect Telegram shows only if GET /api/me/channels lists telegram in available; it calls POST /api/me/channels/telegram/link and opens deepLink; shows Connected and Disconnect (DELETE /api/me/channels/telegram).
-- The WhatsApp card says it opens the person's own WhatsApp and they press send.
-- The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
-- GST portal and bank are 'Coming' cards with no fake connect.
-
-Read AGENTS.md and docs/plans/S3-F-13-connections-and-consents-telegram-linking.md first. Run `git fetch`, then create the branch feat/F-13-connections-and-consents-telegram-linking from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-13: Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
 ### F-14: Settings: language per person, voice on or off
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-F-14-settings-language-per-person-voice.md`
 
 **Why:** Each person keeps their own language, and it must never flip mid-flow.
@@ -1366,7 +1373,7 @@ Commit, push, and open a pull request titled "F-14: Settings: language per perso
 
 ### F-15: Agents screen from /api/agents
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-15-agents-screen-from-api-agents.md`
 
 **Why:** Shows who does what and what no agent can ever do.
@@ -1438,7 +1445,7 @@ Commit, push, and open a pull request titled "F-15: Agents screen from /api/agen
 
 ### F-16: Audit verify view
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Submission · **Depends on:** F-01  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** F-01  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-16-audit-verify-view.md`
 
 **Why:** A visible check that the record wasn't edited.
@@ -1506,9 +1513,354 @@ Commit, push, and open a pull request titled "F-16: Audit verify view" that says
 
 </details>
 
+### F-19: Voice questions to Ask Kaaval and read-out through the backend
+
+**Owner:** Person 1 · **Size:** M · **Milestone:** Later · **Depends on:** F-05, F-20, B-04  
+**Labels:** `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md`
+
+**Why:** Hands-free use at the shop counter.
+
+**Acceptance criteria**
+- [ ] Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
+- [ ] The read-out uses POST /api/speech/speak, falling back to the browser's voice.
+- [ ] States: mic permission refused, nothing heard, 429, kill switch.
+- [ ] Voice never approves anything.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-19: Voice questions to Ask Kaaval and read-out through the backend
+Why: Hands-free use at the shop counter.
+Done when:
+- Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
+- The read-out uses POST /api/speech/speak, falling back to the browser's voice.
+- States: mic permission refused, nothing heard, 429, kill switch.
+- Voice never approves anything.
+
+This depends on: F-05 "Ask Kaaval screen (typed)"; F-20 "Speaker button: read out the four numbers and what needs me"; B-04 "Sarvam speech-to-text and text-to-speech: Telegram voice notes and web endpoints". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/plans/S3-frontend-app.md (section 5)
+- web/src/components/story/MicButton.tsx
+- web/src/lib/story/types.ts
+
+Then write a short plan to docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md is approved. Build it.
+
+Task F-19: Voice questions to Ask Kaaval and read-out through the backend
+Why: Hands-free use at the shop counter.
+Done when:
+- Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
+- The read-out uses POST /api/speech/speak, falling back to the browser's voice.
+- States: mic permission refused, nothing heard, 429, kill switch.
+- Voice never approves anything.
+
+Read AGENTS.md and docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md first. Run `git fetch`, then create the branch feat/F-19-voice-questions-to-ask-kaaval from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-19: Voice questions to Ask Kaaval and read-out through the backend" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-20: Speaker button: read out the four numbers and what needs me
+
+**Owner:** Person 1 · **Size:** S · **Milestone:** Later · **Depends on:** F-02, F-03, F-14  
+**Labels:** `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-F-20-speaker-button-read-out-the.md`
+
+**Why:** Many owners would rather hear it than read it.
+
+**Acceptance criteria**
+- [ ] A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
+- [ ] Without a voice for that language it says 'Voice not available on this phone'.
+- [ ] Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-20: Speaker button: read out the four numbers and what needs me
+Why: Many owners would rather hear it than read it.
+Done when:
+- A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
+- Without a voice for that language it says 'Voice not available on this phone'.
+- Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
+
+This depends on: F-02 "Khata: the four numbers and their "Why?" from the API"; F-03 ""What needs me" screen"; F-14 "Settings: language per person, voice on or off". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/plans/S3-frontend-app.md (section 5)
+- docs/research/09-voice-and-character.md
+- web/src/components/story/MicButton.tsx
+
+Then write a short plan to docs/plans/S3-F-20-speaker-button-read-out-the.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-20-speaker-button-read-out-the.md is approved. Build it.
+
+Task F-20: Speaker button: read out the four numbers and what needs me
+Why: Many owners would rather hear it than read it.
+Done when:
+- A speaker button on /khata and /needs reads the text using the browser's speechSynthesis in the person's language.
+- Without a voice for that language it says 'Voice not available on this phone'.
+- Everything spoken is on screen, amounts as digits; the button is hidden when voice is off in settings.
+
+Read AGENTS.md and docs/plans/S3-F-20-speaker-button-read-out-the.md first. Run `git fetch`, then create the branch feat/F-20-speaker-button-read-out-the from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-20: Speaker button: read out the four numbers and what needs me" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-21: WhatsApp consent and send in the web app
+
+**Owner:** Person 1 · **Size:** S · **Milestone:** Later · **Depends on:** B-05, F-13, F-04  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-21-whatsapp-consent-and-send-in.md`
+
+**Why:** The screens for the WhatsApp layer.
+
+**Acceptance criteria**
+- [ ] The owner records and withdraws a supplier's consent on /connections.
+- [ ] An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
+- [ ] A refusal shows its reason in the person's language.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-21: WhatsApp consent and send in the web app
+Why: The screens for the WhatsApp layer.
+Done when:
+- The owner records and withdraws a supplier's consent on /connections.
+- An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
+- A refusal shows its reason in the person's language.
+
+This depends on: B-05 "WhatsApp 7b: thin Cloud API layer with consent, approval and replies as evidence"; F-13 "Connections: the Connect Telegram card"; F-04 "Approvals and case flows write to the API". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/plans/S3-frontend-app.md (section 3.6)
+- docs/plans/S2-backend-for-mock-v3.md (PR 7 plan, 7b)
+
+Then write a short plan to docs/plans/S3-F-21-whatsapp-consent-and-send-in.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-21-whatsapp-consent-and-send-in.md is approved. Build it.
+
+Task F-21: WhatsApp consent and send in the web app
+Why: The screens for the WhatsApp layer.
+Done when:
+- The owner records and withdraws a supplier's consent on /connections.
+- An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
+- A refusal shows its reason in the person's language.
+
+Read AGENTS.md and docs/plans/S3-F-21-whatsapp-consent-and-send-in.md first. Run `git fetch`, then create the branch feat/F-21-whatsapp-consent-and-send-in from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-21: WhatsApp consent and send in the web app" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-22: Connections: WhatsApp, GSTIN lookup consent and 'Coming' cards
+
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** F-13  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-22-connections-whatsapp-gstin-lookup-consent.md`
+
+**Why:** The rest of the connections screen, cut from the prototype.
+
+**Acceptance criteria**
+- [ ] The WhatsApp card says it opens the person's own WhatsApp and they press send.
+- [ ] The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
+- [ ] GST portal and bank are 'Coming' cards with no fake connect.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-22: Connections: WhatsApp, GSTIN lookup consent and 'Coming' cards
+Why: The rest of the connections screen, cut from the prototype.
+Done when:
+- The WhatsApp card says it opens the person's own WhatsApp and they press send.
+- The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
+- GST portal and bank are 'Coming' cards with no fake connect.
+
+This depends on: F-13 "Connections: the Connect Telegram card". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/plans/S3-frontend-app.md (section 3.6)
+- rulepacks/ops/ops.gstin_verification.v2.yaml
+
+Then write a short plan to docs/plans/S3-F-22-connections-whatsapp-gstin-lookup-consent.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-22-connections-whatsapp-gstin-lookup-consent.md is approved. Build it.
+
+Task F-22: Connections: WhatsApp, GSTIN lookup consent and 'Coming' cards
+Why: The rest of the connections screen, cut from the prototype.
+Done when:
+- The WhatsApp card says it opens the person's own WhatsApp and they press send.
+- The GSTIN lookup consent is explained with the notice text; no revoke button (there is no endpoint).
+- GST portal and bank are 'Coming' cards with no fake connect.
+
+Read AGENTS.md and docs/plans/S3-F-22-connections-whatsapp-gstin-lookup-consent.md first. Run `git fetch`, then create the branch feat/F-22-connections-whatsapp-gstin-lookup-consent from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-22: Connections: WhatsApp, GSTIN lookup consent and 'Coming' cards" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
+### F-23: CA workspace: closing other cases, rule approvals, case notes, full passport
+
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** F-10  
+**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-23-ca-workspace-closing-other-cases.md`
+
+**Why:** The rest of the CA workspace, cut from the prototype.
+
+**Acceptance criteria**
+- [ ] case_closed per verified case and rule_ca_approved where asked, each with a note, who and when.
+- [ ] Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
+- [ ] Every flag reads evidence, rule (with pack status), arithmetic, decision.
+
+<details><summary>Planning prompt</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+Task F-23: CA workspace: closing other cases, rule approvals, case notes, full passport
+Why: The rest of the CA workspace, cut from the prototype.
+Done when:
+- case_closed per verified case and rule_ca_approved where asked, each with a note, who and when.
+- Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
+- Every flag reads evidence, rule (with pack status), arithmetic, decision.
+
+This depends on: F-10 "CA workspace: the tiles decision, the A-045 release and sign-off". Check in the code and git log that they are merged into main; if not, say so before planning further.
+
+Read these first:
+- AGENTS.md (its rules override anything else)
+- docs/plans/S3-frontend-app.md (section 3.3)
+- web/src/components/story/PassportScreen.tsx
+
+Then write a short plan to docs/plans/S3-F-23-ca-workspace-closing-other-cases.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
+
+Do not write any code yet. Show me the plan and wait for my approval.
+````
+
+</details>
+
+<details><summary>Starting prompt (after the plan is approved)</summary>
+
+````text
+You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
+
+The plan in docs/plans/S3-F-23-ca-workspace-closing-other-cases.md is approved. Build it.
+
+Task F-23: CA workspace: closing other cases, rule approvals, case notes, full passport
+Why: The rest of the CA workspace, cut from the prototype.
+Done when:
+- case_closed per verified case and rule_ca_approved where asked, each with a note, who and when.
+- Case notes (caNotes and the agent's note) are shown, marked AI-written or standard wording.
+- Every flag reads evidence, rule (with pack status), arithmetic, decision.
+
+Read AGENTS.md and docs/plans/S3-F-23-ca-workspace-closing-other-cases.md first. Run `git fetch`, then create the branch feat/F-23-ca-workspace-closing-other-cases from origin/main.
+
+Rules:
+- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
+- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
+- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
+- Synthetic data only: no real bills, people or GSTINs.
+- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
+- Ask before adding a dependency.
+- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
+
+Commit, push, and open a pull request titled "F-23: CA workspace: closing other cases, rule approvals, case notes, full passport" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
+````
+
+</details>
+
 ### B-01: Let the web reach the upload routes for the sample business
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Submission · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `contract` · **Plan file:** `docs/plans/S3-B-01-let-the-web-reach-the.md`
 
 **Why:** The /documents routes need a numeric client_id. The web knows the sample business only by its slug, and a demo reset changes the number, so uploads can't target it.
@@ -1577,7 +1929,7 @@ Commit, push, and open a pull request titled "B-01: Let the web reach the upload
 
 ### B-02: Apply native-review fixes and turn on Tamil, Kannada and Hindi live drafts
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Submission · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-B-02-apply-native-review-fixes-and.md`
 
 **Why:** All ta, kn and hi wording is an unreviewed draft, so those languages only get fixed templates. Needs a native speaker's notes for each language: if you don't have them, ask for them and stop.
@@ -1649,7 +2001,7 @@ Commit, push, and open a pull request titled "B-02: Apply native-review fixes an
 
 ### B-03: Switch on keep-warm for judging and check the demo
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Submission · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:C`, `documentation` · **Plan file:** `docs/plans/S3-B-03-switch-on-keep-warm-for.md`
 
 **Why:** The free server sleeps after 15 minutes; the first judge would wait about a minute.
@@ -1713,153 +2065,9 @@ Commit, push, and open a pull request titled "B-03: Switch on keep-warm for judg
 
 </details>
 
-## Post-hackathon: Person 1
-
-### F-19: Voice questions to Ask Kaaval and read-out through the backend
-
-**Owner:** Person 1 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** F-05, F-20, B-04  
-**Labels:** `lane:C`, `accessibility` · **Plan file:** `docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md`
-
-**Why:** Hands-free use at the shop counter.
-
-**Acceptance criteria**
-- [ ] Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
-- [ ] The read-out uses POST /api/speech/speak, falling back to the browser's voice.
-- [ ] States: mic permission refused, nothing heard, 429, kill switch.
-- [ ] Voice never approves anything.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-19: Voice questions to Ask Kaaval and read-out through the backend
-Why: Hands-free use at the shop counter.
-Done when:
-- Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
-- The read-out uses POST /api/speech/speak, falling back to the browser's voice.
-- States: mic permission refused, nothing heard, 429, kill switch.
-- Voice never approves anything.
-
-This depends on: F-05 "Ask Kaaval screen (typed)"; F-20 "Speaker button: read out the four numbers and what needs me"; B-04 "Sarvam speech-to-text and text-to-speech: Telegram voice notes and web endpoints". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 5)
-- web/src/components/story/MicButton.tsx
-- web/src/lib/story/types.ts
-
-Then write a short plan to docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md is approved. Build it.
-
-Task F-19: Voice questions to Ask Kaaval and read-out through the backend
-Why: Hands-free use at the shop counter.
-Done when:
-- Hold to talk records, calls POST /api/speech/transcribe, shows the text to edit, then asks.
-- The read-out uses POST /api/speech/speak, falling back to the browser's voice.
-- States: mic permission refused, nothing heard, 429, kill switch.
-- Voice never approves anything.
-
-Read AGENTS.md and docs/plans/S3-F-19-voice-questions-to-ask-kaaval.md first. Run `git fetch`, then create the branch feat/F-19-voice-questions-to-ask-kaaval from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-19: Voice questions to Ask Kaaval and read-out through the backend" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-### F-21: WhatsApp consent and send in the web app
-
-**Owner:** Person 1 · **Size:** S · **Milestone:** Post-hackathon · **Depends on:** B-05, F-13, F-04  
-**Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-F-21-whatsapp-consent-and-send-in.md`
-
-**Why:** The screens for the WhatsApp layer.
-
-**Acceptance criteria**
-- [ ] The owner records and withdraws a supplier's consent on /connections.
-- [ ] An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
-- [ ] A refusal shows its reason in the person's language.
-
-<details><summary>Planning prompt</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-Task F-21: WhatsApp consent and send in the web app
-Why: The screens for the WhatsApp layer.
-Done when:
-- The owner records and withdraws a supplier's consent on /connections.
-- An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
-- A refusal shows its reason in the person's language.
-
-This depends on: B-05 "WhatsApp 7b: thin Cloud API layer with consent, approval and replies as evidence"; F-13 "Connections and consents: Telegram linking, WhatsApp, GSTIN lookup consent"; F-04 "Approvals and case flows write to the API". Check in the code and git log that they are merged into main; if not, say so before planning further.
-
-Read these first:
-- AGENTS.md (its rules override anything else)
-- docs/plans/S3-frontend-app.md (section 3.6)
-- docs/plans/S2-backend-for-mock-v3.md (PR 7 plan, 7b)
-
-Then write a short plan to docs/plans/S3-F-21-whatsapp-consent-and-send-in.md, using the headings in docs/plans/_TEMPLATE.md: goal, scenarios covered, contracts touched, steps (with the files and the test or check that proves each), out of scope, risks and open questions. Check the code before assuming an endpoint or field exists. Name any new dependency and why it is needed.
-
-Do not write any code yet. Show me the plan and wait for my approval.
-````
-
-</details>
-
-<details><summary>Starting prompt (after the plan is approved)</summary>
-
-````text
-You are working on LedgerGuard, in this repository. It turns a small business's bills into accountant-ready records and follows every GST discrepancy to human sign-off. It prepares and flags; it never files. The backend is FastAPI in backend/ (deployed on Render); the web app is Next.js in web/ (deployed on Vercel). The demo uses one synthetic business, id sri-murugan, with people ramesh (owner), lakshmi (bookkeeper) and prakash (CA), chosen by the X-Person-Id header.
-
-The plan in docs/plans/S3-F-21-whatsapp-consent-and-send-in.md is approved. Build it.
-
-Task F-21: WhatsApp consent and send in the web app
-Why: The screens for the WhatsApp layer.
-Done when:
-- The owner records and withdraws a supplier's consent on /connections.
-- An approved message can be sent from the app when sending is available; otherwise the click-to-chat button stays.
-- A refusal shows its reason in the person's language.
-
-Read AGENTS.md and docs/plans/S3-F-21-whatsapp-consent-and-send-in.md first. Run `git fetch`, then create the branch feat/F-21-whatsapp-consent-and-send-in from origin/main.
-
-Rules:
-- Follow AGENTS.md. Rules decide pass/fail, never a model; the browser never does money arithmetic; anything that leaves the app needs a person's recorded OK; never state ITC eligibility.
-- If an API model or schema changes, change web/src/lib/story/types.ts in the same PR (backend/tests/test_s2_contract.py fails otherwise), and run `just types` if the generated types change.
-- No secrets in code, logs or chat. Never read or print .env files; .env.example lists the variable names.
-- Synthetic data only: no real bills, people or GSTINs.
-- No English mid-flow on Tamil, Kannada or Hindi screens. Mark new wording in those languages NEEDS NATIVE REVIEW.
-- Ask before adding a dependency.
-- CI must be green. For web changes run `npm run lint` and `npm run build` in web/. For backend changes run `just test` and `just lint`.
-
-Commit, push, and open a pull request titled "F-21: WhatsApp consent and send in the web app" that says what changed, how you checked it (for screens: on the Vercel preview, at phone and desktop width) and what is left. Do not merge it.
-````
-
-</details>
-
-## Post-hackathon: Person 2
-
 ### B-04: Sarvam speech-to-text and text-to-speech: Telegram voice notes and web endpoints
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `contract`, `accessibility` · **Plan file:** `docs/plans/S3-B-04-sarvam-speech-to-text-and.md`
 
 **Why:** Voice is how many owners would use this (NS-27, RQ-23).
@@ -1931,7 +2139,7 @@ Commit, push, and open a pull request titled "B-04: Sarvam speech-to-text and te
 
 ### B-05: WhatsApp 7b: thin Cloud API layer with consent, approval and replies as evidence
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `contract` · **Plan file:** `docs/plans/S3-B-05-whatsapp-7b-thin-cloud-api.md`
 
 **Why:** Owners live in WhatsApp. On hold until a Meta test number and an approved message template exist.
@@ -2001,7 +2209,7 @@ Commit, push, and open a pull request titled "B-05: WhatsApp 7b: thin Cloud API 
 
 ### B-06: NS-24: a composition bill of supply is NOT_APPLICABLE for tax rules
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing · **Existing issue:** #34  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing · **Existing issue:** #34  
 **Labels:** `lane:B`, `contract`, `S10` · **Plan file:** `docs/plans/S3-B-06-ns-24-a-composition-bill.md`
 
 **Why:** A bill that charges no tax by law currently reads as UNCERTAIN, as if something were wrong.
@@ -2072,7 +2280,7 @@ Commit, push, and open a pull request titled "B-06: NS-24: a composition bill of
 
 ### B-07: Per-person demo copies
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `enhancement` · **Plan file:** `docs/plans/S3-B-07-per-person-demo-copies.md`
 
 **Why:** Everyone shares one sample business, so one visitor's approvals and resets change what another sees.
@@ -2143,7 +2351,7 @@ Commit, push, and open a pull request titled "B-07: Per-person demo copies" that
 
 ### B-08: Link a supplier's revised invoice or credit note to a rate case (NS-08)
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:B`, `contract` · **Plan file:** `docs/plans/S3-B-08-link-a-supplier-s-revised.md`
 
 **Why:** A rate case can only be closed by the CA accepting the printed rate; nothing can attach the corrected document.
@@ -2210,7 +2418,7 @@ Commit, push, and open a pull request titled "B-08: Link a supplier's revised in
 
 ### B-09: Show the value-mismatch and wrong-GSTIN cases on screen
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:B`, `contract` · **Plan file:** `docs/plans/S3-B-09-show-the-value-mismatch-and.md`
 
 **Why:** VALUE_MISMATCH and the A-117 GSTIN case exist in the database but are left out of the snapshot.
@@ -2277,7 +2485,7 @@ Commit, push, and open a pull request titled "B-09: Show the value-mismatch and 
 
 ### B-10: Split or merged invoices and unmatched credit notes (NS-01, NS-05)
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** B-09  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** B-09  
 **Labels:** `lane:B`, `contract` · **Plan file:** `docs/plans/S3-B-10-split-or-merged-invoices-and.md`
 
 **Why:** Suppliers split invoices and issue credit notes; today credit-note rows are stored and not matched.
@@ -2346,7 +2554,7 @@ Commit, push, and open a pull request titled "B-10: Split or merged invoices and
 
 ### B-11: Agent loop gaps: draft after the kill switch, more Undo, tile-rule routing
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `enhancement` · **Plan file:** `docs/plans/S3-B-11-agent-loop-gaps-draft-after.md`
 
 **Why:** Three known gaps in the agent loop from S2.
@@ -2413,7 +2621,7 @@ Commit, push, and open a pull request titled "B-11: Agent loop gaps: draft after
 
 ### B-12: Schedule the daily agent tick
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:C`, `enhancement` · **Plan file:** `docs/plans/S3-B-12-schedule-the-daily-agent-tick.md`
 
 **Why:** Nothing calls POST /api/agent-runs/tick, so a real month would not advance by itself.
@@ -2477,7 +2685,7 @@ Commit, push, and open a pull request titled "B-12: Schedule the daily agent tic
 
 ### B-13: Stronger draft checks: swapped values and made-up names
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** B-02  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** B-02  
 **Labels:** `lane:A`, `enhancement` · **Plan file:** `docs/plans/S3-B-13-stronger-draft-checks-swapped-values.md`
 
 **Why:** Two real values swapped in a supplier draft can pass the check, and a made-up name in Indic script is not caught.
@@ -2546,7 +2754,7 @@ Commit, push, and open a pull request titled "B-13: Stronger draft checks: swapp
 
 ### B-14: Kaaval model planner
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `enhancement` · **Plan file:** `docs/plans/S3-B-14-kaaval-model-planner.md`
 
 **Why:** The month's plan comes from a fixed schedule; a planner could choose which cases to work first.
@@ -2613,7 +2821,7 @@ Commit, push, and open a pull request titled "B-14: Kaaval model planner" that s
 
 ### B-15: E-invoice signed QR verification
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:B`, `enhancement` · **Plan file:** `docs/plans/S3-B-15-e-invoice-signed-qr-verification.md`
 
 **Why:** It would confirm an invoice is registered, but no official production public key had been found.
@@ -2679,7 +2887,7 @@ Commit, push, and open a pull request titled "B-15: E-invoice signed QR verifica
 
 ### B-16: Confirm the outside services live: GSTIN providers and Lyzr data terms
 
-**Owner:** Person 2 · **Size:** S · **Milestone:** Post-hackathon · **Depends on:** nothing  
+**Owner:** Person 2 · **Size:** S · **Milestone:** Later · **Depends on:** nothing  
 **Labels:** `lane:A`, `documentation` · **Plan file:** `docs/plans/S3-B-16-confirm-the-outside-services-live.md`
 
 **Why:** No call to either GSTIN provider has been made with a real key, and Lyzr's data terms are unknown, so Lyzr is used for sample data only.
@@ -2746,7 +2954,7 @@ Commit, push, and open a pull request titled "B-16: Confirm the outside services
 
 ### B-17: Contract and database follow-ups from the PR #24 review
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** nothing · **Existing issue:** #25  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** nothing · **Existing issue:** #25  
 **Labels:** `contract` · **Plan file:** `docs/plans/S3-B-17-contract-and-database-follow-ups.md`
 
 **Why:** Gaps in the first contracts that grow riskier once real data arrives. Rule-pack immutability from this list is already done (PR 11).
@@ -2820,7 +3028,7 @@ Commit, push, and open a pull request titled "B-17: Contract and database follow
 
 ### B-18: GSP test-environment adapter for GSTR-2B and GSTIN search
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** nothing · **Existing issue:** #26  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** nothing · **Existing issue:** #26  
 **Labels:** `lane:A`, `S10` · **Plan file:** `docs/plans/S3-B-18-gsp-test-environment-adapter-for.md`
 
 **Why:** Shows the path from uploaded files to a real data provider, with test data only.
@@ -2887,7 +3095,7 @@ Commit, push, and open a pull request titled "B-18: GSP test-environment adapter
 
 ### B-19: Real sign-in
 
-**Owner:** Person 2 · **Size:** L · **Milestone:** Post-hackathon · **Depends on:** B-07  
+**Owner:** Person 2 · **Size:** L · **Milestone:** Later · **Depends on:** B-07  
 **Labels:** `lane:A`, `contract` · **Plan file:** `docs/plans/S3-B-19-real-sign-in.md`
 
 **Why:** The demo header is not a password, so no real business can use the app.
@@ -2956,7 +3164,7 @@ Commit, push, and open a pull request titled "B-19: Real sign-in" that says what
 
 ### B-20: Read the GST registration certificate for onboarding
 
-**Owner:** Person 2 · **Size:** M · **Milestone:** Post-hackathon · **Depends on:** F-11  
+**Owner:** Person 2 · **Size:** M · **Milestone:** Later · **Depends on:** F-11  
 **Labels:** `lane:A`, `enhancement` · **Plan file:** `docs/plans/S3-B-20-read-the-gst-registration-certificate.md`
 
 **Why:** Onboarding only simulates reading the certificate.
