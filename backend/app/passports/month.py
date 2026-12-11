@@ -32,7 +32,12 @@ from app.passports.bills import (
     invoice_bills,
     rate_failure,
 )
-from app.passports.decisions import ca_decision, confirmed_matches, owner_answer
+from app.passports.decisions import (
+    ca_decision,
+    confirmed_matches,
+    owner_answer,
+    withdrawn_flags,
+)
 from app.passports.taps import real_taps
 from app.rules.base import TOLERANCES, money_of
 from app.rules.figures import (
@@ -157,12 +162,13 @@ def build_month(
         s.gstin.upper(): s
         for s in session.exec(select(Supplier).where(Supplier.client_id == client.id))
     }
+    withdrawn = withdrawn_flags(session, client.id, as_of)
     flags = {
         f.document_id: f
         for f in session.exec(
             select(CaFlag).where(CaFlag.client_id == client.id, CaFlag.raised_on <= as_of)
         )
-        if f.document_id is not None
+        if f.document_id is not None and f.id not in withdrawn
     }
 
     found, _ = invoice_bills(session, client.id, as_of, packs, evaluated_on)

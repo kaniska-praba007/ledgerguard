@@ -101,6 +101,16 @@
       "lang": "ta",
       "wa_number": null,
       "filing_frequency": "MONTHLY"
+    },
+    {
+      "id": "hosur-salt-traders",
+      "name": "Hosur Salt Traders",
+      "city": "Hosur",
+      "state": "Tamil Nadu",
+      "gstin": "33RQSYK3362S1Z2",
+      "lang": "ta",
+      "wa_number": null,
+      "filing_frequency": "MONTHLY"
     }
   ],
   "bills": [
@@ -504,6 +514,106 @@
       }
     },
     {
+      "id": "sms-008",
+      "supplier": "hosur-salt-traders",
+      "received_on": "2026-12-14",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-008 (learning pair)",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Hosur Salt Traders",
+        "supplier_address": "Hosur, Tamil Nadu",
+        "supplier_gstin": "33RQSYK3362S1Z2",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "S-212",
+        "invoice_date": "2026-11-26",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "2501",
+        "description": "Common salt 1 kg (nil-rated)",
+        "tax_rate": null,
+        "taxable_value": "1200.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "0.00",
+        "tax_amount": "0.00",
+        "total_value": "1200.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2501",
+          "description": "Common salt 1 kg (nil-rated)",
+          "quantity": "1",
+          "unit": "LOT",
+          "unit_price": "1200.00",
+          "taxable_value": "1200.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0",
+          "sgst_rate": "0",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-008.html",
+        "html_sha256": "d497be760cbcb3b45c845045279afda8b465dbbf4ea20d8403d700a411ddbd0c"
+      }
+    },
+    {
+      "id": "sms-009",
+      "supplier": "hosur-salt-traders",
+      "received_on": "2027-01-12",
+      "source": "data/synthetic/sms-2026-11/manifest.json · sms-009 (learning pair)",
+      "doc_type": "INVOICE",
+      "title": "TAX INVOICE",
+      "note": null,
+      "fields": {
+        "supplier_name": "Hosur Salt Traders",
+        "supplier_address": "Hosur, Tamil Nadu",
+        "supplier_gstin": "33RQSYK3362S1Z2",
+        "recipient_name": "Sri Murugan Stores & Hardwares",
+        "recipient_address": "66, Lake View Road, Hosur, Tamil Nadu",
+        "recipient_gstin": "33EXNLE3604R2ZA",
+        "invoice_number": "S-231",
+        "invoice_date": "2026-11-28",
+        "place_of_supply": "Tamil Nadu (33)",
+        "reverse_charge": "N",
+        "hsn_code": "2501",
+        "description": "Common salt 1 kg (nil-rated)",
+        "tax_rate": null,
+        "taxable_value": "900.00",
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "0.00",
+        "tax_amount": "0.00",
+        "total_value": "900.00"
+      },
+      "line_items": [
+        {
+          "hsn_code": "2501",
+          "description": "Common salt 1 kg (nil-rated)",
+          "quantity": "1",
+          "unit": "LOT",
+          "unit_price": "900.00",
+          "taxable_value": "900.00",
+          "cgst_amount": "0.00",
+          "sgst_amount": "0.00",
+          "igst_amount": "0.00",
+          "cgst_rate": "0",
+          "sgst_rate": "0",
+          "igst_rate": "0.00"
+        }
+      ],
+      "files": {
+        "html": "sms-009.html",
+        "html_sha256": "53bc0a60a3660c6858ddfc3463b27d1bc16ef4d8340ad6699fc69b4e39d4f853"
+      }
+    },
+    {
       "id": "hosur-013",
       "supplier": "nandi-paint",
       "received_on": "2026-11-30",
@@ -569,7 +679,7 @@
       "received_on": "2026-12-14",
       "by": "lakshmi",
       "file": "GSTR-2B-2026-11.sample.json",
-      "sha256": "eea1e5002b580cbd70b3d573cfaa0a124d85e7362d427b2825f1ddda0c1d1043"
+      "sha256": "a74afdb83f318f06c6aca67bf71265b46e241950d94eaac72537727c11b5fd32"
     },
     {
       "id": "upload-2b-dec",
@@ -578,7 +688,7 @@
       "received_on": "2027-01-14",
       "by": "lakshmi",
       "file": "GSTR-2B-2026-12.sample.json",
-      "sha256": "6a430f71f26f164ae186610c5ae59fddc9f1cc28247d141e707f25e8791e7295"
+      "sha256": "bc660640f9ccd793265a0197d48b48b3e77aa3e7111c77f351de99a05d066794"
     }
   ],
   "ca_flags": [

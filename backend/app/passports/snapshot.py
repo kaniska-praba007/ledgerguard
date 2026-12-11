@@ -38,7 +38,8 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports.decisions import ca_decision
+from app.passports import learning
+from app.passports.decisions import ca_decision, withdrawn_flags
 from app.passports.month import TIMING_PACK, build_month, data_window
 from app.passports.sample import ROLES
 from app.passports.taps import Tap, story_of, taps
@@ -654,7 +655,10 @@ class _Builder:
             CaFlag.client_id == self.client.id, CaFlag.raised_on <= self.as_of
         )
         out = []
+        gone = withdrawn_flags(self.session, self.client.id, self.as_of)
         for f in self.session.exec(stmt.order_by(CaFlag.id)):
+            if f.id in gone:
+                continue
             found = ca_decision(self.session, f, self.as_of)
             decision = None
             if found:
@@ -824,9 +828,9 @@ class _Builder:
                     found, status = t, "approved" if t.data["choice"] == "reject" else "skipped"
                 elif t.type == "unknown_decision_undone":
                     found, status = None, None
-            if named and t.type in ("proposal_approved", "message_opened"):
+            if named and t.type in ("proposal_approved", "message_opened", "rule_accepted"):
                 found, status = t, "approved"
-            elif named and t.type == "proposal_skipped":
+            elif named and t.type in ("proposal_skipped", "rule_declined"):
                 found, status = t, "skipped"
             elif named and t.type == "capture_corrected" and p.question:
                 found, status = t, "approved"
@@ -853,6 +857,30 @@ class _Builder:
                 p.decided = m.Decided(by=by, on=b.received_on.isoformat(), time="")
                 return
 
+    def learned_rules(self) -> list[m.LearnedRule]:
+        def decided(user_id, on, time) -> m.Decided | None:
+            if user_id is None:
+                return None
+            return m.Decided(by=self.slug_of[user_id], on=on.isoformat(), time=time or "")
+
+        return [
+            m.LearnedRule(
+                id=learning.rule_id(r),
+                version=r.version,
+                title=r.title,
+                scope=r.scope,
+                effect=r.effect,
+                changes_tax_outcome=r.changes_tax_outcome,
+                status=r.status,
+                proposed_on=r.proposed_on.isoformat(),
+                proposed_from=r.proposed_from,
+                accepted_by=decided(r.accepted_by, r.accepted_on, r.accepted_time),
+                ca_approved_by=decided(r.ca_approved_by, r.ca_approved_on, r.ca_approved_time),
+                source=learning.SOURCE,
+            )
+            for r in learning.current(self.session, self.client.id, self.as_of)
+        ]
+
     def snapshot(self) -> m.StorySnapshot:
         return m.StorySnapshot(
             as_of=self.as_of.isoformat(),
@@ -876,7 +904,7 @@ class _Builder:
             plan=self.plan(),
             feed=self.feed(),
             proposals=self.proposals(),
-            learned_rules=[],
+            learned_rules=self.learned_rules(),
         )
 
 

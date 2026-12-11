@@ -153,8 +153,9 @@ def test_s2_loop_sample_month(session, business):
 
     # 14th January: 0457 is in the December GSTR-2B: ready to sign, not closed
     r = go(session, business, "2027-01-14")
-    ((_, verified),) = feed_on(r)
+    ((_, verified), (_, late)) = feed_on(r)
     assert verified["kind"] == "case_verified" and verified["caseId"] == "case-0457"
+    assert "T-231" in late["summary"]  # the learning pair's second bill, nobody having answered
     case = cases(session, business)["case-0457"]
     assert case.state == "READY_TO_SIGN" and case.closed_by is None
     stages = [e.payload["stage"] for e in events(session, "CASE_STAGE_CHANGED")]
@@ -172,7 +173,8 @@ def test_s2_loop_every_step_has_a_verified_card_and_the_chains_hold(session, bus
             assert card["autonomy_level"] == item["level"]
         for p in run.result["proposals"]:
             Proposal.model_validate(p)
-            asks = p["kind"] == "confirm_reading"  # a question; answering it changes no books
+            # a question; answering it changes no books by itself
+            asks = p["kind"] in ("confirm_reading", "confirm_match")
             assert cards[p["decisionId"]]["approval"]["required"] is not asks
     made = {d for run in runs for d in run.decision_ids}
     assert made <= set(cards)

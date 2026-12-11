@@ -1,0 +1,23 @@
+pack: ops.learning
+version: 1
+supersedes: null
+effective_from: '2026-12-01'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: >-
+    Internal setting for learned rules. The number of undos after which a rule stops applying and
+    a person is asked again is ASSUMED, not measured.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  ask_again_after_undos: 3
+  # A rule that changes a tax outcome also needs the CA. Neither kind does: a numbering rule only
+  # stands in for the invoice-number comparison, and a routing rule only puts a bill on the CA's list.
+  changes_tax_outcome:
+    normalise_invoice_no: false
+    route_to_ca: false
+golden_tests: []

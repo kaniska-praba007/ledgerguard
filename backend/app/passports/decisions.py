@@ -133,3 +133,14 @@ def confirmed_matches(session: Session, client_id: int, as_of: date) -> set[tupl
             pair = (p["document_id"], p["record_no"])
             (out.add if p["same"] else out.discard)(pair)
     return out
+
+
+def withdrawn_flags(session: Session, client_id: int, as_of: date) -> set[int]:
+    """CA questions a person took back (they were raised by a learned rule), by that date."""
+    stmt = select(AuditEvent).where(
+        AuditEvent.client_id == client_id,
+        AuditEvent.event_type == AuditEventType.CA_ROUTE_UNDONE,
+    )
+    return {
+        e.payload["flag_id"] for e in session.exec(stmt) if e.payload["on"] <= as_of.isoformat()
+    }

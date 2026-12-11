@@ -517,3 +517,41 @@ class ModelCallRow(SQLModel, table=True):
 @event.listens_for(ModelCallRow, "before_delete")
 def _reject_mutation(mapper: Any, connection: Any, target: Any) -> None:
     raise ImmutableError(f"{type(target).__name__} rows are append-only")
+
+
+class LearnedRuleRow(SQLModel, table=True):
+    """One version of a rule a business agreed to (or was asked about). Append-only: accepting,
+    declining or retiring adds a version. The newest version up to a date is the one in force."""
+
+    __tablename__ = "learned_rules"
+    __table_args__ = (
+        _in("status", e.LearnedRuleStatus),
+        CheckConstraint(  # non-negotiable 2: active means a recorded user + date
+            "status <> 'active' OR (accepted_by IS NOT NULL AND accepted_on IS NOT NULL)",
+            name="ck_learned_rules_active_has_user_date",
+        ),
+        UniqueConstraint("client_id", "rule_key", "version", name="uq_learned_rules_version"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    rule_key: str  # numbering:<supplier gstin>
+    version: int
+    supersedes: int | None = None
+    title: str
+    scope: str  # supplier:<id>
+    effect: str  # normalise_invoice_no
+    pattern: dict[str, Any] = _json()
+    changes_tax_outcome: bool = False
+    status: str = e.LearnedRuleStatus.PROPOSED.value
+    effective_on: date  # the business date this version counts from
+    proposed_on: date
+    proposed_from: str  # the confirming action
+    decision_id: str  # the card that proposed it
+    accepted_by: int | None = Field(default=None, foreign_key="users.id")
+    accepted_on: date | None = None
+    accepted_time: str | None = None
+    ca_approved_by: int | None = Field(default=None, foreign_key="users.id")
+    ca_approved_on: date | None = None
+    ca_approved_time: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)

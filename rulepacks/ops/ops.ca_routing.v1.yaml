@@ -1,0 +1,29 @@
+pack: ops.ca_routing
+version: 1
+supersedes: null
+effective_from: '2026-12-01'
+effective_to: null
+released_at: '2026-12-11'
+status: UNVERIFIED
+source:
+  url: null
+  citation: >-
+    Which goods raise a question about their use, and the question put to the accountant. The
+    legal references are CGST Act 2017 s.17(5)(d) and Circular 170/02/2022-GST, as read in
+    docs/research/02-how-gst-money-moves.md. Not verified against the official text; the app never
+    decides whether credit is allowed, the accountant does.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  # HSN codes whose bill does not say whether the goods are stock or for the shop itself
+  ask_use_hsn: ['6907']
+  rule_title: "Shop-floor tile bills go to {ca}"
+  question_for_ca:
+    title: "Tiles for the shop's own floor"
+    rule_ref: "s.17(5)(d) CGST Act; Circular 170/02/2022-GST"
+    options:
+      - { id: blocked, label: "Blocked: reverse in Table 4B(1)", keeps_credit: false }
+      - { id: temporary, label: "Not decided yet: temporary reversal in 4B(2), reclaim via 4D(1)", keeps_credit: false }
+      - { id: not_blocked, label: "Not blocked: keep the credit", keeps_credit: true }
+golden_tests: []
