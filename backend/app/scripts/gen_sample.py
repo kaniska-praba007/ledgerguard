@@ -54,6 +54,7 @@ SUPPLIERS = (
      None),
     ("hosur-fasteners", "Hosur Fasteners Wholesale", "Hosur", "Tamil Nadu", "33", "ta", None),
     ("hosur-tile-house", "Hosur Tile House", "Hosur", "Tamil Nadu", "33", "ta", None),
+    ("hosur-salt-traders", "Hosur Salt Traders", "Hosur", "Tamil Nadu", "33", "ta", None),
 )  # fmt: skip
 
 # id, R2 row, supplier, invoice number, date, [(HSN, quantity, unit price)]
@@ -79,6 +80,16 @@ REUSED = (
     ("hosur-007", "kaveri-agencies", " (expected rule GSTIN_CHECKSUM: FAIL)"),
 )
 BILLS_RECEIVED_ON = "2026-11-30"
+
+# The learning pair (backend only, not in the screens' mock): this supplier prints series S, the
+# government list shows series T, so a person has to say they are the same purchase. The lines are
+# nil-rated, so neither bill moves any figure of the month.
+# id, bill number, record number, date, received on, the government list that has it, taxable
+LEARNING_PAIR = (
+    ("sms-008", "S-212", "T-212", date(2026, 11, 26), "2026-12-14", "upload-2b-nov", "1200.00"),
+    ("sms-009", "S-231", "T-231", date(2026, 11, 28), "2027-01-12", "upload-2b-dec", "900.00"),
+)
+LEARNING_SUPPLIER = "hosur-salt-traders"
 
 # A record on the government list that the business has no bill for (R8 §5.1 step 7)
 UNKNOWN = {"trade_name": "Tile seller, Hosur", "number": "TS/118", "date": date(2026, 11, 18),
@@ -199,6 +210,23 @@ def _gstr1(buyer_gstin: str, sales: list[dict]) -> dict:
     }
 
 
+def _nil_rated_line(taxable: str) -> dict[str, str]:
+    return {
+        "hsn_code": "2501",
+        "description": "Common salt 1 kg (nil-rated)",
+        "quantity": "1",
+        "unit": "LOT",
+        "unit_price": taxable,
+        "taxable_value": taxable,
+        "cgst_amount": "0.00",
+        "sgst_amount": "0.00",
+        "igst_amount": "0.00",
+        "cgst_rate": "0",
+        "sgst_rate": "0",
+        "igst_rate": "0.00",
+    }
+
+
 def generate() -> dict[str, Any]:
     packs = load_packs()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -263,6 +291,35 @@ def generate() -> dict[str, Any]:
             }
         )
         fields_of[bill_id] = (slug, bill["fields"])
+    learned: dict[str, list[tuple[str, str, dict]]] = {}  # government file -> its records
+    for bill_id, number, record_no, day, received_on, listed_in, taxable in LEARNING_PAIR:
+        s = by_slug[LEARNING_SUPPLIER]
+        bill = make_bill(
+            title="TAX INVOICE",
+            supplier={
+                "name": s["name"],
+                "address": f"{s['city']}, {s['state']}",
+                "gstin": s["gstin"],
+            },
+            recipient=buyer,
+            number=number,
+            on=day,
+            lines=[_nil_rated_line(taxable)],
+            extra_fields={"tax_amount": "0.00"},  # printed as zero, not left out
+        )
+        digest = _write(f"{bill_id}.html", render_bill(bill))
+        bills.append(
+            {
+                "id": bill_id,
+                "supplier": LEARNING_SUPPLIER,
+                "received_on": received_on,
+                "source": f"{MANIFEST_PATH} · {bill_id} (learning pair)",
+                **bill,
+                "files": {"html": f"{bill_id}.html", "html_sha256": digest},
+            }
+        )
+        record = _record({**bill["fields"], "invoice_number": record_no})
+        learned.setdefault(listed_in, []).append((s["gstin"], s["name"], record))
     for bill_id, slug, note in REUSED:
         bills.append(
             {
@@ -325,9 +382,10 @@ def generate() -> dict[str, Any]:
         # The story path: the owner said "not mine" and it was rejected in IMS before the 14th.
         ("upload-2b-nov", "GSTR_2B", PERIOD, "2026-12-14", "GSTR-2B-2026-11.sample.json",
          gstr2b(PERIOD, date(2026, 12, 14),
-                [*(listed(i, "A" if i == "sms-007" else "N") for i in on_list), unknown("R")])),
+                [*(listed(i, "A" if i == "sms-007" else "N") for i in on_list), unknown("R"),
+                 *learned["upload-2b-nov"]])),
         ("upload-2b-dec", "GSTR_2B", "2026-12", "2027-01-14", "GSTR-2B-2026-12.sample.json",
-         gstr2b("2026-12", date(2027, 1, 14), [paid_0457])),
+         gstr2b("2026-12", date(2027, 1, 14), [paid_0457, *learned["upload-2b-dec"]])),
     ]  # fmt: skip
     imports = []
     for ref, kind, period, received_on, name, text in files:

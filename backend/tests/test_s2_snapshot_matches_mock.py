@@ -79,6 +79,12 @@ FEED_ONLY_OURS = [
     _feed("2026-12-11", "message_drafted", "case-0457", "RESOLUTION"),
     # The 14th also records that bill 0457 is carried (a stage change on the case).
     _feed("2026-12-14", "figures_updated", "case-0457", "WATCHER"),
+    # The learning pair, two bills only the backend's sample has (S-212 and S-231, nil-rated, so
+    # no figure moves): the government list writes them T-212 and T-231, so the Matcher asks. The
+    # story has nobody answering; in the demo, confirming the first and accepting the rule makes
+    # the second match by itself.
+    _feed("2026-12-14", "mismatch_found", None, "EXCEPTION"),
+    _feed("2027-01-14", "mismatch_found", None, "EXCEPTION"),
     # The 20th: the owner's month summary and the CA's note, which the mock's feed leaves out.
     _feed("2026-12-20", "figures_updated", None, "WATCHER"),
     _feed("2026-12-20", "message_drafted", "case-0457", "WATCHER"),
@@ -89,18 +95,23 @@ FEED_ONLY_OURS = [
 HIGHER_LEVELS = {"L0", "L1", "L2"}
 # Proposals as (kind, caseId, date).
 PROPOSALS_ONLY_MOCK = [
-    # The tiles question and the rule learned from it wait for the frontend to settle which bill
-    # carries it, and arrive with learned rules (PR 6).
-    ("confirm_reading", None, "2026-12-14"),
+    # The mock offers the tiles rule beside the question. The backend offers it only once someone
+    # answers "shop floor", which nobody has in this story.
     ("remember_rule", None, "2026-12-14"),
 ]
 PROPOSALS_ONLY_OURS = [
     ("confirm_reading", None, "2026-12-08"),  # A-117: the bookkeeper checks the GSTIN first
     ("send_chase", "rate-hosur-004", "2026-12-09"),  # A-045's corrected-bill request
+    ("confirm_match", None, "2026-12-14"),  # the learning pair: is T-212 bill S-212?
+    ("confirm_match", None, "2027-01-14"),  # and T-231 bill S-231?
 ]
+# The mock asks the tiles question about A-117. It belongs to the ₹3,600 shop-floor tiles bill
+# (sms-007), the one with the CA's question; A-117 is only the wrong-GSTIN case.
+TILES_BILL = {"hosur-007": "sms-007"}
 # The mock's plan has no line for the 11th (the cut-off check was added in PR 4.0).
 EXTRA_RUNS = {"cutoff_check"}
-# Learned rules are PR 6.
+# The mock has the tiles rule proposed from the start; the backend's rules appear when a person's
+# answer proposes them.
 LEARNED_RULES_PENDING = True
 
 
@@ -206,7 +217,10 @@ def check_proposals(ours, mock, day):
         assert (a.get("draft") or {}).get("lang") == (b.get("draft") or {}).get("lang"), k
         if "draft" in b:
             assert a["draft"]["text"] and a["draft"]["factLine"]
-        assert a.get("question") == b.get("question"), k
+        asked = b.get("question")
+        if asked and asked["field"] == "use":
+            asked = {**asked, "billId": TILES_BILL[asked["billId"]]}
+        assert a.get("question") == asked, k
         assert a["why"]
 
 

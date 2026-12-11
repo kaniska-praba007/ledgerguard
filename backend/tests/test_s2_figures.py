@@ -397,9 +397,12 @@ def test_s2_sample_bills_pass_every_rule_but_the_two_seeded_errors(session, samp
         .join(RuleResult, RuleResult.extraction_id == Extraction.id)
         .where(RuleResult.status != "PASS")
     )
+    # the learning pair is nil-rated: with no tax charged there is no type or rate to confirm
+    nil_rated = [(b, r) for b in ("sms-008", "sms-009") for r in ("TAX_RATE", "TAX_TYPE")]
     assert sorted(session.exec(stmt).all()) == [
         ("hosur-004", "TAX_RATE"),
         ("hosur-007", "GSTIN_CHECKSUM"),
+        *nil_rated,
     ]
 
 

@@ -2,14 +2,23 @@
 and recorded with who and when; only a person closes a passport; the supplier page records
 evidence only (NS-12, NS-30, NS-31, K7, D1, D5)."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import select
 
 from app.api.story_routes import get_loop_runtime
-from app.db.models import Approval, AuditEvent, Client, Document, Extraction, Passport, User
+from app.db.models import (
+    Approval,
+    AuditEvent,
+    Client,
+    Document,
+    Extraction,
+    LearnedRuleRow,
+    Passport,
+    User,
+)
 from app.db.session import get_session
 from app.main import app
 from app.passports.sample import load_sample
@@ -102,6 +111,9 @@ WRONG_ROLE = [
     ({"type": "signed_off", "period": "2026-11", "note": ""}, OWNER),
     ({"type": "case_closed", "caseId": "rate-hosur-004", "note": "ok"}, OWNER),
     ({"type": "step_undone", "feedId": "any"}, STAFF),
+    ({"type": "rule_accepted", "ruleId": "any"}, CA),
+    ({"type": "rule_declined", "ruleId": "any"}, STAFF),
+    ({"type": "rule_ca_approved", "ruleId": "any", "note": ""}, OWNER),
 ]
 
 
@@ -322,7 +334,7 @@ def test_s2_undo_only_reverses_what_it_can(session, api):
 def test_s2_a_to_do_is_not_an_approval(api):
     action = {"type": "proposal_approved", "proposalId": "prop-none"}
     act(api, OWNER, "2026-12-09", action, expect=404)
-    act(api, OWNER, "2026-12-09", {"type": "rule_accepted", "ruleId": "r"}, expect=501)
+    act(api, OWNER, "2026-12-09", {"type": "rule_accepted", "ruleId": "r"}, expect=404)
 
 
 # ---------------------------------------------------------------- the supplier page
@@ -390,3 +402,33 @@ def test_s2_demo_reset_gives_a_fresh_copy_and_keeps_the_history(session, api):
 def test_s2_demo_reset_is_for_the_demo_only(api, monkeypatch):
     monkeypatch.delenv(DEMO_MODE_ENV)
     assert api.post(f"{BASE}/demo/reset", headers={"X-Person-Id": OWNER}).status_code == 403
+
+
+def test_s2_learned_rules_reach_the_screens(session, api):
+    snap(api, "2026-12-09")
+    client = session.exec(select(Client)).one()
+    owner = session.exec(select(User).where(User.slug == OWNER)).one()
+    session.add(
+        LearnedRuleRow(
+            client_id=client.id,
+            rule_key="numbering:29LSKCW3901K3ZJ",
+            version=1,
+            title="Nandi: series",
+            scope="supplier:nandi",
+            effect="normalise_invoice_no",
+            pattern={"bill_series": ["A"], "record_series": ["B"]},
+            status="active",
+            effective_on=date(2026, 12, 9),
+            proposed_on=date(2026, 12, 9),
+            proposed_from="a-1",
+            decision_id="dc-x",
+            accepted_by=owner.id,
+            accepted_on=date(2026, 12, 9),
+            accepted_time="10:00",
+        )
+    )
+    session.commit()
+    assert snap(api, "2026-12-08")["learnedRules"] == []
+    [rule] = snap(api, "2026-12-09")["learnedRules"]
+    assert rule["status"] == "active" and rule["acceptedBy"]["by"] == OWNER
+    assert rule["changesTaxOutcome"] is False

@@ -101,6 +101,5 @@ must show the live/test/offline label). GSTR-2B fetch. QR signature verification
 ### Follow-ups
 - **Contract, needs an OK:** to show the datasets, optional `pincode` on `GstinCheckIn` with
   `addressMatches` on `GstinCheckOut`, and HSN descriptions on `ExtractionOut`.
-- Migration `0005_gstin_lookups`: renumber to follow PR 6's `0005_learned_rules` before merging.
 - E-invoice signed-QR verification, once NIC or GSTN publishes a production key.
 

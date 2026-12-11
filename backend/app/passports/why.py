@@ -103,7 +103,11 @@ def _bill_number(session: Session, client_id: int, evidence_ids: list[str]) -> t
 
 
 def _rule_ref(versions: Mapping[str, int]) -> str | None:
-    """The rule the step turned on, for the CA: the most specific pack the card names."""
+    """The rule the step turned on, for the CA: a learned rule if it used one, else the most
+    specific pack the card names."""
+    for key, version in versions.items():
+        if key.startswith("learned:"):
+            return f"{key} v{version}"
     for pack in ("gst.tax_rates_demo", "gst.tolerances", "gst.timing_windows"):
         if pack in versions:
             return f"{pack} v{versions[pack]}"
