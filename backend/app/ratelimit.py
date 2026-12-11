@@ -68,13 +68,19 @@ class RateLimiter:
         return hits
 
     def acquire(
-        self, request: Request, limit: Limit, client_id: int, cost: int = 1
+        self,
+        request: Request,
+        limit: Limit,
+        client_id: int,
+        cost: int = 1,
+        who: str | None = None,
     ) -> Callable[[], None]:
         """Count `cost` units, or raise 429 and count nothing. Returns a function that gives them
-        back, for a call that turns out to do no work."""
+        back, for a call that turns out to do no work. `who` counts by that name (a person)
+        instead of by client_id."""
         maximum = per_hour(limit)
         ip = client_ip(request)
-        keys = [(limit.env_var, f"client:{client_id}"), (limit.env_var, f"ip:{ip}")]
+        keys = [(limit.env_var, who or f"client:{client_id}"), (limit.env_var, f"ip:{ip}")]
         with self._lock:
             now = self.clock()
             if len(self._hits) > SWEEP_ABOVE:
