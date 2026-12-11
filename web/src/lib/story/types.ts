@@ -586,3 +586,24 @@ export interface SupplierPageOut {
   lang: Lang;
   simulated: boolean;
 }
+
+// ---------- A person's own chat app (S3) ----------
+
+export type ChannelName = "telegram";
+
+export interface LinkedChannel {
+  channel: ChannelName;
+  linkedAt: string; // ISO 8601 with offset
+}
+
+export interface MyChannels {
+  available: ChannelName[]; // set up on the server; empty: show no "Connect" button
+  linked: LinkedChannel[];
+}
+
+// One use, short-lived. Opening deepLink and pressing Start connects that chat.
+export interface ChannelLinkCode {
+  code: string;
+  deepLink: string; // https://t.me/<bot>?start=<code>
+  expiresAt: string;
+}

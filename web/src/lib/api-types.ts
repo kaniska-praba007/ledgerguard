@@ -522,6 +522,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Channels
+         * @description What can be connected here, and what this person has connected.
+         */
+        get: operations["get_my_channels_api_me_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/channels/telegram/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Telegram Link
+         * @description A new one-time code. 429: too many codes. 503: Telegram is not set up on this server.
+         */
+        post: operations["post_telegram_link_api_me_channels_telegram_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/channels/{channel}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete My Channel
+         * @description Disconnect this person's chat. Nothing more is sent to it.
+         */
+        delete: operations["delete_my_channel_api_me_channels__channel__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/audit/verify": {
         parameters: {
             query?: never;
@@ -739,6 +799,9 @@ export interface components {
             note: string;
         };
         CaseEvent: {
+            [key: string]: unknown;
+        };
+        ChannelLinkCode: {
             [key: string]: unknown;
         };
         ChaseCase: {
@@ -1013,6 +1076,9 @@ export interface components {
             /** Documents */
             documents: components["schemas"]["LineageDocument"][];
         };
+        LinkedChannel: {
+            [key: string]: unknown;
+        };
         Me: {
             [key: string]: unknown;
         };
@@ -1075,6 +1141,9 @@ export interface components {
             [key: string]: unknown;
         };
         MonthFigures: {
+            [key: string]: unknown;
+        };
+        MyChannels: {
             [key: string]: unknown;
         };
         OwnerDecision: {
@@ -2463,6 +2532,104 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GstinCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_channels_api_me_channels_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyChannels"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_telegram_link_api_me_channels_telegram_link_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChannelLinkCode"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_channel_api_me_channels__channel__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                channel: "telegram";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyChannels"];
                 };
             };
             /** @description Validation Error */
