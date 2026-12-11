@@ -102,6 +102,21 @@ extract-live file *flags:
 agents-live:
     $env:AGENT_LIVE_TEST = "1"; uv run --directory backend python -m pytest -v -rs -s tests/test_live_agents.py
 
+# One REAL call to the GSTIN provider set in .env (GSTIN_PROVIDER=sandbox or live), for
+# GSTIN_SMOKE_GSTIN. Prints the source and outcome only. A live call may cost provider credit and
+# is not counted against the app's daily cap. Not run in CI.
+gstin-live:
+    $env:GSTIN_LIVE_TEST = "1"; uv run --directory backend python -m pytest -v -rs -s tests/test_live_gstin.py
+
+# Rebuild the list of synthetic GSTINs that are never sent to the live provider
+gstin-synthetic-list:
+    uv run --directory backend python -m app.gstin_verify.synthetic
+
+# Trim the downloaded HSN and pincode files into data/reference/ (originals stay out of git).
+# Example: just build-reference C:/dev/datasets 2026-12-11
+build-reference folder downloaded version="1":
+    uv run --directory backend python -m app.scripts.build_reference "{{folder}}" --downloaded {{downloaded}} --version {{version}}
+
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}

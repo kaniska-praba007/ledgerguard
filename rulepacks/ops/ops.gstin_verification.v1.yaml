@@ -1,0 +1,22 @@
+pack: ops.gstin_verification
+version: 1
+supersedes: null
+effective_from: '2026-12-11'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. How long a looked-up GSTIN is reused before asking again (30 days
+    is ASSUMED), and the consent line shown before a live lookup. Changing the line needs a new id.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  cache_max_age_days: 30
+  consent_notice:
+    id: gstin-consent-1
+    text: We will send this GSTIN to a GST lookup service and keep the registered name, trade
+      name, State and status it returns.
+golden_tests:
+- ops.gstin_verification.v1.yaml

@@ -491,6 +491,37 @@ class ModelCallRow(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow, index=True)
 
 
+class GstinLookup(SQLModel, table=True):
+    """One call to a GSTIN provider: the cache, the record of who agreed and when, and what the
+    daily cap on live calls is counted from. Only these fields of an answer are kept. Not
+    append-only: it is the business's own data and goes when the business goes."""
+
+    __tablename__ = "gstin_lookups"
+    __table_args__ = (
+        CheckConstraint("source IN ('live', 'test')", name="ck_gstin_lookups_source"),
+        CheckConstraint(
+            "outcome IN ('found', 'not_found', 'failed')", name="ck_gstin_lookups_outcome"
+        ),
+        CheckConstraint(
+            "source <> 'live' OR consent_id IS NOT NULL", name="ck_gstin_lookups_live_consent"
+        ),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", ondelete="CASCADE", index=True)
+    gstin: str
+    source: str
+    subject: str
+    outcome: str
+    legal_name: str | None = None
+    trade_name: str | None = None
+    state_name: str | None = None
+    registration_status: str | None = None
+    requested_by: int = Field(foreign_key="users.id", ondelete="CASCADE")
+    consent_id: str | None = None  # the notice the person agreed to; None for test lookups
+    checked_at: datetime = Field(default_factory=utcnow, index=True)
+
+
 @event.listens_for(Document, "before_update")
 @event.listens_for(Document, "before_delete")
 @event.listens_for(DocumentFingerprint, "before_update")
