@@ -12,7 +12,7 @@ from typing import Any
 
 from sqlmodel import Session, select
 
-from app.agents.month_steps import Ctx, bill_id
+from app.agents.month_steps import Ctx, bill_id, possessive
 from app.audit.chain import append_event, doc_chain_id
 from app.db.enums import ActorType, AuditEventType, LearnedRuleStatus, Role
 from app.db.models import CaFlag, Extraction
@@ -153,7 +153,9 @@ def apply_rules(ctx: Ctx) -> int:
             ):
                 continue
             number = bill.entry.number
-            summary = f"Put bill {number} on {ca}'s list; it is held for the CA's decision."
+            summary = (
+                f"Put bill {number} on {possessive(ca)} list; it is held for the CA's decision."
+            )
             outcome = ctx.note(
                 "matcher",
                 "ROUTE_TO_ACCOUNTANT",

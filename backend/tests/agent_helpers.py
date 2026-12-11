@@ -27,6 +27,7 @@ ACTIONS = {
     "p-reply-reader-01": "RECORD_EVIDENCE",
     "p-corrected-bill-02": "DRAFT_SUPPLIER_QUERY",
     "p-why-01": "NO_ACTION",
+    "p-why-02": "NO_ACTION",
     "p-month-summary-01": "NO_ACTION",
     "p-ca-note-01": "NO_ACTION",
     "p-upload-nudge-01": "SEND_REMINDER",

@@ -5,6 +5,7 @@ the bot, the actions and the pipeline are the real ones (RQ-17, NS-12, K7).
 import itertools
 import json
 import logging
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -117,6 +118,12 @@ class Chat:
         self.telegram.files[ref] = data
         size = len(data) if reported is None else reported
         return self.deliver(self.message(photo=[{"file_id": ref, "file_size": size}]))
+
+    def pdf(self, data: bytes, name: str = "bill.pdf") -> list[dict]:
+        ref = f"file{next(_ids)}"
+        self.telegram.files[ref] = data
+        document = {"file_id": ref, "file_size": len(data), "file_name": name}
+        return self.deliver(self.message(document=document))
 
     def link(self, person: str, lang: str = "en") -> list[dict]:
         headers = {"X-Person-Id": person}
@@ -426,6 +433,51 @@ def test_s3_telegram_why(api, owner):
     assert say("en", "why_usage") in text_of(owner.say("/why 99"))
 
 
+def test_s3_telegram_why_cites_the_rule_that_decided_and_says_it_plainly(owner):
+    owner.say("/day 9 Dec")
+    missing = text_of(owner.say("/why 0457"))
+    assert "has not added bill 0457 to their GST filing yet." in missing
+    assert "If they add it by 11 Dec 2026, the ₹9,000 credit should show on 14 Dec 2026" in missing
+    assert "you would pay ₹9,000 less" in missing
+    assert "Rule: gst.timing_windows v" in missing and "gst.tolerances" not in missing
+    rate = text_of(owner.say("/why A-045"))
+    assert "charges 28% tax on HSN 2523, but the rate list shows 18%" in rate
+    assert "Rule: gst.tax_rates_demo v" in rate and "gst.tolerances" not in rate
+    for reply in (missing, rate):  # no line is a bare amount
+        assert not [line for line in reply.splitlines() if re.fullmatch(r"₹[\d,.]+", line)]
+
+
+@pytest.mark.parametrize("lang", ["ta", "kn", "hi"])
+def test_s3_telegram_why_in_other_languages_is_the_template(api, telegram, lang):
+    chat = Chat(api, telegram, 333)
+    chat.link(OWNER, lang)
+    chat.say("/day 9 Dec")
+    for number in ("0457", "A-045"):
+        reply = text_of(chat.say(f"/why {number}"))
+        assert number in reply and "gst." in reply and "has not" not in reply
+
+
+def test_s3_telegram_every_card_on_the_14th_can_say_why(owner):
+    owner.say("/day 14 Dec")
+    cards = [m for m in owner.say("/needs") if say("en", "why") in buttons(m)]
+    assert cards
+    for item in cards:
+        reply = text_of(owner.press(buttons(item)[say("en", "why")]))
+        assert reply and say("en", "failed") not in reply
+
+
+def test_s3_telegram_a_draft_in_the_suppliers_language_says_what_it_means(owner):
+    owner.say("/day 9 Dec")
+    chase = card(owner.say("/needs"), say("en", "send_chase"), "0457")
+    meaning = "What it says: asks Nandi Paint Distributors to add bill 0457 (₹59,000)"
+    assert meaning in chase["text"] and "by 11 Dec 2026." in chase["text"]
+    assert "Nandi Paint Distributors' filing" in chase["text"]
+    replies = owner.press(buttons(chase)[say("en", "approve")])
+    assert meaning in card(replies, say("en", "send_it"))["text"]  # again before sending
+    assert "more waiting: /needs" in replies[-1]["text"]
+    assert len(replies) == 3  # recorded, the message to send, the count
+
+
 def test_s3_telegram_a_button_works_only_for_the_chat_it_was_sent_to(
     session, api, owner, bookkeeper
 ):
@@ -467,8 +519,33 @@ def test_s3_telegram_answering_a_question_and_the_rule_it_offers(session, api, o
     tiles = card(owner.say("/needs"), say("en", "q_use"))
     replies = owner.press(buttons(tiles)[say("en", "a_shop_floor")])
     assert "Recorded: Ramesh" in text_of(replies)
-    assert say("en", "remember_rule") in text_of(replies)  # pushed at once
+    assert "more waiting: /needs" in text_of(replies)  # a count, not the list again
+    assert len(replies) == 2
+    assert say("en", "remember_rule") in text_of(owner.say("/needs"))
     assert recorded(session)[-1]["data"]["value"] == "shop_floor"
+
+
+@pytest.mark.parametrize("answer", ["for_sale", "shop_floor"])
+def test_s3_telegram_the_tiles_question_buttons(session, owner, answer):
+    owner.say("/day 14 Dec")
+    tiles = card(owner.say("/needs"), say("en", "q_use"))
+    offered = buttons(tiles)
+    assert {say("en", "a_for_sale"), say("en", "a_shop_floor")} <= set(offered)
+    assert "Recorded: Ramesh" in text_of(owner.press(offered[say("en", f"a_{answer}")]))
+    last = recorded(session)[-1]
+    assert (last["type"], last["by"], last["data"]["value"]) == ("capture_corrected", OWNER, answer)
+
+
+@pytest.mark.parametrize("answer", ["same", "different"])
+def test_s3_telegram_the_match_question_buttons(session, owner, answer):
+    owner.say("/day 14 Dec")
+    question = card(owner.say("/needs"), say("en", "confirm_match"))
+    offered = buttons(question)
+    assert {say("en", "a_same"), say("en", "a_different")} <= set(offered)
+    press = offered[say("en", f"a_{answer}")]
+    assert "Recorded: Ramesh" in text_of(owner.press(press))
+    assert recorded(session)[-1]["data"]["value"] == answer
+    assert say("en", "gone") in text_of(owner.press(press))  # answered already
 
 
 # ---------------------------------------------------------------- pushed reminders
@@ -519,7 +596,7 @@ def test_s3_telegram_changing_the_language(owner):
 def test_s3_telegram_no_reply_states_credit_eligibility():
     values = dict.fromkeys(
         "name business date reason rule count number supplier total period collected credit "
-        "stuck pay_by to_pay basis first last time".split(),
+        "stuck pay_by to_pay basis first last time tax passed what".split(),
         "x",
     )
     for key in KEYS:
@@ -549,9 +626,45 @@ def test_s3_telegram_a_photo_goes_through_the_same_reading_pipeline(session, api
     config = ModelConfig(extract="gemini-3.8-flash", escalate="gemini-escalate-test")
     reader["runtime"] = LocalRuntime(DocumentAgent(recorded_model, config))
     reply = text_of(owner.photo(JPEG))
-    assert "Read: bill" in reply and "₹" in reply
+    assert "Bill INV-1001" in reply and "₹" in reply
     [doc] = uploaded(session)
     web(api, "2026-12-14")  # the screens still open with the new bill there
+
+
+@pytest.mark.parametrize("kind", ["photo", "pdf"])
+def test_s3_telegram_upload_a_photo_or_a_pdf_to_a_read_bill(session, owner, reader, kind):
+    """The whole flow: received, stored as the person's own upload, read, and listed."""
+    recorded_model = RecordedClient.from_file(FIXTURES / "cement_nov_intra.json")
+    config = ModelConfig(extract="gemini-3.8-flash", escalate="gemini-escalate-test")
+    reader["runtime"] = LocalRuntime(DocumentAgent(recorded_model, config))
+    data = JPEG if kind == "photo" else b"%PDF-1.4\n% synthetic-cement-bill\n%%EOF"
+    replies = owner.photo(data) if kind == "photo" else owner.pdf(data)
+    assert replies[0]["text"] == say("en", "got_file")
+    result = replies[1]["text"]
+    assert "Bill INV-1001 from Sample Traders" in result
+    assert "Date: 10 Nov 2025 · Total: ₹" in result and "Tax: ₹" in result
+    assert "• the rate charged differs from the rate list" in result
+    assert "Send /why INV-1001" in result and "in the app" not in result
+    why = text_of(owner.say("/why INV-1001"))
+    assert "the rate charged differs from the rate list" in why
+    assert "Rule: gst.tax_rates_demo v" in why
+    [doc] = uploaded(session)
+    assert doc.mime == ("image/jpeg" if kind == "photo" else "application/pdf")
+    assert doc.content == data and session.get(User, doc.uploaded_by).slug == OWNER
+
+
+def test_s3_telegram_upload_a_clean_bill_then_the_same_bill_again(session, owner, reader):
+    recorded_model = RecordedClient.from_file(FIXTURES / "recorded" / "d1-001.json")
+    config = ModelConfig(extract="gemini-3.8-flash", escalate="gemini-escalate-test")
+    reader["runtime"] = LocalRuntime(DocumentAgent(recorded_model, config))
+    first = owner.photo(JPEG)[-1]["text"]
+    assert "✅ All 6 checks passed." in first and "Orchid Agencies" in first
+    assert "/why" not in first
+    same_file = text_of(owner.photo(JPEG))
+    assert say("en", "duplicate") in same_file and "Orchid Agencies" in same_file
+    assert len(uploaded(session)) == 1
+    another_photo = owner.photo(JPEG + b"again")[-1]["text"]
+    assert "• DUPLICATE: a bill from this supplier with this number" in another_photo
 
 
 @pytest.mark.parametrize(

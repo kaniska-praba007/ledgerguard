@@ -71,6 +71,11 @@ def inr(value: Decimal) -> str:
     return f"{'-' if value < 0 else ''}₹{text}"
 
 
+def possessive(name: str) -> str:
+    """Nandi Paint Distributors' filing; Ramesh's list."""
+    return f"{name}'" if name.endswith(("s", "S")) else f"{name}'s"
+
+
 def month_label(period: str) -> str:
     return f"{MONTHS[int(period[5:]) - 1]} {period[:4]}"
 
@@ -818,7 +823,8 @@ def _draft(ctx: Ctx, t: ChaseTarget, round_: int, cutoff: date) -> None:
     ctx.propose(
         outcome,
         "send_chase",
-        f"Bill {number} is not in {supplier.name}'s filing; the cut-off is {dmy(cutoff)}.",
+        f"Bill {number} is not in {possessive(supplier.name)} filing; "
+        f"the cut-off is {dmy(cutoff)}.",
         approvers=["owner"],
         passport=t.passport,
         draft=_draft_of(outcome, prompt, supplier.lang),

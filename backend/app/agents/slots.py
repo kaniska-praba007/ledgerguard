@@ -25,6 +25,7 @@ REQUIRED: Mapping[str, tuple[str, ...]] = {
     "p-candidate-match-01": ("record_no", "record_total", "bill_no"),
     "p-ca-note-01": ("bill_no", "tax", "fix_by"),
     "p-why-01": ("bill_no",),
+    "p-why-02": ("happened", "money", "next"),
     "p-why-month-01": ("task_name",),
     "p-month-summary-02": ("to_pay", "pay_by", "tax_collected", "credit_confirmed", "stuck"),
 }

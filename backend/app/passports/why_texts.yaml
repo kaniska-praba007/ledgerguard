@@ -1,0 +1,134 @@
+# "Why?" in plain words: what happened, what it means in money, what happens next.
+# Names, amounts and dates are filled in by code. ta, kn and hi await native review.
+en:
+  missing:
+    happened: "{supplier} has not added bill {number} to their GST filing yet."
+    money: "If they add it by {cutoff}, the {tax} credit should show on {list_day} and you would pay {tax} less."
+    next: "Next, send them a reminder. Kaaval checks the government list again on {list_day}."
+  missed:
+    happened: "{supplier} did not add bill {number} to their GST filing by {cutoff}."
+    money: "So the {tax} credit does not reduce what you pay this month."
+    next: "If they add it by {next_cutoff}, it should show on {next_list_day}."
+  verified:
+    happened: "Bill {number} from {supplier} is now in the government list."
+    money: "Its {tax} credit is confirmed."
+    next: "Next, a person checks the case and closes it."
+  rate:
+    happened: "Bill {number} from {supplier} charges {printed}% tax on HSN {hsn}, but the rate list shows {listed}%."
+    money: "The bill's {tax} of tax is held until this is settled."
+    next: "Next, ask them for a corrected bill or a credit note. Your accountant decides how to treat it."
+  gstin:
+    happened: "The supplier GSTIN printed on bill {number} from {supplier} fails its check."
+    money: "The bill carries {tax} of tax, so this is a potential reconciliation issue."
+    next: "Next, your bookkeeper confirms whether it was printed wrong or read wrong. If printed wrong, you get a request for a corrected bill to approve."
+  unknown:
+    happened: "The government list shows a bill from {supplier} that is not in your books."
+    money: "It carries {tax} of tax."
+    next: "Next, you decide to reject it or keep it. If nobody acts, it counts as accepted."
+  match:
+    happened: "A record in the government list looks like bill {number} from {supplier}, but it is not an exact match."
+    money: "The bill carries {tax} of tax."
+    next: "Next, you say whether they are the same purchase. If they are, Kaaval matches them."
+  use:
+    happened: "Bill {number} from {supplier} is for floor tiles, and it does not say what they are for."
+    money: "The bill carries {tax} of tax."
+    next: "Next, you say whether they are for sale or for the shop floor. For the shop floor, your accountant decides."
+ta:
+  missing:
+    happened: "{supplier} இன்னும் பில் {number}-ஐ அவர்களின் GST தாக்கலில் சேர்க்கவில்லை."
+    money: "{cutoff}-க்குள் சேர்த்தால், {tax} வரவு {list_day} அன்று தெரியும்; நீங்கள் {tax} குறைவாகக் கட்டுவீர்கள்."
+    next: "அடுத்து, அவர்களுக்கு நினைவூட்டல் அனுப்புங்கள். {list_day} அன்று அரசுப் பட்டியல் மீண்டும் பார்க்கப்படும்."
+  missed:
+    happened: "{supplier} {cutoff}-க்குள் பில் {number}-ஐ GST தாக்கலில் சேர்க்கவில்லை."
+    money: "அதனால் இந்த மாதம் நீங்கள் கட்ட வேண்டியதில் {tax} வரவு கழியாது."
+    next: "{next_cutoff}-க்குள் சேர்த்தால், {next_list_day} அன்று அது தெரியும்."
+  verified:
+    happened: "{supplier} அனுப்பிய பில் {number} இப்போது அரசுப் பட்டியலில் உள்ளது."
+    money: "அதன் {tax} வரவு உறுதியானது."
+    next: "அடுத்து, ஒருவர் பார்த்து இதை முடித்து வைப்பார்."
+  rate:
+    happened: "{supplier} அனுப்பிய பில் {number}-இல் HSN {hsn}-க்கு {printed}% வரி உள்ளது, ஆனால் விகிதப் பட்டியலில் {listed}%."
+    money: "இது தீரும் வரை பில்லின் {tax} வரி நிறுத்தி வைக்கப்படும்."
+    next: "அடுத்து, திருத்திய பில் அல்லது கிரெடிட் நோட் கேளுங்கள். எப்படிக் கையாள்வது என்பதை உங்கள் கணக்காளர் முடிவு செய்வார்."
+  gstin:
+    happened: "{supplier} அனுப்பிய பில் {number}-இல் அச்சிடப்பட்ட GSTIN சரிபார்ப்பில் தவறுகிறது."
+    money: "பில்லில் {tax} வரி உள்ளதால், இது கணக்குப் பொருத்தத்தில் சிக்கலாகலாம்."
+    next: "அடுத்து, அது தவறாக அச்சிடப்பட்டதா அல்லது தவறாகப் படிக்கப்பட்டதா என்று உங்கள் கணக்கு எழுத்தர் உறுதி செய்வார்."
+  unknown:
+    happened: "{supplier} பெயரில் ஒரு பில் அரசுப் பட்டியலில் உள்ளது, ஆனால் உங்கள் கணக்கில் இல்லை."
+    money: "அதில் {tax} வரி உள்ளது."
+    next: "அடுத்து, அதை நிராகரிப்பதா வைத்துக்கொள்வதா என்று நீங்கள் முடிவு செய்யுங்கள். யாரும் எதுவும் செய்யாவிட்டால் ஏற்றதாகக் கருதப்படும்."
+  match:
+    happened: "அரசுப் பட்டியலில் உள்ள ஒரு பதிவு {supplier} அனுப்பிய பில் {number} போல உள்ளது, ஆனால் முழுமையாகப் பொருந்தவில்லை."
+    money: "பில்லில் {tax} வரி உள்ளது."
+    next: "அடுத்து, இரண்டும் ஒரே கொள்முதலா என்று சொல்லுங்கள்."
+  use:
+    happened: "{supplier} அனுப்பிய பில் {number} தரை ஓடுகளுக்கானது; அவை எதற்கு என்று பில்லில் இல்லை."
+    money: "பில்லில் {tax} வரி உள்ளது."
+    next: "அடுத்து, அவை விற்பனைக்கா கடைத் தரைக்கா என்று சொல்லுங்கள். கடைத் தரைக்கு என்றால் உங்கள் கணக்காளர் முடிவு செய்வார்."
+kn:
+  missing:
+    happened: "{supplier} ಇನ್ನೂ ಬಿಲ್ {number} ಅನ್ನು ತಮ್ಮ GST ಸಲ್ಲಿಕೆಯಲ್ಲಿ ಸೇರಿಸಿಲ್ಲ."
+    money: "{cutoff} ರೊಳಗೆ ಸೇರಿಸಿದರೆ, {tax} ಜಮೆ {list_day} ರಂದು ಕಾಣುತ್ತದೆ ಮತ್ತು ನೀವು {tax} ಕಡಿಮೆ ಕಟ್ಟುತ್ತೀರಿ."
+    next: "ಮುಂದೆ, ಅವರಿಗೆ ನೆನಪೋಲೆ ಕಳುಹಿಸಿ. {list_day} ರಂದು ಸರ್ಕಾರಿ ಪಟ್ಟಿಯನ್ನು ಮತ್ತೆ ನೋಡಲಾಗುತ್ತದೆ."
+  missed:
+    happened: "{supplier} {cutoff} ರೊಳಗೆ ಬಿಲ್ {number} ಅನ್ನು GST ಸಲ್ಲಿಕೆಯಲ್ಲಿ ಸೇರಿಸಲಿಲ್ಲ."
+    money: "ಹಾಗಾಗಿ ಈ ತಿಂಗಳು ನೀವು ಕಟ್ಟುವುದರಲ್ಲಿ {tax} ಜಮೆ ಕಳೆಯುವುದಿಲ್ಲ."
+    next: "{next_cutoff} ರೊಳಗೆ ಸೇರಿಸಿದರೆ, ಅದು {next_list_day} ರಂದು ಕಾಣುತ್ತದೆ."
+  verified:
+    happened: "{supplier} ಅವರ ಬಿಲ್ {number} ಈಗ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿದೆ."
+    money: "ಅದರ {tax} ಜಮೆ ದೃಢವಾಗಿದೆ."
+    next: "ಮುಂದೆ, ಒಬ್ಬರು ಪರಿಶೀಲಿಸಿ ಇದನ್ನು ಮುಗಿಸುತ್ತಾರೆ."
+  rate:
+    happened: "{supplier} ಅವರ ಬಿಲ್ {number} ನಲ್ಲಿ HSN {hsn} ಗೆ {printed}% ತೆರಿಗೆ ಇದೆ, ಆದರೆ ದರ ಪಟ್ಟಿಯಲ್ಲಿ {listed}% ಇದೆ."
+    money: "ಇದು ಬಗೆಹರಿಯುವವರೆಗೆ ಬಿಲ್‌ನ {tax} ತೆರಿಗೆಯನ್ನು ತಡೆಹಿಡಿಯಲಾಗುತ್ತದೆ."
+    next: "ಮುಂದೆ, ಸರಿಪಡಿಸಿದ ಬಿಲ್ ಅಥವಾ ಕ್ರೆಡಿಟ್ ನೋಟ್ ಕೇಳಿ. ಹೇಗೆ ನಿರ್ವಹಿಸಬೇಕೆಂದು ನಿಮ್ಮ ಲೆಕ್ಕಿಗರು ನಿರ್ಧರಿಸುತ್ತಾರೆ."
+  gstin:
+    happened: "{supplier} ಅವರ ಬಿಲ್ {number} ನಲ್ಲಿ ಮುದ್ರಿಸಿದ GSTIN ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲವಾಗಿದೆ."
+    money: "ಬಿಲ್‌ನಲ್ಲಿ {tax} ತೆರಿಗೆ ಇರುವುದರಿಂದ, ಇದು ಲೆಕ್ಕ ಹೊಂದಾಣಿಕೆಯ ಸಮಸ್ಯೆಯಾಗಬಹುದು."
+    next: "ಮುಂದೆ, ಅದು ತಪ್ಪಾಗಿ ಮುದ್ರಣವಾಗಿದೆಯೇ ಅಥವಾ ತಪ್ಪಾಗಿ ಓದಲಾಗಿದೆಯೇ ಎಂದು ನಿಮ್ಮ ಗುಮಾಸ್ತರು ಖಚಿತಪಡಿಸುತ್ತಾರೆ."
+  unknown:
+    happened: "{supplier} ಹೆಸರಿನ ಒಂದು ಬಿಲ್ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿದೆ, ಆದರೆ ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿಲ್ಲ."
+    money: "ಅದರಲ್ಲಿ {tax} ತೆರಿಗೆ ಇದೆ."
+    next: "ಮುಂದೆ, ಅದನ್ನು ತಿರಸ್ಕರಿಸಬೇಕೇ ಇಟ್ಟುಕೊಳ್ಳಬೇಕೇ ಎಂದು ನೀವು ನಿರ್ಧರಿಸಿ. ಯಾರೂ ಏನೂ ಮಾಡದಿದ್ದರೆ ಒಪ್ಪಿದಂತೆ ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ."
+  match:
+    happened: "ಸರ್ಕಾರಿ ಪಟ್ಟಿಯ ಒಂದು ದಾಖಲೆ {supplier} ಅವರ ಬಿಲ್ {number} ನಂತಿದೆ, ಆದರೆ ಪೂರ್ತಿ ಹೊಂದುವುದಿಲ್ಲ."
+    money: "ಬಿಲ್‌ನಲ್ಲಿ {tax} ತೆರಿಗೆ ಇದೆ."
+    next: "ಮುಂದೆ, ಎರಡೂ ಒಂದೇ ಖರೀದಿಯೇ ಎಂದು ತಿಳಿಸಿ."
+  use:
+    happened: "{supplier} ಅವರ ಬಿಲ್ {number} ನೆಲದ ಟೈಲ್ಸ್‌ನದು; ಅವು ಯಾವುದಕ್ಕೆ ಎಂದು ಬಿಲ್‌ನಲ್ಲಿಲ್ಲ."
+    money: "ಬಿಲ್‌ನಲ್ಲಿ {tax} ತೆರಿಗೆ ಇದೆ."
+    next: "ಮುಂದೆ, ಅವು ಮಾರಾಟಕ್ಕೋ ಅಂಗಡಿಯ ನೆಲಕ್ಕೋ ಎಂದು ತಿಳಿಸಿ. ಅಂಗಡಿಯ ನೆಲಕ್ಕಾದರೆ ನಿಮ್ಮ ಲೆಕ್ಕಿಗರು ನಿರ್ಧರಿಸುತ್ತಾರೆ."
+hi:
+  missing:
+    happened: "{supplier} ने बिल {number} अब तक अपनी GST फाइलिंग में नहीं जोड़ा है।"
+    money: "अगर वे {cutoff} तक जोड़ दें, तो {tax} का क्रेडिट {list_day} को दिखेगा और आप {tax} कम भरेंगे।"
+    next: "अब उन्हें याद दिलाने का संदेश भेजें। {list_day} को सरकारी सूची फिर देखी जाएगी।"
+  missed:
+    happened: "{supplier} ने {cutoff} तक बिल {number} GST फाइलिंग में नहीं जोड़ा।"
+    money: "इसलिए इस महीने आपके भरने वाले टैक्स से {tax} का क्रेडिट नहीं घटेगा।"
+    next: "अगर वे {next_cutoff} तक जोड़ दें, तो यह {next_list_day} को दिखेगा।"
+  verified:
+    happened: "{supplier} का बिल {number} अब सरकारी सूची में है।"
+    money: "इसका {tax} का क्रेडिट पक्का हो गया है।"
+    next: "अब कोई व्यक्ति इसे देखकर बंद करेगा।"
+  rate:
+    happened: "{supplier} के बिल {number} में HSN {hsn} पर {printed}% टैक्स लगा है, जबकि दर सूची में {listed}% है।"
+    money: "यह सुलझने तक बिल का {tax} टैक्स रोका गया है।"
+    next: "अब उनसे सही बिल या क्रेडिट नोट माँगें। इसे कैसे लेना है, यह आपके अकाउंटेंट तय करेंगे।"
+  gstin:
+    happened: "{supplier} के बिल {number} पर छपा GSTIN जाँच में सही नहीं निकला।"
+    money: "बिल में {tax} टैक्स है, इसलिए यह मिलान की समस्या बन सकती है।"
+    next: "अब आपके बहीखाता लिखने वाले बताएँगे कि यह गलत छपा है या गलत पढ़ा गया।"
+  unknown:
+    happened: "सरकारी सूची में {supplier} का एक बिल है जो आपके खाते में नहीं है।"
+    money: "उसमें {tax} टैक्स है।"
+    next: "अब आप तय करें कि उसे अस्वीकार करना है या रखना है। कोई कुछ न करे तो वह स्वीकार माना जाएगा।"
+  match:
+    happened: "सरकारी सूची की एक प्रविष्टि {supplier} के बिल {number} जैसी है, पर पूरी तरह मेल नहीं खाती।"
+    money: "बिल में {tax} टैक्स है।"
+    next: "अब बताइए कि दोनों एक ही खरीद हैं या नहीं।"
+  use:
+    happened: "{supplier} का बिल {number} फ़र्श की टाइलों का है, और उसमें नहीं लिखा कि वे किसलिए हैं।"
+    money: "बिल में {tax} टैक्स है।"
+    next: "अब बताइए कि वे बेचने के लिए हैं या दुकान के फ़र्श के लिए। दुकान के फ़र्श के लिए हों तो आपके अकाउंटेंट तय करेंगे।"
