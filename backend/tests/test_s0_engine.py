@@ -30,4 +30,4 @@ def test_s0_engine_options_postgres_only(captured, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "sqlite://")
     session_mod.get_engine()
     (_, kwargs) = captured[-1]
-    assert kwargs == {}  # SQLite tests are unaffected
+    assert kwargs == {"hide_parameters": True}  # no Postgres options for SQLite

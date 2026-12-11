@@ -431,7 +431,8 @@ def api(engine, sample):
 
 
 def trace_of(api, business_id="sri-murugan", query="?as_of=2026-12-14"):
-    return api.get(f"/api/businesses/{business_id}/figures/{PERIOD}/trace{query}")
+    url = f"/api/businesses/{business_id}/figures/{PERIOD}/trace{query}"
+    return api.get(url, headers={"X-Person-Id": "ramesh"})
 
 
 def test_s2_trace_endpoint_explains_each_number(api):

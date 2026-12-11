@@ -62,7 +62,8 @@ def test_s2_shop_floor_holds_the_bill_for_the_ca_and_offers_the_rule(api):
         "route_to_ca",
     )
 
-    trace = api.get("/api/businesses/sri-murugan/figures/2026-11/trace?as_of=2026-12-14").text
+    url = "/api/businesses/sri-murugan/figures/2026-11/trace?as_of=2026-12-14"
+    trace = api.get(url, headers={"X-Person-Id": OWNER}).text
     assert "Held for the CA's decision" in trace
     spoken = [offered["why"], *(i["summary"] for i in after["feed"]), rule["title"]]
     assert not any("blocked" in text.lower() for text in spoken)

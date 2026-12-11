@@ -6,10 +6,10 @@ from sqlmodel import Session
 
 from app import processing
 from app.api.routes import get_runtime
-from app.db.models import Client
 from app.db.session import get_session
 from app.main import app
 from app.ratelimit import limiter
+from tests.access_helpers import TESTER, sample_client
 
 
 @pytest.fixture
@@ -27,11 +27,10 @@ def api(engine, monkeypatch):
     now = [1000.0]
     monkeypatch.setattr(limiter, "clock", lambda: now[0])
     with Session(engine) as s:
-        a, b = Client(name="A (synthetic)"), Client(name="B (synthetic)")
-        s.add_all([a, b])
+        a, b = sample_client(s, "A (synthetic)"), sample_client(s, "B (synthetic)")
         s.commit()
         ids = (a.id, b.id)
-    yield TestClient(app), ids, now
+    yield TestClient(app, headers=TESTER), ids, now
     app.dependency_overrides.clear()
 
 

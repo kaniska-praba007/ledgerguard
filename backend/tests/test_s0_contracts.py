@@ -124,7 +124,6 @@ def test_s0_openapi_json_lists_contract_models_and_routes():
     for model in ("DocumentOut", "ExtractionOut", "RuleResultOut", "PassportOut", "LineageOut",
                   "ApprovalOut", "DecisionCardOut", "UploadBatchResponse"):  # fmt: skip
         assert model in spec["components"]["schemas"]
-    assert TestClient(app).get("/passports/LG-0001").status_code == 501
 
 
 def _pack(**over):

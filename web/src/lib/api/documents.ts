@@ -58,6 +58,11 @@ export function buildApiUrl(
   return `${ENV.apiUrl}${normalizedPath}?${params.toString()}`;
 }
 
+/** Every call carries the demo sign-in; without it the API refuses (401). */
+function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(url, { ...init, headers: { "X-Person-Id": ENV.demoPersonId } });
+}
+
 async function parseErrorDetail(res: Response): Promise<string> {
   try {
     const body = (await res.json()) as { detail?: unknown };
@@ -75,7 +80,7 @@ export async function listDocuments(): Promise<DocumentOut[]> {
   if (ENV.useMock === "true") {
     return offlineListDocuments();
   }
-  const res = await fetch(buildApiUrl("/documents"), {
+  const res = await apiFetch(buildApiUrl("/documents"), {
     cache: "no-store",
   });
   if (!res.ok) {
@@ -90,7 +95,7 @@ export async function getDocument(documentId: number): Promise<DocumentOut> {
     if (!doc) throw new ApiError(404, "document not found");
     return doc;
   }
-  const res = await fetch(buildApiUrl(`/documents/${documentId}`), {
+  const res = await apiFetch(buildApiUrl(`/documents/${documentId}`), {
     cache: "no-store",
   });
   if (!res.ok) {
@@ -109,7 +114,7 @@ export async function uploadDocuments(
   for (const file of files) {
     formData.append("files", file);
   }
-  const res = await fetch(buildApiUrl("/documents"), {
+  const res = await apiFetch(buildApiUrl("/documents"), {
     method: "POST",
     body: formData,
   });
@@ -119,8 +124,16 @@ export async function uploadDocuments(
   return (await res.json()) as UploadBatchResponse;
 }
 
-export function getDocumentFileUrl(documentId: number): string {
-  return buildApiUrl(`/documents/${documentId}/file`);
+/**
+ * The original, as a `blob:` URL. An <img> or <iframe> cannot send the sign-in header, so the
+ * bytes are fetched first. The caller revokes the URL.
+ */
+export async function fetchDocumentFileUrl(documentId: number): Promise<string> {
+  const res = await apiFetch(buildApiUrl(`/documents/${documentId}/file`));
+  if (!res.ok) {
+    throw new ApiError(res.status, await parseErrorDetail(res));
+  }
+  return URL.createObjectURL(await res.blob());
 }
 
 /**
@@ -130,11 +143,7 @@ export async function downloadDocumentFile(
   documentId: number,
   filename: string
 ): Promise<void> {
-  const res = await fetch(getDocumentFileUrl(documentId));
-  if (!res.ok) {
-    throw new ApiError(res.status, await parseErrorDetail(res));
-  }
-  const url = URL.createObjectURL(await res.blob());
+  const url = await fetchDocumentFileUrl(documentId);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -152,7 +161,7 @@ export async function processDocument(
   if (ENV.useMock === "true") {
     return { alreadyRunning: offlineProcessDocument(documentId) === null };
   }
-  const res = await fetch(buildApiUrl(`/documents/${documentId}/process`), {
+  const res = await apiFetch(buildApiUrl(`/documents/${documentId}/process`), {
     method: "POST",
   });
   if (res.status === 409) {
@@ -174,7 +183,7 @@ export async function getDocumentResults(
   if (ENV.useMock === "true") {
     return offlineGetResults(documentId);
   }
-  const res = await fetch(buildApiUrl(`/documents/${documentId}/results`), {
+  const res = await apiFetch(buildApiUrl(`/documents/${documentId}/results`), {
     cache: "no-store",
   });
   if (res.status === 404) {

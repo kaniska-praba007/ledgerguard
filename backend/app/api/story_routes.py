@@ -22,7 +22,6 @@ from fastapi import (
     APIRouter,
     BackgroundTasks,
     Depends,
-    Header,
     HTTPException,
     Path,
     Query,
@@ -35,12 +34,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlmodel import Session, select
 
-from app import processing
+from app import logsafe, processing
 from app.agents.budget import AgentSettings
 from app.agents.loop import LISTS, Result, plan_id, plan_item, run_up_to
 from app.agents.prompts import load_library
 from app.agents.registry import load_registry
 from app.agents.tools import kind_of
+from app.api.access import PersonHeader, require_signed_in, sample_person
 from app.api.models.story import (
     Action,
     ActionResult,
@@ -71,7 +71,7 @@ from app.passports.businesses import find_business
 from app.passports.importers import ImportRejected
 from app.passports.imports import receive_import
 from app.passports.month import build_month, data_window, to_trace
-from app.passports.people import choose_language, language_of, signed_in
+from app.passports.people import choose_language, language_of
 from app.passports.sample import load_sample
 from app.passports.snapshot import build_snapshot, business_id, person
 from app.passports.why import card_event, decision_view
@@ -94,13 +94,6 @@ AsOf = Annotated[
     Query(
         pattern=r"^\d{4}-\d{2}-\d{2}$",
         description="Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window.",
-    ),
-]
-PersonHeader = Annotated[
-    str | None,
-    Header(
-        alias="X-Person-Id",
-        description="Demo sign-in (decision D2): a person slug. Sample businesses only.",
     ),
 ]
 
@@ -147,7 +140,7 @@ def _after_import(
         try:
             _run(session, session.get(Client, client_id), up_to, packs, runtime)
         except Exception:
-            log.exception("agent run after an import failed for business %s", client_id)
+            logsafe.failure(log, "agent run after an import failed for business %s", client_id)
 
 
 def demo_person(session: Session, business_id: str, person_id: str | None) -> tuple[Client, User]:
@@ -158,27 +151,10 @@ def demo_person(session: Session, business_id: str, person_id: str | None) -> tu
         if session.exec(retired).first():
             raise HTTPException(status_code=410, detail="this demo copy has been retired")
         raise HTTPException(status_code=404, detail="business not found")
-    if not client.is_sample:
-        raise HTTPException(
-            status_code=403, detail="demo sign-in is accepted only for sample businesses"
-        )
-    user = None
-    if person_id:
-        stmt = select(User).where(User.client_id == client.id, User.slug == person_id)
-        user = session.exec(stmt).first()
-    if user is None:
-        raise HTTPException(status_code=401, detail="X-Person-Id must name a person here")
-    return client, user
+    return client, sample_person(session, client, person_id)
 
 
 # ---------- Read and write (§5) ----------
-
-
-def _signed_in(session: Session, person_id: str | None) -> tuple[Client, User]:
-    found = signed_in(session, person_id) if person_id else None
-    if found is None:
-        raise HTTPException(status_code=401, detail="X-Person-Id must name a demo person")
-    return found
 
 
 def _day(as_of: str | None) -> date:
@@ -220,7 +196,7 @@ def snapshot_as_of(
 
 @router.get("/me", response_model=Me, tags=["story"])
 def get_me(session: SessionDep, x_person_id: PersonHeader = None) -> Me:
-    client, user = _signed_in(session, x_person_id)
+    client, user = require_signed_in(session, x_person_id)
     return Me(
         person=person(user),
         business_ids=[business_id(client)],
@@ -231,7 +207,7 @@ def get_me(session: SessionDep, x_person_id: PersonHeader = None) -> Me:
 
 @router.put("/me/prefs", response_model=Prefs, tags=["story"])
 def put_prefs(prefs: Prefs, session: SessionDep, x_person_id: PersonHeader = None) -> Prefs:
-    client, user = _signed_in(session, x_person_id)
+    client, user = require_signed_in(session, x_person_id)
     choose_language(session, client, user, prefs.lang)
     session.commit()
     return prefs
@@ -263,7 +239,7 @@ def get_case(
     as_of: AsOf = None,
     x_person_id: PersonHeader = None,
 ) -> Case:
-    client, _ = _signed_in(session, x_person_id)
+    client, _ = require_signed_in(session, x_person_id)
     snapshot = _snapshot_of(request, session, client, as_of, packs, runtime, notify)
     found = next((c for c in snapshot.cases if c.id == case_id), None)
     if found is None:
@@ -427,15 +403,12 @@ def get_trace(
     session: SessionDep,
     packs: PacksDep,
     as_of: AsOf = None,
+    x_person_id: PersonHeader = None,
 ) -> FigureTrace:
     """Why each of the month's numbers is what it is: every sale, bill, record and set-off step,
-    whether it counts and why. Sample businesses only until real sign-in exists. `as_of` is held
-    inside the dates the business has files for."""
-    client = find_business(session, business_id)
-    if client is None:
-        raise HTTPException(status_code=404, detail="business not found")
-    if not client.is_sample:
-        raise HTTPException(status_code=403, detail="available only for sample businesses")
+    whether it counts and why. Only a person of the (sample) business. `as_of` is held inside the
+    dates the business has files for."""
+    client, _ = demo_person(session, business_id, x_person_id)
     window = data_window(session, client.id)
     if window is None:
         raise HTTPException(status_code=404, detail="no government list has been imported yet")
@@ -510,7 +483,7 @@ def post_tick(
             notify(session.get_bind(), client_id, today, packs, runtime)
         except Exception:  # one business must not stop the others
             session.rollback()
-            log.exception("tick failed for business %s", client_id)
+            logsafe.failure(log, "tick failed for business %s", client_id)
     if waiting := processing.waiting_documents(session, packs):
         try:
             reader = get_runtime(request)
@@ -568,6 +541,10 @@ def _link(session: Session, token: str) -> supplier_page.Link:
         raise HTTPException(status_code=503, detail="supplier links are not set up") from None
     except supplier_page.Gone:
         raise HTTPException(status_code=410, detail="this link is no longer active") from None
+    except supplier_page.NotSample:
+        raise HTTPException(
+            status_code=403, detail="available only for sample businesses"
+        ) from None
     except supplier_page.BadLink:
         raise HTTPException(status_code=404, detail="this link is not valid") from None
 
@@ -580,7 +557,7 @@ def get_supplier_link(
     x_person_id: PersonHeader = None,
 ) -> SupplierLinkOut:
     """The owner's link for the supplier. It sends nothing."""
-    client, user = _signed_in(session, x_person_id)
+    client, user = require_signed_in(session, x_person_id)
     if user.role != Role.OWNER:
         raise HTTPException(status_code=403, detail="only the owner shares this link")
     stmt = select(Passport).where(Passport.client_id == client.id, Passport.external_ref == case_id)

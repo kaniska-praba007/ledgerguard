@@ -9,9 +9,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 
+from app.api.access import PersonHeader
 from app.api.models.channels import ChannelLinkCode, ChannelName, LinkedChannel, MyChannels
 from app.api.routes import PacksDep, SessionDep
-from app.api.story_routes import LoopRuntimeDep, PersonHeader
+from app.api.story_routes import LoopRuntimeDep
 from app.channels import links
 from app.channels.bot import handle_update
 from app.channels.deps import TelegramDep, get_reader

@@ -6,10 +6,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.audit.chain import verify_chain
-from app.db.models import AuditEvent, Client, Document
+from app.db.models import AuditEvent, Document
 from app.db.session import get_session
 from app.main import app
 from app.storage import MAX_UPLOAD_BYTES
+from tests.access_helpers import TESTER, sample_client
 
 
 @pytest.fixture
@@ -20,11 +21,10 @@ def api(engine):
 
     app.dependency_overrides[get_session] = override
     with Session(engine) as s:
-        a, b = Client(name="A (synthetic)"), Client(name="B (synthetic)")
-        s.add_all([a, b])
+        a, b = sample_client(s, "A (synthetic)"), sample_client(s, "B (synthetic)")
         s.commit()
         ids = (a.id, b.id)
-    yield TestClient(app, raise_server_exceptions=False), ids
+    yield TestClient(app, raise_server_exceptions=False, headers=TESTER), ids
     app.dependency_overrides.clear()
 
 
@@ -257,11 +257,10 @@ def test_rq01_upload_round_trip_on_postgres(pg_url, monkeypatch):
     app.dependency_overrides[get_session] = override
     try:
         with Session(eng) as s:
-            c1 = Client(name="PG (synthetic)")
-            s.add(c1)
+            c1 = sample_client(s, "PG (synthetic)")
             s.commit()
             cid = c1.id
-        client = TestClient(app)
+        client = TestClient(app, headers=TESTER)
         data = bytes(range(256)) * 40  # binary, not valid UTF-8
         items = _up(client, cid, data, data + b"!").json()["items"]
         assert [i["document"]["sha256"] for i in items] == [

@@ -85,7 +85,7 @@ def test_k5_the_explanation_is_written_once_per_language(api, session, business)
 
 def test_k5_decision_cards_route_serves_the_agent_runs_card_as_sealed(api, session, business):
     month(session, business)
-    card = api.get(f"/decision-cards/{chase_card(business)}")
+    card = api.get(f"/decision-cards/{chase_card(business)}", headers=OWNER)
     assert card.status_code == 200
     card = card.json()
     assert hash_ok(card)

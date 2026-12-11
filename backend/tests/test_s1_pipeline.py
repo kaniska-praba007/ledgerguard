@@ -12,10 +12,11 @@ from app.agents.document import DocumentAgent
 from app.agents.llm import RecordedClient
 from app.api.routes import get_runtime
 from app.audit.chain import doc_chain_id, verify_chain
-from app.db.models import AuditEvent, Client, DecisionCard, Document, Extraction, RuleResult
+from app.db.models import AuditEvent, DecisionCard, Document, Extraction, RuleResult
 from app.db.session import get_session
 from app.main import app
 from app.runtime.local import LocalRuntime
+from tests.access_helpers import TESTER, sample_client
 
 FIXTURES = Path(__file__).parent / "fixtures" / "model"
 CONFIG = ModelConfig(extract="gemini-3.8-flash", escalate="gemini-escalate-test")
@@ -49,11 +50,10 @@ def api(engine):
 
     app.dependency_overrides[get_session] = override
     with Session(engine) as s:
-        a, b = Client(name="A (synthetic)"), Client(name="B (synthetic)")
-        s.add_all([a, b])
+        a, b = sample_client(s, "A (synthetic)"), sample_client(s, "B (synthetic)")
         s.commit()
         ids = (a.id, b.id)
-    yield TestClient(app, raise_server_exceptions=False), ids, engine
+    yield TestClient(app, raise_server_exceptions=False, headers=TESTER), ids, engine
     app.dependency_overrides.clear()
 
 
@@ -280,11 +280,10 @@ def test_s1_pipeline_on_postgres_card_row_precedes_the_extraction_that_points_at
     use(local(RecordedClient.from_file(FIXTURES / "cement_nov_intra.json")))
     try:
         with Session(eng) as s:
-            c1 = Client(name="PG (synthetic)")
-            s.add(c1)
+            c1 = sample_client(s, "PG (synthetic)")
             s.commit()
             cid = c1.id
-        client = TestClient(app)
+        client = TestClient(app, headers=TESTER)
         doc_id = upload(client, cid)
         res = process(client, cid, doc_id)
         status = {x["rule_id"]: x["status"] for x in res["rule_results"]}

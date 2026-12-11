@@ -36,6 +36,10 @@ class BadLink(Exception):
     pass
 
 
+class NotSample(Exception):
+    """A real business: no supplier page until real sign-in exists."""
+
+
 class Gone(Exception):
     """The business copy this link was made for has been retired."""
 
@@ -80,6 +84,8 @@ def read_token(session: Session, token: str) -> Link:
         raise BadLink
     if client.retired_at:
         raise Gone
+    if not client.is_sample:
+        raise NotSample
     return Link(client, passport, round_no)
 
 

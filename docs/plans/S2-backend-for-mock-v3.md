@@ -1006,3 +1006,18 @@ Custom-rule validation (P5), real GSP/portal access and filing (L3), any change 
 - **The P5 CA decision moves the numbers.** If the CA chooses "not blocked", credit confirmed becomes ₹62,600 and to pay ₹28,000. That is correct, deterministic behaviour, but the mock never shows it. Is that OK?
 - **The unknown-record supplier town ("Hosur")** isn't in a 2B record; it has a GSTIN, trade name and state only. The sample's trade name carries it. In real data the town may be missing.
 - Worktree: this branch lives in `C:\dev\ledgerguard-s2` so `main` stays checked out in `C:\dev\ledgerguard`.
+
+## PR 11 plan: backend hardening (approved 11 Dec 2026, built)
+Branch `feat/S2-hardening` from `origin/main`. No edits in `app/channels/` (another session is there). No new dependencies.
+
+1. **Permissions matrix.** `docs/permissions.md`: one row per method and path; columns owner, bookkeeper, CA, supplier link, anonymous, demo header on a non-sample business, plus run token / webhook secret where that is the key. `test_pr11_permissions.py` reads that table, calls every cell, and fails if an app route has no row or a row has no route. 501 stubs get rows too.
+2. **`just smoke-live <url>`** (`app/scripts/smoke_live.py`). First makes a fresh sample copy (demo reset) and works only on it; stops if the business is not a sample. Steps: snapshot, the 9th, an approval, the 14th, learning S-212 to S-231, "Why?", audit verify, GSTIN check (only if `/health/deep` says test mode, so no live credit is spent), Telegram update with the secret header and a made-up, unlinked chat id. A step lacking its secret locally prints SKIPPED, never PASS. Tested in CI against the in-process app.
+3. **`GET /health/deep`**: database, migration head (database vs code), kill switch, runtime, rule-pack and agent-registry versions, GSTIN mode, model reachability (a model metadata lookup, no tokens, cached 60 s, 5 s timeout). Names and yes/no only; no URLs, keys or error text. `/health` stays as it is, because Render and CI call it without a database.
+4. **`docs/runbook.md`**: add demo reset, kill switch, local/Lyzr switch, keep-warm from 14 Dec (how to enable the schedule; the workflow file is lane C), cold start, Telegram webhook. Tamper demo is already there.
+5. **Log test** (`test_pr11_logs.py`): set marker values for every secret, run upload, processing, GSTIN check, agent run, webhook and their failure paths with DEBUG capture; assert no secret, token, GSTIN or file content in any record or traceback. A leak inside channel code is reported, not fixed here.
+6. **#25, rule-pack immutability:** `rulepacks/manifest.sha256` and a test (so CI) that fails if a listed pack changes or a pack is unlisted.
+
+**#34 is left out:** NOT_APPLICABLE is a new `RuleStatus`, so it needs a contract PR, a migration and a web change. Not small before the freeze.
+
+### Decided (11 Dec 2026)
+`/api/documents*` and `/api/decision-cards/{id}` check no one: anyone can read or upload for any `client_id`. **Approved:** every route that reads or writes a business's documents, extractions, results, passports or Decision Cards refuses non-sample businesses (403), and a sample business needs the demo header (docs/permissions.md).

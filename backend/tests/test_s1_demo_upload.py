@@ -4,10 +4,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.db.models import Client, Document
+from app.db.models import Document
 from app.db.session import get_session
 from app.main import app
-from app.scripts import demo_upload
+from app.scripts import demo_upload, seed
+from tests.rule_helpers import PACKS
 
 
 @pytest.mark.parametrize("bill_set", sorted(demo_upload.SETS))
@@ -17,10 +18,7 @@ def test_rq01_demo_upload_is_repeatable(engine, capsys, bill_set):
             yield s
 
     with Session(engine) as s:
-        client = Client(name="Demo (synthetic)")
-        s.add(client)
-        s.commit()
-        cid = client.id
+        cid, _ = seed.seed(s, PACKS)  # the client `just demo-upload-hosur` points at
     app.dependency_overrides[get_session] = override
     try:
         demo_upload.upload(TestClient(app), cid, process=False, bill_set=bill_set)
