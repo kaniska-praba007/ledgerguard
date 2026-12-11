@@ -141,6 +141,11 @@ conformance-report:
 lyzr-live:
     uv run --directory backend python -m tests.conformance.report --live
 
+# REAL model calls: each English prompt 5 times on synthetic inputs, inside the token limit and
+# the cost cap. Writes the fallback rate per prompt to docs/eval/draft-live.md. Not run in CI.
+draft-live times="5":
+    uv run --directory backend python -m app.scripts.draft_live --times {{times}}
+
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import httpx
 
+from app.agents import slots
 from app.agents.prompts import load_library
 from app.agents.registry import load_registry
 from app.agents.textmodel import TextReply
@@ -30,7 +31,9 @@ def answer(prompt_id: str, message: str, extra: dict[str, str]) -> str:
     lang = found.group(1) if found else "en"
     if prompt.reads_claims:
         return json.dumps({"claims": []})
-    text = prompt.fallback[lang]["text"].format_map(values)
+    text = prompt.fallback[lang]["text"]
+    if slots.RULE not in message:  # else: our wording with the names left in, as asked
+        text = text.format_map(values)
     return json.dumps({"text": text + extra.get(lang, "")}, ensure_ascii=False)
 
 
@@ -38,7 +41,8 @@ class StandInText:
     """For LocalRuntime."""
 
     def complete(self, *, prompt_id, system, user, schema, max_output_tokens) -> TextReply:
-        return TextReply(answer(prompt_id, user, {}), "stand-in", "stand-in", 100, 50)
+        text = answer(prompt_id, f"{system}\n{user}", {})
+        return TextReply(text, "stand-in", "stand-in", 100, 50)
 
 
 def local_runtime() -> LocalRuntime:

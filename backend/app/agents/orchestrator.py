@@ -24,6 +24,7 @@ from jsonschema import Draft202012Validator
 
 from app.agents.budget import AgentSettings, RunBudget
 from app.agents.card import seal
+from app.agents.labels import label, labelled
 from app.agents.policy import EFFECT, level_of
 from app.agents.prompts import Prompt, load_library
 from app.agents.registry import VERSION_KEY, AgentSpec, Registry, load_registry
@@ -89,6 +90,7 @@ class StepOutcome:
     fallback_reason: str | None = None
     rejections: list[Rejection] = field(default_factory=list)
     calls: list[ModelCall] = field(default_factory=list)
+    ai_written: dict[str, Any] | None = None  # the marker, when a model was asked to word it
 
     @property
     def level(self) -> str | None:
@@ -133,6 +135,26 @@ def _template(prompt: Prompt, task: StepTask) -> tuple[dict[str, Any], str | Non
 def _fact_line(prompt: Prompt, task: StepTask) -> str | None:
     fact = prompt.fallback.get("en", {}).get("fact_line")
     return fact.format_map(_values(task)) if fact else None
+
+
+def _marker(prompt: Prompt, task: StepTask, outcome: StepOutcome) -> dict[str, Any]:
+    """What wrote the text and the facts it was written from (`AiWritten` in the API)."""
+    call = None
+    if outcome.fallback_reason is None:
+        call = next((c for c in reversed(outcome.calls) if c.outcome == "OK"), None)
+    ref = next(iter(task.evidence))
+    return {
+        "model": call.model if call else "template",
+        "provider": call.provider if call else "none",
+        "prompt_id": prompt.id,
+        "prompt_version": prompt.version,
+        "fallback": call is None,
+        "facts": [
+            {"ref": ref, "label": label(name, task.lang), "value": value}
+            for name, value in _values(task).items()
+            if name in task.slots and labelled(name)  # Ask Kaaval builds its own facts
+        ],
+    }
 
 
 def _our_card(
@@ -237,6 +259,8 @@ def run_agent_step(
         # The runtime gets copies: nothing it changes reaches the checks below.
         sent = request(copy.deepcopy(task))
         sent.prompt = copy.deepcopy(prompt)
+        if outcome.rejections:
+            sent.retry = tuple(outcome.rejections[-1].problems)
         calls, box = sent.calls, sent.tools
         try:
             step = getattr(runtime, method)(sent)
@@ -303,6 +327,8 @@ def run_agent_step(
     outcome.card = seal(card)
     outcome.output = step.output
     outcome.fact_line = _fact_line(prompt, task)
+    if task.slots and outcome.calls:
+        outcome.ai_written = _marker(prompt, task, outcome)
     outcome.status = "paused" if paused else "done"
     outcome.effect = EFFECT[level_of(action)]
     if paused:

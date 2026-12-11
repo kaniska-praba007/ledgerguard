@@ -12,8 +12,10 @@ from typing import Any
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
+from app.agents import slots
 from app.agents.budget import AgentSettings, RunBudget
 from app.agents.draft_checks import DraftFacts
+from app.agents.labels import run_name
 from app.agents.month_steps import READ_TOOL
 from app.agents.orchestrator import run_agent_step
 from app.agents.prompts import load_library
@@ -37,6 +39,7 @@ from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime, StepTask
 
 PROMPT = "p-why-01"
+MONTH_PROMPT = "p-why-month-01"
 
 
 def card_event(session: Session, decision_id: str) -> AuditEvent | None:
@@ -124,29 +127,39 @@ def _explanation(
     settings: AgentSettings,
     runtime: AgentRuntime,
 ) -> m.Explanation | None:
-    """Written once per card and language. None for a step that is not about one bill: the
-    template has nothing true to say about it, and the card's own claims still show why."""
+    """Written once per card and language. A step about one bill names the bill and the rule;
+    any other step (the month, a file, a date) names the piece of work it was part of."""
     decision_id = card["decision_id"]
     why_id = f"{decision_id}-why-{lang}"
     written = card_event(session, why_id)
     if written is None:
         number, about = _bill_number(session, client.id, card["inputs"]["evidence_ids"])
         rule = _rule_ref(card["inputs"]["rule_pack_versions"])
-        if not number or not rule:
-            return None
         agent_name = load_registry().agent(event.payload["agent_id"]).name
-        values = {"agent_name": agent_name, "bill_no": number, "rule_ref": rule}
         period = event.chain_id.rsplit(":", 1)[1]
+        if number and rule:
+            prompt_id = PROMPT
+            values = {"agent_name": agent_name, "bill_no": number, "rule_ref": rule}
+            facts = DraftFacts(bill_numbers=(number,), names=(agent_name, rule))
+        else:
+            prompt_id = MONTH_PROMPT
+            year, month = period.split("-")
+            work = run_name(event.payload["run_kind"], lang)
+            values = {"agent_name": agent_name, "task_name": work, "month": f"{month}-{year}"}
+            facts = DraftFacts(numbers=(month, year), names=(agent_name, work))
+            about = next(iter(card["inputs"]["evidence_ids"]), f"period:{period}")
         task = StepTask(
             agent_id="explainer",
-            prompt_id=PROMPT,
+            prompt_id=prompt_id,
             lang=lang,
             action="NO_ACTION",
             evidence={about: tuple(values.values())},
             sources={READ_TOOL["explainer"]: values},
             claims=(("Someone asked why this step was done.", (about,)),),
-            facts=DraftFacts(bill_numbers=(number,), names=(agent_name, rule)),
+            facts=facts,
             pack_versions={},
+            slots=values,
+            required_slots=slots.REQUIRED[prompt_id],
         )
         tokens, cost = usage_today(session)
         today = packs.settings_date()
@@ -178,11 +191,13 @@ def _explanation(
         if written is None:
             return None
     stored = session.get(DecisionCard, why_id).card
+    marker = written.payload.get("ai_written")
     return m.Explanation(
         lang=written.payload.get("lang", lang),
         text=written.payload["output"]["text"],
-        template_id=PROMPT,
+        template_id=written.payload["prompt_id"],
         fallback=bool(stored["model"].get("fallback")),
+        ai_written=m.AiWritten(**marker) if marker else None,
     )
 
 
@@ -222,7 +237,9 @@ def decision_view(
     message = None
     if output.get("text"):
         draft_lang = event.payload.get("lang") or (run_draft or {}).get("lang") or "en"
+        marker = event.payload.get("ai_written")
         message = m.Draft(
+            ai_written=m.AiWritten(**marker) if marker else None,
             lang=draft_lang,
             text=output["text"],
             fact_line=event.payload.get("fact_line") or "",

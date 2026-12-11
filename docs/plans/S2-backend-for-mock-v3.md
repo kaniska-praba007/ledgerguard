@@ -926,7 +926,7 @@ PR 7a (#66, the bot) isn't merged, so `/ask` goes into 10a only once it is; othe
 - The model gets fact names and meanings and writes `Please add bill {bill_no} for {bill_total}`. Code fills the values.
 - The verifier rejects, before filling: any digit in any script (GST terms such as GSTR-2B excepted), an unknown slot, a missing required slot. The existing banned-phrase, language, length and name checks run on the filled text.
 - **Swapped figures.** Slots alone don't stop "tax collected: {to_pay}". So where nobody approves the text (summary, Ask, "Why?"), a money slot fills as a code-written phrase with its label ("tax to pay ₹31,600").
-- Released prompts aren't edited: new prompt versions and a new registry version. Templates (the fallback) are unchanged.
+- Released prompts aren't edited. As built: the slot instructions (names only, required names, exact JSON shape) are added by code to the existing draft prompts, so their ids don't change. Only the new texts get new prompt files (`p-ask-01`, `p-why-month-01`, `p-month-summary-02`) and registry versions 5 and 6. Templates (the fallback) are unchanged.
 
 ### 10a Ask Kaaval
 - **Facts:** this business only, as of the date: the month's figures, open cases and their events, proposals, recent Decision Cards. Each has a ref, a label and a value; the ref is the citation.

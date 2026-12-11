@@ -16,8 +16,11 @@ from typing import Any
 
 from sqlmodel import Session, select
 
+from app.agents import slots as slot_names
 from app.agents.budget import AgentSettings, RunBudget
+from app.agents.labels import label as fact_label
 from app.agents.orchestrator import StepOutcome, run_agent_step
+from app.agents.prompts import load_library
 from app.agents.record import last_card_hash, record_step
 from app.agents.registry import load_registry
 from app.api.models.story import FeedItem, Proposal
@@ -234,10 +237,13 @@ class Ctx:
         amount: Decimal | None = None,
         untrusted: dict[str, str] | None = None,
         versions: dict[str, int] | None = None,
+        phrases: dict[str, str] | None = None,
     ) -> StepOutcome:
         """Run one step behind the guardrails and store its card. `amount` is the rupee figure
         the step is about, from the rules; it goes in the audit event."""
         decision_id = f"{self.prefix}-{len(self.out.decision_ids) + 1}"
+        prompt = load_library()[prompt_id]
+        writes = prompt.uses_model and not prompt.reads_claims
         task = StepTask(
             agent_id=agent_id,
             prompt_id=prompt_id,
@@ -256,6 +262,9 @@ class Ctx:
             passport_id=passport.id if passport else None,
             params=params,
             untrusted=untrusted or {},
+            # a model words it with names; code fills the values (or `phrases`) in
+            slots={**values, **(phrases or {})} if writes else {},
+            required_slots=slot_names.REQUIRED.get(prompt_id, ()) if writes else (),
         )
         outcome = run_agent_step(
             self.runtime,
@@ -829,6 +838,7 @@ def _draft_of(outcome: StepOutcome, prompt: str, lang: str | None) -> dict[str, 
         "text": outcome.output["text"],
         "fact_line": outcome.fact_line or "",
         "template_id": f"{prompt}.{lang}",
+        **({"ai_written": outcome.ai_written} if outcome.ai_written else {}),
     }
 
 
@@ -1089,9 +1099,11 @@ def deposit(ctx: Ctx) -> RunOutput:
         "to_pay": month.to_pay.value,
     }
     label = month_label(ctx.period)
+    lang = owner.lang if owner and owner.lang in ("ta", "kn", "hi", "en") else "en"
+    shown = {"pay_by": dmy(month.pay_by), **{k: inr(v) for k, v in figures.items()}}
     outcome = ctx.step(
         "explainer",
-        "p-month-summary-01",
+        "p-month-summary-02",
         "NO_ACTION",
         values={
             "month_label": label,
@@ -1106,7 +1118,9 @@ def deposit(ctx: Ctx) -> RunOutput:
         reason="The figures come from the rules, not from a model.",
         about=f"figure:{ctx.period}",
         amount=figures["to_pay"],
-        lang=owner.lang if owner else "en",
+        lang=lang,
+        # nobody approves the summary, so each figure carries its own label
+        phrases={name: f"{fact_label(name, lang)} {value}" for name, value in shown.items()},
     )
     ctx.feed(
         f"summary-{ctx.period}",

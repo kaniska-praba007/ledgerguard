@@ -9,12 +9,42 @@ Slots alone do not stop a model putting the wrong one after its own words ("tax 
 filled phrase says what it is wherever it lands.
 """
 
+import json
 import re
 from collections.abc import Iterable, Mapping
 
 from app.agents.draft_checks import TERMS
 
 SLOT = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+# What each prompt's text has to say, by slot name
+REQUIRED: Mapping[str, tuple[str, ...]] = {
+    "p-chase-r1-01": ("bill_no", "bill_total", "cutoff_date"),
+    "p-chase-r2-01": ("bill_no", "bill_total", "cutoff_date"),
+    "p-corrected-bill-01": ("bill_no", "printed_gstin", "supplier_gstin"),
+    "p-corrected-bill-02": ("bill_no", "printed_rate", "rule_rate", "since_date"),
+    "p-candidate-match-01": ("record_no", "record_total", "bill_no"),
+    "p-ca-note-01": ("bill_no", "tax", "fix_by"),
+    "p-why-01": ("bill_no",),
+    "p-why-month-01": ("task_name",),
+    "p-month-summary-02": ("to_pay", "pay_by", "tax_collected", "credit_confirmed", "stuck"),
+}
+RULE = (
+    "Write names, never values. Each fact has a name: put the name in curly braces where its "
+    "value belongs, such as {bill_no}. Never write a digit yourself, in any script: every "
+    "amount, date, number, rate and GSTIN is a name in braces. Use only the names given. "
+    'Answer with exactly one JSON object whose only key is "text".'
+)
+
+
+def instructions(required: Iterable[str], example: str | None = None) -> str:
+    """Added to the prompt's own instructions for a step whose figures code fills in."""
+    lines = [RULE]
+    if required := [f"{{{n}}}" for n in required]:
+        lines.append(f"The text must contain each of: {', '.join(required)}.")
+    if example and SLOT.search(example):
+        answer = json.dumps({"text": example}, ensure_ascii=False)
+        lines.append(f"Example of a good answer in English: {answer}")
+    return "\n".join(lines)
 
 
 def used(text: str) -> list[str]:

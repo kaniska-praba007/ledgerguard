@@ -128,6 +128,7 @@ def record_step(
             "summary": outcome.summary,
             "output": outcome.output,
             "fact_line": outcome.fact_line,
+            "ai_written": outcome.ai_written,
             **{k: v for k, v in (extra or {}).items() if v is not None},
         },
     )
