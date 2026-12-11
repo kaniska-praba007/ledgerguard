@@ -594,7 +594,8 @@ export interface paths {
         /**
          * Post Ask
          * @description A question about this business, answered from its own facts with citations. Eligibility,
-         *     legal advice and filing are refused. 403: not your business. 429: too many questions.
+         *     legal advice and filing are refused. 401: not a person of this business. 429: too many
+         *     questions.
          */
         post: operations["post_ask_api_businesses__business_id__ask_post"];
         delete?: never;
@@ -2662,7 +2663,10 @@ export interface operations {
     };
     post_ask_api_businesses__business_id__ask_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
             header?: {
                 /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
                 "X-Person-Id"?: string | null;
