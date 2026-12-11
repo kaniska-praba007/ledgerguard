@@ -116,7 +116,7 @@ def test_s3_why_for_a_step_that_is_not_about_one_bill(session, business, lang):
     explanation = view(session, event, LocalRuntime(), lang).explanation
     assert explanation is not None and explanation.template_id == "p-why-month-01"
     assert explanation.fallback is True and "{" not in explanation.text
-    card = session.get(DecisionCard, f"{event.payload['decision_id']}-why-{lang}")
+    card = session.get(DecisionCard, f"{event.payload['decision_id']}-why2-{lang}")
     assert card.card["autonomy_level"] == "L0"
 
 

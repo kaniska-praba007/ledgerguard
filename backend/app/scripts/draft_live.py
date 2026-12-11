@@ -32,6 +32,7 @@ ACTIONS = {
     "p-candidate-match-01": "ASK_OWNER",
     "p-ca-note-01": "NO_ACTION",
     "p-why-01": "NO_ACTION",
+    "p-why-02": "NO_ACTION",
     "p-why-month-01": "NO_ACTION",
     "p-month-summary-02": "NO_ACTION",
     "p-ask-02": "NO_ACTION",

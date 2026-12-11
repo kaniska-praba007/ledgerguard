@@ -22,7 +22,7 @@ from pydantic import TypeAdapter
 from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from app import processing
 from app.agents.budget import AgentSettings
@@ -32,6 +32,7 @@ from app.agents.month_steps import inr
 from app.api.models import story as m
 from app.api.routes import IST
 from app.channels import links
+from app.channels.bill_checks import latest_extraction, result_text, why_text
 from app.channels.port import (
     Button,
     ChannelAdapter,
@@ -42,7 +43,7 @@ from app.channels.port import (
 )
 from app.channels.texts import LANGUAGES, say
 from app.dates import day_text as nice
-from app.db.enums import ActorType, ProcessingStatus, RuleStatus
+from app.db.enums import ActorType, ProcessingStatus
 from app.db.models import (
     ChannelButton,
     ChannelChat,
@@ -50,8 +51,6 @@ from app.db.models import (
     ChannelUpdate,
     Client,
     Document,
-    Extraction,
-    RuleResult,
 )
 from app.passports.actions import Doer, Refused, perform
 from app.passports.ask import answer, texts
@@ -333,6 +332,8 @@ class Bot:
         lines = [f"{n}. {say(lang, title)}", self._facts(snapshot, p), p.why]
         if p.draft:
             lines += ["", p.draft.text]
+            if meaning := _meaning(snapshot, p, lang):
+                lines += ["", meaning]
         day = snapshot.as_of
         row: list[Button] = []
         if p.question:
@@ -380,13 +381,15 @@ class Bot:
         snapshot, _ = view
         wanted = args.casefold()
         bills = [b for b in snapshot.bills if b.invoice_number.casefold() == wanted]
-        if bills:
-            decision = _decision_about(snapshot, {b.id for b in bills})
-            if decision is None:
-                number = bills[0].invoice_number
-                self.send(who.chat_id, say(lang, "why_nothing", number=number))
-                return
+        if bills and (decision := _decision_about(snapshot, {b.id for b in bills})):
             self._why(who, lang, decision)
+            return
+        # an uploaded bill no step is about yet: say what its checks found
+        if found := why_text(self.session, who.client.id, args, lang):
+            self.send(who.chat_id, found)
+            return
+        if bills:
+            self.send(who.chat_id, say(lang, "why_nothing", number=bills[0].invoice_number))
             return
         chat = self.session.get(ChannelChat, (self.channel, who.chat_id))
         listed = chat.listed if chat else []
@@ -411,8 +414,6 @@ class Bot:
         )
         self.session.commit()
         lines = [view.explanation.text if view.explanation else view.summary or ""]
-        if view.amount:
-            lines.append(amount(view.amount))
         if view.rule_ref:
             lines.append(say(lang, "rule", rule=view.rule_ref))
         self.send(who.chat_id, "\n".join(line for line in lines if line))
@@ -526,7 +527,23 @@ class Bot:
         self._confirm(who, lang, recorded)
         if send:
             self.adapter.send(who.chat_id, send)
-        self.push(client_id, day)  # what it led to, for whoever has to act next
+        self.push(client_id, day, skip=who.chat_id)  # for whoever else has to act next
+        self._waiting(who, lang, day)
+
+    def _waiting(self, who: links.Identity, lang: str, day: date) -> None:
+        """How much is still waiting for this person: a count, not the list again."""
+        who = links.identity(self.session, self.channel, who.chat_id)
+        mine = self._mine(who, build_snapshot(self.session, who.client, day, self.packs))
+        if not mine:
+            return
+        for p in mine:  # counted here, so a later push does not send them again
+            key = (self.channel, who.chat_id, p.id)
+            if self.session.get(ChannelOutbox, key) is None:
+                self.session.add(
+                    ChannelOutbox(channel=self.channel, chat_id=who.chat_id, dedupe_key=p.id)
+                )
+        self.session.commit()
+        self.send(who.chat_id, say(lang, "waiting_more", count=len(mine)))
 
     def _confirm(self, who: links.Identity, lang: str, recorded) -> None:
         text = say(lang, "recorded", name=who.user.name, date=nice(recorded.at), time=recorded.time)
@@ -550,7 +567,8 @@ class Bot:
             lang=p.draft.lang,
             day=snapshot.as_of,
         )
-        text = f"{say(lang, 'send_it')}\n\n{p.draft.text}\n\n{link}"
+        parts = [say(lang, "send_it"), p.draft.text, _meaning(snapshot, p, lang), link]
+        text = "\n\n".join(part for part in parts if part)
         return OutboundMessage(text, ((button,),))
 
     def _sent(self, who: links.Identity, lang: str, data: dict) -> None:
@@ -622,8 +640,10 @@ class Bot:
         )
         document_id = doc.id
         self.session.commit()
-        if again:
-            self.send(who.chat_id, say(lang, "duplicate"))
+        if again:  # say which bill it was
+            ex = latest_extraction(self.session, document_id)
+            earlier = result_text(self.session, ex, lang) if ex else None
+            self.send(who.chat_id, "\n\n".join(t for t in (say(lang, "duplicate"), earlier) if t))
             return
         self.send(who.chat_id, say(lang, "got_file"))
         self.send(who.chat_id, self._read(document_id, client_id, person, lang))
@@ -649,26 +669,10 @@ class Bot:
             return say(lang, "read_later")
         if state.status is not ProcessingStatus.DONE:
             return say(lang, "read_failed")
-        stmt = select(Extraction).where(Extraction.document_id == document_id)
-        latest = self.session.exec(stmt.order_by(Extraction.version.desc())).first()
-
-        def read(name: str) -> str:
-            return str((latest.fields.get(name) or {}).get("value") or "?")
-
-        total = money_of(latest.fields.get("total_value"))
-        text = say(
-            lang,
-            "read_done",
-            number=read("invoice_number"),
-            supplier=read("supplier_name"),
-            total=inr(total) if total is not None else "?",
-        )
-        stmt = select(RuleResult).where(
-            RuleResult.extraction_id == latest.id, RuleResult.status == RuleStatus.FAIL
-        )
-        if failed := len(self.session.exec(stmt).all()):
-            text = f"{text}\n{say(lang, 'checks_failed', count=failed)}"
-        return text
+        latest = latest_extraction(self.session, document_id)
+        if latest is None:  # read, but it is not a bill
+            return say(lang, "read_failed")
+        return result_text(self.session, latest, lang)
 
     # ---------- going out ----------
 
@@ -726,6 +730,25 @@ class Bot:
                 raise
         if len(new) > len(shown):
             self.send(who.chat_id, say(lang, "more", count=len(new) - len(shown)))
+
+
+def _meaning(snapshot: m.StorySnapshot, p: m.Proposal, lang: str) -> str | None:
+    """One line in the reader's language under a message written in another, so nobody approves
+    words they cannot read. Written by code from the records, not translated by a model."""
+    if p.draft is None or p.draft.lang == lang or p.params is None:
+        return None
+    bill = next((b for b in snapshot.bills if b.id == p.params.bill_id), None)
+    if bill is None:
+        return None
+    supplier = next((s for s in snapshot.suppliers if s.id == bill.supplier_id), None)
+    return say(
+        lang,
+        f"means_{p.draft.template_id.rsplit('.', 1)[0]}",
+        supplier=supplier.name if supplier else bill.supplier_id,
+        number=bill.invoice_number,
+        total=amount(bill.total),
+        date=nice(p.params.date) if p.params.date else "",
+    )
 
 
 def _decision_about(snapshot: m.StorySnapshot, bill_ids: set[str]) -> str | None:

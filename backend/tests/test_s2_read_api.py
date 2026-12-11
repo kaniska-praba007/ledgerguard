@@ -68,7 +68,8 @@ def test_k5_why_joins_the_card_with_the_amount_and_message_from_the_audit_log(
     assert view["inputs"] == ["case-0457"] and view["verifier"] == "passed"
     # the Explainer, in the owner's language
     assert view["explanation"]["lang"] == "ta" and "0457" in view["explanation"]["text"]
-    assert view["explanation"]["templateId"] == "p-why-01"
+    assert view["explanation"]["templateId"] == "p-why-02"
+    assert view["ruleRef"].startswith("gst.timing_windows v")
 
 
 def test_k5_the_explanation_is_written_once_per_language(api, session, business):
@@ -79,7 +80,8 @@ def test_k5_the_explanation_is_written_once_per_language(api, session, business)
     assert api.get(url, headers=OWNER).json() == first
     assert len(session.exec(select(DecisionCard)).all()) == cards
     english = api.get(url, headers=CA).json()["explanation"]
-    assert english["lang"] == "en" and "Chaser" in english["text"]
+    assert english["lang"] == "en"
+    assert "has not added bill 0457 to their GST filing yet" in english["text"]
     assert len(session.exec(select(DecisionCard)).all()) == cards + 1
 
 

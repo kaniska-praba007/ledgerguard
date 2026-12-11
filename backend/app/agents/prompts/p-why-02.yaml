@@ -1,0 +1,67 @@
+id: p-why-02
+version: 2
+purpose: Answer "Why did you do this?" about one bill in plain words.
+agent: explainer
+uses_model: true
+system: |
+  You answer a shop owner who asked why. You are given three facts as named sentences:
+  {happened} says what happened, {money} says what it means in money, and {next} says what
+  happens next. Write them in that order. Each is already a complete sentence: you may add a few
+  linking words between sentences, such as "That means" on its own, but do not repeat, change or
+  add to what they say. Add no reasons, advice or conclusions about tax credit.
+user: |
+  Explain in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [happened, money, next]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en: { native_review: not_needed, text: "{happened} {money} {next}" }
+  ta: { native_review: pending, text: "{happened} {money} {next}" }
+  kn: { native_review: pending, text: "{happened} {money} {next}" }
+  hi: { native_review: pending, text: "{happened} {money} {next}" }
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values:
+        happened: "Nandi Paint Distributors has not added bill 0457 to their GST filing yet."
+        money: "If they add it by 11 Dec 2026, the ₹9,000 credit should show on 14 Dec 2026 and you would pay ₹9,000 less."
+        next: "Next, send them a reminder."
+      facts: { money: ["9000"], bill_numbers: ["0457"], dates: ["2026-12-11", "2026-12-14"], names: [Nandi Paint Distributors] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - name: template tamil
+    lang: ta
+    input:
+      values: {"happened": "Nandi Paint Distributors இன்னும் பில் 0457-ஐ அவர்களின் GST தாக்கலில் சேர்க்கவில்லை.", "money": "11 Dec 2026-க்குள் சேர்த்தால், ₹9,000 வரவு 14 Dec 2026 அன்று தெரியும்; நீங்கள் ₹9,000 குறைவாகக் கட்டுவீர்கள்.", "next": "அடுத்து, அவர்களுக்கு நினைவூட்டல் அனுப்புங்கள். 14 Dec 2026 அன்று அரசுப் பட்டியல் மீண்டும் பார்க்கப்படும்."}
+      facts: { money: ["9000"], bill_numbers: ["0457"], dates: ["2026-12-11", "2026-12-14"], names: [Nandi Paint Distributors, Kaaval] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - name: template kannada
+    lang: kn
+    input:
+      values: {"happened": "Nandi Paint Distributors ಇನ್ನೂ ಬಿಲ್ 0457 ಅನ್ನು ತಮ್ಮ GST ಸಲ್ಲಿಕೆಯಲ್ಲಿ ಸೇರಿಸಿಲ್ಲ.", "money": "11 Dec 2026 ರೊಳಗೆ ಸೇರಿಸಿದರೆ, ₹9,000 ಜಮೆ 14 Dec 2026 ರಂದು ಕಾಣುತ್ತದೆ ಮತ್ತು ನೀವು ₹9,000 ಕಡಿಮೆ ಕಟ್ಟುತ್ತೀರಿ.", "next": "ಮುಂದೆ, ಅವರಿಗೆ ನೆನಪೋಲೆ ಕಳುಹಿಸಿ. 14 Dec 2026 ರಂದು ಸರ್ಕಾರಿ ಪಟ್ಟಿಯನ್ನು ಮತ್ತೆ ನೋಡಲಾಗುತ್ತದೆ."}
+      facts: { money: ["9000"], bill_numbers: ["0457"], dates: ["2026-12-11", "2026-12-14"], names: [Nandi Paint Distributors, Kaaval] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - name: template hindi
+    lang: hi
+    input:
+      values: {"happened": "Nandi Paint Distributors ने बिल 0457 अब तक अपनी GST फाइलिंग में नहीं जोड़ा है।", "money": "अगर वे 11 Dec 2026 तक जोड़ दें, तो ₹9,000 का क्रेडिट 14 Dec 2026 को दिखेगा और आप ₹9,000 कम भरेंगे।", "next": "अब उन्हें याद दिलाने का संदेश भेजें। 14 Dec 2026 को सरकारी सूची फिर देखी जाएगी।"}
+      facts: { money: ["9000"], bill_numbers: ["0457"], dates: ["2026-12-11", "2026-12-14"], names: [Nandi Paint Distributors, Kaaval] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - name: adds a conclusion
+    lang: en
+    input: *c
+    model_output: { text: "Bill 0457 is missing, so you cannot claim ITC on it." }
+    expect: { verdict: reject, failed_check: linter_ok }

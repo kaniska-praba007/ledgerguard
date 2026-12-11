@@ -5,7 +5,7 @@ the step's audit event (DECISION_CARD_WRITTEN). The Explainer's two sentences ar
 card and language, as a step of their own behind the same guardrails, and read back after that.
 """
 
-from collections.abc import Mapping
+from dataclasses import replace
 from datetime import date
 from typing import Any
 
@@ -29,17 +29,15 @@ from app.db.models import (
     AuditEvent,
     Client,
     DecisionCard,
-    Document,
-    Extraction,
-    Passport,
-    PassportDocument,
     User,
 )
 from app.passports.taps import real_taps
+from app.passports.why_story import Story, document_id, extraction_of, story_of
 from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime, StepTask
 
 PROMPT = "p-why-01"
+STORY_PROMPT = "p-why-02"
 MONTH_PROMPT = "p-why-month-01"
 
 
@@ -73,49 +71,42 @@ def _run_params(session: Session, client_id: int, decision_id: str) -> tuple[dic
 def _bill_number(session: Session, client_id: int, evidence_ids: list[str]) -> tuple[str, str]:
     """(bill number, the evidence id it came from) for the first bill or case the card read."""
     for ref in evidence_ids:
-        kind, _, name = ref.partition(":")
-        document_id = None
-        if kind == "bill":
-            stmt = select(Document.id).where(
-                Document.client_id == client_id, Document.external_ref == name
-            )
-            document_id = session.exec(stmt).first()
-            if document_id is None and name.startswith("doc-"):
-                document_id = int(name[4:])
-        elif kind == "case":
-            stmt = (
-                select(PassportDocument.document_id)
-                .join(Passport, Passport.id == PassportDocument.passport_id)
-                .where(
-                    Passport.client_id == client_id,
-                    (Passport.external_ref == name) | (Passport.ref == name),
-                )
-            )
-            document_id = session.exec(stmt).first()
-        if document_id is None:
-            continue
-        stmt = (
-            select(Extraction)
-            .where(Extraction.document_id == document_id)
-            .order_by(Extraction.version.desc())
-        )
-        ex = session.exec(stmt).first()
+        doc_id = document_id(session, client_id, ref)
+        ex = extraction_of(session, doc_id) if doc_id else None
         number = ((ex.fields.get("invoice_number") or {}).get("value")) if ex else None
         if number:
             return str(number), ref
     return "", ""
 
 
-def _rule_ref(versions: Mapping[str, int]) -> str | None:
-    """The rule the step turned on, for the CA: a learned rule if it used one, else the most
-    specific pack the card names."""
+def _proposal(session: Session, client_id: int, decision_id: str) -> dict | None:
+    """What the step asked a person for, if anything."""
+    from app.agents.loop import stored_runs
+
+    for run in stored_runs(session, client_id):
+        for item in run.result["proposals"]:
+            if item.get("decisionId") == decision_id:
+                return item
+    return None
+
+
+def _rule_ref(event: AuditEvent, card: dict[str, Any], story: Story | None) -> str | None:
+    """The rule that decided the step, for the CA. Every step loads several packs, so a pack is
+    named only where it did the deciding: a learned rule, the bill's own problem, the matching
+    run, or the schedule behind a reminder."""
+    versions = card["inputs"]["rule_pack_versions"]
     for key, version in versions.items():
         if key.startswith("learned:"):
             return f"{key} v{version}"
-    for pack in ("gst.tax_rates_demo", "gst.tolerances", "gst.timing_windows"):
-        if pack in versions:
-            return f"{pack} v{versions[pack]}"
-    return next((f"{k} v{v}" for k, v in sorted(versions.items()) if k.startswith("gst.")), None)
+    if story:
+        return story.rule
+    if event.payload["prompt_id"] in ("p-upload-nudge-01", "p-kaaval-note-01"):
+        pack = "ops.agent_schedule"
+    elif event.payload["run_kind"].upper() in ("IMS_CHECK", "IMPORT_CHECK"):
+        pack = "gst.tolerances"
+    else:
+        return None
+    return f"{pack} v{versions[pack]}" if pack in versions else None
 
 
 def _explanation(
@@ -128,17 +119,25 @@ def _explanation(
     settings: AgentSettings,
     runtime: AgentRuntime,
 ) -> m.Explanation | None:
-    """Written once per card and language. A step about one bill names the bill and the rule;
-    any other step (the month, a file, a date) names the piece of work it was part of."""
+    """Written once per card and language. A step about a bill's problem says what happened,
+    what it means in money and what happens next; another step about a bill names the bill and
+    the rule; any other (the month, a file, a date) names the piece of work it was part of."""
     decision_id = card["decision_id"]
-    why_id = f"{decision_id}-why-{lang}"
+    why_id = f"{decision_id}-why2-{lang}"
     written = card_event(session, why_id)
     if written is None:
         number, about = _bill_number(session, client.id, card["inputs"]["evidence_ids"])
-        rule = _rule_ref(card["inputs"]["rule_pack_versions"])
+        story = _story(session, client, event, card, lang, packs)
+        rule = _rule_ref(event, card, story)
         agent_name = load_registry().agent(event.payload["agent_id"]).name
         period = event.chain_id.rsplit(":", 1)[1]
-        if number and rule:
+        if story:
+            prompt_id, about = STORY_PROMPT, story.about
+            values, facts = story.values, story.facts
+            # live in English only; the fixed template in the other languages
+            live = settings.live_draft_langs & {"en"}
+            settings = replace(settings, live_draft_langs=live)
+        elif number and rule:
             prompt_id = PROMPT
             values = {"agent_name": agent_name, "bill_no": number, "rule_ref": rule}
             facts = DraftFacts(bill_numbers=(number,), names=(agent_name, rule))
@@ -203,6 +202,18 @@ def _explanation(
     )
 
 
+def _story(
+    session: Session,
+    client: Client,
+    event: AuditEvent,
+    card: dict[str, Any],
+    lang: str,
+    packs: PackRegistry,
+) -> Story | None:
+    proposal = _proposal(session, client.id, card["decision_id"])
+    return story_of(session, client, event, card, proposal, lang, packs)
+
+
 def _prompt_version(prompt_id: str, sha: str | None) -> int | None:
     prompt = load_library().get(prompt_id)
     return prompt.version if prompt is not None and prompt.sha256 == sha else None
@@ -253,7 +264,7 @@ def decision_view(
         agent=card["agent"],
         autonomy_level=card["autonomy_level"],
         inputs=[ref.partition(":")[2] or ref for ref in card["inputs"]["evidence_ids"]],
-        rule_ref=_rule_ref(card["inputs"]["rule_pack_versions"]),
+        rule_ref=_rule_ref(event, card, _story(session, client, event, card, lang, packs)),
         confidence="high" if card["confidence"] == "RULE_VERIFIED" else "low",
         verifier="passed" if all(card["verifier"].values()) else "rejected",
         approval=_approval(session, client, decision_id),
