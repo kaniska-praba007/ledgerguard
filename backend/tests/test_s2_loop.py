@@ -368,8 +368,8 @@ def test_s2_decision_cards_of_the_agent_runs_are_served_as_stored(api, session, 
     stored = {c.decision_id: c.card for c in session.exec(select(DecisionCard))}
     assert stored
     for decision_id, card in stored.items():
-        got = api.get(f"/decision-cards/{decision_id}")
+        got = api.get(f"/decision-cards/{decision_id}", headers={"X-Person-Id": "ramesh"})
         assert got.status_code == 200
         assert got.json() == card  # unchanged, so the hash can be recomputed
         DecisionCardOut.model_validate(got.json())
-    assert api.get("/decision-cards/dc-none").status_code == 404
+    assert api.get("/decision-cards/dc-none", headers={"X-Person-Id": "ramesh"}).status_code == 404

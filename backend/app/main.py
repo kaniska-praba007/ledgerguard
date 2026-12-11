@@ -5,12 +5,14 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import logsafe
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
 from app.api.ask_routes import router as ask_router
 from app.api.audit_routes import router as audit_router
 from app.api.channel_routes import router as channel_router
 from app.api.gstin_routes import router as gstin_router
+from app.api.health_routes import router as health_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
 from app.channels.telegram import link_ttl
@@ -62,6 +64,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+logsafe.install()
 app = FastAPI(title="LedgerGuard AI", version="0.1.0", lifespan=lifespan)
 add_cors(app)
 app.include_router(router)
@@ -70,6 +73,7 @@ app.include_router(gstin_router)
 app.include_router(channel_router)
 app.include_router(ask_router)
 app.include_router(audit_router)
+app.include_router(health_router)
 
 
 @app.get("/health")

@@ -36,7 +36,7 @@ fmt:
 types:
     cd web; {{npx}} openapi-typescript http://localhost:8000/openapi.json -o src/lib/api-types.ts
 
-# Demo client and users (synthetic, idempotent). Arg: env var name holding the branch url
+# Demo client and users (synthetic, idempotent; marks it a sample so the demo header works). Arg: env var name holding the branch url
 seed var="DATABASE_URL":
     uv run --directory backend python -m app.scripts.seed {{var}}
 
@@ -47,6 +47,15 @@ demo-upload url client="1" *flags:
 # Upload the Hosur story (hosur-001, hosur-004, hosur-013 = bill 0457; synthetic). Add --process to run them.
 demo-upload-hosur url client="1" *flags:
     uv run --directory backend python -m app.scripts.demo_upload {{url}} --client-id {{client}} --set hosur {{flags}}
+
+# Run the demo story against a deployed API: reset, 9 Dec, approval, 14 Dec, learning, "Why?",
+# audit, GSTIN (test mode) and a simulated Telegram update. Sample data only. It RESETS the demo.
+smoke-live url:
+    uv run --directory backend python -m app.scripts.smoke_live {{url}}
+
+# Record the fingerprint of any NEW rule pack file (released ones are never edited)
+pack-manifest:
+    uv run --directory backend python -m app.rules.manifest
 
 # Fresh copy of the sample business in the DEMO database (.env.demo). Safe to run again.
 # DATABASE_URL loaded from .env is cleared first: it would win over --env-file.

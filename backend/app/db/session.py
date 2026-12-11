@@ -13,9 +13,10 @@ def get_engine() -> Engine:
     if not url:
         raise RuntimeError("DATABASE_URL is not set (see .env.example)")
     if make_url(url).get_backend_name() != "postgresql":
-        return create_engine(url)  # SQLite tests: no extra arguments
+        return create_engine(url, hide_parameters=True)  # SQLite tests
     return create_engine(
         url,
+        hide_parameters=True,  # an SQL error must not print a bill's fields into the log
         pool_pre_ping=True,  # Neon suspends idle computes; drop dead pooled connections
         pool_size=5,
         max_overflow=5,

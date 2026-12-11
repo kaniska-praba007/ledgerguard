@@ -2,6 +2,9 @@
 
 Usage: python -m app.scripts.seed [ENV_VAR_NAME]   (default DATABASE_URL)
 
+The client is marked as a sample business and each user gets a demo sign-in id (demo-owner,
+demo-staff, demo-accountant); without that the API refuses it (403).
+
 All data is SYNTHETIC. The demo GSTIN is invented: its check character comes from the pack's
 UNVERIFIED algorithm, so "valid" only means it passes that check. Prints ids, never the URL.
 """
@@ -22,10 +25,12 @@ from app.rules.packs import PackRegistry, load_packs
 CLIENT_NAME = "LedgerGuard Demo Traders (synthetic)"
 STATE_CODE = "29"
 GSTIN_PAYLOAD = f"{STATE_CODE}AAAAA0000A1Z"  # placeholder PAN; the check character is appended
+CLIENT_SLUG = "demo-traders"
+# role -> (name, demo sign-in id sent as X-Person-Id)
 USERS = {
-    Role.OWNER: "Demo Owner (synthetic)",
-    Role.STAFF: "Demo Staff (synthetic)",
-    Role.ACCOUNTANT: "Demo Accountant (synthetic)",
+    Role.OWNER: ("Demo Owner (synthetic)", "demo-owner"),
+    Role.STAFF: ("Demo Staff (synthetic)", "demo-staff"),
+    Role.ACCOUNTANT: ("Demo Accountant (synthetic)", "demo-accountant"),
 }
 
 
@@ -42,14 +47,20 @@ def seed(session: Session, packs: PackRegistry) -> tuple[int, dict[Role, int]]:
         client = Client(name=CLIENT_NAME, gstin=gstin, state_code=STATE_CODE)
         session.add(client)
         session.flush()
+    if client.name == CLIENT_NAME:  # ours, so synthetic: the demo header may sign in to it
+        client.is_sample = True
+        client.slug = client.slug or CLIENT_SLUG
+        session.add(client)
     ids = {}
-    for role, name in USERS.items():
+    for role, (name, slug) in USERS.items():
         stmt = select(User).where(User.client_id == client.id, User.role == role.value)
         user = session.exec(stmt.order_by(User.id)).first()
         if user is None:
             user = User(client_id=client.id, name=name, role=role.value)
-            session.add(user)
-            session.flush()
+        if user.name == name:
+            user.slug = user.slug or slug
+        session.add(user)
+        session.flush()
         ids[role] = user.id
     client_id = client.id
     session.commit()

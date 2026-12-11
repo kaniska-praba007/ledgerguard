@@ -31,3 +31,5 @@ The app validates every pack at startup and refuses to start on any problem.
 - Dates must be quoted strings. `value` may not contain floats: write decimals as quoted strings (`"0.80"`).
 - `golden_tests` lists files in `backend/tests/rulepacks/`: `cases: [{name, get: "dotted.path", equals | contains | length}]`, run at load time. Use the source's own worked examples where they exist.
 - `RULEPACKS_DIR` (optional env var) points the loader at another folder.
+
+A released file is never edited: add the next version, then run `just pack-manifest` and commit `manifest.sha256`. The build fails otherwise.

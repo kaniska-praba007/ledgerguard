@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import Engine
 from sqlmodel import Session, select
 
+from app import logsafe
 from app.agents.metering import ModelPaused, metered, paused_reason, record_reading
 from app.audit.chain import append_event, doc_chain_id
 from app.db.enums import ActorType, AuditEventType, ProcessingStatus
@@ -193,7 +194,7 @@ def _run(
             _event_waiting(session, document_id, client_id, str(exc))
             session.commit()
         except Exception as exc:
-            log.exception("processing document %s failed", document_id)
+            logsafe.failure(log, "processing document %s failed", document_id)
             if isinstance(exc, StoredObjectCorrupt):
                 error = "stored original fails its SHA-256 check"
             elif isinstance(exc, RuntimeError):

@@ -20,6 +20,13 @@ from sqlmodel import Session, select
 
 from app import processing
 from app.agents.metering import paused_reason
+from app.api.access import (
+    PersonHeader,
+    SessionDep,
+    require_signed_in,
+    sample_person,
+    signed_client,
+)
 from app.api.models.decision_card import DecisionCardOut
 from app.api.models.documents import (
     DocumentOut,
@@ -37,9 +44,9 @@ from app.db.models import (
     DecisionCard,
     Document,
     Extraction,
+    Passport,
     RuleResult,
 )
-from app.db.session import get_session
 from app.pipeline import SUPPORTED_MIMES
 from app.ratelimit import PROCESSING, UPLOADS, limiter
 from app.reference import hsn_description
@@ -56,7 +63,6 @@ from app.uploads import store_upload
 
 router = APIRouter()
 IST = timezone(timedelta(hours=5, minutes=30))
-SessionDep = Annotated[Session, Depends(get_session)]
 
 
 @cache
@@ -93,9 +99,8 @@ RuntimeDep = Annotated[AgentRuntime, Depends(get_runtime)]
 INLINE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp", "application/pdf"}
 
 
-def _require_client(session: Session, client_id: int) -> None:
-    if session.get(Client, client_id) is None:
-        raise HTTPException(status_code=404, detail="client not found")
+# Every route with `client_id` depends on this: sample businesses only, with the demo header.
+SignedClient = Depends(signed_client)
 
 
 def _get_doc(session: Session, client_id: int, document_id: int) -> Document:
@@ -118,6 +123,7 @@ def _stub(slice_: str) -> HTTPException:
 
 @router.post(
     "/documents",
+    dependencies=[SignedClient],
     response_model=UploadBatchResponse,
     status_code=201,
     responses={429: {"description": "hourly upload limit reached"}},
@@ -135,7 +141,6 @@ def upload_documents(
     document with `duplicate_of` set. Each new document gets a DOCUMENT_UPLOADED audit event in
     the same transaction. Every file counts towards the hourly upload limit (429). While no model
     may be called (kill switch or daily limit), a new bill is also marked as waiting to be read."""
-    _require_client(session, client_id)
     limiter.acquire(request, UPLOADS, client_id, cost=len(files))
     items: list[UploadResponse] = []
     try:
@@ -171,22 +176,32 @@ def upload_documents(
     return UploadBatchResponse(items=items)
 
 
-@router.get("/documents", response_model=list[DocumentOut], tags=["documents"])
+@router.get(
+    "/documents",
+    dependencies=[SignedClient],
+    response_model=list[DocumentOut],
+    tags=["documents"],
+)
 def list_documents(client_id: int, session: SessionDep) -> list[DocumentOut]:
-    _require_client(session, client_id)
     rows = session.exec(
         select(Document).where(Document.client_id == client_id).order_by(Document.id)
     ).all()
     return [_doc_out(d) for d in rows]
 
 
-@router.get("/documents/{document_id}", response_model=DocumentOut, tags=["documents"])
+@router.get(
+    "/documents/{document_id}",
+    dependencies=[SignedClient],
+    response_model=DocumentOut,
+    tags=["documents"],
+)
 def get_document(document_id: int, client_id: int, session: SessionDep) -> DocumentOut:
     return _doc_out(_get_doc(session, client_id, document_id))
 
 
 @router.get(
     "/documents/{document_id}/file",
+    dependencies=[SignedClient],
     response_class=Response,
     responses={200: {"content": {"application/octet-stream": {}}}},
     tags=["documents"],
@@ -245,7 +260,10 @@ def _extractions(session: Session, document_id: int) -> list[Extraction]:
 
 
 @router.get(
-    "/documents/{document_id}/extractions", response_model=list[ExtractionOut], tags=["documents"]
+    "/documents/{document_id}/extractions",
+    dependencies=[SignedClient],
+    response_model=list[ExtractionOut],
+    tags=["documents"],
 )
 def list_extractions(document_id: int, client_id: int, session: SessionDep) -> list[ExtractionOut]:
     """Every extraction version of a document, oldest first. Versions are append-only."""
@@ -259,6 +277,7 @@ def _valid_doc_type(raw: object) -> DocType | None:
 
 @router.post(
     "/documents/{document_id}/process",
+    dependencies=[SignedClient],
     response_model=ProcessResponse,
     status_code=202,
     responses={
@@ -300,7 +319,12 @@ def process(
     return ProcessResponse(document_id=document_id, status=ProcessingStatus.PROCESSING)
 
 
-@router.get("/documents/{document_id}/results", response_model=ResultsOut, tags=["documents"])
+@router.get(
+    "/documents/{document_id}/results",
+    dependencies=[SignedClient],
+    response_model=ResultsOut,
+    tags=["documents"],
+)
 def get_results(document_id: int, client_id: int, session: SessionDep) -> ResultsOut:
     """Status of the latest run, plus the latest extraction: fields with confidence, and each rule
     result with its pack id, version and status, its plain-language message, and `hedged` while
@@ -343,31 +367,54 @@ def get_results(document_id: int, client_id: int, session: SessionDep) -> Result
     )  # fmt: skip
 
 
+def _passport_gate(session: Session, ref: str, person_id: str | None) -> None:
+    """The stubs are gated already, so implementing one cannot leave it open."""
+    passport = session.exec(select(Passport).where(Passport.ref == ref)).first()
+    if passport is None:
+        require_signed_in(session, person_id)
+    else:
+        sample_person(session, session.get(Client, passport.client_id), person_id)
+
+
 @router.get("/passports", response_model=list[PassportOut], tags=["passports"])
-def list_passports() -> list[PassportOut]:
+def list_passports(session: SessionDep, x_person_id: PersonHeader = None) -> list[PassportOut]:
+    require_signed_in(session, x_person_id)
     raise _stub("S1")
 
 
 @router.get("/passports/{ref}", response_model=PassportOut, tags=["passports"])
-def get_passport(ref: str) -> PassportOut:
+def get_passport(ref: str, session: SessionDep, x_person_id: PersonHeader = None) -> PassportOut:
+    _passport_gate(session, ref, x_person_id)
     raise _stub("S1")
 
 
 @router.get("/passports/{ref}/lineage", response_model=LineageOut, tags=["passports"])
-def get_lineage(ref: str) -> LineageOut:
+def get_lineage(ref: str, session: SessionDep, x_person_id: PersonHeader = None) -> LineageOut:
+    _passport_gate(session, ref, x_person_id)
     raise _stub("S1")
 
 
 @router.get("/passports/{ref}/approvals", response_model=list[ApprovalOut], tags=["passports"])
-def list_approvals(ref: str) -> list[ApprovalOut]:
+def list_approvals(
+    ref: str, session: SessionDep, x_person_id: PersonHeader = None
+) -> list[ApprovalOut]:
+    _passport_gate(session, ref, x_person_id)
     raise _stub("S3")
 
 
 @router.get("/decision-cards/{decision_id}", response_model=DecisionCardOut, tags=["agents"])
-def get_decision_card(decision_id: str, session: SessionDep) -> Response:
+def get_decision_card(
+    decision_id: str, session: SessionDep, x_person_id: PersonHeader = None
+) -> Response:
     """The card exactly as stored, so its hash can be recomputed from the answer. An approval is
-    recorded beside the card, never written into it."""
+    recorded beside the card, never written into it. Only a person of the card's business."""
     row = session.get(DecisionCard, decision_id)
-    if row is None:
+    # the business is the one on the audit event written with the card
+    stmt = select(AuditEvent.client_id).where(
+        AuditEvent.payload["decision_id"].as_string() == decision_id
+    )
+    owner = session.get(Client, session.exec(stmt).first() or 0) if row else None
+    if owner is None:
         raise HTTPException(status_code=404, detail="no such decision card")
+    sample_person(session, owner, x_person_id)
     return JSONResponse(row.card)

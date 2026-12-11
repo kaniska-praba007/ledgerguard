@@ -27,7 +27,7 @@ import {
 import {
   downloadDocumentFile,
   getDocument,
-  getDocumentFileUrl,
+  fetchDocumentFileUrl,
   getDocumentResults,
   processDocument,
   type DocumentOut,
@@ -105,7 +105,26 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
     [documentId]
   );
 
-  const fileUrl = getDocumentFileUrl(documentId);
+  const [fileUrl, setFileUrl] = useState<string>();
+  useEffect(() => {
+    let url: string | undefined;
+    let gone = false;
+    fetchDocumentFileUrl(documentId).then(
+      (made) => {
+        if (gone) {
+          URL.revokeObjectURL(made);
+          return;
+        }
+        url = made;
+        setFileUrl(made);
+      },
+      () => setFileUrl(undefined)
+    );
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [documentId]);
   const flaggedLines = useMemo(
     () =>
       results
@@ -255,7 +274,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                 </button>
               </CardHeader>
               <CardContent className="space-y-3">
-                {doc.mime.startsWith("image/") ? (
+                {fileUrl && doc.mime.startsWith("image/") ? (
                   <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -264,7 +283,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
                       className="max-h-[70vh] w-full object-contain"
                     />
                   </div>
-                ) : doc.mime === "application/pdf" ? (
+                ) : fileUrl && doc.mime === "application/pdf" ? (
                   <iframe
                     src={`${fileUrl}#view=FitH`}
                     title={doc.original_filename}
