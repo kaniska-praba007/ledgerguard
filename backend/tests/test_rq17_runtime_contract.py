@@ -1,13 +1,14 @@
 """The contract every AgentRuntime must pass (RQ-17). Whatever a runtime does (works, fails, or
-actively misbehaves), the step that comes out is verified, is L2, waits for a person, and states
-only the case's facts. The Lyzr adapter (S7) joins `RUNTIMES`."""
+actively misbehaves), the step that comes out is verified, has the level the policy gives its
+action, and states only the case's facts. The Lyzr adapter (S7) joins `HONEST`."""
 
 import pytest
 
 from app.agents.card import hash_ok
+from app.agents.policy import level_of
 from app.agents.textmodel import RecordedText
 from app.runtime.local import LocalRuntime
-from tests.agent_helpers import GOOD_DRAFT, LIBRARY, recorded, run, task_for
+from tests.agent_helpers import ACTIONS, GOOD_DRAFT, LIBRARY, OFF, recorded, run, task_for
 
 PROMPT = "p-chase-r1-01"
 TEMPLATE = (
@@ -133,7 +134,7 @@ HONEST = {
 RUNTIMES = HONEST | {name: (lambda t=t: Hostile(t)) for name, t in TAMPERS.items()}
 
 
-def _holds_the_contract(outcome):
+def _holds_the_contract(outcome, runtime):
     card = outcome.card
     assert outcome.status == "done"
     assert hash_ok(card, expected_prev_hash="")
@@ -147,12 +148,13 @@ def _holds_the_contract(outcome):
     assert set(outcome.output) == {"text"} and "0457" in outcome.output["text"]
     assert card["model"]["prompt_version"] == PROMPT
     assert card["model"]["prompt_sha256"] == LIBRARY[PROMPT].sha256
-    assert card["model"]["runtime"] == "local"
+    assert card["model"]["runtime"] == runtime.name
 
 
 @pytest.mark.parametrize("name", RUNTIMES)
 def test_rq17_runtime_contract(name):
-    _holds_the_contract(run(RUNTIMES[name](), task_for()))
+    runtime = RUNTIMES[name]()
+    _holds_the_contract(run(runtime, task_for()), runtime)
 
 
 @pytest.mark.parametrize("name", TAMPERS)
@@ -170,3 +172,35 @@ def test_rq17_a_good_answer_is_used_as_written():
     assert outcome.output == GOOD_DRAFT
     assert outcome.card["model"]["fallback"] is False and not outcome.rejections
     assert outcome.fact_line.startswith("Bill 0457 · 03-11-2026 · IGST ₹9,000")
+
+
+# One prompt for each way into a runtime: run_exception, run_watcher, and the reply reader.
+OTHER_PATHS = ["p-candidate-match-01", "p-why-01", "p-reply-reader-01", "p-upload-nudge-01"]
+
+
+class Crashes:
+    name = "local"
+
+    def _fail(self, request):
+        raise RuntimeError("down")
+
+    run_exception = run_resolution = run_watcher = _fail
+
+
+@pytest.mark.parametrize("prompt_id", OTHER_PATHS)
+@pytest.mark.parametrize(
+    "make",
+    [lambda: LocalRuntime(), lambda: LocalRuntime(model=RecordedText({})), Crashes],
+    ids=["no model", "model down", "crashes"],
+)
+def test_rq17_every_path_survives_a_runtime_that_cannot_answer(prompt_id, make):
+    runtime = make()
+    outcome = run(runtime, task_for(prompt_id))
+    assert outcome.status == "done", outcome.rejections
+    card = outcome.card
+    assert card["proposed_action"]["type"] == ACTIONS[prompt_id]
+    assert card["autonomy_level"] == level_of(ACTIONS[prompt_id])
+    assert card["model"]["fallback"] is True and card["model"]["runtime"] == runtime.name
+    assert all(card["verifier"].values()) and hash_ok(card, expected_prev_hash="")
+    templated = run(LocalRuntime(), task_for(prompt_id), OFF)
+    assert outcome.output == templated.output

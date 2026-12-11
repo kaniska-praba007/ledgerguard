@@ -69,6 +69,7 @@ def record_step(
                 decision_id=outcome.decision_id,
                 prompt_id=call.prompt_id,
                 prompt_version=call.prompt_version,
+                prompt_sha256=call.prompt_sha256,
                 provider=call.provider,
                 model=call.model,
                 input_sha256=call.input_sha256,
@@ -87,6 +88,7 @@ def record_step(
                 "attempt": r.attempt,
                 "failed_check": r.failed_check,
                 "problems": r.problems,
+                "card_hash": r.card_hash,
             },
         )
     card = outcome.card

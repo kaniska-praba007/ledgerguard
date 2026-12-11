@@ -59,6 +59,7 @@ def upgrade() -> None:
         sa.Column("decision_id", sa.String(), nullable=False),
         sa.Column("prompt_id", sa.String(), nullable=False),
         sa.Column("prompt_version", sa.Integer(), nullable=False),
+        sa.Column("prompt_sha256", sa.String(), nullable=False),
         sa.Column("provider", sa.String(), nullable=False),
         sa.Column("model", sa.String(), nullable=False),
         sa.Column("input_sha256", sa.String(), nullable=False),

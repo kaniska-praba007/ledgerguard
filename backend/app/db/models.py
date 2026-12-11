@@ -479,6 +479,7 @@ class ModelCallRow(SQLModel, table=True):
     decision_id: str  # no foreign key: a rejected attempt has no stored card
     prompt_id: str
     prompt_version: int
+    prompt_sha256: str
     provider: str
     model: str
     input_sha256: str

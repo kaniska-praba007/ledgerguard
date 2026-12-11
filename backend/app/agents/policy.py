@@ -45,8 +45,11 @@ def within(level: str, highest: str) -> bool:
     return LEVELS.index(level) <= LEVELS.index(highest)
 
 
-def check_may_apply(action: str, *, kill_switch: bool, approval: Any = None) -> None:
-    """Raise unless `action` may take effect now. `approval` is an `Approval` row."""
+def check_may_apply(
+    action: str, *, kill_switch: bool, approval: Any = None, decision_id: str | None = None
+) -> None:
+    """Raise unless `action` may take effect now. `approval` is an `Approval` row, and it must be
+    the OK for this very decision (`decision_id`), not for another case or draft."""
     level = level_of(action)
     if level == "L0":
         return
@@ -58,5 +61,7 @@ def check_may_apply(action: str, *, kill_switch: bool, approval: Any = None) -> 
         and approval.approved_by is not None
         and approval.approved_at is not None
         and approval.action_type == action
+        and decision_id is not None
+        and approval.decision_id == decision_id
     ):
         raise ApprovalRequired(f"{action} needs a recorded OK: who and when")

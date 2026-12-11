@@ -104,6 +104,7 @@ class ModelCall:
     tokens_in: int = 0
     tokens_out: int = 0
     outcome: str = "OK"  # app.db.enums.CallOutcome value
+    prompt_sha256: str = ""
 
 
 @dataclass

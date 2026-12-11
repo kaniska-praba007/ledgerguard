@@ -3,7 +3,8 @@ runtime (or a broken or hostile one) cannot skip any of it:
 
 1. kill switch, language setting and budget decide whether a model may be asked at all;
 2. the runtime gets copies of the task and its agent's read tools, nothing else;
-3. the verifier checks what comes back against the original task;
+3. the verifier checks what comes back against the original task, and the card that is stored is
+   then built here from that task: the runtime's card is only checked, never kept;
 4. two rejections, a failed call or any error: the deterministic template is used, and the card
    says so;
 5. the autonomy policy decides what the verified step may do.
@@ -130,6 +131,24 @@ def _fact_line(prompt: Prompt, task: StepTask) -> str | None:
     return fact.format_map(_values(task)) if fact else None
 
 
+def _our_card(
+    request: AgentStepRequest, theirs: Mapping, calls: list[ModelCall], box: Toolbox
+) -> dict[str, Any]:
+    """The card to store, built from the task. From the runtime we keep only the model's name,
+    the hash of its reply and which of the agent's read tools it called."""
+    reply = next((c.output_sha256 for c in reversed(calls) if c.output_sha256), None)
+    card = build_card(
+        request,
+        model_name=theirs["model"]["name"],
+        runtime=theirs["model"]["runtime"],  # the verifier has checked it
+        fallback=False,
+        raw_output_ref=f"sha256:{reply}" if reply else None,
+    )
+    allowed = Toolbox(request.agent.id, request.agent.tools, {}).readable
+    card["tools_called"] = [dict(c) for c in box.calls if c.get("tool") in allowed]
+    return card
+
+
 def run_agent_step(
     runtime: AgentRuntime,
     task: StepTask,
@@ -160,6 +179,7 @@ def run_agent_step(
     checks = packs.resolve(CHECKS_PACK, as_of, evaluated_on=settings_on)
     rules = GuardRules(
         banned=tuple(banned.value["phrases"]),
+        patterns=tuple(banned.value.get("draft_patterns", ())),
         max_chars=checks.value["max_chars"].get(prompt.id, checks.value["max_chars_default"]),
         min_script_share=Decimal(checks.value["min_script_share"]),
     )
@@ -210,7 +230,7 @@ def run_agent_step(
         # The runtime gets copies: nothing it changes reaches the checks below.
         sent = request(copy.deepcopy(task))
         sent.prompt = copy.deepcopy(prompt)
-        calls = sent.calls
+        calls, box = sent.calls, sent.tools
         try:
             step = getattr(runtime, method)(sent)
             card, output = copy.deepcopy(step.card), copy.deepcopy(step.output)
@@ -226,13 +246,14 @@ def run_agent_step(
             report = None
         else:
             if report.ok:
-                accepted = AgentStep(card, output), report
+                accepted = AgentStep(_our_card(request(task), card, calls, box), output), report
             else:
+                theirs = str(card.get("hash") or "") if isinstance(card, Mapping) else ""
                 outcome.rejections.append(
-                    Rejection(attempt, report.failed, report.problems, str(card.get("hash") or ""))
+                    Rejection(attempt, report.failed, report.problems, theirs)
                 )
         for call in calls:
-            budget.spend(call.tokens_in, call.tokens_out, settings)
+            budget.spend(max(call.tokens_in, 0), max(call.tokens_out, 0), settings)
             if accepted is None and call.outcome == "OK":
                 call.outcome = "REJECTED"
         outcome.calls += calls

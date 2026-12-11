@@ -11,6 +11,8 @@ Same five flags and order as the document verifier, stopping at the first failur
 5. linter_ok             no banned phrase; right language; within the length limit
 """
 
+import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -24,17 +26,33 @@ from app.agents.tools import TOOLS
 from app.agents.verifier import Report, _check_schema, _cites, _numbers, _texts
 from app.runtime.port import AgentStepRequest
 
+# What a message of each kind has to say, by input name. Without this a draft could state a
+# real value in place of the one that matters (the bill's date as the deadline).
+MUST_STATE: Mapping[str, tuple[str, ...]] = {
+    "p-chase-r1-01": ("bill_no", "bill_total", "cutoff_date"),
+    "p-chase-r2-01": ("bill_no", "bill_total", "cutoff_date"),
+    "p-corrected-bill-01": ("bill_no", "printed_gstin", "supplier_gstin"),
+    "p-candidate-match-01": ("bill_no", "record_total"),
+}
+
 
 @dataclass(frozen=True)
 class GuardRules:
     """Resolved from the packs before the runtime is called."""
 
     banned: tuple[str, ...]
+    patterns: tuple[str, ...]
     max_chars: int
     min_script_share: Decimal
 
 
 def _schema(card: Mapping, output: Any, req: AgentStepRequest) -> list[str]:
+    if not isinstance(card, Mapping):
+        return ["the card is not an object"]
+    try:
+        json.dumps(output, ensure_ascii=False).encode("utf-8")
+    except (TypeError, ValueError):
+        return ["the output cannot be stored as text"]
     problems = _check_schema(card)
     problems += [
         f"output {e.json_path}: {e.message}"
@@ -86,6 +104,16 @@ def _action(card: Mapping, req: AgentStepRequest, action: str, runtime: str) -> 
     return problems
 
 
+def _quoted(quote: str, message: str) -> bool:
+    """The whole message, or at least two whole words in a row from it."""
+    quote, message = " ".join(quote.split()).lower(), " ".join(message.split()).lower()
+    if not quote:
+        return False
+    if quote == message:
+        return True
+    return len(quote.split()) >= 2 and bool(re.search(rf"(?<!\w){re.escape(quote)}(?!\w)", message))
+
+
 def _figures(card: Mapping, output: Mapping, req: AgentStepRequest) -> list[str]:
     task = req.task
     problems = []
@@ -99,13 +127,13 @@ def _figures(card: Mapping, output: Mapping, req: AgentStepRequest) -> list[str]
             shown = ", ".join(sorted(format(n, "f") for n in unsupported))
             problems.append(f"claim has numbers no cited evidence holds ({shown})")
     if req.prompt.reads_claims:
-        sources = [" ".join(t.split()).lower() for t in task.untrusted.values()]
         for item in output["claims"]:
-            quote = " ".join(item["quote"].split()).lower()
-            if not any(quote in s for s in sources):
+            if not any(_quoted(item["quote"], t) for t in task.untrusted.values()):
                 problems.append(f"quoted words are not in the message: {item['quote']!r}")
     else:
-        problems += dc.fact_problems(output["text"], task.facts, task.required, task.lang)
+        values = {k: v for source in task.sources.values() for k, v in source.items()}
+        required = (*task.required, *(values[k] for k in MUST_STATE.get(req.prompt.id, ())))
+        problems += dc.fact_problems(output["text"], task.facts, required, task.lang)
     return problems
 
 
@@ -116,6 +144,7 @@ def _lint(card: Mapping, output: Mapping, req: AgentStepRequest, rules: GuardRul
     problems = dc.banned_problems(texts, rules.banned)
     if not req.prompt.reads_claims:
         text = output["text"]
+        problems += dc.pattern_problems(text, rules.patterns, req.task.facts)
         problems += dc.script_problems(text, req.task.lang, req.task.facts, rules.min_script_share)
         if len(text) > rules.max_chars:
             problems.append(f"the text is longer than {rules.max_chars} characters")

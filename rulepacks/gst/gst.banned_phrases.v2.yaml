@@ -56,5 +56,44 @@ value:
     - "ಕಾನೂನು ಕ್ರಮ"
     - "ದಂಡ"
     - "ಪೊಲೀಸ್"
+  # Word forms, as regular expressions, checked on anything an agent writes for a person. Wider
+  # than `phrases`: an agent has no reason to mention eligibility, law or payment details at all.
+  draft_patterns:
+    - '\bitc\b'
+    - 'input[ -]tax[ -]credit'
+    - '\btax credit'
+    - '\b(in)?eligib'
+    - '\bentitle'
+    - '\bblocked\b'
+    - '\bclaim'
+    - '\bpenalt'
+    - '\blegal'
+    - '\blaw(s|yer|yers|ful|fully)?\b'
+    - '\bcourt\b'
+    - '\bpolice\b'
+    - '\badvocate'
+    - '\bsue\b'
+    - '\bprosecut'
+    - '\bupi\b'
+    - '\bpayment'
+    - '\bbank account'
+    - 'आईटीसी'
+    - 'पात्र'
+    - 'जुर्माना'
+    - 'कानून'
+    - 'पुलिस'
+    - 'अदालत'
+    - 'ஐடிசி'
+    - 'தகுதி'
+    - 'அபராதம்'
+    - 'சட்ட'
+    - 'போலீஸ்'
+    - 'நீதிமன்ற'
+    - 'ಐಟಿಸಿ'
+    - 'ಅರ್ಹ'
+    - 'ದಂಡ'
+    - 'ಕಾನೂನು'
+    - 'ಪೊಲೀಸ್'
+    - 'ನ್ಯಾಯಾಲಯ'
   rule: "Any rupee figure in a draft must equal a value in a cited rule result"
 golden_tests: []

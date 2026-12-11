@@ -159,26 +159,45 @@ def test_k7_every_action_has_a_level_and_none_is_l3():
 
 
 def _approval(**over):
-    base = {"passport_id": 1, "action_type": "DRAFT_SUPPLIER_QUERY", "requested_by": "agent"}
+    base = {
+        "passport_id": 1,
+        "decision_id": "dc-1",
+        "action_type": "DRAFT_SUPPLIER_QUERY",
+        "requested_by": "agent",
+    }
     return Approval(**{**base, **over})
+
+
+def _may_send(approval, *, kill_switch=False, decision_id="dc-1"):
+    check_may_apply(
+        "DRAFT_SUPPLIER_QUERY",
+        kill_switch=kill_switch,
+        approval=approval,
+        decision_id=decision_id,
+    )
 
 
 def test_k7_l2_needs_a_recorded_ok():
     now = datetime.now(UTC)
+    said_yes = {"status": "APPROVED", "approved_by": 1, "approved_at": now}
     for approval in (
         None,
         _approval(),  # pending
         _approval(status="APPROVED"),  # no who, no when
         _approval(status="APPROVED", approved_by=1),
-        _approval(status="REJECTED", approved_by=1, approved_at=now),
-        _approval(status="APPROVED", approved_by=1, approved_at=now, action_type="ASK_OWNER"),
+        _approval(**{**said_yes, "status": "REJECTED"}),
+        _approval(**said_yes, action_type="ASK_OWNER"),
+        _approval(**said_yes, decision_id="dc-2"),  # the OK for another draft
+        _approval(**said_yes, decision_id=None),
     ):
         with pytest.raises(ApprovalRequired):
-            check_may_apply("DRAFT_SUPPLIER_QUERY", kill_switch=False, approval=approval)
-    ok = _approval(status="APPROVED", approved_by=1, approved_at=now)
-    check_may_apply("DRAFT_SUPPLIER_QUERY", kill_switch=False, approval=ok)
+            _may_send(approval)
+    ok = _approval(**said_yes)
+    _may_send(ok)
+    with pytest.raises(ApprovalRequired):
+        _may_send(ok, decision_id=None)
     with pytest.raises(Paused):
-        check_may_apply("DRAFT_SUPPLIER_QUERY", kill_switch=True, approval=ok)
+        _may_send(ok, kill_switch=True)
     with pytest.raises(KeyError):
         check_may_apply("FILE_GSTR3B", kill_switch=False, approval=ok)
 

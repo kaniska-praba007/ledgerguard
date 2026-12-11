@@ -82,7 +82,10 @@ class LocalRuntime:
         )  # fmt: skip
 
         def call(provider: str, model: str, **more) -> ModelCall:
-            return ModelCall(prompt.id, prompt.version, provider, model, input_hash, **more)
+            return ModelCall(
+                prompt.id, prompt.version, provider, model, input_hash,
+                prompt_sha256=prompt.sha256, **more,
+            )  # fmt: skip
 
         try:
             reply = self.model.complete(

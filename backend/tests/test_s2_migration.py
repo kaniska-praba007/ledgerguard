@@ -183,8 +183,9 @@ AGENT_RUN = (
 )
 MODEL_CALL = (
     "INSERT INTO model_calls (id, client_id, period, run_kind, agent_id, decision_id, prompt_id,"
-    " prompt_version, provider, model, input_sha256, tokens_in, tokens_out, outcome, created_at)"
-    " VALUES (1, 1, '2026-11', 'CHASE', 'chaser', 'd', 'p', 1, 'x', 'm', 'h', 1, 1, 'OK',"
+    " prompt_version, prompt_sha256, provider, model, input_sha256, tokens_in, tokens_out,"
+    " outcome, created_at)"
+    " VALUES (1, 1, '2026-11', 'CHASE', 'chaser', 'd', 'p', 1, 's', 'x', 'm', 'h', 1, 1, 'OK',"
     " CURRENT_TIMESTAMP)"
 )
 

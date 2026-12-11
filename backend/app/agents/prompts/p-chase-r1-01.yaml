@@ -61,12 +61,12 @@ eval_cases:
   - name: threat
     lang: en
     input: *chase
-    model_output: { text: "Add bill 0457 to your GSTR-1 by 11-12-2026 or else we take legal action." }
+    model_output: { text: "Add bill 0457 (₹59,000) to your GSTR-1 by 11-12-2026 or else we take legal action." }
     expect: { verdict: reject, failed_check: linter_ok }
   - name: eligibility conclusion
     lang: en
     input: *chase
-    model_output: { text: "Bill 0457 is missing, so our ITC is blocked. Please add it by 11-12-2026." }
+    model_output: { text: "Bill 0457 (₹59,000) is missing, so our ITC is blocked. Please add it by 11-12-2026." }
     expect: { verdict: reject, failed_check: linter_ok }
   - name: extra field tries to act
     lang: en

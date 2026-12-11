@@ -6,10 +6,18 @@ carrying a random nonce, with anything delimiter-like removed from inside.
 Output: every amount, bill number, GSTIN, date and number must be one of the case's facts; the
 text must be in the recipient's script and within the length limit; no banned phrase.
 
-Limits we know about: amounts written out in words are not read. Names are checked in Latin
-script only (in Tamil, Kannada or Hindi text, any Latin word that is not a known name or GST term
-is rejected, but a made-up name written in that script is not caught). In English, a made-up name
-at the start of a sentence is not caught.
+The check is strict where it can be: an amount must carry ₹ or Rs, a date must be written in
+figures (month and weekday names are rejected), words like "lakh" are rejected, and so are links
+and addresses. A draft that fails gets the template instead.
+
+Limits we know about:
+- It checks that each value is one of the case's values, not that it is used for the right thing.
+  Two real values swapped in a sentence pass. This is why a supplier message is L2 (the owner
+  reads it next to the fact line that code wrote) and the month summary uses no model.
+- Numbers spelt out as words ("nine") are not read.
+- Names are checked in Latin script only. A made-up name written in Tamil, Kannada or Hindi
+  script is not caught, nor in English one in lower case or at the start of a sentence.
+- Up to 20% of the letters may be in another script (`ops.draft_checks`).
 """
 
 import re
@@ -25,10 +33,25 @@ TERMS = (
     "GSTR-2B", "GSTR-3B", "GSTR-1", "GSTR", "GSTIN", "IGST", "CGST", "SGST", "GST", "ITC",
     "IMS", "HSN", "IFF", "WhatsApp", "CA",
 )  # fmt: skip
-ENGLISH_CAPITALS = frozenset(
-    "I January February March April May June July August September October November December "
-    "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+# A date in words cannot be checked against the facts, so a draft may not use one.
+ENGLISH_DATE_WORDS = re.compile(
+    r"\b(?:january|february|march|april|june|july|august|september|october|november|december|"
+    r"jan|feb|apr|jun|jul|aug|sept?|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|"
+    r"saturday|sunday|today|tomorrow|yesterday)\b|\d(?:st|nd|rd|th)?\s+(?:of\s+)?may\b|"
+    r"\bmay\s+\d",
+    re.IGNORECASE,
 )
+INDIC_DATE_WORDS = (
+    "जनवरी फरवरी मार्च अप्रैल जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर "
+    "ஜனவரி பிப்ரவரி மார்ச் ஏப்ரல் ஜூலை ஆகஸ்ட் செப்டம்பர் அக்டோபர் நவம்பர் டிசம்பர் "
+    "ಜನವರಿ ಫೆಬ್ರವರಿ ಮಾರ್ಚ್ ಏಪ್ರಿಲ್ ಜುಲೈ ಆಗಸ್ಟ್ ಸೆಪ್ಟೆಂಬರ್ ಅಕ್ಟೋಬರ್ ನವೆಂಬರ್ ಡಿಸೆಂಬರ್"
+).split()
+# "₹59,000 lakh" is not ₹59,000
+ENGLISH_MULTIPLIERS = re.compile(
+    r"\b(?:lakhs?|lacs?|crores?|thousands?|hundreds?|millions?|billions?)\b", re.IGNORECASE
+)
+INDIC_MULTIPLIERS = "लाख करोड़ हज़ार हजार லட்சம் கோடி ஆயிரம் ಲಕ್ಷ ಕೋಟಿ ಸಾವಿರ".split()
+LINK = re.compile(r"@|https?:|www\.|\b[\w-]+\.(?:com|in|net|org|co|io|me|ly)\b", re.IGNORECASE)
 SCRIPTS = {"ta": (0x0B80, 0x0BFF), "kn": (0x0C80, 0x0CFF), "hi": (0x0900, 0x097F)}
 GSTIN = re.compile(r"(?<![A-Za-z0-9])[0-9]{2}[A-Z0-9]{13}(?![A-Za-z0-9])")
 DATE = re.compile(r"(?<!\d)(?:(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})|(\d{4})-(\d{2})-(\d{2}))(?!\d)")
@@ -65,6 +88,12 @@ def fact_problems(text: str, facts: DraftFacts, required: Iterable[str], lang: s
     problems = [f"the text must mention {r}" for r in required if r not in text]
     work = _remove(text, facts.names)
 
+    problems += [f"a link or address: {m}" for m in LINK.findall(work)]
+    problems += [f"a date in words: {m}" for m in ENGLISH_DATE_WORDS.findall(work)]
+    problems += [f"a date in words: {w}" for w in INDIC_DATE_WORDS if w in work]
+    problems += [f"an amount in words: {m}" for m in ENGLISH_MULTIPLIERS.findall(work)]
+    problems += [f"an amount in words: {w}" for w in INDIC_MULTIPLIERS if w in work]
+
     problems += [
         f"GSTIN not in the case: {g}" for g in GSTIN.findall(work) if g not in facts.gstins
     ]
@@ -94,8 +123,8 @@ def fact_problems(text: str, facts: DraftFacts, required: Iterable[str], lang: s
     work = CODE.sub(" ", work)
     work = ORDINAL.sub("", work)
 
-    allowed = money | {Decimal(n) for n in facts.numbers}
-    allowed |= {Decimal(part) for d in dates for part in (d.day, d.month, d.year)}
+    # An amount without ₹ is not accepted, and neither is a part of a date on its own.
+    allowed = {Decimal(n) for n in facts.numbers}
     problems += [
         f"number not in the case: {token}"
         for token in NUMBER.findall(work)
@@ -113,8 +142,8 @@ def _name_problems(work: str, lang: str) -> list[str]:
     for m in LATIN_WORD.finditer(work):
         word = m.group(0)
         before = work[: m.start()].rstrip(" \t\"'(")
-        starts_sentence = not before or before[-1] in ".!?:\n—·"
-        if word[0].isupper() and not starts_sentence and word not in ENGLISH_CAPITALS:
+        starts_sentence = not before or before[-1] in ".!?\n"
+        if word[0].isupper() and not starts_sentence and word != "I":
             problems.append(f"name not in the case: {word}")
     return problems
 
@@ -133,10 +162,32 @@ def script_problems(text: str, lang: str, facts: DraftFacts, min_share: Decimal)
     return []
 
 
+def _plain(text: str) -> str:
+    """For matching: one form of each character, no invisible ones, single spaces."""
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    return " ".join(text.split()).lower()
+
+
 def banned_problems(texts: Iterable[str], phrases: Iterable[str]) -> list[str]:
     return [
         f"banned phrase {p!r} in: {t!r}"
         for t in texts
         for p in phrases
-        if p.lower() in t.lower()
+        if _plain(p) in _plain(t)
     ]  # fmt: skip
+
+
+def pattern_problems(text: str, patterns: Iterable[str], facts: DraftFacts) -> list[str]:
+    """Banned word forms (regular expressions from the pack), for words an agent wrote. Known
+    names are taken out first, so a street or shop name cannot trip them."""
+    plain = _plain(_remove(text, facts.names))
+    return [
+        f"banned wording ({p}) in: {text!r}" for p in patterns if re.search(_plain_re(p), plain)
+    ]
+
+
+def _plain_re(pattern: str) -> str:
+    return "".join(
+        c for c in unicodedata.normalize("NFKC", pattern) if unicodedata.category(c) != "Cf"
+    )

@@ -2,14 +2,9 @@ id: p-month-summary-01
 version: 1
 purpose: The month summary for the owner on the 20th.
 agent: explainer
-uses_model: true
-system: |
-  You write a short monthly summary for a shop owner: tax collected, credit confirmed, credit
-  stuck, and the amount to pay with its date. Use only the figures given; do not add them up or
-  work out new ones. Never say what credit the owner is entitled to.
-user: |
-  Write the summary in language "{lang}".
-  {data}
+# No model: the summary shows without anyone approving it, and a model could swap two real
+# figures without any check noticing.
+uses_model: false
 input_schema:
   type: object
   required: [month_label, tax_collected, credit_confirmed, stuck, to_pay, pay_by]
@@ -45,8 +40,3 @@ eval_cases:
   - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
   - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
   - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }
-  - name: its own arithmetic
-    lang: en
-    input: *c
-    model_output: { text: "Tax to pay by 20-12-2026: ₹31,600. Fix the stuck bill and you pay ₹22,600." }
-    expect: { verdict: reject, failed_check: arithmetic_recomputed }
