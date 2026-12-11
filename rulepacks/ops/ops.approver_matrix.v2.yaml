@@ -1,0 +1,38 @@
+pack: ops.approver_matrix
+version: 2
+supersedes: 1
+effective_from: '2026-12-02'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: >-
+    Our own policy, not law (NS-12): which role may take each action. A proposal also names its
+    own approvers, and both must allow the person. case_closed follows decision D1: the
+    accountant, or the owner when no accountant is linked.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  actions:
+    proposal_approved: [owner, bookkeeper, ca]
+    proposal_skipped: [owner, bookkeeper, ca]
+    message_opened: [owner]
+    message_sent: [owner]
+    call_chosen: [owner]
+    unknown_decided: [owner]
+    unknown_decision_undone: [owner]
+    portal_action_recorded: [bookkeeper]
+    capture_confirmed: [owner, bookkeeper]
+    capture_corrected: [owner, bookkeeper]
+    deposit_confirmed: [owner, bookkeeper]
+    ca_decided: [ca]
+    signed_off: [ca]
+    case_closed: [ca]
+    step_undone: [owner, bookkeeper]
+    rule_accepted: [owner, bookkeeper]
+    rule_declined: [owner, bookkeeper]
+    rule_ca_approved: [ca]
+  case_closed_without_ca: [owner]
+golden_tests: []

@@ -1,0 +1,20 @@
+pack: ops.learning
+version: 1
+supersedes: null
+effective_from: '2026-12-01'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: >-
+    Internal setting for learned rules. The number of undos after which a rule stops applying and
+    a person is asked again is ASSUMED, not measured.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  ask_again_after_undos: 3
+  # A numbering rule only stands in for the invoice-number comparison, so it needs no CA.
+  numbering_changes_tax_outcome: false
+golden_tests: []

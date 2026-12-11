@@ -233,6 +233,7 @@ class Ctx:
         params: dict[str, Any] | None = None,
         amount: Decimal | None = None,
         untrusted: dict[str, str] | None = None,
+        versions: dict[str, int] | None = None,
     ) -> StepOutcome:
         """Run one step behind the guardrails and store its card. `amount` is the rupee figure
         the step is about, from the rules; it goes in the audit event."""
@@ -250,6 +251,7 @@ class Ctx:
                 self.tolerances.pack: self.tolerances.version,
                 self.windows.pack: self.windows.version,
                 self.schedule.pack: self.schedule.version,
+                **(versions or {}),  # a learned rule the step used
             },
             passport_id=passport.id if passport else None,
             params=params,
@@ -291,6 +293,7 @@ class Ctx:
         facts: DraftFacts | None = None,
         passport: Passport | None = None,
         amount: Decimal | None = None,
+        versions: dict[str, int] | None = None,
     ) -> StepOutcome:
         """A step whose words are written here, from rule results. No model."""
         return self.step(
@@ -303,6 +306,7 @@ class Ctx:
             about=about,
             passport=passport,
             amount=amount,
+            versions=versions,
         )
 
     def feed(
@@ -315,6 +319,7 @@ class Ctx:
         passport: Passport | None = None,
         evidence: list[str] | None = None,
         params: dict[str, Any] | None = None,
+        rule_id: str | None = None,
     ) -> None:
         if outcome.card is None:
             summary = outcome.summary
@@ -330,6 +335,7 @@ class Ctx:
             evidence_refs=evidence or [],
             level=outcome.level,
             params=params,
+            rule_id=rule_id,
         )
         self.out.feed.append(item.model_dump(mode="json", by_alias=True))
 
@@ -344,6 +350,7 @@ class Ctx:
         draft: dict[str, Any] | None = None,
         question: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
+        rule_id: str | None = None,
     ) -> None:
         if outcome.card is None or outcome.status != "done":
             return
@@ -353,6 +360,7 @@ class Ctx:
             agent=outcome.card["agent"],
             kind=kind,
             case_id=case_id(passport) if passport else None,
+            rule_id=rule_id,
             why=why,
             decision_id=outcome.decision_id,
             draft=draft,
@@ -589,53 +597,68 @@ def _report_gstin(ctx: Ctx) -> int:
     return count
 
 
-def _report_candidates(ctx: Ctx) -> int:
-    """A record that might be a bill: ask, never assume."""
-    count = 0
+def ask_match(ctx: Ctx, bill: InvoiceBill, record: ReturnRecord, key: str) -> None:
+    """Is this record the same purchase as the bill? One question, two answers."""
     owner = ctx.person(Role.OWNER)
+    total = record.taxable + record.igst + record.cgst + record.sgst
+    values = {
+        "record_no": record.invoice_no,
+        "record_date": dmy(record.invoice_date),
+        "record_total": inr(total),
+        "bill_no": bill.entry.number,
+        "bill_date": dmy(bill.entry.day),
+    }
+    facts = DraftFacts(
+        money=(str(total),),
+        bill_numbers=(record.invoice_no, bill.entry.number),
+        dates=(record.invoice_date.isoformat(), bill.entry.day.isoformat()),
+    )
+    outcome = ctx.step(
+        "matcher",
+        "p-candidate-match-01",
+        "ASK_OWNER",
+        values=values,
+        facts=facts,
+        reason="The record is close to this bill but the rules cannot say it is the same.",
+        about=f"bill:{bill_id(bill)}",
+        lang=owner.lang if owner else "en",
+    )
+    why = f"Is record {record.invoice_no} the same purchase as bill {bill.entry.number}?"
+    ctx.feed(key, outcome, "mismatch_found", why, evidence=[bill_id(bill)],
+             params={"bill_id": bill_id(bill)})  # fmt: skip
+    ctx.propose(
+        outcome,
+        "confirm_match",
+        why,
+        approvers=["owner", "bookkeeper"],
+        question={
+            "bill_id": bill_id(bill),
+            "field": f"return_record:{record.id}",
+            "options": ["same", "different"],
+        },
+    )
+
+
+def _report_candidates(ctx: Ctx) -> int:
+    """A record that might be a bill: use a rule this business accepted, else ask."""
+    from app.passports import learning  # learning builds on this module
+
+    count = 0
+    applied: set[int] = set()
+    for pair in ctx.reconciled.candidates:
+        bill = ctx.bills.get(pair.bill.id)
+        if bill is None or pair.bill.id in applied:
+            continue
+        if learning.apply(ctx, pair):
+            applied.add(pair.bill.id)
+            count += 1
     for pair in ctx.reconciled.candidates:
         bill = ctx.bills.get(pair.bill.id)
         record = ctx.session.get(ReturnRecord, pair.record.id)
         key = f"candidate-{pair.bill.id}-{record.invoice_no_normalised}"
-        if bill is None or not ctx.new(key):
+        if bill is None or pair.bill.id in applied or not ctx.new(key):
             continue
-        total = record.taxable + record.igst + record.cgst + record.sgst
-        values = {
-            "record_no": record.invoice_no,
-            "record_date": dmy(record.invoice_date),
-            "record_total": inr(total),
-            "bill_no": bill.entry.number,
-            "bill_date": dmy(bill.entry.day),
-        }
-        facts = DraftFacts(
-            money=(str(total),),
-            bill_numbers=(record.invoice_no, bill.entry.number),
-            dates=(record.invoice_date.isoformat(), bill.entry.day.isoformat()),
-        )
-        outcome = ctx.step(
-            "matcher",
-            "p-candidate-match-01",
-            "ASK_OWNER",
-            values=values,
-            facts=facts,
-            reason="The record is close to this bill but the rules cannot say it is the same.",
-            about=f"bill:{bill_id(bill)}",
-            lang=owner.lang if owner else "en",
-        )
-        why = f"Is record {record.invoice_no} the same purchase as bill {bill.entry.number}?"
-        ctx.feed(key, outcome, "mismatch_found", why, evidence=[bill_id(bill)],
-                 params={"bill_id": bill_id(bill)})  # fmt: skip
-        ctx.propose(
-            outcome,
-            "confirm_match",
-            why,
-            approvers=["owner", "bookkeeper"],
-            question={
-                "bill_id": bill_id(bill),
-                "field": f"return_record:{record.id}",
-                "options": ["same", "different"],
-            },
-        )
+        ask_match(ctx, bill, record, key)
         count += 1
     return count
 

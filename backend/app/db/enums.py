@@ -125,6 +125,13 @@ class MatchTier(StrEnum):
     CANDIDATE = "CANDIDATE"  # needs a person; never counts as matched
 
 
+class LearnedRuleStatus(StrEnum):
+    PROPOSED = "proposed"
+    ACTIVE = "active"
+    DECLINED = "declined"
+    AWAITING_CA = "awaiting_ca"
+
+
 class ApprovalStatus(StrEnum):
     PENDING = "PENDING"
     APPROVED = "APPROVED"

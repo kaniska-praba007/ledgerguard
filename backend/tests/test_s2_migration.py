@@ -245,3 +245,25 @@ def test_s2_postgres_startup_migrates_behind_a_lock(pg_url, monkeypatch, capsys)
     assert migrate.main() == 0
     assert "nothing to run" in capsys.readouterr().out
     engine.dispose()
+
+
+LEARNED_RULE = (
+    "INSERT INTO learned_rules (id, client_id, rule_key, version, title, scope, effect, pattern,"
+    " changes_tax_outcome, status, effective_on, proposed_on, proposed_from, decision_id,"
+    " created_at) VALUES (1, 1, 'numbering:g', 1, 't', 's', 'e', '{}', false, 'proposed', now(),"
+    " now(), 'a-1', 'dc-1', now())"
+)
+
+
+def test_s2_postgres_learned_rules_are_append_only_and_need_a_person(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine = _upgrade_keeps_rows(pg_url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(text(LEARNED_RULE))
+    for statement in ("UPDATE learned_rules SET version = 2", "DELETE FROM learned_rules"):
+        with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
+            c.execute(text(statement))
+    nobody = LEARNED_RULE.replace("(1, 1,", "(2, 1,").replace("'proposed'", "'active'")
+    with pytest.raises(DBAPIError, match="ck_learned_rules_active"), engine.begin() as c:
+        c.execute(text(nobody.replace("'numbering:g'", "'numbering:h'")))

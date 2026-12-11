@@ -507,10 +507,10 @@ Added with the approval:
 | 4a agent platform | Merged (#53) |
 | 4b the month | Merged (#54). Migration 0004 applied to the demo database; live run on Render checked for 8 and 9 Dec, and running a date twice does nothing new. The sample was then reloaded (`sri-murugan-run-2`) |
 | 4 follow-ups | Merged (#55) |
-| 5.0 contract | In review (#56) |
-| 5a snapshot | In review (#57); the swap test passes on all six dates |
-| 5b actions | Built on `feat/S2-actions` |
-| 6 learning (thin) | Approved 11 Dec; starts after PR 5 merges |
+| 5.0 contract | Merged (#56) |
+| 5a snapshot | Merged (#57); the swap test passes on all six dates |
+| 5b actions | Merged (#58) |
+| 6 learning (thin) | Built on `feat/S2-A-learning`, in review |
 | 7 channels, 8 Lyzr and conformance, 9 live data, 10 visible AI | Planned below (approved 11 Dec) |
 
 Done in the follow-ups PR:
@@ -718,7 +718,7 @@ It returns `{snapshot, recorded}`. A refusal is a 403 (wrong role) or a 409 (wro
 
 No new dependencies and no migration are expected. Approvals, events and the supplier token all use existing tables.
 
-## PR 6 plan: learning, thin (11 Dec 2026, waiting for OK)
+## PR 6 plan: learning, thin (approved 11 Dec 2026)
 Branch `feat/S2-A-learning` from origin/main after 5b merges. Lanes A and B. It needs no contract change: `LearnedRule`, `remember_rule`, the `rule_*` actions and the feed's `ruleId` and `rule_applied` are already in the contract.
 
 **What a rule is.** A numbering rule for one supplier in one business. Example: "Nandi Paint prints `NP/0457/26-27` where the 2B has `457`".
@@ -743,6 +743,13 @@ Branch `feat/S2-A-learning` from origin/main after 5b merges. Lanes A and B. It 
 - `test_s2_learned_rule_versioned_per_business`, where business B is unaffected;
 - `test_s2_learned_rule_in_card`;
 - `just test-db` for the trigger.
+
+**As built, where it differs from the plan above:**
+- **What a rule covers.** The matcher already ignores prefixes like "INV", years, separators and leading zeros, so the plan's `NP/0457/26-27` example matches without help. What it can't decide is two different series letters ("A-045" on the bill, "B-045" in the list), and that is what a rule remembers.
+- **The proposal's card** is an `ASK_OWNER` step (L1: it asks). The recorded OK is `accepted_by` and the date on the rule's new version.
+- **After 3 undos** the rule goes back to `proposed`, so it stops applying until someone accepts it again. The number is in the new pack `ops.learning` (ASSUMED).
+- `ops.approver_matrix` v2 adds who may accept, decline and CA-approve a rule.
+- The sample business has no such pair, so `learnedRules` stays empty in the demo story and the swap test is unchanged.
 
 ## PR 7 plan: channels (Sat 12 Dec, waiting for OK)
 A channel port in `backend/app/channels/` (lane A), provider-agnostic like the runtime. Adapters: `web` (exists), `telegram`, `whatsapp`. Every channel acts through the **same action service as the web (5b)**, so the approver matrix, L2 approvals and audit events are the same everywhere. A channel adds no permission of its own.
