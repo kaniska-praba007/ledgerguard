@@ -877,7 +877,7 @@ Branch `feat/S2-orchestrator`. Lane A. **No contract change and no migration** (
 
 **Provider settings (decided while building).** `just lyzr-models` asks Lyzr what the account has: it has no LLM credential of its own, so the defaults are Lyzr's managed credential `lyzr_openai`, provider `OpenAI`, model `gpt-4o-mini`. The credential id comes from Lyzr's SDK docs and is UNVERIFIED over REST until `just lyzr-sync` runs. The three `LYZR_*` settings override them.
 
-**Still to do:** `just lyzr-sync`, then `just lyzr-live`, which fills the report's live section.
+**Live run (11 Dec 2026).** `just lyzr-sync` created the three agents and `just lyzr-live` passed: decisions, approvals and audit events identical to Local. Details, including what our checks rejected, are in `docs/eval/conformance.md`.
 
 **Shared files with PR 7:** `.env.example`, `justfile`, and `get_loop_runtime` in `story_routes.py` (a few lines). Whichever merges second resolves them.
 
