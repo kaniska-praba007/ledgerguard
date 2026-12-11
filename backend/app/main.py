@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
+from app.api.channel_routes import router as channel_router
 from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
@@ -27,7 +28,7 @@ def add_cors(app: FastAPI) -> None:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins(),
-        allow_methods=["GET", "POST", "PUT"],
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["*"],
         expose_headers=["Content-Disposition", "X-Document-SHA256", "Retry-After"],
     )
@@ -52,6 +53,7 @@ add_cors(app)
 app.include_router(router)
 app.include_router(story_router)
 app.include_router(gstin_router)
+app.include_router(channel_router)
 
 
 @app.get("/health")
