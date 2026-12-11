@@ -14,9 +14,11 @@ hash = sha256_hex(prev_hash_or_empty_string + canonical_json(event)); prev_hash 
 
 import json
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from hashlib import sha256
+from itertools import groupby
 from typing import Any
 
 from sqlmodel import Session, select
@@ -83,6 +85,64 @@ def verify_chain(rows: Iterable[AuditEvent]) -> list[str]:
             problems.append(f"{row.chain_id}#{row.seq}: hash does not match content")
         prev = row.hash
     return problems
+
+
+@dataclass(frozen=True)
+class Break:
+    """The first place a chain stops adding up."""
+
+    chain_id: str
+    event_id: int
+    seq: int
+    event_type: str
+    # hash_mismatch: the event's content no longer gives its stored hash (it was edited).
+    # previous_hash_mismatch: it does not point at the event before it (that one was re-hashed).
+    # missing_event: the numbering skips (an event was removed).
+    reason: str
+
+
+def first_break(rows: Iterable[AuditEvent]) -> Break | None:
+    """The first event of one chain (rows in seq order) that fails; None means intact. It cannot
+    see events removed from the END of a chain: nothing later points at them."""
+    prev = ""
+    for expected_seq, row in enumerate(rows, start=1):
+        reason = None
+        if row.seq != expected_seq:
+            reason = "missing_event"
+        elif not _recomputes(row):
+            reason = "hash_mismatch"
+        elif row.prev_hash != prev:
+            reason = "previous_hash_mismatch"
+        if reason:
+            return Break(row.chain_id, row.id, row.seq, row.event_type, reason)
+        prev = row.hash
+    return None
+
+
+def _recomputes(row: AuditEvent) -> bool:
+    try:
+        return row.hash == compute_hash(row.prev_hash, event_fields(row))
+    except (TypeError, ValueError):  # edited into something we would never have written
+        return False
+
+
+def chain_rows(session: Session, chain_id: str) -> list[AuditEvent]:
+    stmt = select(AuditEvent).where(AuditEvent.chain_id == chain_id).order_by(AuditEvent.seq)
+    return list(session.exec(stmt))
+
+
+def verify_all(session: Session) -> tuple[int, int, list[Break]]:
+    """Every chain: (chains, events, breaks), the earliest-written broken event first."""
+    stmt = select(AuditEvent).order_by(AuditEvent.chain_id, AuditEvent.seq)
+    chains = events = 0
+    breaks = []
+    for _, group in groupby(session.exec(stmt), key=lambda r: r.chain_id):
+        rows = list(group)
+        chains += 1
+        events += len(rows)
+        if found := first_break(rows):
+            breaks.append(found)
+    return chains, events, sorted(breaks, key=lambda b: b.event_id)
 
 
 def _tail(session: Session, chain_id: str) -> AuditEvent | None:
