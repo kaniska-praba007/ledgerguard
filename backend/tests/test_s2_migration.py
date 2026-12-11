@@ -267,3 +267,20 @@ def test_s2_postgres_learned_rules_are_append_only_and_need_a_person(pg_url, mon
     nobody = LEARNED_RULE.replace("(1, 1,", "(2, 1,").replace("'proposed'", "'active'")
     with pytest.raises(DBAPIError, match="ck_learned_rules_active"), engine.begin() as c:
         c.execute(text(nobody.replace("'numbering:g'", "'numbering:h'")))
+
+
+def test_s3_postgres_channel_links_are_append_only(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine = _upgrade_keeps_rows(pg_url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO channel_links "
+                "(id, channel, chat_id, business_id, person_id, event, created_at) "
+                "VALUES (1, 'telegram', '1', 'sample', 'p', 'linked', CURRENT_TIMESTAMP)"
+            )
+        )
+    for statement in ("UPDATE channel_links SET event = 'unlinked'", "DELETE FROM channel_links"):
+        with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
+            c.execute(text(statement))

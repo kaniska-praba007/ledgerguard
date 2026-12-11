@@ -56,6 +56,7 @@ The web app talks to the real API. To preview the screens with no API at all, se
 | `just test` | Backend tests. No outside calls |
 | `just lint` | Ruff, ESLint and the translation check |
 | `just test-db` | Tests against the Postgres in `TEST_DATABASE_URL`. Use a separate database |
+| `just verify-audit` | Recomputes every audit chain and names the first broken link ([demo](docs/runbook.md)) |
 | `just types` | Regenerates the web app's API types (API must be running) |
 | `just conformance-report` | Runs the sample month on three agent runtimes and rewrites the report |
 
@@ -107,7 +108,7 @@ Names only. Put values in `.env` locally and in the host's dashboard when deploy
 | `GSTIN_FALLBACK_PROVIDER_KEY` | gstinapi.in, asked when Sandbox does not answer | |
 | `GSTIN_LIVE_DAILY_CAP` | Real lookups allowed a day | 5 |
 | `GSTIN_SMOKE_GSTIN` | The GSTIN `just gstin-live` looks up | |
-| `RATE_LIMIT_UPLOADS_PER_HOUR`, `RATE_LIMIT_PROCESS_PER_HOUR`, `RATE_LIMIT_SUPPLIER_PER_HOUR`, `RATE_LIMIT_RESETS_PER_HOUR`, `RATE_LIMIT_GSTIN_PER_HOUR` | Request limits | Built-in limits |
+| `RATE_LIMIT_UPLOADS_PER_HOUR`, `RATE_LIMIT_PROCESS_PER_HOUR`, `RATE_LIMIT_SUPPLIER_PER_HOUR`, `RATE_LIMIT_RESETS_PER_HOUR`, `RATE_LIMIT_GSTIN_PER_HOUR`, `RATE_LIMIT_AUDIT_PER_HOUR` | Request limits | Built-in limits |
 | `PROCESSING_TIMEOUT_SECONDS` | When a stuck bill reads as failed | 600 |
 | `RULEPACKS_DIR` | Load rule packs from another folder | `rulepacks/` |
 

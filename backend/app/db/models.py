@@ -586,3 +586,92 @@ class LearnedRuleRow(SQLModel, table=True):
     ca_approved_on: date | None = None
     ca_approved_time: str | None = None
     created_at: datetime = Field(default_factory=utcnow)
+
+
+# ---------- Chat channels (S3, PR 7a) ----------
+
+
+class ChannelLink(SQLModel, table=True):
+    """A chat was connected to a person, or disconnected. Append-only: the newest row for a chat
+    says what it is now. The person is named by slugs, not row ids, so a link survives a demo
+    reset (which makes new rows for the same people)."""
+
+    __tablename__ = "channel_links"
+    __table_args__ = (
+        CheckConstraint("event IN ('linked', 'unlinked')", name="ck_channel_links_event"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    channel: str
+    chat_id: str = Field(index=True)
+    business_id: str  # the story API's business id
+    person_id: str
+    event: str
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class LinkCode(SQLModel, table=True):
+    """A one-time code that connects a chat. Only its SHA-256 is kept."""
+
+    __tablename__ = "link_codes"
+    __table_args__ = (UniqueConstraint("code_sha256", name="uq_link_codes_sha256"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    channel: str
+    code_sha256: str = Field(min_length=64, max_length=64)
+    business_id: str
+    person_id: str
+    expires_at: datetime
+    used_at: datetime | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ChannelChat(SQLModel, table=True):
+    """What one chat is looking at: its own demo date, and the list `/why 2` refers to."""
+
+    __tablename__ = "channel_chats"
+
+    channel: str = Field(primary_key=True)
+    chat_id: str = Field(primary_key=True)
+    demo_day: date | None = None  # /day: this chat only
+    listed: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+
+
+class ChannelUpdate(SQLModel, table=True):
+    """An update already handled, so that a redelivery does nothing."""
+
+    __tablename__ = "channel_updates"
+
+    channel: str = Field(primary_key=True)
+    update_id: str = Field(primary_key=True)
+    received_at: datetime = Field(default_factory=utcnow)
+
+
+class ChannelOutbox(SQLModel, table=True):
+    """Something pushed to a chat, so that it is pushed once."""
+
+    __tablename__ = "channel_outbox"
+
+    channel: str = Field(primary_key=True)
+    chat_id: str = Field(primary_key=True)
+    dedupe_key: str = Field(primary_key=True)
+    sent_at: datetime = Field(default_factory=utcnow)
+
+
+class ChannelButton(SQLModel, table=True):
+    """What a button does. The chat only holds the random id, so a press cannot be edited into
+    something else, and it only works from the chat it was sent to."""
+
+    __tablename__ = "channel_buttons"
+
+    id: str = Field(primary_key=True)
+    channel: str
+    chat_id: str = Field(index=True)
+    business_id: str
+    person_id: str
+    data: dict[str, Any] = _json()
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+event.listen(ChannelLink, "before_update", _reject_mutation)
+event.listen(ChannelLink, "before_delete", _reject_mutation)
