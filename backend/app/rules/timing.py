@@ -10,7 +10,7 @@ without that file we cannot say the bill is missing from it.
 A supplier whose filing frequency is unknown is treated as monthly, and the result says so.
 """
 
-from calendar import monthrange
+from calendar import month_name, monthrange
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -84,3 +84,14 @@ def assess(
 
     waiting = as_of <= by or expected not in periods_with_2b
     return Timing(waiting, expected, by, reason, assumed)
+
+
+def itc_claim_last_date(invoice_date: date, windows: Pack, financial_year: Pack) -> date:
+    """The s.16(4) date for an invoice: the pack's day and month, following the end of the
+    financial year the invoice belongs to (`gst.financial_year`). A date only; it says nothing about
+    whether credit is eligible. (The annual return, if filed earlier, brings it forward.)"""
+    limit = windows.value["itc_claim_time_limit"]
+    month = [m.upper() for m in month_name].index(limit["month"])
+    first_month = financial_year.value["first_month"]
+    fy_end_year = invoice_date.year + (1 if invoice_date.month >= first_month else 0)
+    return date(fy_end_year, month, limit["day_of_month"])

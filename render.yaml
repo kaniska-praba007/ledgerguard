@@ -16,6 +16,7 @@ services:
         - backend/**
         - rulepacks/**
         - schemas/**
+        - data/synthetic/**
         - Dockerfile
         - .dockerignore
         - render.yaml
@@ -31,4 +32,6 @@ services:
       - key: GEMINI_MODEL_ESCALATE
         sync: false
       - key: CORS_ALLOWED_ORIGINS # the Vercel URL
+        sync: false
+      - key: DEMO_MODE # "1": a snapshot read of the sample business runs the demo's agent steps
         sync: false
