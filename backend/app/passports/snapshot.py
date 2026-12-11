@@ -38,7 +38,7 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports import learning, practice
+from app.passports import bill_links, learning, practice
 from app.passports.decisions import ca_decision, withdrawn_flags
 from app.passports.month import TIMING_PACK, build_month, data_window
 from app.passports.sample import ROLES
@@ -290,7 +290,7 @@ class _Builder:
                     lines=_lines(ex),
                     image_url=f"/sample-bills/{doc.external_ref}.html"
                     if sample
-                    else f"/documents/{doc.id}/file",
+                    else bill_links.image_url(self.client, doc.id),
                     sha256=doc.sha256,
                     badge=doc.badge or "USER_UPLOADED",
                     source=doc.source or f"Uploaded: {doc.original_filename}",
