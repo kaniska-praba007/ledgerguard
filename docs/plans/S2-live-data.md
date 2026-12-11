@@ -101,6 +101,8 @@ must show the live/test/offline label). GSTR-2B fetch. QR signature verification
 ### Follow-ups
 - **9b (approved 11 Dec 2026).** Done: optional `pincode` on `GstinCheckIn` with `addressMatches`
   on `GstinCheckOut`, `hsn_descriptions` on `ExtractionOut`, the datasets in the Docker image, and
-  a live cap that defaults to 5 a day. Still to do: the live provider (name not given yet).
+  a live cap that defaults to 5 a day; and the providers: Sandbox first (`key_live` key: live,
+  otherwise test), gstinapi.in as fallback (`GSTIN_FALLBACK_PROVIDER_KEY`), then offline. No call
+  to either has been made with a real key.
 - E-invoice signed-QR verification, once NIC or GSTN publishes a production key.
 

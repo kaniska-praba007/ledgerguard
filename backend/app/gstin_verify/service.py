@@ -1,11 +1,13 @@
-"""One GSTIN check, in this order: format, whether a provider may be asked at all, the cache,
-consent, the daily cap, then the call. Anything that stops short answers offline, with why.
+"""One GSTIN check, in this order: format, which providers may be asked at all, the cache,
+consent, then each provider in turn under the daily cap until one answers. Anything that stops
+short answers offline, with why.
 
 The result is for a person to read. It changes no rule result, figure or case.
 """
 
 import logging
 import threading
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 
 from sqlmodel import Session, func, select
@@ -34,9 +36,9 @@ def check_gstin_for(
     body: GstinCheckIn,
     packs: PackRegistry,
     settings: GstinSettings,
-    provider: GstinProvider | None,
+    providers: Sequence[GstinProvider],
 ) -> GstinCheckOut:
-    out = _check(session, client, person, body, packs, settings, provider)
+    out = _check(session, client, person, body, packs, settings, providers)
     if body.pincode and out.state_code:  # our own lookup, whatever the provider said
         out.address_matches = address_matches_gstin(body.pincode, out.state_code, packs)
     return out
@@ -49,7 +51,7 @@ def _check(
     body: GstinCheckIn,
     packs: PackRegistry,
     settings: GstinSettings,
-    provider: GstinProvider | None,
+    providers: Sequence[GstinProvider],
 ) -> GstinCheckOut:
     now = utcnow()
     offline = check_offline(body.gstin, packs, now.date())
@@ -59,54 +61,60 @@ def _check(
 
     if not offline.format_ok:
         return stop("bad_format")
-    if provider is None:
+    if not providers:
         return stop("offline_only")
-    if provider.source == "live" and (client.is_sample or body.gstin in synthetic_gstins()):
-        return stop("sample_data")
-    if provider.source == "test" and not client.is_sample:
-        return stop("offline_only")  # a real GSTIN goes to the live provider or nowhere
+    # Sample data goes only to a test service, a real GSTIN only to a live one.
+    sample = client.is_sample or body.gstin in synthetic_gstins()
+    source = "test" if client.is_sample else "live"
+    usable = [p for p in providers if p.source == source and not (source == "live" and sample)]
+    if not usable:
+        live = any(p.source == "live" for p in providers)
+        return stop("sample_data" if sample and live else "offline_only")
 
     setting = packs.resolve(PACK, now.date(), evaluated_on=now.date()).value
-    if cached := _cached(session, client, body.gstin, provider.source, now, setting):
+    if cached := _cached(session, client, body.gstin, source, now, setting):
         return _from_row(cached, offline, cached=True)
 
     notice = ConsentNotice(**setting["consent_notice"])
-    if provider.source == "live" and body.consent_id != notice.id:
+    if source == "live" and body.consent_id != notice.id:
         return stop("consent_needed", notice)
 
-    row = GstinLookup(
-        client_id=client.id,
-        gstin=body.gstin,
-        source=provider.source,
-        subject=body.subject,
-        outcome="failed",  # until an answer arrives; a failed call still counts towards the cap
-        requested_by=person.id,
-        consent_id=notice.id if provider.source == "live" else None,
-        checked_at=now,
-    )
-    with _cap_lock:
-        if provider.source == "live" and _live_calls_today(session, now) >= settings.live_daily_cap:
-            return stop("daily_limit_reached")
+    reason = "provider_unavailable"
+    for provider in usable:
+        row = GstinLookup(
+            client_id=client.id,
+            gstin=body.gstin,
+            source=source,
+            subject=body.subject,
+            outcome="failed",  # until an answer arrives; a failed call still counts to the cap
+            requested_by=person.id,
+            consent_id=notice.id if source == "live" else None,
+            checked_at=now,
+        )
+        with _cap_lock:
+            if source == "live" and _live_calls_today(session, now) >= settings.live_daily_cap:
+                return stop("daily_limit_reached")
+            session.add(row)
+            session.commit()  # counted before the call, so a crash cannot make it free
+        try:
+            found = provider.lookup(body.gstin)
+        except NotInTestData:
+            reason = "not_in_test_data"
+            continue
+        except ProviderUnavailable as exc:
+            log.warning("GSTIN lookup failed: %s", exc)
+            reason = "provider_unavailable"
+            continue
+        row.outcome = "found" if found else "not_found"
+        if found:
+            row.legal_name = found.legal_name
+            row.trade_name = found.trade_name
+            row.registration_status = found.registration_status
+            row.state_name = found.state_name
         session.add(row)
-        session.commit()  # counted before the call, so a crash cannot make it free
-
-    try:
-        found = provider.lookup(body.gstin)
-    except NotInTestData:
-        return stop("not_in_test_data")
-    except ProviderUnavailable as exc:
-        log.warning("GSTIN lookup failed: %s", exc)
-        return stop("provider_unavailable")
-
-    row.outcome = "found" if found else "not_found"
-    if found:
-        row.legal_name = found.legal_name
-        row.trade_name = found.trade_name
-        row.registration_status = found.registration_status
-        row.state_name = found.state_name
-    session.add(row)
-    session.commit()
-    return _from_row(row, offline, cached=False)
+        session.commit()
+        return _from_row(row, offline, cached=False)
+    return stop(reason)
 
 
 def _cached(

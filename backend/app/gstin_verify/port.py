@@ -37,15 +37,23 @@ def _text(value: Any) -> str | None:
 
 def taxpayer_from_gstn(record: Any, gstin: str) -> Taxpayer:
     """The GST system's own field names (`lgnm`, `tradeNam`, `sts`, `pradr.addr.stcd`)."""
+    address = record.get("pradr") if isinstance(record, dict) else None
+    address = address.get("addr") if isinstance(address, dict) else None
+    state = address.get("stcd") if isinstance(address, dict) else None
+    return taxpayer(record, gstin, legal="lgnm", trade="tradeNam", status="sts", state=state)
+
+
+def taxpayer(
+    record: Any, gstin: str, *, legal: str, trade: str, status: str, state: Any
+) -> Taxpayer:
+    """What we keep, from a provider's record. Refuses an answer about another GSTIN."""
     if not isinstance(record, dict) or record.get("gstin") != gstin:
         raise ProviderUnavailable("the answer is not about the GSTIN asked for")
-    address = record.get("pradr")
-    address = address.get("addr") if isinstance(address, dict) else None
     found = Taxpayer(
-        legal_name=_text(record.get("lgnm")),
-        trade_name=_text(record.get("tradeNam")),
-        registration_status=_text(record.get("sts")),
-        state_name=_text(address.get("stcd")) if isinstance(address, dict) else None,
+        legal_name=_text(record.get(legal)),
+        trade_name=_text(record.get(trade)),
+        registration_status=_text(record.get(status)),
+        state_name=_text(state),
     )
     if found.legal_name is None and found.registration_status is None:
         raise ProviderUnavailable("the answer has neither a legal name nor a status")

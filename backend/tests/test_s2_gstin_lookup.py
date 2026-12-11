@@ -8,16 +8,17 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.api.gstin_routes import get_gstin_provider
+from app.api.gstin_routes import get_gstin_providers
 from app.api.models.gstin import GstinCheckIn
 from app.db.models import GstinLookup, User
 from app.db.session import get_session
-from app.gstin_verify.live import LiveProvider
+from app.gstin_verify.gstinapi import BASE_URL as GSTINAPI_URL
+from app.gstin_verify.gstinapi import GstinApiProvider
 from app.gstin_verify.offline import check_offline
 from app.gstin_verify.port import NotInTestData, ProviderUnavailable
-from app.gstin_verify.sandbox import BASE_URL, SandboxProvider
+from app.gstin_verify.sandbox import LIVE_URL, TEST_URL, SandboxProvider
 from app.gstin_verify.service import check_gstin_for
-from app.gstin_verify.settings import GstinSettings, provider_from_env
+from app.gstin_verify.settings import GstinSettings, providers_from_env
 from app.gstin_verify.synthetic import LOOKS_LIKE, gstins_in_repo, synthetic_gstins
 from app.main import app
 from app.rules.gstin import FORMAT_PACK, luhn_mod_n_check_character
@@ -27,7 +28,6 @@ from tests.s2_helpers import OUR_GSTIN, business
 
 FIXTURES = Path(__file__).parent / "fixtures" / "gstin"
 CONSENT = "gstin-consent-1"
-LIVE_URL = "https://provider.invalid/gstin"
 
 
 def _unlisted(serial: int) -> str:
@@ -56,7 +56,8 @@ class Recorded:
         self.requests.append(request)
         if self.error:
             raise self.error
-        gstin = json.loads(request.content)["gstin"]
+        asked = request.content
+        gstin = json.loads(asked)["gstin"] if asked else request.url.path.rsplit("/", 1)[1]
         body = _body(self.answer, gstin) if self.answer else {}
         return httpx.Response(self.status, json=body)
 
@@ -66,18 +67,24 @@ def sandbox(answer="sandbox_found.json", **kwargs) -> tuple[SandboxProvider, Rec
     return SandboxProvider("test-key", "test-secret", recorded.client), recorded
 
 
-def live(answer="live_found.json", **kwargs) -> tuple[LiveProvider, Recorded]:
+def live(answer="gstinapi_found.json", **kwargs) -> tuple[GstinApiProvider, Recorded]:
     recorded = Recorded(answer, **kwargs)
-    return LiveProvider(LIVE_URL, "provider-key", recorded.client), recorded
+    return GstinApiProvider("provider-key", recorded.client), recorded
+
+
+def sandbox_live(answer="sandbox_found.json", **kwargs) -> tuple[SandboxProvider, Recorded]:
+    recorded = Recorded(answer, **kwargs)
+    return SandboxProvider("key_live_x", "secret", recorded.client), recorded
 
 
 def ask(session, client, provider, gstin, *, consent=CONSENT, cap=10):
+    providers = provider if isinstance(provider, list) else [provider] if provider else []
     person = session.exec(select(User).where(User.client_id == client.id)).first()
     body = GstinCheckIn(
         business_id=client.slug, gstin=gstin, subject="own_business", consent_id=consent
     )
-    settings = GstinSettings(provider.source if provider else "offline", cap)
-    return check_gstin_for(session, client, person, body, PACKS, settings, provider)
+    settings = GstinSettings("live" if providers else "offline", cap)
+    return check_gstin_for(session, client, person, body, PACKS, settings, providers)
 
 
 # ---------- The adapters ----------
@@ -90,7 +97,7 @@ def test_sandbox_found_is_labelled_test():
     assert found.legal_name == "SYNTHETIC TRADERS PRIVATE LIMITED"
     assert found.registration_status == "Active" and found.state_name == "Tamil Nadu"
     request = recorded.requests[0]
-    assert str(request.url).startswith(BASE_URL)  # never the live host
+    assert str(request.url).startswith(TEST_URL)  # a test key never reaches the live host
     assert request.headers["authorization"] == "synthetic-token"  # no "Bearer"
 
 
@@ -126,30 +133,110 @@ def test_an_answer_about_another_gstin_is_refused():
     recorded = Recorded()
     recorded.client = httpx.Client(
         transport=httpx.MockTransport(
-            lambda r: httpx.Response(200, json=_body("live_found.json", _unlisted(2)))
+            lambda r: httpx.Response(200, json=_body("gstinapi_found.json", _unlisted(2)))
         )
     )
     with pytest.raises(ProviderUnavailable):
-        LiveProvider(LIVE_URL, "k", recorded.client).lookup(_unlisted(1))
+        GstinApiProvider("k", recorded.client).lookup(_unlisted(1))
 
 
 # ---------- Off unless asked for ----------
 
 
+KEYS = (
+    "GSTIN_PROVIDER", "GSTIN_LIVE_DAILY_CAP", "GSTIN_PROVIDER_KEY", "GSTIN_SANDBOX_API_KEY",
+    "GSTIN_SANDBOX_API_SECRET", "GSTIN_FALLBACK_PROVIDER_KEY",
+)  # fmt: skip
+
+
+def _chain() -> list[tuple[str, str]]:
+    return [(type(p).__name__, p.source) for p in providers_from_env()]
+
+
 def test_nothing_is_set_up_unless_the_environment_says_so(monkeypatch):
-    for name in ("GSTIN_PROVIDER", "GSTIN_LIVE_DAILY_CAP"):
+    for name in KEYS:
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("GSTIN_PROVIDER_KEY", "k")
-    monkeypatch.setenv("GSTIN_PROVIDER_URL", LIVE_URL)
-    assert provider_from_env() is None
+    monkeypatch.setenv("GSTIN_SANDBOX_API_KEY", "key_live_x")
+    monkeypatch.setenv("GSTIN_SANDBOX_API_SECRET", "s")
+    monkeypatch.setenv("GSTIN_FALLBACK_PROVIDER_KEY", "gak_x")
+    assert providers_from_env() == []  # keys alone switch nothing on
     assert GstinSettings.from_env() == GstinSettings("offline", 5)
-    monkeypatch.setenv("GSTIN_PROVIDER", "live")
-    assert provider_from_env().source == "live"
-    monkeypatch.delenv("GSTIN_PROVIDER_URL")
-    assert provider_from_env() is None  # no address, no call
     monkeypatch.setenv("GSTIN_PROVIDER", "lvie")
     with pytest.raises(ValueError):
         GstinSettings.from_env()
+
+
+def test_sandbox_comes_first_and_its_key_says_whether_it_is_live(monkeypatch):
+    for name in KEYS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GSTIN_PROVIDER", "sandbox")
+    assert providers_from_env() == []  # no keys, no call
+    monkeypatch.setenv("GSTIN_FALLBACK_PROVIDER_KEY", "gak_x")
+    assert _chain() == [("GstinApiProvider", "live")]
+    monkeypatch.setenv("GSTIN_SANDBOX_API_KEY", "key_test_x")
+    monkeypatch.setenv("GSTIN_SANDBOX_API_SECRET", "s")
+    assert _chain() == [("SandboxProvider", "test"), ("GstinApiProvider", "live")]
+    monkeypatch.setenv("GSTIN_SANDBOX_API_KEY", "key_live_x")
+    assert _chain() == [("SandboxProvider", "live"), ("GstinApiProvider", "live")]
+    monkeypatch.delenv("GSTIN_SANDBOX_API_KEY")
+    monkeypatch.setenv("GSTIN_PROVIDER_KEY", "key_live_y")  # the Sandbox key's other name
+    assert _chain()[0] == ("SandboxProvider", "live")
+
+
+def test_a_live_sandbox_key_uses_the_live_host():
+    provider, recorded = sandbox_live()
+    assert provider.lookup(_unlisted(1)).registration_status == "Active"
+    assert str(recorded.requests[0].url).startswith(LIVE_URL)
+
+
+def test_gstinapi_request_and_what_is_kept():
+    provider, recorded = live()
+    found = provider.lookup(_unlisted(1))
+    request = recorded.requests[0]
+    assert request.method == "GET"
+    assert str(request.url) == f"{GSTINAPI_URL}/v1/gstin/{_unlisted(1)}"
+    assert request.headers["x-api-key"] == "provider-key"
+    assert found.legal_name == "SYNTHETIC TRADERS PRIVATE LIMITED"
+    assert "ADDRESS" not in repr(found)
+    assert live(None, status=404)[0].lookup(_unlisted(1)) is None
+
+
+# ---------- The fallback ----------
+
+
+def test_the_fallback_is_not_asked_when_sandbox_answers(session):
+    first, a = sandbox_live()
+    second, b = live()
+    out = ask(session, business(session, sample=False), [first, second], _unlisted(1))
+    assert (out.source, out.outcome) == ("live", "found")
+    assert len(a.requests) == 1 and b.requests == []
+
+
+def test_the_fallback_answers_when_sandbox_does_not_and_both_calls_count(session):
+    first, a = sandbox_live(None, status=503)
+    second, b = live()
+    real = business(session, sample=False)
+    out = ask(session, real, [first, second], _unlisted(1), cap=2)
+    assert (out.source, out.outcome) == ("live", "found")
+    assert len(a.requests) == len(b.requests) == 1
+    assert ask(session, real, [first, second], _unlisted(2), cap=2).reason == "daily_limit_reached"
+    again = ask(session, real, [first, second], _unlisted(1), cap=2)
+    assert again.cached and len(b.requests) == 1  # the cache comes first
+
+
+def test_when_neither_answers_the_check_is_offline(session):
+    providers = [sandbox_live(None, status=503)[0], live(None, status=502)[0]]
+    out = ask(session, business(session, sample=False), providers, _unlisted(1))
+    assert (out.source, out.reason) == ("offline", "provider_unavailable")
+    assert out.format_ok and out.state_code == "33"
+
+
+def test_sample_data_is_never_passed_on_to_the_live_fallback(session):
+    first, a = sandbox(None, status=404)
+    second, b = live()
+    out = ask(session, business(session), [first, second], OUR_GSTIN)
+    assert (out.source, out.reason) == ("offline", "not_in_test_data")
+    assert len(a.requests) == 1 and b.requests == []
 
 
 # ---------- Never send synthetic GSTINs live ----------
@@ -159,7 +246,7 @@ def test_every_synthetic_gstin_in_the_repo_is_listed():
     missing = gstins_in_repo(REPO_ROOT) - synthetic_gstins()
     assert not missing, f"run `just gstin-synthetic-list`; not listed: {sorted(missing)}"
     assert OUR_GSTIN in synthetic_gstins()
-    assert not LOOKS_LIKE.search((FIXTURES / "live_found.json").read_text("utf-8"))
+    assert not LOOKS_LIKE.search((FIXTURES / "gstinapi_found.json").read_text("utf-8"))
 
 
 def test_synthetic_gstin_never_reaches_live(session):
@@ -285,7 +372,7 @@ def test_the_endpoint_returns_the_provider_answer_labelled_test(engine):
     with Session(engine) as s:
         business(s)
     app.dependency_overrides[get_session] = override
-    app.dependency_overrides[get_gstin_provider] = lambda: sandbox()[0]
+    app.dependency_overrides[get_gstin_providers] = lambda: [sandbox()[0]]
     try:
         response = TestClient(app).post(
             "/api/gstin/check",
