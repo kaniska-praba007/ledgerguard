@@ -68,9 +68,13 @@ from app.passports.businesses import find_business
 from app.passports.importers import ImportRejected
 from app.passports.imports import receive_import
 from app.passports.month import build_month, data_window, to_trace
+from app.passports.people import choose_language, language_of, signed_in
+from app.passports.snapshot import build_snapshot, business_id, person
+from app.passports.why import card_event, decision_view
 from app.ratelimit import UPLOADS, limiter
 from app.rules.packs import PackRegistry
 from app.runtime.catch_up import token_ok
+from app.runtime.demo_steps import catch_up
 from app.runtime.local import LocalRuntime
 from app.runtime.port import AgentRuntime
 from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
@@ -166,32 +170,106 @@ def demo_person(session: Session, business_id: str, person_id: str | None) -> tu
 # ---------- Read and write (§5) ----------
 
 
+def _signed_in(session: Session, person_id: str | None) -> tuple[Client, User]:
+    found = signed_in(session, person_id) if person_id else None
+    if found is None:
+        raise HTTPException(status_code=401, detail="X-Person-Id must name a demo person")
+    return found
+
+
+def _day(as_of: str | None) -> date:
+    try:
+        return date.fromisoformat(as_of) if as_of else datetime.now(IST).date()
+    except ValueError:
+        raise HTTPException(status_code=422, detail="as_of is not a date") from None
+
+
+def _snapshot_of(
+    request: Request,
+    session: Session,
+    client: Client,
+    as_of: str | None,
+    packs: PackRegistry,
+    runtime: AgentRuntime,
+) -> StorySnapshot:
+    window = data_window(session, client.id)
+    if window is None:
+        raise HTTPException(status_code=409, detail="no government list has been imported yet")
+    day = min(max(_day(as_of), window[0]), window[1])
+    client_id = client.id
+    catch_up(request, session, client, day, packs, runtime)
+    return build_snapshot(session, session.get(Client, client_id), day, packs)
+
+
 @router.get("/me", response_model=Me, tags=["story"])
-def get_me(x_person_id: PersonHeader = None) -> Me:
-    raise _stub("PR 5 (S2 snapshot and actions)")
+def get_me(session: SessionDep, x_person_id: PersonHeader = None) -> Me:
+    client, user = _signed_in(session, x_person_id)
+    return Me(
+        person=person(user),
+        business_ids=[business_id(client)],
+        prefs=Prefs(lang=language_of(session, user)),
+        demo=True,
+    )
 
 
 @router.put("/me/prefs", response_model=Prefs, tags=["story"])
-def put_prefs(prefs: Prefs, x_person_id: PersonHeader = None) -> Prefs:
-    raise _stub("PR 5 (S2 snapshot and actions)")
+def put_prefs(prefs: Prefs, session: SessionDep, x_person_id: PersonHeader = None) -> Prefs:
+    client, user = _signed_in(session, x_person_id)
+    choose_language(session, client, user, prefs.lang)
+    session.commit()
+    return prefs
 
 
 @router.get("/businesses/{business_id}/snapshot", response_model=StorySnapshot, tags=["story"])
 def get_snapshot(
-    business_id: str, as_of: AsOf = None, x_person_id: PersonHeader = None
+    request: Request,
+    business_id: str,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    as_of: AsOf = None,
+    x_person_id: PersonHeader = None,
 ) -> StorySnapshot:
-    raise _stub("PR 5 (S2 snapshot and actions)")
+    client, _ = demo_person(session, business_id, x_person_id)
+    return _snapshot_of(request, session, client, as_of, packs, runtime)
 
 
 @router.get("/cases/{case_id}", response_model=Case, tags=["story"])
-def get_case(case_id: str, as_of: AsOf = None, x_person_id: PersonHeader = None) -> Case:
-    raise _stub("PR 5 (S2 snapshot and actions)")
+def get_case(
+    request: Request,
+    case_id: str,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    as_of: AsOf = None,
+    x_person_id: PersonHeader = None,
+) -> Case:
+    client, _ = _signed_in(session, x_person_id)
+    snapshot = _snapshot_of(request, session, client, as_of, packs, runtime)
+    found = next((c for c in snapshot.cases if c.id == case_id), None)
+    if found is None:
+        raise HTTPException(status_code=404, detail="no such case on this date")
+    return found
 
 
 @router.get("/decisions/{decision_id}", response_model=DecisionView, tags=["story"])
-def get_decision(decision_id: str, x_person_id: PersonHeader = None) -> DecisionView:
+def get_decision(
+    decision_id: str,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    x_person_id: PersonHeader = None,
+) -> DecisionView:
     """ "Why did you do this?": a view of the Decision Card behind a step."""
-    raise _stub("PR 5 (S2 snapshot and actions)")
+    if not x_person_id:
+        raise HTTPException(status_code=401, detail="X-Person-Id must name a demo person")
+    event = card_event(session, decision_id)
+    client = session.get(Client, event.client_id) if event else None
+    if client is None or client.retired_at:
+        raise HTTPException(status_code=404, detail="no such decision")
+    _, user = demo_person(session, client.slug, x_person_id)
+    lang = language_of(session, user)
+    return decision_view(session, client, event, lang, packs, AgentSettings.from_env(), runtime)
 
 
 @router.post("/businesses/{business_id}/actions", response_model=ActionResult, tags=["story"])

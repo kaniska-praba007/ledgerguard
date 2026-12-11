@@ -401,7 +401,10 @@ def test_s2_sample_files_are_what_the_generator_writes(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_sample, "OUT", tmp_path)
     gen_sample.generate()
     written = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    assert written == {p.name: p.read_bytes() for p in SAMPLE_DIR.iterdir()}
+    # story.json is written by hand: the demo script, not a generated file
+    assert written == {
+        p.name: p.read_bytes() for p in SAMPLE_DIR.iterdir() if p.name != "story.json"
+    }
 
 
 # ---------- the trace endpoint ----------

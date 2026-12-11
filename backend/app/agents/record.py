@@ -50,7 +50,10 @@ def record_step(
     period: str,
     run_kind: str,
     settings: AgentSettings,
+    extra: dict | None = None,
 ) -> Approval | None:
+    """`extra` goes into the card's audit event: facts the card does not hold (the amount and
+    the language), so "Why?" can show them."""
     chain, actor = period_chain_id(client_id, period), f"agent:{outcome.agent_id}"
 
     def event(kind: AuditEventType, payload: dict) -> None:
@@ -125,6 +128,7 @@ def record_step(
             "summary": outcome.summary,
             "output": outcome.output,
             "fact_line": outcome.fact_line,
+            **{k: v for k, v in (extra or {}).items() if v is not None},
         },
     )
     approval = None

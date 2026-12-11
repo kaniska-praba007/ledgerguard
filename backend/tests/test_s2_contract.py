@@ -289,8 +289,6 @@ def test_s2_contract_routes_in_openapi():
 
 
 def test_s2_contract_stubs_answer_501():
-    assert client.get("/api/businesses/sri-murugan/snapshot?as_of=2026-12-09").status_code == 501
-    assert client.get("/api/decisions/d-ims-08").status_code == 501
     action = {"type": "call_chosen", "caseId": "case-0457"}
     assert client.post("/api/businesses/sri-murugan/actions", json=action).status_code == 501
     bad = {"type": "file_return"}

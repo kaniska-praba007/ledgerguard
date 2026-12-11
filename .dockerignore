@@ -8,6 +8,11 @@
 !backend/tests/rulepacks
 !rulepacks
 !schemas
+!data/synthetic/sms-2026-11
+!data/synthetic/d1-hosur/manifest.json
+!data/synthetic/d1-hosur/hosur-004.html
+!data/synthetic/d1-hosur/hosur-007.html
+!data/synthetic/d1-hosur/hosur-013.html
 **/__pycache__
 **/*.pyc
 **/.env

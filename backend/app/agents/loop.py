@@ -115,6 +115,17 @@ def _row(session: Session, client_id: int, due: Due, ref: str) -> AgentRun | Non
     return session.exec(stmt).first()
 
 
+def has_run(session: Session, client_id: int, due: Due, up_to: date) -> bool:
+    """True when running this step again would do nothing: it ran, or it is still waiting for a
+    file that has not arrived."""
+    if _row(session, client_id, due, due.trigger_ref) is not None:
+        return True
+    waiting = None if due.trigger_ref else _row(session, client_id, due, WAITING)
+    return (
+        waiting is not None and _arrival(session, client_id, waiting.result["needs"], up_to) is None
+    )
+
+
 def stored_runs(session: Session, client_id: int, up_to: date | None = None) -> list[AgentRun]:
     stmt = select(AgentRun).where(AgentRun.client_id == client_id)
     if up_to is not None:

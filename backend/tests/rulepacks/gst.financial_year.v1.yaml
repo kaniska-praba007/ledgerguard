@@ -1,0 +1,4 @@
+cases:
+  - name: starts in April
+    get: first_month
+    equals: 4

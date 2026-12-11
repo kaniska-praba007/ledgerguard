@@ -231,8 +231,10 @@ class Ctx:
         lang: str = "en",
         passport: Passport | None = None,
         params: dict[str, Any] | None = None,
+        amount: Decimal | None = None,
     ) -> StepOutcome:
-        """Run one step behind the guardrails and store its card."""
+        """Run one step behind the guardrails and store its card. `amount` is the rupee figure
+        the step is about, from the rules; it goes in the audit event."""
         decision_id = f"{self.prefix}-{len(self.out.decision_ids) + 1}"
         task = StepTask(
             agent_id=agent_id,
@@ -271,6 +273,7 @@ class Ctx:
             period=self.period,
             run_kind=self.run_kind,
             settings=self.settings,
+            extra={"amount": None if amount is None else f"{amount:.2f}", "lang": task.lang},
         )
         self.out.decision_ids.append(decision_id)
         return outcome
@@ -285,6 +288,7 @@ class Ctx:
         about: str,
         facts: DraftFacts | None = None,
         passport: Passport | None = None,
+        amount: Decimal | None = None,
     ) -> StepOutcome:
         """A step whose words are written here, from rule results. No model."""
         return self.step(
@@ -296,6 +300,7 @@ class Ctx:
             reason=reason,
             about=about,
             passport=passport,
+            amount=amount,
         )
 
     def feed(
@@ -440,6 +445,7 @@ def _report_missing(ctx: Ctx) -> int:
             line,
             reason="The bill was matched against the government list and no record fits it.",
             about=f"case:{case_id(t.passport)}",
+            amount=_bill_tax(t.bill)[1],
             facts=DraftFacts(bill_numbers=(number,), names=(name,)),
             passport=t.passport,
         )
@@ -514,6 +520,7 @@ def _report_unknown(ctx: Ctx) -> int:
             line,
             reason="No bill matches this record. A person decides to reject it or keep it.",
             about=f"case:{case_id(p)}",
+            amount=tax,
             facts=facts,
             passport=p,
         )
@@ -749,6 +756,7 @@ def _draft(ctx: Ctx, t: ChaseTarget, round_: int, cutoff: date) -> None:
         facts=facts,
         reason="The bill is not in the government list, and the supplier can still add it.",
         about=f"case:{case_id(t.passport)}",
+        amount=tax,
         lang=supplier.lang or "en",
         passport=t.passport,
     )
@@ -877,6 +885,7 @@ def cutoff_check(ctx: Ctx) -> RunOutput:
             line,
             reason="The cut-off date has come and the bill is still not in the government list.",
             about=f"case:{case_id(t.passport)}",
+            amount=tax,
             facts=DraftFacts(money=(str(tax),), bill_numbers=(number,), names=(name,)),
             passport=t.passport,
         )
@@ -911,6 +920,7 @@ def gov_list(ctx: Ctx) -> RunOutput:
         line,
         reason="The final government statement has arrived and the figures come from it.",
         about=f"period:{ctx.period}",
+        amount=to_pay,
         facts=DraftFacts(money=(str(to_pay),)),
     )
     ctx.feed(f"final-{ctx.period}", outcome, "figures_updated", line,
@@ -928,6 +938,7 @@ def gov_list(ctx: Ctx) -> RunOutput:
             line,
             reason="The final government statement does not list this bill.",
             about=f"case:{case_id(t.passport)}",
+            amount=tax,
             facts=DraftFacts(money=(str(tax),), bill_numbers=(number,)),
             passport=t.passport,
         )
@@ -971,6 +982,7 @@ def deposit(ctx: Ctx) -> RunOutput:
         ),
         reason="The figures come from the rules, not from a model.",
         about=f"figure:{ctx.period}",
+        amount=figures["to_pay"],
         lang=owner.lang if owner else "en",
     )
     ctx.feed(
@@ -1004,6 +1016,7 @@ def deposit(ctx: Ctx) -> RunOutput:
             ),
             reason="The bill is still not in the government list.",
             about=f"case:{case_id(t.passport)}",
+            amount=tax,
             passport=t.passport,
         )
         ctx.feed(f"canote-{t.passport.ref}", note, "message_drafted",
@@ -1035,6 +1048,7 @@ def closure_check(ctx: Ctx) -> RunOutput:
             line,
             reason="The next government statement lists this bill.",
             about=f"case:{case_id(p)}",
+            amount=tax,
             facts=DraftFacts(money=(str(tax),), bill_numbers=(number,)),
             passport=p,
         )
