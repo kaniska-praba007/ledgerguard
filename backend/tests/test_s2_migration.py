@@ -236,6 +236,8 @@ def test_s2_postgres_agent_tables_are_append_only(pg_url, monkeypatch):
 
 
 def test_s2_postgres_startup_migrates_behind_a_lock(pg_url, monkeypatch, capsys):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
     engine = _at_0001(pg_url, monkeypatch)
     monkeypatch.delenv("MIGRATION_DATABASE_URL", raising=False)
     assert migrate.main() == 0
