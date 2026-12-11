@@ -58,6 +58,10 @@ jobs:
       - run: |
           docker run --rm -e DATABASE_URL=sqlite:////tmp/ci.db ledgerguard-api \
             sh -c ".venv/bin/python -m app.scripts.migrate && .venv/bin/python -m app.scripts.migrate"
+      # The sample business loads from the files inside the image (the demo reset needs them).
+      - run: |
+          docker run --rm -e DATABASE_URL=sqlite:////tmp/ci.db ledgerguard-api \
+            .venv/bin/python -m app.scripts.demo_load
 
   web:
     runs-on: ubuntu-latest

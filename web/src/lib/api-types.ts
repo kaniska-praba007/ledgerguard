@@ -322,7 +322,8 @@ export interface paths {
         /**
          * Post Action
          * @description Records who and when. `as_of` (DEMO_MODE, sample businesses only) is the story date the
-         *     action is filed under; the wall-clock time is recorded too.
+         *     action is filed under; the wall-clock time is recorded too. 403: not this person's to do.
+         *     409: not possible in the case's present state. A refused action changes nothing.
          */
         post: operations["post_action_api_businesses__business_id__actions_post"];
         delete?: never;
@@ -438,6 +439,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/{case_id}/supplier-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Supplier Link
+         * @description The owner's link for the supplier. It sends nothing.
+         */
+        get: operations["get_supplier_link_api_cases__case_id__supplier_link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/supplier-responses/{token}": {
         parameters: {
             query?: never;
@@ -445,7 +466,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Get Supplier Page */
+        get: operations["get_supplier_page_api_supplier_responses__token__get"];
         put?: never;
         /**
          * Post Supplier Response
@@ -470,6 +492,7 @@ export interface paths {
         /**
          * Post Demo Reset
          * @description DEMO_MODE, sample businesses only: a fresh copy of the sample business (decision D5).
+         *     Nothing is deleted; the oldest copies are retired.
          */
         post: operations["post_demo_reset_api_businesses__business_id__demo_reset_post"];
         delete?: never;
@@ -761,6 +784,9 @@ export interface components {
             prev_hash: string | null;
             /** Hash */
             hash: string;
+        };
+        DecisionModel: {
+            [key: string]: unknown;
         };
         DecisionView: {
             [key: string]: unknown;
@@ -1370,6 +1396,12 @@ export interface components {
             [key: string]: unknown;
         };
         Supplier: {
+            [key: string]: unknown;
+        };
+        SupplierLinkOut: {
+            [key: string]: unknown;
+        };
+        SupplierPageOut: {
             [key: string]: unknown;
         };
         /** SupplierResponseIn */
@@ -2246,9 +2278,79 @@ export interface operations {
             };
         };
     };
-    post_supplier_response_api_supplier_responses__token__post: {
+    get_supplier_link_api_cases__case_id__supplier_link_get: {
+        parameters: {
+            query?: {
+                round?: number;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_supplier_page_api_supplier_responses__token__get: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_supplier_response_api_supplier_responses__token__post: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
             header?: never;
             path: {
                 token: string;

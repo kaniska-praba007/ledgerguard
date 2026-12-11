@@ -188,7 +188,13 @@ def test_ns10_failed_gstin_bill_is_left_out_with_the_reason_and_not_chased(sessi
         assert all(not x.included and "GSTIN" in x.reason for x in found)
     assert line(m.stuck, "hosur-007").reason.startswith("Left out:")
     cases = session.exec(select(Passport).where(Passport.client_id == sample.id)).all()
-    assert sorted(p.external_ref for p in cases) == ["case-0457", "ims-tiles", "rate-hosur-004"]
+    # the bill has a case for the bookkeeper to check the GSTIN, and no reminder case
+    assert sorted(p.external_ref for p in cases) == [
+        "case-0457",
+        "gstin-hosur-007",
+        "ims-tiles",
+        "rate-hosur-004",
+    ]
 
 
 def test_ns26_cement_bill_is_held_by_its_rate_case(session, sample):
@@ -401,7 +407,10 @@ def test_s2_sample_files_are_what_the_generator_writes(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_sample, "OUT", tmp_path)
     gen_sample.generate()
     written = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    assert written == {p.name: p.read_bytes() for p in SAMPLE_DIR.iterdir()}
+    # story.json is written by hand: the demo script, not a generated file
+    assert written == {
+        p.name: p.read_bytes() for p in SAMPLE_DIR.iterdir() if p.name != "story.json"
+    }
 
 
 # ---------- the trace endpoint ----------

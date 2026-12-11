@@ -1,0 +1,21 @@
+pack: gst.financial_year
+version: 1
+supersedes: null
+effective_from: '2017-07-01'
+effective_to: null
+released_at: '2026-12-11'
+status: UNVERIFIED
+source:
+  url: null
+  citation: >-
+    General Clauses Act, 1897, section 3(21): the financial year commences on the first day of
+    April. UNVERIFIED: the text was not fetched and quoted for this pack; the Act on India Code
+    would settle it. effective_from is ASSUMED (GST's start). Used only to work out the section
+    16(4) date held in gst.timing_windows; it does not decide ITC eligibility.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  first_month: 4
+golden_tests:
+- gst.financial_year.v1.yaml

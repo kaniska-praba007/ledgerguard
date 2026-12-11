@@ -18,6 +18,12 @@ COPY rulepacks /app/rulepacks
 # Golden tests ship too: loading a pack runs them, and startup fails without them (K1).
 COPY backend/tests/rulepacks ./tests/rulepacks
 COPY schemas /app/schemas
+# The synthetic sample business, for the demo's reset and the story the screens read. Only these:
+# its own folder, and the three bills it reuses from d1-hosur.
+COPY data/synthetic/sms-2026-11 /app/data/synthetic/sms-2026-11
+COPY data/synthetic/d1-hosur/manifest.json data/synthetic/d1-hosur/hosur-004.html \
+     data/synthetic/d1-hosur/hosur-007.html data/synthetic/d1-hosur/hosur-013.html \
+     /app/data/synthetic/d1-hosur/
 
 RUN useradd --create-home --uid 1000 appuser
 USER appuser

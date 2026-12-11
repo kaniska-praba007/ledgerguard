@@ -236,7 +236,9 @@ def compute_month(
     utilisation: Pack,
     tolerances: Pack,
     windows: Pack,
+    confirmed: Collection[tuple[int, str]] = (),
 ) -> Month:
+    """`confirmed`: (bill id, record number) pairs a person said are the same purchase."""
     collected = Figure(
         tuple(Line(s.ref, "sale", s.label, s.tax, True, "a sale of this period") for s in sales)
     )
@@ -252,6 +254,7 @@ def compute_month(
         [b.entry for b in bills],
         [r.entry for r in records if not r.credit_note],
         tolerances,
+        confirmed,
     )
     credit: list[Line] = []
     stuck: list[Line] = []

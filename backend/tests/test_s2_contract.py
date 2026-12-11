@@ -87,6 +87,8 @@ INTERFACE = re.compile(r"export interface (\w+)(?:<\w+>)? \{(.*?)\n\}", re.S)
 FIELD = re.compile(r"^  (\w+)(\??):", re.M)
 
 MIRRORS = {
+    "SupplierLinkOut": m.SupplierLinkOut,
+    "SupplierPageOut": m.SupplierPageOut,
     "Sourced": m.Sourced[int],
     "Business": m.Business,
     "Person": m.Person,
@@ -115,6 +117,7 @@ MIRRORS = {
     "LearnedRule": m.LearnedRule,
     "DecisionView": m.DecisionView,
     "Explanation": m.Explanation,
+    "DecisionModel": m.DecisionModel,
     "PromptRef": m.PromptRef,
     "AgentInfo": m.AgentInfo,
 }
@@ -179,7 +182,7 @@ def test_s2_contract_action_types_match_types_ts():
     ts_types = set(re.findall(r'\{ type: "(\w+)"', text))
     ours = {a.model_fields["type"].annotation.__args__[0] for a in m.Action.__args__[0].__args__}
     assert ts_types <= ours
-    assert ours - ts_types == {"case_closed"}  # S2 decision D1; no screen sends it yet
+    assert ours == ts_types
 
 
 @pytest.mark.parametrize("name", sorted(UNIONS))
@@ -287,11 +290,8 @@ def test_s2_contract_routes_in_openapi():
         assert path in paths
 
 
-def test_s2_contract_stubs_answer_501():
-    assert client.get("/api/businesses/sri-murugan/snapshot?as_of=2026-12-09").status_code == 501
-    assert client.get("/api/decisions/d-ims-08").status_code == 501
-    action = {"type": "call_chosen", "caseId": "case-0457"}
-    assert client.post("/api/businesses/sri-murugan/actions", json=action).status_code == 501
+def test_s2_contract_an_action_outside_the_contract_is_refused(monkeypatch, session):
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: session)
     bad = {"type": "file_return"}
     assert client.post("/api/businesses/sri-murugan/actions", json=bad).status_code == 422
 

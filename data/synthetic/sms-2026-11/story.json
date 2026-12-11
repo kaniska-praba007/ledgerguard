@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "use": "The sample business's demo script: display text the imported files do not carry, and the human taps the story assumes. ASSUMED (R8 §5.1 storyboard). The taps are shown on read and are never recorded: no approval row, no audit event, and nothing unlocks because of one. A real tap on the same thing replaces them.",
+  "period": "2026-11",
+  "passport_id": "sms-2026-11",
+  "month_source": "R2 §9 worked example (docs/research/02-how-gst-money-moves.md)",
+  "calendar_source": "R2 §4 and §10 (docs/research/02-how-gst-money-moves.md); rule pack timing windows in production",
+  "latest_capture": { "bill_id": "hosur-004", "case_id": "rate-hosur-004" },
+  "uploads": [
+    {
+      "id": "upload-bills-nov",
+      "kind": "BILLS",
+      "period": "2026-11",
+      "at": "2026-11-30",
+      "by": "karthik",
+      "badge": "SAMPLE",
+      "file_name": "D1-HOSUR (13 synthetic bills)",
+      "findings": [
+        "13 synthetic bills in the D1-HOSUR set",
+        "Bill A-045 (Kaveri Agencies): cement at 28%, rule says 18%. Held"
+      ]
+    },
+    { "id": "bank-statement", "kind": "BANK_STATEMENT", "roadmap": true }
+  ],
+  "cases": {
+    "case-0457": { "supplier_filed_on": "2027-01-12" },
+    "ims-tiles": {
+      "supplier_town": "Hosur",
+      "description": "Ceramic tiles",
+      "seen_in": "IMS, November (view refreshed 10 Dec)",
+      "source": "R8 §5.1 step 7 (sample record)"
+    }
+  },
+  "taps": [
+    { "type": "message_opened", "case_id": "case-0457", "round": 1, "by": "ramesh", "on": "2026-12-09", "shown_from": "2026-12-10" },
+    { "type": "proposal_approved", "case_id": "case-0457", "round": 1, "by": "ramesh", "on": "2026-12-09", "shown_from": "2026-12-11" },
+    { "type": "unknown_decided", "case_id": "ims-tiles", "choice": "reject", "by": "ramesh", "on": "2026-12-10", "shown_from": "2026-12-11" },
+    { "type": "portal_action_recorded", "case_id": "ims-tiles", "by": "lakshmi", "on": "2026-12-11", "shown_from": "2026-12-11" },
+    { "type": "message_opened", "case_id": "case-0457", "round": 2, "by": "ramesh", "on": "2027-01-09", "shown_from": "2027-01-14" }
+  ],
+  "close": {
+    "shown_from": "2026-12-20",
+    "closed_on": "2026-12-20",
+    "owner_minutes": {
+      "value": 11,
+      "illustrative": true,
+      "source": "R8 §5.1 step 13: story figure, not measured. Replace with measured owner time."
+    },
+    "ca_signed_off": { "on": "2026-12-18", "by": "prakash" }
+  }
+}

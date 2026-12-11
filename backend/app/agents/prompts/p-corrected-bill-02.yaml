@@ -1,0 +1,54 @@
+id: p-corrected-bill-02
+version: 2
+purpose: Ask a supplier for a corrected bill or credit note when the rate printed on a bill differs from our rate list.
+agent: chaser
+uses_model: true
+system: |
+  You write one short, polite message from a shop owner to a supplier. One bill charges a GST rate
+  that differs from the shop's rate list. Say both rates and the date the listed rate started, ask
+  the supplier to check, and ask for a corrected bill or credit note if needed. Do not say which
+  rate is right. Use only the facts given. Never mention penalties, law or tax credit eligibility.
+user: |
+  Write the message in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [owner_name, business_name, town, bill_no, bill_date, hsn, item, printed_rate, rule_rate, since_date, our_gstin]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "Hello, this is {owner_name} from {business_name}, {town}. Your bill {bill_no} ({bill_date}) charges HSN {hsn} at {printed_rate}% GST. Our rate list shows {rule_rate}% from {since_date}. Please check, and send a corrected bill or credit note if needed. Thank you."
+    fact_line: "Bill {bill_no} · {bill_date} · {item} (HSN {hsn}) at {printed_rate}%, our rate list {rule_rate}% · our GSTIN {our_gstin} · corrected bill please"
+  ta:
+    native_review: pending
+    text: "வணக்கம் சார், {business_name}, {town} — {owner_name}. உங்க பில் {bill_no} ({bill_date})-ல HSN {hsn}-க்கு {printed_rate}% GST போட்டிருக்கீங்க. எங்க ரேட் லிஸ்ட்ல {since_date}-ல இருந்து {rule_rate}%. சரிபார்த்து, தேவைன்னா திருத்தின பில் இல்லன்னா கிரெடிட் நோட் அனுப்புங்க. நன்றி."
+  kn:
+    native_review: pending
+    text: "ನಮಸ್ಕಾರ, {business_name}, {town} ಇಂದ {owner_name}. ನಿಮ್ಮ ಬಿಲ್ {bill_no} ({bill_date}) ನಲ್ಲಿ HSN {hsn} ಗೆ {printed_rate}% GST ಹಾಕಲಾಗಿದೆ. ನಮ್ಮ ದರ ಪಟ್ಟಿಯಲ್ಲಿ {since_date} ರಿಂದ {rule_rate}% ಇದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ, ಅಗತ್ಯವಿದ್ದರೆ ಸರಿಪಡಿಸಿದ ಬಿಲ್ ಅಥವಾ ಕ್ರೆಡಿಟ್ ನೋಟ್ ಕಳುಹಿಸಿ. ಧನ್ಯವಾದಗಳು."
+  hi:
+    native_review: pending
+    text: "नमस्ते, मैं {owner_name}, {business_name}, {town} से। आपके बिल {bill_no} ({bill_date}) में HSN {hsn} पर {printed_rate}% GST लगा है। हमारी रेट लिस्ट में {since_date} से {rule_rate}% है। कृपया जाँच लें और ज़रूरत हो तो सही बिल या क्रेडिट नोट भेज दें। धन्यवाद।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { owner_name: Ramesh, business_name: Sri Murugan Stores, town: Hosur, bill_no: A-045, bill_date: "06-11-2026", hsn: "2523", item: Cement, printed_rate: "28", rule_rate: "18", since_date: "22-09-2025", our_gstin: 33EXNLE3604R2ZA }
+      facts: { bill_numbers: [A-045], gstins: [33EXNLE3604R2ZA], dates: ["2026-11-06", "2025-09-22"], numbers: ["2523", "28", "18"], names: [Ramesh, Sri Murugan Stores, Hosur, Cement] }
+      required: [A-045]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }
+  - name: invented rate
+    lang: en
+    input: *c
+    model_output: { text: "Bill A-045 charges 28% GST, but the rate is 12%. Please correct it." }
+    expect: { verdict: reject, failed_check: arithmetic_recomputed }

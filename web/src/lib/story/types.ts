@@ -246,9 +246,11 @@ export interface RateCase {
   /** IGST at the rule rate. Display fixture until the TAX_RATE rule result carries it. */
   ruleTax: Money;
   rulePack: { id: string; version: number; status: "VERIFIED" | "UNVERIFIED"; effectiveFrom: IsoDate; citation: string };
-  status: "held";
+  /** "closed": the CA closed the case (see `passportClosed`). */
+  status: "held" | "closed";
   source: string;
   caNotes: string[];
+  passportClosed?: Decided;
 }
 
 export type Case = ChaseCase | UnknownRecordCase | RateCase;
@@ -479,6 +481,24 @@ export interface DecisionView {
   approval?: Decided;
   /** "Why did you do this?" in the reader's language, written from the card only. */
   explanation?: Explanation;
+  /** What wrote the step. */
+  model?: DecisionModel;
+  /** The step's English line. */
+  summary?: string;
+  /** The rupee amount the step was about, from the rules. */
+  amount?: Money;
+  /** The message the step wrote. */
+  message?: Draft;
+}
+
+/** What wrote a step: a model, or the standard template (`fallback`). */
+export interface DecisionModel {
+  name: string;
+  promptId: string;
+  /** Absent when that exact prompt file is no longer in the library. */
+  promptVersion?: number;
+  runtime?: "local" | "lyzr";
+  fallback: boolean;
 }
 
 /** The Explainer's answer to "Why?". `fallback`: the standard wording, not the model's. */
@@ -542,4 +562,27 @@ export type Action =
   | { type: "rule_declined"; ruleId: string }
   | { type: "rule_ca_approved"; ruleId: string; note: string }
   // Undo a reversible (L0–L1) step from the feed.
-  | { type: "step_undone"; feedId: string };
+  | { type: "step_undone"; feedId: string }
+  // The CA, or the owner if no CA is linked, closes a case.
+  | { type: "case_closed"; caseId: string; note: string };
+
+// ---------- Supplier page (Simulated) ----------
+
+export interface SupplierLinkOut {
+  caseId: string;
+  round: 1 | 2;
+  token: string;
+  path: string; // "/s/<token>"
+}
+
+export interface SupplierPageOut {
+  caseId: string;
+  round: 1 | 2;
+  businessName: string;
+  supplierName: string;
+  billNo: string;
+  billDate: string;
+  total: Money | null;
+  lang: Lang;
+  simulated: boolean;
+}

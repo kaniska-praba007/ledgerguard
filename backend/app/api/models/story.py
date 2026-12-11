@@ -278,10 +278,11 @@ class RateCase(Contract):
     printed_tax: Money
     rule_tax: Money  # from the TAX_RATE rule result, never computed on screen
     rule_pack: RatePackRef
-    status: Literal["held"]
+    status: Literal["held", "closed"]  # "closed": the CA closed it (ADDED, S2 PR 5)
     source: str
     ca_notes: list[str]
     events: list[CaseEvent] | None = None  # ADDED
+    passport_closed: ClosedBy | None = None  # ADDED (S2 PR 5)
 
 
 Case = Annotated[ChaseCase | UnknownRecordCase | RateCase, Field(discriminator="kind")]
@@ -513,6 +514,16 @@ class Explanation(Contract):
     fallback: bool  # True: the standard template, not the model's text
 
 
+class DecisionModel(Contract):
+    """ADDED (S2 PR 5): what wrote the step, from the card's `model` block."""
+
+    name: str  # the model, or "template" when no model was called
+    prompt_id: str
+    prompt_version: int | None = None  # None: that exact prompt file is no longer in the library
+    runtime: Literal["local", "lyzr"] | None = None
+    fallback: bool  # True: the standard template was used, not a model's text
+
+
 class DecisionView(Contract):
     """The parts of a Decision Card (schemas/decision_card.schema.json) that
     "Why did you do this?" shows."""
@@ -526,6 +537,11 @@ class DecisionView(Contract):
     verifier: Literal["passed", "rejected"]
     approval: Decided | None = None
     explanation: Explanation | None = None  # ADDED
+    model: DecisionModel | None = None  # ADDED (S2 PR 5)
+    # ADDED (S2 PR 5): from the step's audit event, because the card holds neither
+    summary: str | None = None  # the step's English line
+    amount: Money | None = None  # the rupee amount the step was about, from the rules
+    message: "Draft | None" = None  # the message the step wrote
 
 
 # ---------- ADDED (S2 PR 4): who does what ----------
@@ -815,6 +831,29 @@ class SupplierResponseOut(Contract):
 
     case_id: str
     recorded_on: IsoDate
+    simulated: bool
+
+
+class SupplierLinkOut(Contract):
+    """The link the owner sends so the supplier can answer. `path` is a page of the web app."""
+
+    case_id: str
+    round: Literal[1, 2]
+    token: str
+    path: str
+
+
+class SupplierPageOut(Contract):
+    """What /s/<token> shows: the supplier's own bill and who is asking. Nothing else."""
+
+    case_id: str
+    round: Literal[1, 2]
+    business_name: str
+    supplier_name: str
+    bill_no: str
+    bill_date: IsoDate
+    total: Money | None
+    lang: Lang
     simulated: bool
 
 

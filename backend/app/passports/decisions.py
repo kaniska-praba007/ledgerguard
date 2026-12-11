@@ -1,7 +1,7 @@
 """What a person said, recorded as audit events with who and when (non-negotiable 2): the CA's
 answer to a CA flag, and the owner's answer about a record with no bill. Each is read back "as of"
 a business date, so the latest answer up to that date counts. Nothing here files or changes an
-amount, and no screen calls it yet (S2 PR 5 adds the buttons)."""
+amount."""
 
 from datetime import date
 from typing import Any
@@ -29,7 +29,14 @@ def _require(user: User, role: Role, client_id: int) -> None:
 
 
 def record_ca_decision(
-    session: Session, flag: CaFlag, user: User, option: str, note: str, on: date
+    session: Session,
+    flag: CaFlag,
+    user: User,
+    option: str,
+    note: str,
+    on: date,
+    *,
+    time: str = "",
 ) -> AuditEvent:
     _require(user, Role.ACCOUNTANT, flag.client_id)
     if option not in {o["id"] for o in flag.options}:
@@ -41,7 +48,13 @@ def record_ca_decision(
         event_type=AuditEventType.CA_DECIDED,
         actor_type=ActorType.USER,
         actor_id=str(user.id),
-        payload={"flag": flag.external_ref, "option": option, "note": note, "on": on},
+        payload={
+            "flag": flag.external_ref,
+            "option": option,
+            "note": note,
+            "on": on,
+            "time": time,
+        },
     )
 
 
@@ -61,6 +74,20 @@ def record_owner_answer(
         actor_type=ActorType.USER,
         actor_id=str(user.id),
         payload={"answer": answer, "on": on},
+    )
+
+
+def withdraw_owner_answer(session: Session, passport: Passport, user: User, on: date) -> AuditEvent:
+    """The owner takes their answer back: from that date there is no answer."""
+    _require(user, Role.OWNER, passport.client_id)
+    return append_event(
+        session,
+        chain_id=passport.ref,
+        client_id=passport.client_id,
+        event_type=AuditEventType.OWNER_ANSWERED,
+        actor_type=ActorType.USER,
+        actor_id=str(user.id),
+        payload={"answer": None, "on": on},
     )
 
 
@@ -87,3 +114,22 @@ def ca_decision(session: Session, flag: CaFlag, as_of: date) -> dict[str, Any] |
 def owner_answer(session: Session, passport: Passport, as_of: date) -> str | None:
     found = _latest(session, passport.ref, AuditEventType.OWNER_ANSWERED, as_of)
     return found["answer"] if found else None
+
+
+def confirmed_matches(session: Session, client_id: int, as_of: date) -> set[tuple[int, str]]:
+    """(document id, record number) of every match a person confirmed by that date."""
+    stmt = (
+        select(AuditEvent)
+        .where(
+            AuditEvent.client_id == client_id,
+            AuditEvent.event_type == AuditEventType.MATCH_ANSWERED,
+        )
+        .order_by(AuditEvent.id)
+    )
+    out: set[tuple[int, str]] = set()
+    for event in session.exec(stmt):
+        p = event.payload
+        if p["on"] <= as_of.isoformat():
+            pair = (p["document_id"], p["record_no"])
+            (out.add if p["same"] else out.discard)(pair)
+    return out

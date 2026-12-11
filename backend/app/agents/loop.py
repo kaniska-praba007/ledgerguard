@@ -13,6 +13,7 @@ Dates come from the data and `up_to`, never from today's clock: the caller passe
 """
 
 import logging
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import date
 
@@ -115,6 +116,17 @@ def _row(session: Session, client_id: int, due: Due, ref: str) -> AgentRun | Non
     return session.exec(stmt).first()
 
 
+def has_run(session: Session, client_id: int, due: Due, up_to: date) -> bool:
+    """True when running this step again would do nothing: it ran, or it is still waiting for a
+    file that has not arrived."""
+    if _row(session, client_id, due, due.trigger_ref) is not None:
+        return True
+    waiting = None if due.trigger_ref else _row(session, client_id, due, WAITING)
+    return (
+        waiting is not None and _arrival(session, client_id, waiting.result["needs"], up_to) is None
+    )
+
+
 def stored_runs(session: Session, client_id: int, up_to: date | None = None) -> list[AgentRun]:
     stmt = select(AgentRun).where(AgentRun.client_id == client_id)
     if up_to is not None:
@@ -161,15 +173,13 @@ class _Runner:
         self.session, self.client_id = session, client.id
         self.packs, self.settings, self.runtime = packs, settings, runtime
 
-    def _execute(self, due: Due, day: date, tag: str) -> RunOutput:
+    def _context(self, due: Due, day: date, tag: str) -> Ctx:
         client = self.session.get(Client, self.client_id)
         tokens, cost = usage_today(self.session)
         budget = RunBudget.from_packs(
             self.packs, self.packs.settings_date(), day_tokens=tokens, day_cost=cost
         )
-        if due.trigger_ref:
-            tag = f"{tag}-i{due.trigger_ref.split(':')[1]}"
-        ctx = Ctx(
+        return Ctx(
             self.session,
             client,
             due.period,
@@ -182,6 +192,11 @@ class _Runner:
             tag=tag,
             reported=_reported(self.session, self.client_id),
         )
+
+    def _execute(self, due: Due, day: date, tag: str) -> RunOutput:
+        if due.trigger_ref:
+            tag = f"{tag}-i{due.trigger_ref.split(':')[1]}"
+        ctx = self._context(due, day, tag)
         if not self.settings.kill_switch:
             return RUNS[due.kind](ctx)
         # Paused: one card saying so. Nothing is matched, changed or proposed.
@@ -287,6 +302,27 @@ def run_up_to(
             if again:
                 result.ran.append(late)
     return result
+
+
+def run_answer(
+    session: Session,
+    client: Client,
+    period: str,
+    day: date,
+    ref: str,
+    packs: PackRegistry,
+    settings: AgentSettings,
+    runtime: AgentRuntime,
+    work: Callable[[Ctx], object],
+) -> AgentRun:
+    """An event run set off by a person's answer ("answer:<event id>"): `work` does the step.
+    Commits, together with the answer that caused it."""
+    runner = _Runner(session, client, packs, settings, runtime)
+    due = Due(period, RunKind.IMPORT_CHECK.value, day, ref)
+    ctx = runner._context(due, day, f"-a{ref.split(':')[1]}")
+    work(ctx)
+    ctx.out.summary = ctx.out.summary or "Followed up on an answer."
+    return runner._store(due, day, ref, RunStatus.DONE, ctx.out)
 
 
 def plan_item(run: AgentRun, business: str) -> PlanItem | None:
