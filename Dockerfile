@@ -18,6 +18,8 @@ COPY rulepacks /app/rulepacks
 # Golden tests ship too: loading a pack runs them, and startup fails without them (K1).
 COPY backend/tests/rulepacks ./tests/rulepacks
 COPY schemas /app/schemas
+# HSN/SAC and pincode directories, shown next to bills and the GSTIN check
+COPY data/reference /app/data/reference
 # The synthetic sample business, for the demo's reset and the story the screens read. Only these:
 # its own folder, and the three bills it reuses from d1-hosur.
 COPY data/synthetic/sms-2026-11 /app/data/synthetic/sms-2026-11

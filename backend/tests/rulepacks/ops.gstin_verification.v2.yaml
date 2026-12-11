@@ -1,0 +1,10 @@
+cases:
+- name: cache age
+  get: cache_max_age_days
+  equals: 30
+- name: the consent line has a new id
+  get: consent_notice.id
+  equals: gstin-consent-2
+- name: the fallback service has a name to show
+  get: service_names.sandbox
+  equals: Sandbox (sandbox.co.in)

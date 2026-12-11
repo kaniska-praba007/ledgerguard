@@ -233,6 +233,7 @@ class AuditEventType(StrEnum):
     MATCH_ANSWERED = "MATCH_ANSWERED"  # a person said whether a record is the same purchase
     PREFS_CHANGED = "PREFS_CHANGED"  # a person chose a language (S2 PR 5)
     ACTION_RECORDED = "ACTION_RECORDED"  # a person's tap: who, business date and time (S2 PR 5)
+    GSTIN_CHECKED = "GSTIN_CHECKED"  # a GSTIN check: which service answered, never the GSTIN
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

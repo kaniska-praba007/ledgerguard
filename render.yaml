@@ -17,6 +17,7 @@ services:
         - rulepacks/**
         - schemas/**
         - data/synthetic/**
+        - data/reference/**
         - Dockerfile
         - .dockerignore
         - render.yaml

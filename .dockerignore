@@ -8,6 +8,7 @@
 !backend/tests/rulepacks
 !rulepacks
 !schemas
+!data/reference
 !data/synthetic/sms-2026-11
 !data/synthetic/d1-hosur/manifest.json
 !data/synthetic/d1-hosur/hosur-004.html

@@ -2,7 +2,8 @@
 downloaded file, and `manifest.yaml` saying where it came from, when, and the SHA-256 of both.
 The originals are not in git. A data file that does not match its manifest is refused.
 
-Lookups only: no rule uses them, so nothing passes or fails on them.
+Lookups only: the API shows them to a person; no rule uses them, so nothing passes or fails on
+them.
 """
 
 import csv
