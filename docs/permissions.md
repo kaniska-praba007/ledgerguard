@@ -26,6 +26,7 @@ Routes that name no business answer `401` to a real business's person, because t
 | `POST /documents/{document_id}/process` | 202 | 202 | 202 | 202 | 401 | 401 | 403 | 401 | 401 |
 | `POST /documents` | 201 | 201 | 201 | 201 | 401 | 401 | 403 | 401 | 401 |
 | `GET /documents/{document_id}/extractions` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
+| `GET /bill-images/{token}` | 200 | 200 | 200 | 200 | 404 | 404 | 403 | 404 | 404 |
 | `GET /documents/{document_id}/file` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
 | `GET /documents/{document_id}/results` | 404 | 404 | 404 | 404 | 401 | 401 | 403 | 401 | 401 |
 | `GET /documents/{document_id}` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
@@ -59,6 +60,10 @@ Routes that name no business answer `401` to a real business's person, because t
 | `DELETE /api/me/channels/{channel}` | 200 | 200 | 200 | 200 | 401 | 401 | 401 | 401 | 401 |
 | `GET /health/deep` | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
 | `GET /health` | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 | 200 |
+
+## Bill image links
+
+An uploaded bill's `imageUrl` in the snapshot is `/bill-images/<token>`, so a browser `<img>` can load it without a header. The token is signed with `SUPPLIER_LINK_SECRET`, names one document of one business, and stops working after 15 to 30 minutes (410; reload the snapshot). No header is read: in the table, the people and the non-sample owner hold a valid link, the others do not. Anyone who is given a link can open that one image until it expires.
 
 ## Open on purpose
 
