@@ -42,6 +42,7 @@ from app.db.models import (
 from app.db.session import get_session
 from app.pipeline import SUPPORTED_MIMES
 from app.ratelimit import PROCESSING, UPLOADS, limiter
+from app.reference import hsn_description
 from app.rules.packs import PackRegistry, load_packs
 from app.rules.service import to_out
 from app.runtime.port import AgentRuntime
@@ -264,7 +265,14 @@ def _extraction_out(ex: Extraction) -> ExtractionOut:
         id=ex.id, document_id=ex.document_id, version=ex.version, doc_type=DocType(ex.doc_type),
         fields=ex.fields, model_name=ex.model_name, prompt_version=ex.prompt_version,
         decision_card_id=ex.decision_card_id, created_at=ex.created_at,
+        hsn_descriptions=_hsn_descriptions(ex.fields) or None,
     )  # fmt: skip
+
+
+def _hsn_descriptions(fields: dict) -> dict[str, str]:
+    lines = (fields.get("line_items") or {}).get("value") or []
+    codes = {str((line.get("hsn_code") or {}).get("value") or "").strip() for line in lines}
+    return {c: text for c in sorted(codes) if c and (text := hsn_description(c))}
 
 
 def _view(row: RuleResult) -> RuleResultView:

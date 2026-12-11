@@ -142,7 +142,7 @@ def test_nothing_is_set_up_unless_the_environment_says_so(monkeypatch):
     monkeypatch.setenv("GSTIN_PROVIDER_KEY", "k")
     monkeypatch.setenv("GSTIN_PROVIDER_URL", LIVE_URL)
     assert provider_from_env() is None
-    assert GstinSettings.from_env() == GstinSettings("offline", 0)
+    assert GstinSettings.from_env() == GstinSettings("offline", 5)
     monkeypatch.setenv("GSTIN_PROVIDER", "live")
     assert provider_from_env().source == "live"
     monkeypatch.delenv("GSTIN_PROVIDER_URL")
@@ -244,7 +244,16 @@ def test_every_live_call_counts_towards_the_daily_cap(session):
     assert len(calls.requests) + len(recorded.requests) == 2
 
 
-def test_no_cap_set_means_no_live_calls(session):
+def test_the_daily_cap_defaults_to_five_and_zero_means_none(monkeypatch):
+    monkeypatch.delenv("GSTIN_LIVE_DAILY_CAP", raising=False)
+    assert GstinSettings.from_env().live_daily_cap == 5
+    monkeypatch.setenv("GSTIN_LIVE_DAILY_CAP", "")
+    assert GstinSettings.from_env().live_daily_cap == 5
+    monkeypatch.setenv("GSTIN_LIVE_DAILY_CAP", "0")
+    assert GstinSettings.from_env().live_daily_cap == 0
+
+
+def test_a_cap_of_zero_means_no_live_calls(session):
     provider, recorded = live()
     out = ask(session, business(session, sample=False), provider, _unlisted(1), cap=0)
     assert out.reason == "daily_limit_reached" and recorded.requests == []

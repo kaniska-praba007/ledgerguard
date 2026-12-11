@@ -104,7 +104,7 @@ Names only. Put values in `.env` locally and in the host's dashboard when deploy
 | `LYZR_PROVIDER_ID`, `LYZR_MODEL`, `LYZR_LLM_CREDENTIAL_ID` | Override the model Lyzr uses | Lyzr's managed credential |
 | `GSTIN_PROVIDER` | `offline`, `sandbox` or `live` | `offline`: nothing is sent anywhere |
 | `GSTIN_SANDBOX_API_KEY`, `GSTIN_SANDBOX_API_SECRET` | Sandbox test lookups | |
-| `GSTIN_PROVIDER_URL`, `GSTIN_PROVIDER_KEY`, `GSTIN_LIVE_DAILY_CAP` | Live lookups (no provider chosen yet); with no cap, none are made | |
+| `GSTIN_PROVIDER_URL`, `GSTIN_PROVIDER_KEY`, `GSTIN_LIVE_DAILY_CAP` | Live lookups (no provider chosen yet) | Cap: 5 a day |
 | `GSTIN_SMOKE_GSTIN` | The GSTIN `just gstin-live` looks up | |
 | `RATE_LIMIT_UPLOADS_PER_HOUR`, `RATE_LIMIT_PROCESS_PER_HOUR`, `RATE_LIMIT_SUPPLIER_PER_HOUR`, `RATE_LIMIT_RESETS_PER_HOUR`, `RATE_LIMIT_GSTIN_PER_HOUR` | Request limits | Built-in limits |
 | `PROCESSING_TIMEOUT_SECONDS` | When a stuck bill reads as failed | 600 |

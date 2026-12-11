@@ -17,6 +17,7 @@ from app.gstin_verify.offline import OfflineCheck, check_offline
 from app.gstin_verify.port import GstinProvider, NotInTestData, ProviderUnavailable
 from app.gstin_verify.settings import GstinSettings
 from app.gstin_verify.synthetic import synthetic_gstins
+from app.reference import address_matches_gstin
 from app.rules.packs import PackRegistry
 
 log = logging.getLogger(__name__)
@@ -27,6 +28,21 @@ _cap_lock = threading.Lock()  # one process (see Dockerfile), so this makes the 
 
 
 def check_gstin_for(
+    session: Session,
+    client: Client,
+    person: User,
+    body: GstinCheckIn,
+    packs: PackRegistry,
+    settings: GstinSettings,
+    provider: GstinProvider | None,
+) -> GstinCheckOut:
+    out = _check(session, client, person, body, packs, settings, provider)
+    if body.pincode and out.state_code:  # our own lookup, whatever the provider said
+        out.address_matches = address_matches_gstin(body.pincode, out.state_code, packs)
+    return out
+
+
+def _check(
     session: Session,
     client: Client,
     person: User,

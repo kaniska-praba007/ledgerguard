@@ -45,7 +45,7 @@ flowchart TB
         gov["GSTR-2B, IMS view, GSTR-1,<br/>sales register (imported files)"]
         packs["Rule packs<br/>versioned, with source and status"]
         gstin["GSTIN lookup<br/>offline, sandbox or live"]
-        ref["HSN/SAC and pincode data<br/>in the repo, not yet used by the app"]:::planned
+        ref["HSN/SAC and pincode data<br/>shown to people, no rule uses it"]
     end
 
     subgraph store["Records"]
@@ -63,7 +63,7 @@ flowchart TB
     api --> rules
     packs --> rules
     gstin --> api
-    ref -.-> rules
+    ref --> api
     rules --> cases
     cases --> gate
     gate --> orch
@@ -109,7 +109,7 @@ The web app is built, and so is the API behind a supplier's signed reply link. M
 | GSTR-2B, IMS view, GSTR-1, sales register | Files imported by a person | No connection to the GST portal. Layouts UNVERIFIED |
 | Rule packs | `rulepacks/` | Each has a version, dates, source and status |
 | GSTIN lookup | Offline checks by default | Live lookup needs consent and has a daily cap. No live provider chosen yet |
-| HSN/SAC and pincode directories | `data/reference/`, trimmed from official downloads | UNVERIFIED; not yet used by the app |
+| HSN/SAC and pincode directories | `data/reference/`, trimmed from official downloads | UNVERIFIED. Shown with bill lines and the GSTIN check; no rule uses it |
 
 All data in this repository is synthetic, apart from the public reference directories.
 

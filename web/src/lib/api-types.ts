@@ -948,6 +948,13 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Hsn Descriptions
+             * @description Official description of each HSN or SAC code on this bill's lines, from a copy of the GST portal's directory (UNVERIFIED). A code it does not list is left out. For reading only: no check depends on it.
+             */
+            hsn_descriptions?: {
+                [key: string]: string;
+            } | null;
         };
         FeedActor: {
             [key: string]: unknown;
@@ -980,6 +987,11 @@ export interface components {
              * @description The id of the consent notice the person agreed to.
              */
             consentId?: string | null;
+            /**
+             * Pincode
+             * @description Optional, from the onboarding address. Used only to compare its State with the GSTIN's; not stored and not sent anywhere.
+             */
+            pincode?: string | null;
         };
         GstinCheckOut: {
             [key: string]: unknown;

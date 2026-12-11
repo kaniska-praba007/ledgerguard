@@ -12,12 +12,14 @@ from app.gstin_verify.sandbox import SandboxProvider
 
 MODES = ("offline", "sandbox", "live")
 TIMEOUT_SECONDS = 10
+# Live lookups per UTC day when GSTIN_LIVE_DAILY_CAP is unset: low, because each may cost money.
+DEFAULT_LIVE_DAILY_CAP = 5
 
 
 @dataclass(frozen=True)
 class GstinSettings:
     mode: str = "offline"
-    live_daily_cap: int = 0  # unset means no live calls at all
+    live_daily_cap: int = DEFAULT_LIVE_DAILY_CAP  # 0 means no live calls at all
 
     @classmethod
     def from_env(cls) -> "GstinSettings":
@@ -25,7 +27,7 @@ class GstinSettings:
         mode = (os.environ.get("GSTIN_PROVIDER") or "offline").strip().lower()
         if mode not in MODES:
             raise ValueError(f"GSTIN_PROVIDER must be one of {', '.join(MODES)}")
-        cap = int(os.environ.get("GSTIN_LIVE_DAILY_CAP") or 0)
+        cap = int(os.environ.get("GSTIN_LIVE_DAILY_CAP") or DEFAULT_LIVE_DAILY_CAP)
         return cls(mode, cap)
 
 
