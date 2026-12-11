@@ -166,6 +166,7 @@ def test_s2_agent_info_and_explanation_roundtrip():
         "job": "Drafts supplier messages",
         "cardAgent": "RESOLUTION",
         "tools": ["draft_message"],
+        "toolKinds": {"draft_message": "external"},
         "maxLevel": "L2",
         "prompts": [{"id": "p-chase-r1-01", "version": 1, "sha256": "a" * 64}],
         "registryVersion": 1,

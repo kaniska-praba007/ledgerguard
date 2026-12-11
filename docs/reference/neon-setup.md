@@ -41,7 +41,7 @@ Neon gives each branch two strings. The pooled one has `-pooler` in the hostname
 | Deployed backend on judging day (later) | `demo` | Host dashboard environment variable `DATABASE_URL`, never a file in the repo | Pooled |
 
 Rules:
-- Migrations, tests and `pg_dump` always use a **direct** string. The pooler does not support `SET`, session-level advisory locks or temp tables.
+- Migrations run by hand, tests and `pg_dump` always use a **direct** string. (Startup migrations also work on the pooled one: their lock lasts only for the transaction.) The pooler does not support `SET`, session-level advisory locks or temp tables.
 - The deployed app uses the **pooled** string.
 - Change only the scheme when pasting from the Console: `postgresql://` becomes `postgresql+psycopg://`. Keep `?sslmode=require&channel_binding=require` as given. No quotes.
 - Real values live only in untracked files. `.gitignore` ignores `.env` and `.env.*` and keeps `.env.example`. Check with `git check-ignore -v .env` and `git status --short` before every commit.
@@ -119,7 +119,7 @@ Settings for the SQLAlchemy engine when talking to a **pooled** string:
 ### Step 9: teammate access and the demo URL (not yet done)
 - [ ] Invite the two teammates to the Neon organization. Choose the role by what they need to see (Editor sees all org projects; Collaborator sees only projects explicitly shared; Viewer cannot see connection strings). Roles: https://neon.com/docs/manage/organizations
 - [ ] Decide whether teammates use their own role per branch instead of the shared `neondb_owner`, because child branches inherit the parent's passwords.
-- [x] Backend host chosen: Render free web service, Singapore (2026-12-07). Config: `Dockerfile`, `render.yaml`; health check `/health`. Nothing runs migrations on the host.
+- [x] Backend host chosen: Render free web service, Singapore (2026-12-07). Config: `Dockerfile`, `render.yaml`; health check `/health`. Pending migrations run when the container starts, before the API serves requests (`app/scripts/migrate.py`; look for `migrations:` in the Render log). A failed migration changes nothing and the previous version keeps serving. It uses `MIGRATION_DATABASE_URL` (direct) if set, otherwise `DATABASE_URL`.
 - [x] Apply the engine settings from section 5 to `backend/app/db/session.py`.
 - [ ] Create `.env.demo` in the repo root with one key, `DATABASE_URL` (demo branch, **direct** string). Check that the shell has no `DATABASE_URL` set (section 3), then run `just -E .env.demo db-upgrade`, `just -E .env.demo seed` (synthetic data; note the client id it prints) and `just -E .env.demo db-schema`.
 - [ ] Verify the pooled demo string once, from a shell variable and not from a file: `$env:DEMO_POOLED_URL = (Get-Clipboard) -replace '^postgresql://','postgresql+psycopg://'`, then `uv run --directory backend python -m app.scripts.db_check DEMO_POOLED_URL`, then `Remove-Item Env:DEMO_POOLED_URL`.

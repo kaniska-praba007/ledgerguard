@@ -1,10 +1,10 @@
-"""The prompt library. Two kinds of file live here, both versioned and never edited once released:
+"""The prompt library: one versioned file per prompt (`<id>.yaml`, schemas/prompt.schema.json),
+never edited once released. A changed prompt gets a new id; the id and the file's hash are stored
+on every Decision Card and with every model call.
 
-- `<id>.md`: the document agent's prompts (`load_prompt`).
-- `<id>.yaml`: the monthly loop's prompts (`load_library`, schemas/prompt.schema.json), each with
-  its input and output schemas, a deterministic fallback per language and eval cases.
-
-A changed prompt gets a new id; the id and the file's hash are stored on every Decision Card.
+Most prompts word a message and carry their input and output schemas, a deterministic fallback
+per language and eval cases. The Reader's prompts (`reads_document`) read an uploaded file.
+The two `.md` files left here are first versions that old records name; nothing loads them.
 """
 
 import json
@@ -24,11 +24,6 @@ from app.rules.packs import REPO_ROOT
 
 HERE = Path(__file__).parent
 SCHEMA_PATH = REPO_ROOT / "schemas" / "prompt.schema.json"
-
-
-@cache
-def load_prompt(prompt_id: str) -> str:
-    return (HERE / f"{prompt_id}.md").read_text("utf-8")
 
 
 class PromptError(Exception):
@@ -53,6 +48,7 @@ class Prompt:
     fallback: Mapping[str, Mapping[str, str]]
     eval_cases: tuple[Mapping[str, Any], ...]
     sha256: str
+    reads_document: bool = False
 
     @property
     def reads_claims(self) -> bool:
@@ -78,11 +74,12 @@ def _problems(path: Path, raw: Any, validator: Draft202012Validator) -> list[str
             Draft202012Validator.check_schema(raw[key])
         except SchemaError as exc:
             found.append(f"{where}: {key}: {exc.message}")
-    missing = set(raw["languages"]) - set(raw["fallback"])
-    if missing:
+    fallback = raw.get("fallback", {})
+    missing = set(raw["languages"]) - set(fallback)
+    if missing and not raw.get("reads_document"):
         found.append(f"{where}: no fallback for {sorted(missing)}")
     known = set(raw["input_schema"].get("required", []))
-    for lang, entry in raw["fallback"].items():
+    for lang, entry in fallback.items():
         unknown = _placeholders(entry["text"] + entry.get("fact_line", "")) - known
         if unknown:
             found.append(f"{where}: fallback {lang} uses inputs not required: {sorted(unknown)}")
@@ -107,7 +104,8 @@ def load_library(folder: Path = HERE) -> Mapping[str, Prompt]:
             uses_model=raw["uses_model"], system=raw.get("system", ""), user=raw.get("user", ""),
             input_schema=raw["input_schema"], output_schema=raw["output_schema"],
             languages=tuple(raw["languages"]), examples=tuple(raw["examples"]),
-            fallback=raw["fallback"], eval_cases=tuple(raw["eval_cases"]),
+            fallback=raw.get("fallback", {}), eval_cases=tuple(raw.get("eval_cases", ())),
+            reads_document=raw.get("reads_document", False),
             sha256=sha256(canonical.encode("utf-8")).hexdigest(),
         )  # fmt: skip
     if problems:

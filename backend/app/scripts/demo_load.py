@@ -5,6 +5,7 @@ All data is SYNTHETIC. Prints the copy's id and its four numbers, never the data
 """
 
 import os
+import sys
 from datetime import date
 
 from alembic.config import Config
@@ -22,6 +23,8 @@ SHOWN_AS_OF = date(2026, 12, 14)  # the day the sample's November GSTR-2B arrive
 
 
 def main() -> int:
+    # A piped Windows console is cp1252, which cannot print the rupee sign.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     raw = os.environ.get("DATABASE_URL")
     if not raw:
         print("DATABASE_URL is not set")

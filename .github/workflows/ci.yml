@@ -54,6 +54,10 @@ jobs:
           curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://localhost:10000/health ||
             { docker logs api; exit 1; }
           docker exec api python -c "from pathlib import Path; assert Path('/app/schemas/decision_card.schema.json').is_file()"
+      # The startup migrations, from inside the image, on a throwaway database.
+      - run: |
+          docker run --rm -e DATABASE_URL=sqlite:////tmp/ci.db ledgerguard-api \
+            sh -c ".venv/bin/python -m app.scripts.migrate && .venv/bin/python -m app.scripts.migrate"
 
   web:
     runs-on: ubuntu-latest

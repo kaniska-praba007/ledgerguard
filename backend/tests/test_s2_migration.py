@@ -15,6 +15,7 @@ from app.passports.month import build_month
 from app.passports.sample import load_sample
 from app.rules.packs import load_packs
 from app.runtime.local import LocalRuntime
+from app.scripts import migrate
 from tests.test_s0_migration import BACKEND
 
 SEED = (
@@ -232,3 +233,13 @@ def test_s2_postgres_agent_tables_are_append_only(pg_url, monkeypatch):
         for statement in (f"UPDATE {table} SET id = id", f"DELETE FROM {table}"):
             with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
                 c.execute(text(statement))
+
+
+def test_s2_postgres_startup_migrates_behind_a_lock(pg_url, monkeypatch, capsys):
+    engine = _at_0001(pg_url, monkeypatch)
+    monkeypatch.delenv("MIGRATION_DATABASE_URL", raising=False)
+    assert migrate.main() == 0
+    assert "done, 0001 ->" in capsys.readouterr().out
+    assert migrate.main() == 0
+    assert "nothing to run" in capsys.readouterr().out
+    engine.dispose()

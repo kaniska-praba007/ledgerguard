@@ -22,6 +22,8 @@ services:
     envVars:
       - key: DATABASE_URL # Neon demo branch, POOLED string
         sync: false
+      - key: MIGRATION_DATABASE_URL # optional: the DIRECT string, used only for startup migrations
+        sync: false
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL_EXTRACT

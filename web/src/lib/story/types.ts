@@ -495,6 +495,9 @@ export interface PromptRef {
   sha256: string;
 }
 
+/** What a tool can reach: only look, change something in the app, or affect someone outside. */
+export type ToolKind = "read" | "internal" | "external";
+
 /** `GET /api/agents`: one agent from the registry, so a screen can show who does what. */
 export interface AgentInfo {
   /** e.g. "chaser" */
@@ -506,6 +509,8 @@ export interface AgentInfo {
   /** The code on this agent's Decision Cards and feed items. */
   cardAgent: "DOCUMENT" | "EXCEPTION" | "RESOLUTION" | "WATCHER";
   tools: string[];
+  /** The kind of each tool in `tools`, by name. */
+  toolKinds: Record<string, ToolKind>;
   /** The most it may ever do; L3 does not exist. */
   maxLevel: "L0" | "L1" | "L2";
   prompts: PromptRef[];

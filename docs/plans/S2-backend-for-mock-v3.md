@@ -474,8 +474,29 @@ Added with the approval:
 | 3 figures and sample | Merged (#51); 466 tests passed with Postgres; loaded into the dev database |
 | 4.0 agent contract | Merged (#52) |
 | 4a agent platform | Merged (#53) |
-| 4b the month | On `feat/S2-A-agent-loop`, in review. Needs migration 0004 on the database before it deploys |
+| 4b the month | Merged (#54). Migration 0004 applied to the demo database; live run on Render checked for 8 and 9 Dec, and running a date twice does nothing new. The sample was then reloaded (`sri-murugan-run-2`) |
+| 4 follow-ups | On `feat/S2-followups`, in review |
 | 5 to 7 | Not started |
+
+Done in the follow-ups PR:
+- The bill-reading prompts are in the library (`p-bill-classify-01`, `p-bill-read-01`, `p-bill-reread-01`, same words as before); registry v3 lists them under the Reader. Every model call records the prompt's id, version and file hash.
+- `GET /api/agents` gives each tool a kind: `read`, `internal` or `external` (`toolKinds`).
+- Pending migrations run when the Render container starts, before it serves. A failure changes nothing and the previous version keeps serving.
+- `GET /decision-cards/{id}` returns the stored card.
+- The kill switch and the cost cap already cover bill reading (done in 4b).
+
+Moved to PR 5: the items in "PR 5: added on 11 Dec" below, the two under "As built in 4b", and `GET /api/decisions/{id}`.
+
+Not settled, for the frontend team: **which bill carries the tiles question.** The CA's ₹3,600 decision is P5, bill `sms-007` (HTH-094, Hosur Tile House, CGST ₹1,800 + SGST ₹1,800). The mock asks "for sale or for your shop floor?" and hangs the tiles rule on `hosur-007` (A-117, Kaveri, IGST), while the rule says it was proposed from P5's flag. Fixture change:
+1. `sample/sri-murugan.ts`: add bill `sms-007` from `data/synthetic/sms-2026-11/manifest.json`.
+2. `story/agent.ts` and `sample/sri-murugan-agent.ts`: point `prop-a117-use`, the `#use` answer, `f-a117-to-ca`, `d-a117-use` and `d-rule-tiles` at `sms-007`.
+3. A-117 keeps only its GSTIN problem; update the comment on `BILL_TILES_A117`.
+
+## PR 5: added on 11 Dec
+1. **A-117 gets a proper case** (passport) for the wrong GSTIN, so the corrected-bill draft has something to record the owner's OK against. Until then nothing can mark that draft approved or sent: its card has no passport, so no approval row exists (`test_k7_the_corrected_bill_draft_cannot_be_approved_or_sent`), and PR 5's actions must refuse a proposal that has none.
+2. **Order for A-117:** the bookkeeper confirms the GSTIN problem first; only then does the corrected-bill request to Kaveri get drafted for the owner. Today both appear without waiting (8 and 9 Dec).
+3. **A-045 (rate differs)** has no draft on the 9th, only the Matcher's "held for review" note. Next step, matching the mock's rate-mismatch flow: the Chaser drafts a corrected-bill request to Kaveri (the mock's `rate-1`, L2); Ramesh (owner) OKs and sends it; the bill stays held until Kaveri issues a revised invoice or credit note; Prakash (CA) decides the treatment. Needs a new version of `p-corrected-bill-01` with the `rate_differs` wording, on the case that already exists (`rate-hosur-004`).
+4. **"Why?"** joins the card with the amount and message text from the audit log, since the card itself doesn't hold them.
 
 Added for P3:
 - Feed items carry `ruleId`, `level` (L0 to L2) and `undone`; new kind `rule_applied`; new action `step_undone`.

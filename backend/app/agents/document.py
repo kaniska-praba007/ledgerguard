@@ -42,7 +42,7 @@ from app.agents.fields import (
     YES_NO,
 )
 from app.agents.llm import DocPart, ModelClient
-from app.agents.prompts import load_prompt
+from app.agents.prompts import load_library
 from app.agents.verifier import VerifyContext, verify_card
 from app.api.models.documents import LINE_FIELD_NAMES
 from app.db.enums import ActionType, Agent, AutonomyLevel, Confidence, DocType, RuleStatus
@@ -52,9 +52,9 @@ from app.rules.gstin import check_gstin
 from app.rules.service import run_rules
 from app.runtime.port import DocumentRequest, DocumentRun, ExtractionDraft
 
-CLASSIFY_PROMPT = "p-classify-01"
-EXTRACT_PROMPT = "p-extract-02"
-ESCALATE_PROMPT = "p-extract-escalate-02"
+CLASSIFY_PROMPT = "p-bill-classify-01"
+EXTRACT_PROMPT = "p-bill-read-01"
+ESCALATE_PROMPT = "p-bill-reread-01"
 BANNED = "gst.banned_phrases"
 LINE_PATH = re.compile(r"^line_items\[(\d+)\]\.(\w+)$")
 LINE_ESCALATE = tuple(n for n in LINE_FIELD_NAMES if n in ESCALATE_FIELDS)
@@ -167,7 +167,7 @@ class DocumentAgent:
     # -- model calls ---------------------------------------------------------------------------
     def _call(self, st: _Pass, req: DocumentRequest, step, model, prompt_id, schema, user=None):
         resp = self.client.generate(
-            step=step, model=model, system=load_prompt(prompt_id),
+            step=step, model=model, system=load_library()[prompt_id].system,
             document=DocPart(req.mime, req.content), schema=schema, user=user,
         )  # fmt: skip
         key = _sha(resp.text)
@@ -402,6 +402,7 @@ class DocumentAgent:
             "model": {
                 "name": model_name,
                 "prompt_version": prompt,
+                "prompt_sha256": load_library()[prompt].sha256,
                 "temperature": 0,
                 "raw_output_ref": raw_ref,
             },

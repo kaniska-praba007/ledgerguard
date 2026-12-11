@@ -85,6 +85,8 @@ def test_s2_prompt_eval_case(prompt_id, index):
 
 def test_s2_every_template_language_has_an_eval_case():
     for prompt in LIBRARY.values():
+        if prompt.reads_document:  # no template: tested with recorded readings (test_s1_*)
+            continue
         tested = {c["lang"] for c in prompt.eval_cases if "model_output" not in c}
         missing = set(prompt.languages) - tested
         assert not missing or prompt.reads_claims, f"{prompt.id}: {missing}"
@@ -146,8 +148,22 @@ def test_s2_get_agents():
     body = TestClient(app).get("/api/agents").json()
     chaser = next(a for a in body if a["id"] == "chaser")
     assert chaser["name"] == "Chaser" and chaser["cardAgent"] == "RESOLUTION"
-    assert chaser["maxLevel"] == "L2" and chaser["registryVersion"] == 2
+    assert chaser["maxLevel"] == "L2" and chaser["registryVersion"] == 3
     assert {"id": CHASE, "version": 1, "sha256": LIBRARY[CHASE].sha256} in chaser["prompts"]
+    assert chaser["toolKinds"] == {
+        "read_case": "read",
+        "read_reply": "read",
+        "record_evidence": "internal",
+        "draft_message": "external",
+    }
+    for agent in body:
+        assert set(agent["toolKinds"]) == set(agent["tools"])
+    reader = next(a for a in body if a["id"] == "reader")
+    assert [p["id"] for p in reader["prompts"]] == [
+        "p-bill-classify-01",
+        "p-bill-read-01",
+        "p-bill-reread-01",
+    ]
 
 
 # ---------- Autonomy ----------

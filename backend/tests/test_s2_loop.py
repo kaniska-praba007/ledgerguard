@@ -16,6 +16,7 @@ from app.agents.budget import AgentSettings
 from app.agents.card import hash_ok
 from app.agents.loop import run_up_to, schedule, stored_runs
 from app.agents.textmodel import RecordedText
+from app.api.models.decision_card import DecisionCardOut
 from app.api.models.story import FeedItem, Proposal
 from app.audit.chain import verify_chain
 from app.db.models import (
@@ -353,3 +354,30 @@ def test_s2_importing_a_government_list_runs_the_checks(api, session, business):
     assert r.status_code == 200, r.text
     assert session.exec(select(ImportBatch).where(ImportBatch.client_id == business.id)).all()
     assert stored_runs(session, business.id), "the import started no run"
+
+
+def test_s2_decision_cards_of_the_agent_runs_are_served_as_stored(api, session, business):
+    go(session, business, "2026-12-09")
+    stored = {c.decision_id: c.card for c in session.exec(select(DecisionCard))}
+    assert stored
+    for decision_id, card in stored.items():
+        got = api.get(f"/decision-cards/{decision_id}")
+        assert got.status_code == 200
+        assert got.json() == card  # unchanged, so the hash can be recomputed
+        DecisionCardOut.model_validate(got.json())
+    assert api.get("/decision-cards/dc-none").status_code == 404
+
+
+def test_k7_the_corrected_bill_draft_cannot_be_approved_or_sent(session, business):
+    """A-117 has no case yet (PR 5), so its draft has nothing to record the owner's OK against."""
+    go(session, business, "2027-01-14")
+    drafts = [
+        c.card
+        for c in session.exec(select(DecisionCard))
+        if c.card["model"]["prompt_version"] == "p-corrected-bill-01"
+    ]
+    assert drafts
+    approved_against = {a.decision_id for a in session.exec(select(Approval))}
+    for card in drafts:
+        assert card["passport_id"] is None and card["decision_id"] not in approved_against
+        assert card["approval"] == {"required": True, "by": None, "at": None}

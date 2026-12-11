@@ -15,6 +15,7 @@ from fastapi import (
     Response,
     UploadFile,
 )
+from fastapi.responses import JSONResponse
 from sqlmodel import Session, select
 
 from app import processing
@@ -30,7 +31,14 @@ from app.api.models.passports import ApprovalOut, LineageOut, PassportOut
 from app.api.models.results import ProcessResponse, ResultsOut, RuleResultView
 from app.audit.chain import append_event, doc_chain_id
 from app.db.enums import ActorType, AuditEventType, DocType, ProcessingStatus
-from app.db.models import AuditEvent, Client, Document, Extraction, RuleResult
+from app.db.models import (
+    AuditEvent,
+    Client,
+    DecisionCard,
+    Document,
+    Extraction,
+    RuleResult,
+)
 from app.db.session import get_session
 from app.pipeline import SUPPORTED_MIMES
 from app.ratelimit import PROCESSING, UPLOADS, limiter
@@ -393,5 +401,10 @@ def list_approvals(ref: str) -> list[ApprovalOut]:
 
 
 @router.get("/decision-cards/{decision_id}", response_model=DecisionCardOut, tags=["agents"])
-def get_decision_card(decision_id: str) -> DecisionCardOut:
-    raise _stub("S1")
+def get_decision_card(decision_id: str, session: SessionDep) -> Response:
+    """The card exactly as stored, so its hash can be recomputed from the answer. An approval is
+    recorded beside the card, never written into it."""
+    row = session.get(DecisionCard, decision_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="no such decision card")
+    return JSONResponse(row.card)

@@ -4,13 +4,14 @@
   "description": "One versioned template per file: backend/app/agents/prompts/<id>.yaml. The number ending the id is the version, so a changed prompt is a new file with a new id. Loaded and hashed like rule packs.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "purpose", "agent", "uses_model", "input_schema", "output_schema", "languages", "examples", "fallback", "eval_cases"],
+  "required": ["id", "version", "purpose", "agent", "uses_model", "input_schema", "output_schema", "languages", "examples"],
   "properties": {
     "id": { "type": "string", "pattern": "^p-[a-z0-9-]+-[0-9]{2}$" },
     "version": { "type": "integer", "minimum": 1 },
     "purpose": { "type": "string", "minLength": 1 },
     "agent": { "description": "Registry id of the agent that uses it.", "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "uses_model": { "description": "false: the fallback template is the only wording.", "type": "boolean" },
+    "reads_document": { "description": "true: the model reads an uploaded file. It writes no message, so it has no fallback template or eval cases.", "type": "boolean" },
     "system": { "type": "string", "minLength": 1 },
     "user": { "description": "The user message. {data} is where the delimited, untrusted data goes.", "type": "string", "pattern": "\\{data\\}" },
     "input_schema": { "type": "object" },
@@ -68,7 +69,12 @@
       }
     }
   },
-  "if": { "properties": { "uses_model": { "const": true } } },
-  "then": { "required": ["system", "user"] },
+  "if": { "required": ["reads_document"], "properties": { "reads_document": { "const": true } } },
+  "then": { "required": ["system"], "properties": { "uses_model": { "const": true } } },
+  "else": {
+    "required": ["fallback", "eval_cases"],
+    "if": { "properties": { "uses_model": { "const": true } } },
+    "then": { "required": ["system", "user"] }
+  },
   "$defs": { "lang": { "enum": ["ta", "kn", "hi", "en"] } }
 }

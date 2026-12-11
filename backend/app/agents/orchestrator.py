@@ -104,6 +104,8 @@ def _values(task: StepTask) -> dict[str, str]:
 def _check_task(task: StepTask, agent: AgentSpec, prompt: Prompt) -> None:
     if prompt.id not in agent.prompts:
         raise TaskError(f"{agent.id} does not use prompt {prompt.id}")
+    if prompt.reads_document:
+        raise TaskError(f"{prompt.id} reads a file; it is not a step of the monthly loop")
     if task.action not in agent.actions:
         raise TaskError(f"{agent.id} may not do {task.action}")
     readable = Toolbox(agent.id, agent.tools, {}).readable

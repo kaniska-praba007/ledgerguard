@@ -537,6 +537,9 @@ class PromptRef(Contract):
     sha256: str
 
 
+ToolKind = Literal["read", "internal", "external"]
+
+
 class AgentInfo(Contract):
     """One agent from the registry (`GET /api/agents`), so a screen can show who does what."""
 
@@ -545,6 +548,8 @@ class AgentInfo(Contract):
     job: str  # English
     card_agent: Literal["DOCUMENT", "EXCEPTION", "RESOLUTION", "WATCHER"]  # the code on its cards
     tools: list[str]
+    # per tool: looks only, changes something in the app, or affects someone outside
+    tool_kinds: dict[str, ToolKind]
     max_level: AutonomyLevel  # the most it may ever do; L3 does not exist
     prompts: list[PromptRef]
     registry_version: int
