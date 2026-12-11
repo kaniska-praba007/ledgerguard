@@ -27,16 +27,16 @@ If F-01 is late, F-08 and a local build of F-10 against the mock carry on; nothi
 
 | ID | GitHub | Title | Owner | Size | Storyboard scenes | Depends on |
 |---|---|---|---|---|---|---|
-| F-01 | — | Swap foundation: the web reads the live snapshot | Person 1 | L | all web scenes (1, 3, 4, 5, 6, 7) | — |
-| F-02 | — | Khata: the four numbers and their "Why?" from the API | Person 1 | M | 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording) | F-01 |
-| F-03 | — | "What needs me" screen | Person 1 | S | 3 (the chase), 5 (the two questions) | F-01 |
-| F-04 | — | Approvals and case flows write to the API | Person 1 | L | 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule) | F-01 |
-| F-18 | — | Finish the swap: preview sign-off, remove the mock gate, go live | Person 1 | S | all | F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17 |
-| F-06 | — | "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why | Person 2 | M | 7 (it learned: Done by me, Undo, Why?) | F-01, F-04 |
-| F-08 | — | Supplier page /s/[token] | Person 2 | M | 4 (the supplier page, Kannada) | — |
-| F-10 | — | CA workspace: the tiles decision, the A-045 release and sign-off | Person 2 | M | 6 (the CA decides; A-045) | F-01 |
-| F-13 | — | Connections: the Connect Telegram card | Person 2 | S | judge quick-start (link Telegram), scene 2 and 8 run on the linked bot | F-01 |
-| F-17 | — | Demo date stepper and reset on the live API | Person 2 | S | 3, 5, 7 (9 Dec, 14 Dec, 14 Jan) | F-01 |
+| F-01 | #80 | Swap foundation: the web reads the live snapshot | Person 1 | L | all web scenes (1, 3, 4, 5, 6, 7) | — |
+| F-02 | #82 | Khata: the four numbers and their "Why?" from the API | Person 1 | M | 1 (the khata, ₹9,000 stuck), 6 (numbers change to ₹62,600 and ₹28,000), 5 (final-list wording) | F-01 |
+| F-03 | #85 | "What needs me" screen | Person 1 | S | 3 (the chase), 5 (the two questions) | F-01 |
+| F-04 | #86 | Approvals and case flows write to the API | Person 1 | L | 3 (approve, opens WhatsApp), 4 (supplier says added), 5 (answer both questions, accept the rule) | F-01 |
+| F-18 | #89 | Finish the swap: preview sign-off, remove the mock gate, go live | Person 1 | S | all | F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17 |
+| F-06 | #88 | "What Kaaval did" on the live API: plan, feed, proposals, learned rules, Undo, Why | Person 2 | M | 7 (it learned: Done by me, Undo, Why?) | F-01, F-04 |
+| F-08 | #81 | Supplier page /s/[token] | Person 2 | M | 4 (the supplier page, Kannada) | — |
+| F-10 | #87 | CA workspace: the tiles decision, the A-045 release and sign-off | Person 2 | M | 6 (the CA decides; A-045) | F-01 |
+| F-13 | #84 | Connections: the Connect Telegram card | Person 2 | S | judge quick-start (link Telegram), scene 2 and 8 run on the linked bot | F-01 |
+| F-17 | #83 | Demo date stepper and reset on the live API | Person 2 | S | 3, 5, 7 (9 Dec, 14 Dec, 14 Jan) | F-01 |
 
 ### Prototype: Person 1
 
