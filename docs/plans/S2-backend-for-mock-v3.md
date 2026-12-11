@@ -752,79 +752,106 @@ Branch `feat/S2-A-learning` from origin/main after 5b merges. Lanes A and B. It 
 - **Added 11 Dec (the tiles).** On the 14th the Matcher asks "for sale or for the shop floor?" about a tile bill that has an open CA question: in the sample, the ₹3,600 bill `sms-007`, not A-117 as in the mock. "Shop floor" keeps it held for the CA's decision and offers "Shop-floor tile bills go to Prakash", which then puts that supplier's later tile bills on the CA's list at L1, with Undo. The wording of the CA's question is in the new pack `ops.ca_routing` (UNVERIFIED). The sample has no later tile bill, so the demo shows the offer, not the routing.
 - **Added 11 Dec (the learning pair).** The sample has two more nil-rated bills from "Hosur Salt Traders" (synthetic), so no figure moves: S-212 with the 14 Dec 2B as T-212, and S-231 in the 14 Jan list as T-231. Confirm and accept on the 14th, and S-231 matches by itself. The 14 Jan check now looks at unclear matches too. These, and the tiles bill id, are listed in the swap test.
 
-## PR 7 plan: channels (Sat 12 Dec, waiting for OK)
-A channel port in `backend/app/channels/` (lane A), provider-agnostic like the runtime. Adapters: `web` (exists), `telegram`, `whatsapp`. Every channel acts through the **same action service as the web (5b)**, so the approver matrix, L2 approvals and audit events are the same everywhere. A channel adds no permission of its own.
+## PR 7 plan: channels (approved 11 Dec; 7b on hold until the Meta test number and template are ready)
+One channel port in `backend/app/channels/` (lane A), provider-agnostic like the runtime. Every channel acts through the **same action service as the web** (`actions.perform`), so the approver matrix, L2 approvals and audit events are identical. A channel adds no permission of its own, and adapters hold no business logic. No new dependency (`httpx` is already there).
 
 **Port:**
-- `ChannelAdapter.parse(request) -> InboundEvent | None` (after verifying the signature);
-- `send(link, OutboundMessage)`;
-- `download(file_ref) -> bytes`.
+- `verify_and_parse(headers, raw_body) -> InboundEvent | None`
+- `send(contact, OutboundMessage) -> provider message id`
+- `download(file_ref) -> bytes`
 
-`InboundEvent` is one of: command, text, file, button press, voice, stop. Adapters hold no business logic.
+`InboundEvent` is one of: command, text, file, button press, stop.
 
-**Data (migration 0006):**
-- `channel_links`: person, channel, external chat or contact id, linked_at, unlinked_at. Append-only; unlinking adds a row.
-- `link_codes`: the code's SHA-256, person, expires_at, used_at. Single use, 10 minutes (setting).
-- `channel_outbox`: unique (link, dedupe key). A reminder is sent once.
-- `contact_consents` (WhatsApp): contact, business, given_on, source, withdrawn_on.
-
-Bot API, Cloud API and webhook details are checked against the current official docs before building and marked UNVERIFIED until then.
+PRs, each from origin/main after the previous merges: **7.0** contract → **7a** Telegram → **7b.0** contract → **7b** WhatsApp.
 
 ### 7.0 Contract (with `types.ts`)
-- `POST /api/me/channels/telegram/link` returns `{code, deepLink, expiresAt}`.
-- `GET /api/me/channels` returns `[{channel, linkedAt}]`.
+- `POST /api/me/channels/telegram/link` → `{code, deepLink, expiresAt}`
+- `GET /api/me/channels` → `{available, linked: [{channel, linkedAt}]}` (`available` lets the web hide the button when Telegram isn't set up)
 - `DELETE /api/me/channels/{channel}` unlinks.
-- `Me` gains an optional `channels`.
 
-### 7a Telegram (full)
-- **Webhook.** `POST /api/channels/telegram/webhook` checks `X-Telegram-Bot-Api-Secret-Token` against `TELEGRAM_WEBHOOK_SECRET`, in constant time, before parsing. Otherwise it answers 401. The same `update_id` is dropped the second time.
-- **Linking.** The web gives a one-time code and the deep link `t.me/<bot>?start=<code>`. `/start <code>` ties that chat to one person, and so to one role and one business. An unlinked chat gets only "link your account from the app". Each command and button is checked against that person's role.
-- **Commands:**
-  - `/numbers`: the four numbers from `build_month` with the basis;
-  - `/bills`: the latest bills and their state;
-  - `/why <id>`: the "Why?" view;
-  - `/needs`: what needs me, meaning my pending proposals and questions by role;
-  - `/lang`;
-  - `/stop`: unlink.
+### 7a Telegram, the full bot
+**Data (migration 0007, new tables only):**
+- `channel_links`: business slug, person slug, channel, chat id, linked or unlinked, time. Append-only. It holds slugs, not row ids, so **a link survives a demo reset**.
+- `link_codes`: SHA-256 of the code, person, expiry, used_at.
+- `channel_updates`: (channel, update id), unique, so a redelivery does nothing.
+- `channel_outbox`: unique (chat, dedupe key), so a reminder is sent once.
+- `channel_buttons`: short id → (chat, proposal, verb).
 
-  Replies are in the person's language (`lang_pref`, then the role default), using reply templates with a language per key. Amounts are always formatted by code.
-- **Uploads.** A photo (largest size) or a PDF/JPEG/PNG document goes through `getFile` and a download into **the same document pipeline as the web upload**. The checks are:
-  - MIME from magic bytes, not the file name;
-  - `MAX_UPLOAD_BYTES`, checked against the reported size before downloading;
-  - the PROCESSING rate limit per person and per business.
+**Webhook.** `POST /api/channels/telegram/webhook` compares `X-Telegram-Bot-Api-Secret-Token` with `TELEGRAM_WEBHOOK_SECRET` in constant time before reading the body; otherwise 401. It answers 200 quickly and does slow work (downloads, reading a bill) in the background.
 
-  The kill switch and the cost cap apply as on the web, and the reply gives the case or "read later".
-- **Approvals.** A pending L2 proposal is sent with inline buttons: Approve, Skip, Why?. `callback_data` holds a short id that maps to (proposal, link), stored server-side, so it can't be forged into another proposal. A press calls `proposal_approved` as the linked person: who and when are recorded, and a wrong role is refused with a reason. Edited text is web-only.
-- **Reminders.** Kaaval's reminder and pending-proposal feed items are pushed to the linked people whose role must act, once each through `channel_outbox`. They are sent after the run commits and never inside it.
-- **Secrets.** The bot token never appears in logs: the httpx and urllib3 loggers for the Telegram host are set to WARNING, and a log filter redacts `bot<token>` paths. File contents are never logged. Env vars: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME` (exists in part), `CHANNEL_LINK_TTL_MIN`.
-- **Tests:**
-  - recorded Bot API update and response fixtures;
-  - bad secret → 401;
-  - an unlinked chat can't act;
-  - a bookkeeper can't approve an owner's proposal;
-  - double delivery is idempotent;
-  - an upload too big or with a wrong type is refused;
-  - no token in captured logs.
+**Linking.** The code is random, single use, valid 10 minutes (`CHANNEL_LINK_TTL_MIN`), and fits Telegram's start parameter (up to 64 of `A-Za-z0-9_-`). `/start <code>` ties the chat to one person, so one role and one business. A chat has one live link; linking again replaces it. Private chats only. An unlinked chat gets only "link your account from the app". The role is looked up on every message and button.
 
-  `just channels-live` sets the webhook to a URL you give and sends one message to your linked chat.
+**Commands** (also set as the bot's command menu):
+| Command | Reply |
+|---|---|
+| `/numbers` | The four numbers from `build_month`, with their basis |
+| `/needs` | My pending proposals and questions, with buttons |
+| `/bills` | Latest bills and their state |
+| `/why <n>` | The "Why?" view of item n from the last list (also a button) |
+| `/lang` | Choose en, ta, kn or hi (buttons) |
+| `/day <date>` | Sample businesses only: the date **this chat** is looking at. It changes nothing anyone else sees. Replies show the date and "sample data" |
+| `/stop` | Unlink. Nothing more is sent |
 
-### 7b WhatsApp (thin, Cloud API, a SHOULD)
-- **Send.** The first contact uses an approved template, and free text goes only inside the 24-hour customer-service window, counted from the contact's last inbound message. **Nothing goes out without:**
-  - a consent record for the contact;
-  - the owner's recorded OK on that message, an APPROVED approvals row (L2).
+Role limits are the web's: a command shows only what that person may see.
 
-  `message_sent` is then recorded by the system with the provider message id.
-- **Receive.** `POST /api/channels/whatsapp/webhook` checks `X-Hub-Signature-256` (HMAC-SHA256 with `WHATSAPP_APP_SECRET`) on the raw body, plus the GET verify-token handshake. A supplier's reply is fenced, read by `p-reply-reader-01` and recorded as `supplier_said` evidence. It never moves a case.
-- **Setting.** `WHATSAPP_ENABLED`. When it's off or not configured, the owner's screen keeps click-to-chat (`wa.me` with the approved text), exactly as today.
-- **Env vars:** `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TEMPLATE_CHASE`.
-- **Tests:**
-  - a bad signature → 401;
-  - no consent → refused;
-  - no approval → refused;
-  - free text outside the window → refused (template only);
-  - a reply becomes evidence only.
+**Replies** are in the person's language (their choice, else the role default), from templates per language. Amounts, dates and bill numbers are filled in by code. ta, kn and hi templates need a native check.
 
-  `just channels-live --whatsapp` sends one template to a test number you give.
+**Uploads.** A photo (largest size) or a PDF, JPEG or PNG file goes into **the same document pipeline as the web upload**, with `channel="telegram"` and `uploaded_by` set. The upload code moves out of the route into one function both use. Checks: role may upload; reported size ≤ 5 MB before downloading (Telegram itself allows 20 MB), then checked again on the bytes; type from magic bytes, not the name; the upload and processing rate limits per person and business. Kill switch and cost cap apply. The reply says what was read, or "stored, will be read later".
+
+**Approvals.** A pending L2 proposal arrives with Approve, Skip and Why?. A question (tiles, is this the same bill) arrives with its two answers. `callback_data` is only the short id (limit 64 bytes), resolved server-side and tied to that chat, so it can't be edited into another proposal. A press calls the action as the linked person: who and when are recorded; a wrong role or an already-decided proposal gets the reason. Every press is answered (`answerCallbackQuery`). Editing a draft's text, closing a case and CA decisions stay on the web.
+
+**Reminders.** After an agent run commits, new reminders and pending proposals are pushed to the linked people whose role must act, once each through the outbox, at most one message a second per chat. A failed send is retried on the next run and never fails the run. Runs happen on the daily tick and when the demo screen steps the date. `/day` never runs anything. Nothing schedules the tick today.
+
+**Unlink.** `/stop`, the web's unlink, or Telegram reporting the bot blocked.
+
+**Secrets.** Neither token nor secret is logged: the HTTP client's request logging is off for the Telegram host and a log filter redacts `bot<token>`. File contents, message text and tokens are never logged.
+
+**Env:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME`, `CHANNEL_LINK_TTL_MIN`, in `.env.example` and `render.yaml` (`sync: false`). Without them the webhook answers 503 and the web hides "Connect Telegram".
+
+**Tests** (`test_s3_telegram_*`, recorded fixtures, no network): bad or missing secret → 401; code reused or expired; unlinked chat can't act; bookkeeper can't approve an owner's proposal; approval records who and when; a forged or another chat's button id; redelivery is idempotent; upload too big, wrong type, over the rate limit; a reminder goes once; replies in each language; link survives a demo reset; `/stop`; no token or file bytes in captured logs.
+
+**Setting the webhook** (you run it, after 7a is deployed and the token and secret are set in Render):
+```powershell
+$env:TELEGRAM_BOT_TOKEN = Read-Host "Bot token" -MaskInput
+$env:TELEGRAM_WEBHOOK_SECRET = Read-Host "Webhook secret (same as in Render)" -MaskInput
+$body = @{
+  url             = "https://ledgerguard-api-q81c.onrender.com/api/channels/telegram/webhook"
+  secret_token    = $env:TELEGRAM_WEBHOOK_SECRET
+  allowed_updates = @("message", "callback_query")
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$($env:TELEGRAM_BOT_TOKEN)/setWebhook" -ContentType "application/json" -Body $body
+```
+
+### 7b WhatsApp, thin (a SHOULD)
+**Contract (7b.0):** record and withdraw a supplier contact's consent; send an approved chase; whether WhatsApp sending is available (else the screen shows click-to-chat).
+
+**Data (the next free migration):** `contact_consents` (business, supplier, number, source, who recorded it, when; withdrawal is a new row); `channel_messages` (direction, contact, provider message id, time, delivery state).
+
+**Send.** All of these, or it is refused with the reason:
+1. a live consent record for that number;
+2. the owner's recorded OK on that message (the L2 approval of that `send_chase`), one send per approval;
+3. inside 24 hours of the contact's last message: the approved free text. Otherwise: only the approved template, filled with the bill facts;
+4. for the sample business, the number is in `WHATSAPP_TEST_RECIPIENTS`. The sample suppliers' numbers are invented and are never messaged.
+
+`message_sent` is recorded with the provider's message id.
+
+**Receive.** GET handshake with `WHATSAPP_VERIFY_TOKEN`; POST checks `X-Hub-Signature-256` (HMAC-SHA256 of the raw body with `WHATSAPP_APP_SECRET`) before parsing. A reply from a consented number is fenced, read by `p-reply-reader-01` and stored as `supplier_said` evidence. It never moves a case and is never answered automatically. "STOP" withdraws consent. Media is not downloaded. Unknown numbers are dropped.
+
+**Off by default.** Unless `WHATSAPP_ENABLED=1` and fully configured, the owner keeps click-to-chat (`wa.me` with the approved text).
+
+**Env:** `WHATSAPP_ENABLED`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TEMPLATE_CHASE`, `WHATSAPP_TEST_RECIPIENTS`.
+
+**Tests** (`test_s3_whatsapp_*`): bad signature → 401; no consent, no approval, second send on one approval, free text outside the window, number not allowed → refused; a reply is evidence only; disabled → click-to-chat.
+
+**Yours to do early:** a Meta developer app with the WhatsApp test number, and submit the chase template. Templates must be APPROVED before sending, and Meta says review can take up to 24 hours.
+
+### Limits to know
+- The demo has no real sign-in (`X-Person-Id`, sample business only), so anyone who can use the demo site can link their Telegram as any demo person. Accepted for sample businesses only: **a linked chat can never see or act on a non-sample business**, checked when linking and again on every message and button. Linking is rate-limited. Real sign-in must come before real data.
+- Render's free service sleeps after 15 minutes, so the first message can be slow. Turn on keep-warm for judging.
+- Telegram's photos are recompressed; sending a bill "as a file" reads better, and the bot says so.
+
+### Checked against official docs, 11 Dec 2026
+[Bot API](https://core.telegram.org/bots/api) (secret header, 64-byte `callback_data`, `answerCallbackQuery`, 20 MB `getFile`), [deep links](https://core.telegram.org/bots/features#deep-linking), [FAQ](https://core.telegram.org/bots/faq) (about 1 message a second per chat), [WhatsApp webhooks](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint), [24-hour window](https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-messages), [templates](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview). UNVERIFIED: how many recipients a WhatsApp test number allows.
 
 ## PR 8 plan: orchestrator validation and Lyzr (approved 11 Dec 2026, built)
 Branch `feat/S2-orchestrator`. Lane A. **No contract change and no migration** (`runtime: local | lyzr` already exists). No new dependency. No channel code (PR 7).
