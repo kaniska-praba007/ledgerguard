@@ -42,6 +42,7 @@ from app.runtime.port import (
     StepTask,
     WatcherRequest,
 )
+from app.runtime.select import runtime_for
 
 log = logging.getLogger(__name__)
 
@@ -166,7 +167,10 @@ def run_agent_step(
     registry: Registry | None = None,
     library: Mapping[str, Prompt] | None = None,
     prev_card_hash: str | None = None,
+    is_sample: bool = False,
 ) -> StepOutcome:
+    # A runtime kept to sample businesses (Lyzr) never sees anyone else's facts.
+    runtime = runtime_for(runtime, is_sample)
     registry = registry or load_registry()
     library = library or load_library()
     agent = registry.agent(task.agent_id)

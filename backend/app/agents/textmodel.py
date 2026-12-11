@@ -1,5 +1,6 @@
 """The model port for the monthly loop: text in, JSON out. LocalRuntime calls it; Gemini first,
-Groq if Gemini fails. Tests use `RecordedText`, so CI never makes a live call.
+then Groq, then any other OpenAI-compatible endpoint. Tests use `RecordedText`, so CI never makes
+a live call.
 
 (The document agent reads images through `app.agents.llm.ModelClient`, which is separate.)
 """
@@ -100,13 +101,17 @@ class GeminiText:
         return FailedCall(self.provider, self.model, type(exc).__name__)
 
 
-class GroqText:
-    """Groq's OpenAI-compatible endpoint in JSON-object mode (console.groq.com/docs, read
-    11 Dec 2026). The schema is given in the system text and checked by the verifier."""
+class OpenAICompatText:
+    """Any endpoint with OpenAI's `POST <base>/chat/completions`, in JSON-object mode. The schema
+    is given in the system text and checked by the verifier."""
 
-    provider = "groq"
+    provider = "openai-compat"
+    max_tokens_field = "max_tokens"  # what most compatible servers accept
 
-    def __init__(self, api_key: str, model: str, post: Callable[..., Any] | None = None) -> None:
+    def __init__(
+        self, base_url: str, api_key: str, model: str, post: Callable[..., Any] | None = None
+    ) -> None:
+        self.url = base_url.rstrip("/") + "/chat/completions"
         self.model = model
         self._key = api_key
         self._post = post
@@ -116,12 +121,12 @@ class GroqText:
 
         try:
             resp = (self._post or httpx.post)(
-                GROQ_URL,
+                self.url,
                 headers={"Authorization": f"Bearer {self._key}"},
                 json={
                     "model": self.model,
                     "temperature": 0,
-                    "max_completion_tokens": max_output_tokens,
+                    self.max_tokens_field: max_output_tokens,
                     "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": system},
@@ -146,6 +151,16 @@ class GroqText:
             tokens_in=usage.get("prompt_tokens", 0),
             tokens_out=usage.get("completion_tokens", 0),
         )
+
+
+class GroqText(OpenAICompatText):
+    """Groq's OpenAI-compatible endpoint (console.groq.com/docs, read 11 Dec 2026)."""
+
+    provider = "groq"
+    max_tokens_field = "max_completion_tokens"
+
+    def __init__(self, api_key: str, model: str, post: Callable[..., Any] | None = None) -> None:
+        super().__init__(GROQ_URL.removesuffix("/chat/completions"), api_key, model, post)
 
 
 class FallbackChain:
@@ -186,12 +201,16 @@ class RecordedText:
 
 
 def text_model_from_env(env: Mapping[str, str] | None = None) -> TextModel | None:
-    """Gemini (GEMINI_API_KEY + GEMINI_MODEL_TEXT), then Groq (GROQ_API_KEY + GROQ_MODEL).
-    None when neither is set up: the agents then use their templates."""
+    """Gemini (GEMINI_API_KEY + GEMINI_MODEL_TEXT), then Groq (GROQ_API_KEY + GROQ_MODEL), then
+    OPENAI_COMPAT_BASE_URL + _API_KEY + _MODEL. None when none is set up: the agents then use
+    their templates."""
     env = os.environ if env is None else env
     models: list[TextModel] = []
     if env.get("GEMINI_API_KEY") and env.get("GEMINI_MODEL_TEXT"):
         models.append(GeminiText(env["GEMINI_API_KEY"], env["GEMINI_MODEL_TEXT"]))
     if env.get("GROQ_API_KEY") and env.get("GROQ_MODEL"):
         models.append(GroqText(env["GROQ_API_KEY"], env["GROQ_MODEL"]))
+    compat = [env.get(f"OPENAI_COMPAT_{x}") for x in ("BASE_URL", "API_KEY", "MODEL")]
+    if all(compat):
+        models.append(OpenAICompatText(*compat))
     return FallbackChain(models) if models else None

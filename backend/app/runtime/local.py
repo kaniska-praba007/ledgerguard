@@ -58,8 +58,12 @@ class LocalRuntime:
     def run_watcher(self, request: WatcherRequest) -> AgentStep:
         return self._write(request)
 
+    def _model_for(self, request: AgentStepRequest) -> TextModel | None:
+        return self.model
+
     def _write(self, request: AgentStepRequest) -> AgentStep:
-        if self.model is None:
+        model = self._model_for(request)
+        if model is None:
             raise ModelUnavailable()
         task, prompt = request.task, request.prompt
         values: dict[str, str] = {}
@@ -88,7 +92,7 @@ class LocalRuntime:
             )  # fmt: skip
 
         try:
-            reply = self.model.complete(
+            reply = model.complete(
                 prompt_id=prompt.id,
                 system=system,
                 user=user,

@@ -30,6 +30,7 @@ from app.passports.bills import invoice_bills
 from app.rules.packs import PackRegistry
 from app.rules.timing import day_after_period, first_day, next_period, period_of
 from app.runtime.port import AgentRuntime
+from app.runtime.select import runtime_for
 
 log = logging.getLogger(__name__)
 
@@ -171,6 +172,7 @@ class _Runner:
         runtime: AgentRuntime,
     ) -> None:
         self.session, self.client_id = session, client.id
+        self.runtime_name = runtime_for(runtime, client.is_sample).name
         self.packs, self.settings, self.runtime = packs, settings, runtime
 
     def _context(self, due: Due, day: date, tag: str) -> Ctx:
@@ -224,7 +226,7 @@ class _Runner:
             trigger_ref=ref,
             due_on=due.due_on,
             ran_on=day,
-            runtime=self.runtime.name,
+            runtime=self.runtime_name,
             status=status.value,
             decision_ids=out.decision_ids,
             result={
