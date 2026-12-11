@@ -440,11 +440,31 @@ class FeedItem(Contract):
     params: LineParams | None = None  # ADDED
 
 
+class AiFact(Contract):
+    """One fact a text was written from. Code builds it; `ref` is what a citation names."""
+
+    ref: str  # e.g. "figure:2026-11", "case:A-117", a decision id
+    label: str  # in the text's language
+    value: str
+
+
+class AiWritten(Contract):
+    """ADDED (S3, PR 10): the marker on text a model may have written, with the facts under it."""
+
+    model: str  # the model, or "template" when no model was called
+    provider: str  # e.g. "gemini"; "none" when no model was called
+    prompt_id: str
+    prompt_version: int | None = None
+    fallback: bool  # True: the text is the standard wording, not a model's
+    facts: list[AiFact]
+
+
 class Draft(Contract):
     lang: Lang
     text: str  # the message in the supplier's language (template-first, linted)
     fact_line: str  # the English fact line under it
     template_id: str  # e.g. p-chase-01.kn
+    ai_written: AiWritten | None = None  # ADDED (S3)
 
 
 ProposalKind = Literal[
@@ -512,6 +532,7 @@ class Explanation(Contract):
     text: str
     template_id: str  # the prompt it came from, e.g. p-why-01
     fallback: bool  # True: the standard template, not the model's text
+    ai_written: AiWritten | None = None  # ADDED (S3)
 
 
 class DecisionModel(Contract):
@@ -859,3 +880,27 @@ class SupplierPageOut(Contract):
 
 class DemoResetOut(Contract):
     business_id: str  # the fresh copy; at most the last 10 copies are kept listed
+
+
+# ---------- ADDED (S3, PR 10): Ask Kaaval ----------
+
+RefusalReason = Literal["itc_eligibility", "legal_advice", "filing", "out_of_scope"]
+
+
+class AskIn(Contract):
+    question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    lang: Lang | None = None  # default: the person's language
+
+
+class Refusal(Contract):
+    reason: RefusalReason
+
+
+class Answer(Contract):
+    """An answer from the business's own facts. It never acts and changes nothing (L0)."""
+
+    lang: Lang
+    text: str  # in `lang`: the model's sentence, or the standard wording
+    citations: list[str]  # refs in `ai_written.facts` that the answer rests on
+    refused: Refusal | None = None
+    ai_written: AiWritten

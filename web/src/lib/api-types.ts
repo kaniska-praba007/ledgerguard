@@ -574,9 +574,31 @@ export interface paths {
         post?: never;
         /**
          * Delete My Channel
-         * @description Disconnect this person's chat. Nothing more is sent to it.
+         * @description Disconnect this person's chats. Nothing more is sent to them.
          */
         delete: operations["delete_my_channel_api_me_channels__channel__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Ask
+         * @description A question about this business, answered from its own facts with citations. Eligibility,
+         *     legal advice and filing are refused. 401: not a person of this business. 429: too many
+         *     questions.
+         */
+        post: operations["post_ask_api_businesses__business_id__ask_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -636,6 +658,15 @@ export interface components {
         AgentInfo: {
             [key: string]: unknown;
         };
+        AiFact: {
+            [key: string]: unknown;
+        };
+        AiWritten: {
+            [key: string]: unknown;
+        };
+        Answer: {
+            [key: string]: unknown;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             /** Id */
@@ -661,6 +692,13 @@ export interface components {
          * @enum {string}
          */
         ApprovalStatus: "PENDING" | "APPROVED" | "REJECTED";
+        /** AskIn */
+        AskIn: {
+            /** Question */
+            question: string;
+            /** Lang */
+            lang?: ("ta" | "kn" | "hi" | "en") | null;
+        };
         AuditBreakOut: {
             [key: string]: unknown;
         };
@@ -1319,6 +1357,9 @@ export interface components {
             claims?: components["schemas"]["Claim"][] | null;
         };
         Recorded: {
+            [key: string]: unknown;
+        };
+        Refusal: {
             [key: string]: unknown;
         };
         /**
@@ -2642,6 +2683,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyChannels"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_ask_api_businesses__business_id__ask_post: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
                 };
             };
             /** @description Validation Error */
