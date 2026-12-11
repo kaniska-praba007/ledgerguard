@@ -7,7 +7,7 @@ matching `decision_cards.passport_id` and `approvals.approved_by`.
 """
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -72,6 +72,9 @@ class ModelInfo(_Strict):
     prompt_version: str
     temperature: float | None = None
     raw_output_ref: str | None = None
+    runtime: Literal["local", "lyzr"] | None = None  # which AgentRuntime produced the card
+    prompt_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    fallback: bool | None = None  # True: the standard template was used, not the model's text
 
 
 class DecisionCardOut(_Strict):

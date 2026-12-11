@@ -26,6 +26,7 @@ from sqlmodel import Session, select
 from app.api.models.story import (
     Action,
     ActionResult,
+    AgentInfo,
     Case,
     DecisionView,
     DemoResetOut,
@@ -236,6 +237,16 @@ def get_trace(
         raise HTTPException(status_code=422, detail="as_of is not a date") from None
     day = min(max(day, window[0]), window[1])
     return to_trace(build_month(session, client, period, day, packs))
+
+
+# ---------- The agents ----------
+
+
+@router.get("/agents", response_model=list[AgentInfo], tags=["agents"])
+def get_agents() -> list[AgentInfo]:
+    """The agent registry: each agent's job, tools, prompts and highest autonomy level. It holds
+    no business data, so it needs no sign-in."""
+    raise _stub("PR 4a (S2 agent platform)")
 
 
 # ---------- Agent runs (token required) ----------

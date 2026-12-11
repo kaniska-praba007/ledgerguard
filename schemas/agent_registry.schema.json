@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentRegistry",
+  "description": "Agents are config, not code: backend/app/agents/registry/agents.v<N>.yaml. Loaded and validated at startup like rule packs; released versions are never edited. L3 cannot be written here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registry", "version", "supersedes", "released_at", "agents"],
+  "properties": {
+    "registry": { "const": "agents" },
+    "version": { "type": "integer", "minimum": 1 },
+    "supersedes": { "type": ["integer", "null"], "minimum": 1 },
+    "released_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "agents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "job", "card_agent", "max_level", "tools", "actions", "prompts"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "job": { "type": "string", "minLength": 1 },
+          "card_agent": { "enum": ["DOCUMENT", "EXCEPTION", "RESOLUTION", "WATCHER"] },
+          "max_level": { "enum": ["L0", "L1", "L2"] },
+          "tools": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "uniqueItems": true },
+          "actions": {
+            "description": "The action types this agent may propose; the verifier rejects any other. The loader checks each against the Decision Card schema.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "prompts": { "type": "array", "items": { "type": "string", "pattern": "^p-[a-z0-9-]+-[0-9]{2}$" }, "uniqueItems": true }
+        }
+      }
+    }
+  }
+}

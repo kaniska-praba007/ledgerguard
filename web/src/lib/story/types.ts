@@ -344,8 +344,8 @@ export interface LineParams {
   answer?: string;
 }
 
-/** The month's scheduled agent runs: 8th, 9th, 14th, 20th, next 14th. */
-export type RunKind = "ims_check" | "chase" | "gov_list" | "deposit" | "closure_check";
+/** The month's scheduled agent runs: 8th, 9th, 11th, 14th, 20th, next 14th. */
+export type RunKind = "ims_check" | "chase" | "cutoff_check" | "gov_list" | "deposit" | "closure_check";
 
 /** One scheduled run, ticked once it has run. */
 export interface PlanItem {
@@ -413,8 +413,18 @@ export interface Decided {
   time: string;
 }
 
-/** "confirm_reading": low confidence asks one question with two big answers. */
-export type ProposalKind = "send_chase" | "ims_action" | "upload_needed" | "remember_rule" | "close_case" | "confirm_reading";
+/**
+ * "confirm_reading": low confidence asks one question with two big answers.
+ * "confirm_match": the same shape, asking whether a government record is this bill.
+ */
+export type ProposalKind =
+  | "send_chase"
+  | "ims_action"
+  | "upload_needed"
+  | "remember_rule"
+  | "close_case"
+  | "confirm_reading"
+  | "confirm_match";
 
 /** Something Kaaval wants to do that needs a person (L2). Approving records who and when. */
 export interface Proposal {
@@ -431,7 +441,7 @@ export interface Proposal {
   approverRoles: Role[];
   status: "pending" | "approved" | "skipped";
   decided?: Decided;
-  /** With `confirm_reading`: the bill, the field and the two readings. */
+  /** With `confirm_reading` or `confirm_match`: the bill, the field and the two answers. */
   question?: { billId: string; field: string; options: string[]; answer?: string };
   params?: LineParams;
 }
@@ -467,6 +477,39 @@ export interface DecisionView {
   confidence: "high" | "low";
   verifier: "passed" | "rejected";
   approval?: Decided;
+  /** "Why did you do this?" in the reader's language, written from the card only. */
+  explanation?: Explanation;
+}
+
+/** The Explainer's answer to "Why?". `fallback`: the standard wording, not the model's. */
+export interface Explanation {
+  lang: Lang;
+  text: string;
+  templateId: string;
+  fallback: boolean;
+}
+
+export interface PromptRef {
+  id: string;
+  version: number;
+  sha256: string;
+}
+
+/** `GET /api/agents`: one agent from the registry, so a screen can show who does what. */
+export interface AgentInfo {
+  /** e.g. "chaser" */
+  id: string;
+  /** e.g. "Chaser" */
+  name: string;
+  /** English. */
+  job: string;
+  /** The code on this agent's Decision Cards and feed items. */
+  cardAgent: "DOCUMENT" | "EXCEPTION" | "RESOLUTION" | "WATCHER";
+  tools: string[];
+  /** The most it may ever do; L3 does not exist. */
+  maxLevel: "L0" | "L1" | "L2";
+  prompts: PromptRef[];
+  registryVersion: number;
 }
 
 // ---------- Actions (writes) ----------
