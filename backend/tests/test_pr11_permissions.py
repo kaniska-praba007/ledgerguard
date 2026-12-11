@@ -28,7 +28,7 @@ from app.channels.telegram import SECRET_HEADER, TelegramAdapter, TelegramConfig
 from app.db.models import Client, DecisionCard, Passport, User
 from app.db.session import get_session
 from app.main import app
-from app.passports import supplier_page
+from app.passports import bill_links, supplier_page
 from app.passports.sample import load_sample
 from app.ratelimit import limiter
 from app.runtime.local import LocalRuntime
@@ -77,6 +77,7 @@ def _prepare(session: Session, client: Client) -> dict:
         "decision": card,
         "token": supplier_page.token_for(client, passport, 1),
         "gstin": client.gstin,
+        "image": bill_links.token_for(client, document.id),
     }
 
 
@@ -108,6 +109,7 @@ def template():
             # the link is signed over the business's id, which just changed
             stmt = select(Passport).where(Passport.ref == real["passport"])
             real["token"] = supplier_page.token_for(other, session.exec(stmt).one(), 1)
+            real["image"] = bill_links.token_for(other, real["document"])
             sample_client = load_sample(session, PACKS)
             session.commit()
             sample = _prepare(session, sample_client)
@@ -175,7 +177,11 @@ def _request(route: str, b: dict, column: str) -> dict:
     business = f"/api/businesses/{b['business']}"
     # only a caller who holds the link has the token
     token = b["token"] if column in ("supplier link", "non-sample") else "1.1.guess"
+    # an image link comes from the business's snapshot, so only its people have one
+    signed_in = column in PEOPLE or column == "non-sample"
+    image = b["image"] if signed_in else b["token"] if column == "supplier link" else "1.9.guess"
     table = {
+        "GET /bill-images/{token}": {"url": f"/bill-images/{image}"},
         "POST /documents": {
             **client,
             "files": [("files", ("n.jpg", io.BytesIO(b"\xff\xd8new"), "image/jpeg"))],
@@ -250,6 +256,8 @@ def _request(route: str, b: dict, column: str) -> dict:
         headers["Authorization"] = f"Bearer {RUN_TOKEN}"
     elif column == "webhook secret":
         headers[SECRET_HEADER] = HOOK_SECRET
+    if route == "GET /bill-images/{token}":
+        headers = {}  # as a browser's <img> asks: the link is all there is
     return {**request, "headers": headers}
 
 

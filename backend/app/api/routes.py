@@ -21,6 +21,7 @@ from sqlmodel import Session, select
 from app import processing
 from app.agents.metering import paused_reason
 from app.api.access import (
+    SAMPLE_ONLY,
     PersonHeader,
     SessionDep,
     require_signed_in,
@@ -47,6 +48,7 @@ from app.db.models import (
     Passport,
     RuleResult,
 )
+from app.passports import bill_links, supplier_page
 from app.pipeline import SUPPORTED_MIMES
 from app.ratelimit import PROCESSING, UPLOADS, limiter
 from app.reference import hsn_description
@@ -208,7 +210,37 @@ def get_document(document_id: int, client_id: int, session: SessionDep) -> Docum
 )
 def get_document_file(document_id: int, client_id: int, session: SessionDep) -> Response:
     """The original bytes, re-verified against the stored SHA-256 on every read."""
-    doc = _get_doc(session, client_id, document_id)
+    return _original(session, _get_doc(session, client_id, document_id))
+
+
+@router.get(
+    "/bill-images/{token}",
+    response_class=Response,
+    responses={200: {"content": {"application/octet-stream": {}}}},
+    tags=["documents"],
+)
+def get_bill_image(token: str, session: SessionDep) -> Response:
+    """An uploaded bill's original by its signed, short-lived link (the snapshot's `imageUrl`).
+    No sign-in header: the link is the permission."""
+    try:
+        doc = bill_links.read_token(session, token)
+    except supplier_page.NotConfigured:
+        raise HTTPException(status_code=503, detail="bill image links are not set up") from None
+    except supplier_page.BadLink:
+        raise HTTPException(status_code=404, detail="no such image") from None
+    except bill_links.Expired:
+        raise HTTPException(status_code=410, detail="this link has expired; reload") from None
+    except supplier_page.Gone:
+        raise HTTPException(status_code=410, detail="this demo copy has been retired") from None
+    except supplier_page.NotSample:
+        raise HTTPException(status_code=403, detail=SAMPLE_ONLY) from None
+    response = _original(session, doc)
+    response.headers["Cache-Control"] = "private, max-age=300"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def _original(session: Session, doc: Document) -> Response:
     try:
         data = PostgresByteaStorage(session).get(doc.storage_key)
     except StoredObjectCorrupt:
