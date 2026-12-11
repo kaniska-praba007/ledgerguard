@@ -1,0 +1,37 @@
+# How "Why?" names each rule pack: a short name and where the rule comes from. `source` follows
+# the pack's own `source.citation`; `versions` is for a version that came from somewhere else.
+gst.tax_rates_demo:
+  name: GST rate list
+  source: CGST notification 9/2025
+  versions:
+    1: not yet sourced
+    2: CBIC rate page, 1 April 2023
+gst.timing_windows:
+  name: GST filing dates
+  source: GSTN return guidance
+  versions:
+    1: CGST Rules 59 to 61
+gst.gstin_format:
+  name: GSTIN format check
+  source: CGST Rules, rule 10
+gst.state_codes:
+  name: GST state codes
+  source: GSTN e-Invoice code list
+gst.invoice_required_fields:
+  name: Details a bill must show
+  source: CGST Rules, rules 46, 49 and 53
+gst.credit_utilisation:
+  name: Order of using tax credit
+  source: CGST Act section 49 and rule 88A
+gst.financial_year:
+  name: Financial year
+  source: General Clauses Act, 1897
+gst.tolerances:
+  name: Bill matching limits
+  source: Kaaval's own setting
+gst.banned_phrases:
+  name: Wording checks
+  source: Kaaval's own setting
+ops.agent_schedule:
+  name: Reminder schedule
+  source: Kaaval's own setting

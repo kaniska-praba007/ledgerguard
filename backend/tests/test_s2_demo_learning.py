@@ -87,7 +87,8 @@ def test_s2_the_tiles_rule_routes_the_next_tile_bill_at_l1_with_undo(session, ap
         session.exec(select(Extraction).where(Extraction.document_id == original.id)).one().fields
     )
     fields["invoice_number"] = {**fields["invoice_number"], "value": "HTH-131"}
-    store_bill(session, client, fields, received_on=date(2027, 1, 12))
+    # one of the sample's own bills, not a practice upload
+    store_bill(session, client, fields, received_on=date(2027, 1, 12), badge="SAMPLE")
 
     later = snap(api, "2027-01-14")
     [line] = rule_lines(later)
@@ -95,7 +96,7 @@ def test_s2_the_tiles_rule_routes_the_next_tile_bill_at_l1_with_undo(session, ap
     assert "HTH-131" in line["summary"] and "CA's decision" in line["summary"]
     assert len(later["caFlags"]) == 2
     why = api.get(f"/api/decisions/{line['decisionId']}", headers={"X-Person-Id": OWNER}).json()
-    assert why["ruleRef"].startswith("learned:route-ca:")
+    assert why["ruleRef"].startswith("A rule learned from your answer, v")
 
     undone = act(api, OWNER, "2027-01-14", {"type": "step_undone", "feedId": line["id"]})
     assert len(undone["snapshot"]["caFlags"]) == 1
@@ -134,7 +135,7 @@ def test_s2_demo_confirm_once_then_the_next_bill_matches_by_itself(api):
     assert proposal(january, "confirm_match", billId="sms-009") is None  # nobody is asked
     why = api.get(f"/api/decisions/{line['decisionId']}", headers={"X-Person-Id": OWNER})
     assert why.status_code == 200, why.text
-    assert why.json()["ruleRef"].startswith("learned:numbering:")
+    assert why.json()["ruleRef"].startswith("A rule learned from your answer, v")
 
     undone = act(api, OWNER, "2027-01-14", {"type": "step_undone", "feedId": line["id"]})
     assert proposal(undone["snapshot"], "confirm_match", billId="sms-009")["status"] == "pending"

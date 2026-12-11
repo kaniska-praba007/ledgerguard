@@ -16,6 +16,8 @@ from collections.abc import Iterable, Mapping
 from app.agents.draft_checks import TERMS
 
 SLOT = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+# words that start our sentences and take a small letter inside one
+OPENERS = frozenset({"A", "An", "Bill", "If", "It", "Its", "Next,", "So", "The", "Their"})
 # What each prompt's text has to say, by slot name
 REQUIRED: Mapping[str, tuple[str, ...]] = {
     "p-chase-r1-01": ("bill_no", "bill_total", "cutoff_date"),
@@ -76,7 +78,8 @@ def problems(text: str, slots: Mapping[str, str], required: Iterable[str] = ()) 
 
 
 def fill(text: str, slots: Mapping[str, str]) -> str:
-    """Only for text that has passed `problems`. A clause that opens a sentence gets a capital."""
+    """Only for text that has passed `problems`. A clause that opens a sentence gets a capital,
+    and one that carries on a sentence loses it ("That means the bill's...")."""
 
     def put(m: re.Match) -> str:
         value = slots[m.group(1)]
@@ -84,6 +87,10 @@ def fill(text: str, slots: Mapping[str, str]) -> str:
         clause = " " in value and value[:1].islower() and value.split()[0].isalpha()
         if clause and (not before or before[-1] in ".!?"):
             value = value[0].upper() + value[1:]
+        # on the same line, after a word or a comma; a name keeps its capital
+        carries_on = text[: m.start()].rstrip(" ")[-1:]
+        if (carries_on.isalpha() or carries_on == ",") and value.split(" ")[0] in OPENERS:
+            value = value[0].lower() + value[1:]
         return value
 
     return SLOT.sub(put, text)

@@ -9,6 +9,7 @@ from sqlmodel import Session, select
 
 from app.db.enums import DocType, ImportKind, RuleStatus
 from app.db.models import Document, Extraction, ImportBatch, RuleResult
+from app.passports import practice
 from app.rules.base import RuleContext, money_of
 from app.rules.duplicate import KEY_FIELDS
 from app.rules.gstin import CHECKSUM_RULE, FORMAT_RULE
@@ -40,7 +41,7 @@ def invoice_bills(
     stmt = (
         select(Extraction, Document)
         .join(Document, Document.id == Extraction.document_id)
-        .where(Document.client_id == client_id)
+        .where(Document.client_id == client_id, practice.counted(session, client_id))
         .order_by(Extraction.document_id, Extraction.version)
     )
     latest = {ex.document_id: (ex, doc) for ex, doc in session.exec(stmt)}

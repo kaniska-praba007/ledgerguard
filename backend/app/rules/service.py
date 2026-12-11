@@ -19,6 +19,7 @@ from app.api.models.rules import RuleResultOut
 from app.audit.chain import append_event, doc_chain_id
 from app.db.enums import ActorType, AuditEventType, PackStatus, RuleStatus
 from app.db.models import Document, Extraction, RuleResult
+from app.passports import practice
 from app.rules.arithmetic import check_lines, check_total
 from app.rules.base import RuleContext, RuleOutcome
 from app.rules.duplicate import KEY_FIELDS, check_duplicate
@@ -34,13 +35,16 @@ class ExtractionNotFound(Exception):
 
 
 def _others(session: Session, client_id: int, document_id: int) -> list[dict[str, Any]]:
-    """Latest extraction of every other document of the client, reduced to the duplicate keys."""
+    """Latest extraction of every other document of the client, reduced to the duplicate keys.
+    A practice upload is checked against everything; a bill of the books never sees one."""
     stmt = (
         select(Extraction)
         .join(Document, Document.id == Extraction.document_id)
         .where(Document.client_id == client_id, Extraction.document_id != document_id)
         .order_by(Extraction.document_id, Extraction.version)
     )
+    if not practice.is_practice(session, session.get(Document, document_id)):
+        stmt = stmt.where(practice.counted(session, client_id))
     latest: dict[int, Extraction] = {}
     for ex in session.exec(stmt):
         latest[ex.document_id] = ex  # ascending version: the last one wins
