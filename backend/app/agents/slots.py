@@ -75,5 +75,14 @@ def problems(text: str, slots: Mapping[str, str], required: Iterable[str] = ()) 
 
 
 def fill(text: str, slots: Mapping[str, str]) -> str:
-    """Only for text that has passed `problems`."""
-    return SLOT.sub(lambda m: slots[m.group(1)], text)
+    """Only for text that has passed `problems`. A clause that opens a sentence gets a capital."""
+
+    def put(m: re.Match) -> str:
+        value = slots[m.group(1)]
+        before = text[: m.start()].rstrip()
+        clause = " " in value and value[:1].islower() and value.split()[0].isalpha()
+        if clause and (not before or before[-1] in ".!?"):
+            value = value[0].upper() + value[1:]
+        return value
+
+    return SLOT.sub(put, text)

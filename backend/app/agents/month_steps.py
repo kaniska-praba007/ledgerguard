@@ -25,6 +25,7 @@ from app.agents.record import last_card_hash, record_step
 from app.agents.registry import load_registry
 from app.api.models.story import FeedItem, Proposal
 from app.audit.chain import append_event
+from app.dates import day_text as dmy
 from app.db.enums import ActorType, AuditEventType, ImportKind, PackStatus, PassportState, Role
 from app.db.models import (
     AuditEvent,
@@ -68,10 +69,6 @@ def inr(value: Decimal) -> str:
     if paise != "00":
         text = f"{text}.{paise}"
     return f"{'-' if value < 0 else ''}₹{text}"
-
-
-def dmy(day: date) -> str:
-    return day.strftime("%d-%m-%Y")
 
 
 def month_label(period: str) -> str:

@@ -75,7 +75,7 @@ class CatchUpResult:
 
 
 def catch_up_on_read(
-    request: Request,
+    request: Request | None,
     business: BusinessRef,
     due: Sequence[StepKey],
     store: StepStore,
@@ -83,6 +83,7 @@ def catch_up_on_read(
     limiter: RateLimiter,
     *,
     as_of: str | None = None,
+    who: str | None = None,
 ) -> CatchUpResult | None:
     """Run (once) or replay the steps due up to the read's `as_of` (yyyy-mm-dd); steps in `due`
     that fall after it are neither run nor returned. Returns None, and runs nothing, when
@@ -95,7 +96,7 @@ def catch_up_on_read(
     stored = {k: store.get(business.client_id, k) for k in ordered}
     pending = [k for k in ordered if stored[k] is None]
     if pending:  # one count for all of them; a 429 here means nothing ran
-        limiter.acquire(request, PROCESSING, business.client_id, cost=len(pending))
+        limiter.acquire(request, PROCESSING, business.client_id, cost=len(pending), who=who)
     for key in pending:
         result = run_step(key)
         store.put(business.client_id, key, result)

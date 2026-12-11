@@ -22,6 +22,7 @@ from app.agents.prompts import load_library
 from app.agents.record import last_card_hash, record_step, usage_today
 from app.agents.registry import load_registry
 from app.api.models import story as m
+from app.dates import MONTHS
 from app.db.enums import AuditEventType
 from app.db.models import (
     Approval,
@@ -143,10 +144,11 @@ def _explanation(
             facts = DraftFacts(bill_numbers=(number,), names=(agent_name, rule))
         else:
             prompt_id = MONTH_PROMPT
-            year, month = period.split("-")
+            year, number_of_month = period.split("-")
+            month = f"{MONTHS[int(number_of_month) - 1]} {year}"
             work = run_name(event.payload["run_kind"], lang)
-            values = {"agent_name": agent_name, "task_name": work, "month": f"{month}-{year}"}
-            facts = DraftFacts(numbers=(month, year), names=(agent_name, work))
+            values = {"agent_name": agent_name, "task_name": work, "month": month}
+            facts = DraftFacts(numbers=(year,), names=(agent_name, work, month))
             about = next(iter(card["inputs"]["evidence_ids"]), f"period:{period}")
         task = StepTask(
             agent_id="explainer",

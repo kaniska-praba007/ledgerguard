@@ -33,6 +33,7 @@ ACTIONS = {
     "p-matcher-note-01": "OPEN_PASSPORT",
     "p-kaaval-note-01": "UPDATE_CASE_STAGE",
     "p-ask-01": "NO_ACTION",
+    "p-ask-02": "NO_ACTION",
     "p-month-summary-02": "NO_ACTION",
     "p-why-month-01": "NO_ACTION",
 }

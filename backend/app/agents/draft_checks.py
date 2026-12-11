@@ -26,6 +26,7 @@ from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
 
+from app.dates import MONTHS
 from app.runtime.port import DraftFacts
 
 # GST words that may appear in any language
@@ -55,6 +56,8 @@ LINK = re.compile(r"@|https?:|www\.|\b[\w-]+\.(?:com|in|net|org|co|io|me|ly)\b",
 SCRIPTS = {"ta": (0x0B80, 0x0BFF), "kn": (0x0C80, 0x0CFF), "hi": (0x0900, 0x097F)}
 GSTIN = re.compile(r"(?<![A-Za-z0-9])[0-9]{2}[A-Z0-9]{13}(?![A-Za-z0-9])")
 DATE = re.compile(r"(?<!\d)(?:(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})|(\d{4})-(\d{2})-(\d{2}))(?!\d)")
+# our own style, "20 Dec 2026": checked against the facts like any other date
+WRITTEN_DATE = re.compile(rf"(?<!\d)(\d{{1,2}}) ({'|'.join(MONTHS)}) (\d{{4}})(?!\d)")
 MONEY = re.compile(r"(?:₹|(?<![A-Za-z])(?:Rs\.?|INR))\s*(\d[\d,]*(?:\.\d+)?)", re.IGNORECASE)
 CODE = re.compile(r"(?<![A-Za-z0-9])[A-Z]{1,5}[-/]\d+")
 NUMBER = re.compile(r"\d+(?:,\d{2,3})*(?:\.\d+)?")
@@ -80,13 +83,24 @@ def _decimal(token: str) -> Decimal:
 
 
 def strip_known(text: str, facts: DraftFacts) -> str:
-    """The text without the names, GST terms and bill numbers it is allowed to use."""
+    """The text without the names, GST terms, bill numbers and dates it is allowed to use."""
+    text = WRITTEN_DATE.sub(" ", text)
     return _remove(_remove(_remove(text, facts.names), facts.bill_numbers), TERMS)
 
 
 def fact_problems(text: str, facts: DraftFacts, required: Iterable[str], lang: str) -> list[str]:
     problems = [f"the text must mention {r}" for r in required if r not in text]
     work = _remove(text, facts.names)
+    dates = {date.fromisoformat(d) for d in facts.dates}
+    for m in WRITTEN_DATE.finditer(work):
+        d, month, y = m.groups()
+        try:
+            found = date(int(y), MONTHS.index(month) + 1, int(d))
+        except ValueError:
+            found = None
+        if found not in dates:
+            problems.append(f"date not in the case: {m.group(0)}")
+    work = WRITTEN_DATE.sub(" ", work)
 
     problems += [f"a link or address: {m}" for m in LINK.findall(work)]
     problems += [f"a date in words: {m}" for m in ENGLISH_DATE_WORDS.findall(work)]
@@ -99,7 +113,6 @@ def fact_problems(text: str, facts: DraftFacts, required: Iterable[str], lang: s
     ]
     work = GSTIN.sub(" ", work)
 
-    dates = {date.fromisoformat(d) for d in facts.dates}
     for m in DATE.finditer(work):
         d, mo, y, y2, mo2, d2 = m.groups()
         try:
