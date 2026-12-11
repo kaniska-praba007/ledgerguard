@@ -1,9 +1,6 @@
-"""Story contract routes (S2, PR 1): the REST mapping in docs/plans/S1-mock-v3.md §5, plus the
-additions in docs/plans/S2-backend-for-mock-v3.md §2.3.
+"""Story contract routes: the REST mapping in docs/plans/S1-mock-v3.md §5, plus the additions
+in docs/plans/S2-backend-for-mock-v3.md §2.3.
 
-Bodies are 501 stubs until the PR that implements them, so the OpenAPI document already shows
-the shapes lane C builds against. Imports work (PR 2), the figures trace (PR 3) and the agent
-runs (PR 4).
 The agent-run routes require the secret token (`AGENT_RUN_TOKEN`, sent as
 `Authorization: Bearer <token>`) and answer 401 without it, before anything else. If the server has
 no token configured, every call is 401.
@@ -34,6 +31,8 @@ from fastapi import (
 )
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import Engine
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from sqlmodel import Session, select
 
 from app import processing
@@ -57,23 +56,28 @@ from app.api.models.story import (
     PromptRef,
     RunsResult,
     StorySnapshot,
+    SupplierLinkOut,
+    SupplierPageOut,
     SupplierResponseIn,
     SupplierResponseOut,
     UploadKind,
 )
 from app.api.routes import IST, PacksDep, SessionDep, get_runtime
 from app.db.enums import DataBadge, ImportKind, Role
-from app.db.models import Client, Document, User
+from app.db.models import Client, Document, Passport, User
+from app.passports import supplier_page
+from app.passports.actions import Doer, Refused, perform
 from app.passports.businesses import find_business
 from app.passports.importers import ImportRejected
 from app.passports.imports import receive_import
 from app.passports.month import build_month, data_window, to_trace
 from app.passports.people import choose_language, language_of, signed_in
+from app.passports.sample import load_sample
 from app.passports.snapshot import build_snapshot, business_id, person
 from app.passports.why import card_event, decision_view
-from app.ratelimit import UPLOADS, limiter
+from app.ratelimit import DEMO_RESETS, SUPPLIER_REPLIES, UPLOADS, limiter
 from app.rules.packs import PackRegistry
-from app.runtime.catch_up import token_ok
+from app.runtime.catch_up import demo_mode, token_ok
 from app.runtime.demo_steps import catch_up
 from app.runtime.local import LocalRuntime
 from app.runtime.port import AgentRuntime
@@ -99,10 +103,6 @@ PersonHeader = Annotated[
         description="Demo sign-in (decision D2): a person slug. Sample businesses only.",
     ),
 ]
-
-
-def _stub(pr: str) -> HTTPException:
-    return HTTPException(status_code=501, detail=f"Contract only; implemented in {pr}")
 
 
 def require_run_token(
@@ -153,6 +153,9 @@ def demo_person(session: Session, business_id: str, person_id: str | None) -> tu
     """Decision D2: the `X-Person-Id` header signs in a person of a SAMPLE business only."""
     client = find_business(session, business_id)
     if client is None:
+        retired = select(Client).where(Client.slug == business_id, Client.retired_at.is_not(None))
+        if session.exec(retired).first():
+            raise HTTPException(status_code=410, detail="this demo copy has been retired")
         raise HTTPException(status_code=404, detail="business not found")
     if not client.is_sample:
         raise HTTPException(
@@ -272,13 +275,57 @@ def get_decision(
     return decision_view(session, client, event, lang, packs, AgentSettings.from_env(), runtime)
 
 
+def _business_day(session: Session, client: Client, as_of: str | None) -> date:
+    """The date something is filed under: today, or the demo's `as_of` in DEMO_MODE. Either way
+    inside the dates the business has files for."""
+    window = data_window(session, client.id)
+    if window is None:
+        raise HTTPException(status_code=409, detail="no government list has been imported yet")
+    day = _day(as_of if demo_mode() else None)
+    return min(max(day, window[0]), window[1])
+
+
 @router.post("/businesses/{business_id}/actions", response_model=ActionResult, tags=["story"])
 def post_action(
-    business_id: str, action: Action, as_of: AsOf = None, x_person_id: PersonHeader = None
+    request: Request,
+    business_id: str,
+    action: Action,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    as_of: AsOf = None,
+    x_person_id: PersonHeader = None,
 ) -> ActionResult:
     """Records who and when. `as_of` (DEMO_MODE, sample businesses only) is the story date the
-    action is filed under; the wall-clock time is recorded too."""
-    raise _stub("PR 5 (S2 snapshot and actions)")
+    action is filed under; the wall-clock time is recorded too. 403: not this person's to do.
+    409: not possible in the case's present state. A refused action changes nothing."""
+    client, user = demo_person(session, business_id, x_person_id)
+    day = _business_day(session, client, as_of)
+    client_id, user_id = client.id, user.id
+    catch_up(request, session, client, day, packs, runtime)  # the proposals must exist first
+    doer = Doer(
+        session,
+        session.get(Client, client_id),
+        session.get(User, user_id),
+        day,
+        datetime.now(IST).strftime("%H:%M"),
+        packs,
+        AgentSettings.from_env(),
+        runtime,
+    )
+    try:
+        recorded = perform(doer, action)
+        session.commit()
+    except Refused as no:
+        session.rollback()
+        raise HTTPException(status_code=no.status, detail=no.reason) from None
+    except (IntegrityError, StaleDataError):
+        session.rollback()
+        raise HTTPException(
+            status_code=409, detail="someone else changed this at the same time; try again"
+        ) from None
+    snapshot = build_snapshot(session, session.get(Client, client_id), day, packs)
+    return ActionResult(snapshot=snapshot, recorded=recorded)
 
 
 # ---------- Imports and figures ----------
@@ -491,13 +538,78 @@ def post_runs(
 # ---------- Supplier page and demo ----------
 
 
+def _link(session: Session, token: str) -> supplier_page.Link:
+    try:
+        return supplier_page.read_token(session, token)
+    except supplier_page.NotConfigured:
+        raise HTTPException(status_code=503, detail="supplier links are not set up") from None
+    except supplier_page.Gone:
+        raise HTTPException(status_code=410, detail="this link is no longer active") from None
+    except supplier_page.BadLink:
+        raise HTTPException(status_code=404, detail="this link is not valid") from None
+
+
+@router.get("/cases/{case_id}/supplier-link", response_model=SupplierLinkOut, tags=["story"])
+def get_supplier_link(
+    case_id: str,
+    session: SessionDep,
+    round_: Annotated[int, Query(alias="round", ge=1, le=2)] = 1,
+    x_person_id: PersonHeader = None,
+) -> SupplierLinkOut:
+    """The owner's link for the supplier. It sends nothing."""
+    client, user = _signed_in(session, x_person_id)
+    if user.role != Role.OWNER:
+        raise HTTPException(status_code=403, detail="only the owner shares this link")
+    stmt = select(Passport).where(Passport.client_id == client.id, Passport.external_ref == case_id)
+    passport = session.exec(stmt).first()
+    if passport is None or passport.type not in supplier_page.WITH_BILL:
+        raise HTTPException(status_code=404, detail="no case about a supplier's bill by that id")
+    try:
+        token = supplier_page.token_for(client, passport, round_)
+    except supplier_page.NotConfigured:
+        raise HTTPException(status_code=503, detail="supplier links are not set up") from None
+    return SupplierLinkOut(case_id=case_id, round=round_, token=token, path=f"/s/{token}")
+
+
+@router.get("/supplier-responses/{token}", response_model=SupplierPageOut, tags=["story"])
+def get_supplier_page(token: str, session: SessionDep) -> SupplierPageOut:
+    return supplier_page.page(session, _link(session, token))
+
+
 @router.post("/supplier-responses/{token}", response_model=SupplierResponseOut, tags=["story"])
-def post_supplier_response(token: str, body: SupplierResponseIn) -> SupplierResponseOut:
+def post_supplier_response(
+    request: Request,
+    token: str,
+    body: SupplierResponseIn,
+    session: SessionDep,
+    packs: PacksDep,
+    runtime: LoopRuntimeDep,
+    as_of: AsOf = None,
+) -> SupplierResponseOut:
     """The supplier page (Simulated). Recorded as evidence on the case; never closes it."""
-    raise _stub("PR 5 (S2 snapshot and actions)")
+    link = _link(session, token)
+    limiter.acquire(request, SUPPLIER_REPLIES, link.client.id)
+    day = _business_day(session, link.client, as_of)
+    case_id = link.case_id
+    supplier_page.record_reply(session, link, body, day, packs, AgentSettings.from_env(), runtime)
+    return SupplierResponseOut(case_id=case_id, recorded_on=day.isoformat(), simulated=True)
 
 
 @router.post("/businesses/{business_id}/demo/reset", response_model=DemoResetOut, tags=["story"])
-def post_demo_reset(business_id: str, x_person_id: PersonHeader = None) -> DemoResetOut:
-    """DEMO_MODE, sample businesses only: a fresh copy of the sample business (decision D5)."""
-    raise _stub("PR 5 (S2 snapshot and actions)")
+def post_demo_reset(
+    request: Request,
+    business_id: str,
+    session: SessionDep,
+    packs: PacksDep,
+    x_person_id: PersonHeader = None,
+) -> DemoResetOut:
+    """DEMO_MODE, sample businesses only: a fresh copy of the sample business (decision D5).
+    Nothing is deleted; the oldest copies are retired."""
+    if not demo_mode():
+        raise HTTPException(status_code=403, detail="demo reset is only available in the demo")
+    client, _ = demo_person(session, business_id, x_person_id)
+    limiter.acquire(request, DEMO_RESETS, client.id)
+    fresh = load_sample(session, packs)
+    slug = fresh.slug
+    session.commit()
+    return DemoResetOut(business_id=slug)

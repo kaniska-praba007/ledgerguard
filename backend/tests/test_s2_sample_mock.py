@@ -134,6 +134,7 @@ def test_s2_mock_four_numbers_on_every_demo_date(session, sample, day):
 def test_s2_mock_cases(session, sample):
     stmt = select(Passport).where(Passport.client_id == sample.id)
     ours = {p.external_ref: p for p in session.exec(stmt)}
+    assert ours.pop("gstin-hosur-007").type == "GSTIN_INVALID"  # not a case on the screens
     cases = {c["id"]: c for s in SNAPSHOTS.values() for c in s["cases"]}
     assert set(ours) == set(cases) == set(LAST["month"]["stuckCaseIds"]) | set(cases)
     assert [p.type for p in (ours["case-0457"], ours["ims-tiles"], ours["rate-hosur-004"])] == [

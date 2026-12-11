@@ -508,8 +508,8 @@ Added with the approval:
 | 4b the month | Merged (#54). Migration 0004 applied to the demo database; live run on Render checked for 8 and 9 Dec, and running a date twice does nothing new. The sample was then reloaded (`sri-murugan-run-2`) |
 | 4 follow-ups | Merged (#55) |
 | 5.0 contract | In review (#56) |
-| 5a snapshot | Built on `feat/S2-snapshot`; the swap test passes on all six dates |
-| 5b actions | Next |
+| 5a snapshot | In review (#57); the swap test passes on all six dates |
+| 5b actions | Built on `feat/S2-actions` |
 | 6 learning (thin) | Approved 11 Dec; starts after PR 5 merges |
 | 7 channels, 8 Lyzr and conformance, 9 live data, 10 visible AI | Planned below (approved 11 Dec) |
 
@@ -694,6 +694,14 @@ It returns `{snapshot, recorded}`. A refusal is a 403 (wrong role) or a 409 (wro
 - It is rate-limited per IP. `GET` for the page's data (supplier name, bill number, amount, language) is the same token, read only.
 
 **Demo reset** (`POST /businesses/{id}/demo/reset`, DEMO_MODE, sample only, D5). It calls `load_sample` (a fresh `-run-N`), and `_retire_old_copies` keeps 10. It returns the new id; the old copy answers 410. It is limited per IP. Nothing is deleted.
+
+**As built in 5b, where it differs from the plan above:**
+- **Closing a rate case.** We can't read intent from a note, so the rule is: with a revised document linked it closes as RESOLVED; without one the CA must write a note, and it closes as OVERRIDDEN. Only that second close lets the held bill count. Nothing links a revised document yet (that arrives with uploads in PR 7).
+- **Undo** reverses only what it really can: any L0 line, and "ready to sign" (the case goes back to being checked). Other L1 steps answer 409.
+- **A-117's case is `gstin-<bill id>`** (`gstin-hosur-007`). Its proposals keep `caseId: null`; `message_opened` and `message_sent` take that id.
+- **A-117 `read_wrong`** takes the GSTIN typed as the value, or, if the value is just `read_wrong`, the one on the supplier list.
+- **New contract:** `GET /api/cases/{id}/supplier-link` (owner) and `GET /api/supplier-responses/{token}`, with `SupplierLinkOut` and `SupplierPageOut` in `types.ts`; `case_closed` added to the TypeScript `Action`.
+- With the kill switch on, a bookkeeper's answer is recorded but no corrected-bill draft follows, and nothing drafts it later.
 
 **Proof (5b):**
 - `test_ns12_approver_matrix_*`: one test per action, with a wrong role → 403 and nothing written.

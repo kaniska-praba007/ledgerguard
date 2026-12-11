@@ -32,7 +32,7 @@ from app.db.models import (
     Supplier,
     User,
 )
-from app.passports.bills import GSTIN_FAILED_REASON, InvoiceBill, government_batches, invoice_bills
+from app.passports.bills import InvoiceBill, government_batches, invoice_bills
 from app.passports.month import build_month
 from app.passports.reconcile import Reconciled, reconcile
 from app.rules.base import TOLERANCES, money_of
@@ -232,6 +232,7 @@ class Ctx:
         passport: Passport | None = None,
         params: dict[str, Any] | None = None,
         amount: Decimal | None = None,
+        untrusted: dict[str, str] | None = None,
     ) -> StepOutcome:
         """Run one step behind the guardrails and store its card. `amount` is the rupee figure
         the step is about, from the rules; it goes in the audit event."""
@@ -252,6 +253,7 @@ class Ctx:
             },
             passport_id=passport.id if passport else None,
             params=params,
+            untrusted=untrusted or {},
         )
         outcome = run_agent_step(
             self.runtime,
@@ -541,13 +543,15 @@ def _report_unknown(ctx: Ctx) -> int:
 
 
 def _report_gstin(ctx: Ctx) -> int:
-    """A bill whose printed supplier GSTIN fails its check: the bookkeeper looks first."""
+    """A bill whose printed supplier GSTIN fails its check. The bookkeeper confirms it first;
+    only their "printed wrong" gets a request to the supplier drafted (corrected_bill_request)."""
     count = 0
     bookkeeper = ctx.person(Role.BOOKKEEPER)
-    for document_id, why in sorted(ctx.reconciled.skipped.items()):
+    for p in ctx.cases("gstin:bill:"):
+        document_id = int(p.subject_ref.rsplit(":", 1)[1])
         bill = ctx.bills.get(document_id)
         key = f"gstin-{document_id}"
-        if why != GSTIN_FAILED_REASON or bill is None or not ctx.new(key):
+        if bill is None or not ctx.new(key):
             continue
         number, gstin = bill.entry.number, bill.entry.gstin
         name = _printed(bill, "supplier_name") or gstin
@@ -561,15 +565,25 @@ def _report_gstin(ctx: Ctx) -> int:
             reason="The supplier GSTIN on this bill fails its check.",
             about=f"bill:{bill_id(bill)}",
             lang=bookkeeper.lang if bookkeeper else "en",
+            passport=p,
         )
-        ctx.feed(
-            key,
+        why = (
+            f"Bill {number} ({name}): the printed supplier GSTIN fails its check. Is it printed "
+            "wrong on the bill, or was it read wrong?"
+        )
+        params = {"bill_id": bill_id(bill)}
+        ctx.feed(key, outcome, "mismatch_found", why, evidence=[bill_id(bill)], params=params)
+        ctx.propose(
             outcome,
-            "mismatch_found",
-            f"Bill {number} ({name}): the printed supplier GSTIN fails its check. Asked the "
-            "bookkeeper to look.",
-            evidence=[bill_id(bill)],
-            params={"bill_id": bill_id(bill)},
+            "confirm_reading",
+            why,
+            approvers=["bookkeeper"],
+            question={
+                "bill_id": bill_id(bill),
+                "field": "supplier_gstin",
+                "options": ["printed_wrong", "read_wrong"],
+            },
+            params=params,
         )
         count += 1
     return count
@@ -794,57 +808,139 @@ def _draft_of(outcome: StepOutcome, prompt: str, lang: str | None) -> dict[str, 
     }
 
 
-def _corrected_bill_requests(ctx: Ctx) -> int:
-    """Ask the supplier for a corrected bill when the GSTIN printed on it fails its check."""
+def corrected_bill_request(ctx: Ctx, passport: Passport) -> bool:
+    """The bookkeeper confirmed the GSTIN is printed wrong: ask the supplier for a corrected
+    bill. A draft for the owner (L2); nothing is sent until they say so."""
+    document_id = int(passport.subject_ref.rsplit(":", 1)[1])
+    bill = ctx.bills.get(document_id)
+    if bill is None:
+        return False
+    by_name = {s.name.casefold(): s for s in ctx.suppliers()}
+    supplier = by_name.get(_printed(bill, "supplier_name").casefold())
+    key = f"corrected-{document_id}"
+    if supplier is None or not ctx.new(key):
+        return False
+    owner = ctx.person(Role.OWNER)
+    number, printed = bill.entry.number, bill.entry.gstin
+    owner_name = owner.name if owner else ctx.client.name
+    town = ctx.client.town or ""
+    values = {
+        "owner_name": owner_name,
+        "business_name": ctx.client.name,
+        "town": town,
+        "bill_no": number,
+        "bill_date": dmy(bill.entry.day),
+        "printed_gstin": printed,
+        "supplier_gstin": supplier.gstin,
+        "our_gstin": ctx.client.gstin or "",
+    }
+    outcome = ctx.step(
+        "chaser",
+        "p-corrected-bill-01",
+        "DRAFT_SUPPLIER_QUERY",
+        values=values,
+        facts=DraftFacts(
+            bill_numbers=(number,),
+            gstins=(printed, supplier.gstin, ctx.client.gstin or ""),
+            dates=(bill.entry.day.isoformat(),),
+            names=(owner_name, ctx.client.name, town, supplier.name),
+        ),
+        reason="The supplier GSTIN printed on this bill fails its check.",
+        about=f"bill:{bill_id(bill)}",
+        lang=supplier.lang or "en",
+        passport=passport,
+    )
+    summary = f"Drafted a request to {supplier.name} for a corrected bill {number}."
+    params = {"bill_id": bill_id(bill), "supplier_id": supplier.slug, "round": 1}
+    ctx.feed(key, outcome, "message_drafted", summary, evidence=[bill_id(bill)], params=params)
+    ctx.propose(
+        outcome,
+        "send_chase",
+        f"The GSTIN on bill {number} fails its check.",
+        approvers=["owner"],
+        draft=_draft_of(outcome, "p-corrected-bill-01", supplier.lang),
+        params=params,
+    )
+    return True
+
+
+def _rate_requests(ctx: Ctx) -> int:
+    """A bill held because its rate differs: ask the supplier for a corrected bill or credit
+    note (L2). The bill stays held; the CA decides the treatment."""
     count = 0
     owner = ctx.person(Role.OWNER)
-    by_name = {s.name.casefold(): s for s in ctx.suppliers()}
-    for document_id, why in sorted(ctx.reconciled.skipped.items()):
-        bill = ctx.bills.get(document_id)
-        if why != GSTIN_FAILED_REASON or bill is None:
-            continue
-        supplier = by_name.get(_printed(bill, "supplier_name").casefold())
-        key = f"corrected-{document_id}"
+    by_gstin = {s.gstin.upper(): s for s in ctx.suppliers()}
+    for p in ctx.cases("rate:bill:"):
+        bill = ctx.bills.get(int(p.subject_ref.rsplit(":", 1)[1]))
+        key = f"ratedraft-{p.ref}"
+        supplier = by_gstin.get(bill.entry.gstin) if bill else None
         if supplier is None or not ctx.new(key):
             continue
-        number, printed = bill.entry.number, bill.entry.gstin
+        opened = (
+            ctx.session.exec(
+                select(AuditEvent).where(
+                    AuditEvent.chain_id == p.ref,
+                    AuditEvent.event_type == AuditEventType.CASE_OPENED,
+                )
+            )
+            .one()
+            .payload
+        )
+        line = opened["lines"][0]
+        printed = sum(Decimal(v) for v in line["printed_rate_percent"].values())
+        rule = sum(Decimal(v) for v in line["rate_percent"].values())
+        pack_ref = next(r for r in opened["pack_refs"] if r["id"].startswith("gst.tax_rates"))
+        since = next(
+            x for x in ctx.packs.versions(pack_ref["id"]) if x.version == pack_ref["version"]
+        ).effective_from
+        items = (bill.extraction.fields.get("line_items") or {}).get("value") or []
+        index = int(line.get("line") or 1) - 1
+        described = items[index].get("description") if index < len(items) else None
+        item = str((described or {}).get("value") or "item")
         owner_name = owner.name if owner else ctx.client.name
         town = ctx.client.town or ""
+        number = bill.entry.number
         values = {
             "owner_name": owner_name,
             "business_name": ctx.client.name,
             "town": town,
             "bill_no": number,
             "bill_date": dmy(bill.entry.day),
-            "printed_gstin": printed,
-            "supplier_gstin": supplier.gstin,
+            "hsn": line["hsn_code"],
+            "item": item,
+            "printed_rate": str(printed),
+            "rule_rate": str(rule),
+            "since_date": dmy(since),
             "our_gstin": ctx.client.gstin or "",
         }
         outcome = ctx.step(
             "chaser",
-            "p-corrected-bill-01",
+            "p-corrected-bill-02",
             "DRAFT_SUPPLIER_QUERY",
             values=values,
             facts=DraftFacts(
                 bill_numbers=(number,),
-                gstins=(printed, supplier.gstin, ctx.client.gstin or ""),
-                dates=(bill.entry.day.isoformat(),),
-                names=(owner_name, ctx.client.name, town, supplier.name),
+                gstins=(ctx.client.gstin or "",),
+                dates=(bill.entry.day.isoformat(), since.isoformat()),
+                numbers=(line["hsn_code"], str(printed), str(rule)),
+                names=(owner_name, ctx.client.name, town, supplier.name, item),
             ),
-            reason="The supplier GSTIN printed on this bill fails its check.",
-            about=f"bill:{bill_id(bill)}",
+            reason="The tax rate rule failed on this bill.",
+            about=f"case:{case_id(p)}",
             lang=supplier.lang or "en",
+            passport=p,
         )
         summary = f"Drafted a request to {supplier.name} for a corrected bill {number}."
-        params = {"bill_id": bill_id(bill), "supplier_id": supplier.slug}
-        ctx.feed(key, outcome, "message_drafted", summary, evidence=[bill_id(bill)],
-                 params=params)  # fmt: skip
+        params = {"bill_id": bill_id(bill), "supplier_id": supplier.slug, "round": 1}
+        ctx.feed(key, outcome, "message_drafted", summary, passport=p,
+                 evidence=[bill_id(bill)], params=params)  # fmt: skip
         ctx.propose(
             outcome,
             "send_chase",
-            f"The GSTIN on bill {number} fails its check.",
+            f"The rate on bill {number} differs from the rate list.",
             approvers=["owner"],
-            draft=_draft_of(outcome, "p-corrected-bill-01", supplier.lang),
+            passport=p,
+            draft=_draft_of(outcome, "p-corrected-bill-02", supplier.lang),
             params=params,
         )
         count += 1
@@ -861,7 +957,7 @@ def chase(ctx: Ctx) -> RunOutput:
     targets = [t for t in ctx.chase_targets(cutoff) if ctx.new(f"draft1-{t.passport.ref}")]
     for t in targets:
         _draft(ctx, t, 1, cutoff)
-    count = len(targets) + _corrected_bill_requests(ctx)
+    count = len(targets) + _rate_requests(ctx)
     ctx.out.summary = f"Drafted {count} messages for the owner to check."
     return ctx.out
 

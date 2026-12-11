@@ -33,5 +33,7 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS # the Vercel URL
         sync: false
+      - key: SUPPLIER_LINK_SECRET # signs the supplier page's links
+        sync: false
       - key: DEMO_MODE # "1": a snapshot read of the sample business runs the demo's agent steps
         sync: false

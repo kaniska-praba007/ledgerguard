@@ -834,5 +834,28 @@ class SupplierResponseOut(Contract):
     simulated: bool
 
 
+class SupplierLinkOut(Contract):
+    """The link the owner sends so the supplier can answer. `path` is a page of the web app."""
+
+    case_id: str
+    round: Literal[1, 2]
+    token: str
+    path: str
+
+
+class SupplierPageOut(Contract):
+    """What /s/<token> shows: the supplier's own bill and who is asking. Nothing else."""
+
+    case_id: str
+    round: Literal[1, 2]
+    business_name: str
+    supplier_name: str
+    bill_no: str
+    bill_date: IsoDate
+    total: Money | None
+    lang: Lang
+    simulated: bool
+
+
 class DemoResetOut(Contract):
     business_id: str  # the fresh copy; at most the last 10 copies are kept listed

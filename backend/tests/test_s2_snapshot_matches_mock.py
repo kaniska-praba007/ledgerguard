@@ -73,8 +73,9 @@ FEED_ONLY_MOCK = [
 ]
 FEED_ONLY_OURS = [
     _feed("2026-12-08", "mismatch_found", "rate-hosur-004", "EXCEPTION"),
-    # A-117's corrected-bill request (S2 PR 5, added 11 Dec); the mock has no such step.
-    _feed("2026-12-09", "message_drafted", None, "RESOLUTION"),
+    # A-045's request for a corrected bill (S2 PR 5b); the mock's chase run does not draft it.
+    # A-117 gets its draft only after the bookkeeper answers, which nobody has in this story.
+    _feed("2026-12-09", "message_drafted", "rate-hosur-004", "RESOLUTION"),
     _feed("2026-12-11", "message_drafted", "case-0457", "RESOLUTION"),
     # The 14th also records that bill 0457 is carried (a stage change on the case).
     _feed("2026-12-14", "figures_updated", "case-0457", "WATCHER"),
@@ -94,7 +95,8 @@ PROPOSALS_ONLY_MOCK = [
     ("remember_rule", None, "2026-12-14"),
 ]
 PROPOSALS_ONLY_OURS = [
-    ("send_chase", None, "2026-12-09"),  # A-117's corrected-bill request
+    ("confirm_reading", None, "2026-12-08"),  # A-117: the bookkeeper checks the GSTIN first
+    ("send_chase", "rate-hosur-004", "2026-12-09"),  # A-045's corrected-bill request
 ]
 # The mock's plan has no line for the 11th (the cut-off check was added in PR 4.0).
 EXTRA_RUNS = {"cutoff_check"}

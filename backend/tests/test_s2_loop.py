@@ -103,21 +103,24 @@ def test_s2_loop_sample_month(session, business):
     assert ("returns_matched", None, "L0") in lines
     assert ("mismatch_found", "case-0457", "L1") in lines
     assert ("mismatch_found", "rate-hosur-004", "L1") in lines
-    assert any("A-117" in i["summary"] and "bookkeeper" in i["summary"] for _, i in feed_on(r))
-    assert proposals(session, business) == []
+    assert any("A-117" in i["summary"] and "read wrong" in i["summary"] for _, i in feed_on(r))
+    [question] = proposals(session, business)
+    assert question["kind"] == "confirm_reading" and question["approverRoles"] == ["bookkeeper"]
 
     # 9th: two drafts in Kannada, both waiting for the owner
     r = go(session, business, "2026-12-09")
     assert [run.kind for run in r.ran] == ["CHASE"]
-    chase, corrected = proposals(session, business)
+    _question, chase, rate = proposals(session, business)
     assert chase["kind"] == "send_chase" and chase["caseId"] == "case-0457"
     assert chase["draft"]["templateId"] == "p-chase-r1-01.kn"
     assert chase["approverRoles"] == ["owner"] and chase["status"] == "pending"
     for expected in ("0457", "₹59,000", "11-12-2026"):
         assert expected in chase["draft"]["text"]
     assert "33EXNLE3604R2ZA" in chase["draft"]["factLine"]
-    assert corrected["draft"]["templateId"] == "p-corrected-bill-01.kn"
-    assert "A-117" in corrected["draft"]["text"]
+    assert rate["caseId"] == "rate-hosur-004" and rate["status"] == "pending"
+    assert rate["draft"]["templateId"] == "p-corrected-bill-02.kn"
+    for expected in ("A-045", "28%", "18%", "22-09-2025"):
+        assert expected in rate["draft"]["text"]
 
     # 10th: the refreshed IMS view shows a record with no bill (an import, not a date)
     r = go(session, business, "2026-12-10")
@@ -169,7 +172,8 @@ def test_s2_loop_every_step_has_a_verified_card_and_the_chains_hold(session, bus
             assert card["autonomy_level"] == item["level"]
         for p in run.result["proposals"]:
             Proposal.model_validate(p)
-            assert cards[p["decisionId"]]["approval"]["required"] is True
+            asks = p["kind"] == "confirm_reading"  # a question; answering it changes no books
+            assert cards[p["decisionId"]]["approval"]["required"] is not asks
     made = {d for run in runs for d in run.decision_ids}
     assert made <= set(cards)
     for card in (cards[d] for d in made):
@@ -233,7 +237,8 @@ def test_s2_kill_switch_pauses_the_loop_and_it_resumes(session, business):
 
     back = go(session, business, "2026-12-09")
     assert {run.status for run in back.ran} == {"DONE"}
-    assert [p["kind"] for p in proposals(session, business)] == ["send_chase", "send_chase"]
+    kinds = sorted(p["kind"] for p in proposals(session, business))
+    assert kinds == ["confirm_reading", "send_chase", "send_chase"]
 
 
 # ---------- Waiting for a file (NS-31) ----------
@@ -366,18 +371,3 @@ def test_s2_decision_cards_of_the_agent_runs_are_served_as_stored(api, session, 
         assert got.json() == card  # unchanged, so the hash can be recomputed
         DecisionCardOut.model_validate(got.json())
     assert api.get("/decision-cards/dc-none").status_code == 404
-
-
-def test_k7_the_corrected_bill_draft_cannot_be_approved_or_sent(session, business):
-    """A-117 has no case yet (PR 5), so its draft has nothing to record the owner's OK against."""
-    go(session, business, "2027-01-14")
-    drafts = [
-        c.card
-        for c in session.exec(select(DecisionCard))
-        if c.card["model"]["prompt_version"] == "p-corrected-bill-01"
-    ]
-    assert drafts
-    approved_against = {a.decision_id for a in session.exec(select(Approval))}
-    for card in drafts:
-        assert card["passport_id"] is None and card["decision_id"] not in approved_against
-        assert card["approval"] == {"required": True, "by": None, "at": None}

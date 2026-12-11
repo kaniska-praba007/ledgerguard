@@ -13,7 +13,7 @@ only compared after one is found. The settings come from `gst.tolerances` (DESIG
 """
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -99,7 +99,14 @@ def differences(bill: Entry, record: Entry, tolerances: Pack) -> dict[str, dict[
     return out
 
 
-def match(bills: list[Entry], records: list[Entry], tolerances: Pack) -> Matching:
+def match(
+    bills: list[Entry],
+    records: list[Entry],
+    tolerances: Pack,
+    confirmed: Collection[tuple[int, str]] = (),
+) -> Matching:
+    """`confirmed` holds (bill id, record number) pairs a person said are the same purchase.
+    Such a pair counts as matched; it stays in the CANDIDATE tier, because no rule proved it."""
     window = int(tolerances.value["match_date_window_days"])
     keys = {n: number_key(n, tolerances) for n in {e.number for e in [*bills, *records]}}
 
@@ -162,6 +169,20 @@ def match(bills: list[Entry], records: list[Entry], tolerances: Pack) -> Matchin
         for b, r in hits:  # an ambiguous entry is not offered to a weaker tier
             free_bills.pop(b.id, None)
             free_records.pop(r.id, None)
+
+    for bill_id, number in sorted(confirmed):
+        b = free_bills.get(bill_id)
+        r = next(
+            (
+                r
+                for r in free_records.values()
+                if r.number == number and b is not None and same_supplier(b, r)
+            ),
+            None,
+        )
+        if r is not None:
+            matched.append(pair(b, r, MatchTier.CANDIDATE))
+            del free_bills[b.id], free_records[r.id]
 
     tier_pass(MatchTier.EXACT, exact)
     tier_pass(MatchTier.NORMALISED, normalised)

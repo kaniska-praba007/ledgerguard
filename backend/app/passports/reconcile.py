@@ -60,6 +60,7 @@ from app.passports.bills import (
     invoice_bills,
     rate_failure,
 )
+from app.passports.decisions import confirmed_matches
 from app.passports.imports import import_chain_id
 from app.passports.refs import next_passport_ref
 from app.rules.base import TOLERANCES
@@ -254,6 +255,16 @@ def _absent_bill_cases(
             continue
         if gstin_check_failed(run.session, bills[bill.id].extraction.id):
             run.out.skipped[bill.id] = GSTIN_FAILED_REASON
+            document = bills[bill.id].document
+            passport = run.open(
+                PassportType.GSTIN_INVALID,
+                f"gstin:bill:{bill.id}",
+                {"document_id": bill.id, "printed_gstin": bill.gstin},
+                document_id=bill.id,
+            )
+            if passport is not None:
+                passport.external_ref = f"gstin-{document.external_ref or f'doc-{bill.id}'}"
+                run.session.add(passport)
             continue
         timing = assess(
             bill.day,
@@ -390,6 +401,7 @@ def reconcile(
             [b.entry for b in bills.values()],
             [_record_entry(r) for r in records.values()],
             run.tolerances,
+            confirmed_matches(session, client.id, as_of),
         )
         _store_matches(run, result, bills, records, {b.id: p for p, b in batches.items()})
         _value_cases(run, result)
