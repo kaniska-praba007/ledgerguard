@@ -13,6 +13,8 @@ from typing import Any, Protocol
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 TIMEOUT_S = 30
+# The reply reader pulls claims out of a message; it keeps the model's default thinking.
+FULL_THINKING = {"p-reply-reader-01"}
 
 
 @dataclass(frozen=True)
@@ -55,11 +57,14 @@ class TextModel(Protocol):
 class GeminiText:
     provider = "gemini"
 
-    def __init__(self, api_key: str, model: str) -> None:
+    thinking_level = "low"  # GEMINI_TEXT_THINKING_LEVEL; empty: the model's default
+
+    def __init__(self, api_key: str, model: str, thinking_level: str = "low") -> None:
         from google import genai
         from google.genai import types
 
         self.model = model
+        self.thinking_level = thinking_level
         self._types = types
         self._client = genai.Client(
             api_key=api_key, http_options=types.HttpOptions(timeout=TIMEOUT_S * 1000)
@@ -76,6 +81,7 @@ class GeminiText:
                     max_output_tokens=max_output_tokens,
                     response_mime_type="application/json",
                     response_json_schema=dict(schema),
+                    thinking_config=self._thinking(prompt_id),
                 ),
             )
             if not resp.text:
@@ -96,6 +102,14 @@ class GeminiText:
             if usage
             else 0,
         )
+
+    def _thinking(self, prompt_id: str):
+        """Writing two sentences needs little thought. `thinking_level` is Gemini 3's setting;
+        earlier models reject it, so they keep their default."""
+        level = self.thinking_level
+        if not level or prompt_id in FULL_THINKING or not self.model.startswith("gemini-3"):
+            return None
+        return self._types.ThinkingConfig(thinking_level=level.upper())
 
     def _failed(self, exc: Exception) -> FailedCall:
         return FailedCall(self.provider, self.model, type(exc).__name__)
@@ -207,7 +221,8 @@ def text_model_from_env(env: Mapping[str, str] | None = None) -> TextModel | Non
     env = os.environ if env is None else env
     models: list[TextModel] = []
     if env.get("GEMINI_API_KEY") and env.get("GEMINI_MODEL_TEXT"):
-        models.append(GeminiText(env["GEMINI_API_KEY"], env["GEMINI_MODEL_TEXT"]))
+        level = env.get("GEMINI_TEXT_THINKING_LEVEL", "low").strip()
+        models.append(GeminiText(env["GEMINI_API_KEY"], env["GEMINI_MODEL_TEXT"], level))
     if env.get("GROQ_API_KEY") and env.get("GROQ_MODEL"):
         models.append(GroqText(env["GROQ_API_KEY"], env["GROQ_MODEL"]))
     compat = [env.get(f"OPENAI_COMPAT_{x}") for x in ("BASE_URL", "API_KEY", "MODEL")]

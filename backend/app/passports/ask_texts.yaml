@@ -2,6 +2,19 @@
 # Hindi never drops into English. ta, kn and hi await native review.
 native_review: { en: not_needed, ta: pending, kn: pending, hi: pending }
 en:
+  # each reads as a whole clause, so it stays clear wherever an answer puts it
+  phrases:
+    to_pay: "the tax to pay is {value}"
+    pay_by: "the last day to pay it is {value}"
+    tax_collected: "the tax collected on sales is {value}"
+    credit_confirmed: "the confirmed credit is {value}"
+    stuck: "the credit still stuck is {value}"
+    fix_by: "suppliers have until {value} to fix their filings"
+    missing_bill: "bill {number} from {supplier} is not in the government list yet, with {amount} at stake ({status})"
+    unknown_record: "the government list shows {amount} of tax from {supplier} with no matching bill of yours ({status})"
+    rate_mismatch: "bill {number} charges {printed}% on HSN {hsn} but our rate list shows {listed}% ({status})"
+    waiting: "{what} has been waiting for your answer since {date}"
+    step: "on {date}, {what}"
   figures:
     tax_collected: tax collected
     credit_confirmed: credit confirmed
@@ -52,6 +65,19 @@ en:
     out_of_scope: "I can only answer from your business's records. Try asking how much tax is to pay, or which bills are stuck."
   too_many: You have asked many questions. Please try again later.
 ta:
+  # each reads as a whole clause, so it stays clear wherever an answer puts it
+  phrases:
+    to_pay: "கட்ட வேண்டிய வரி {value}"
+    pay_by: "அதைக் கட்ட கடைசி நாள் {value}"
+    tax_collected: "விற்பனையில் வசூலித்த வரி {value}"
+    credit_confirmed: "உறுதியான வரவு {value}"
+    stuck: "இன்னும் சிக்கியுள்ள வரவு {value}"
+    fix_by: "சப்ளையர்கள் சரிசெய்ய கடைசி நாள் {value}"
+    missing_bill: "{supplier} அனுப்பிய பில் {number} இன்னும் அரசுப் பட்டியலில் வரவில்லை; சிக்கிய தொகை {amount} ({status})"
+    unknown_record: "{supplier} பெயரில் {amount} வரி அரசுப் பட்டியலில் உள்ளது, ஆனால் உங்களிடம் அதற்கான பில் இல்லை ({status})"
+    rate_mismatch: "பில் {number}-இல் HSN {hsn}-க்கு {printed}% வரி உள்ளது, எங்கள் பட்டியலில் {listed}% ({status})"
+    waiting: "{date} முதல் உங்கள் பதிலுக்காகக் காத்திருப்பது: {what}"
+    step: "{date} அன்று {what}"
   figures:
     tax_collected: வசூலித்த வரி
     credit_confirmed: உறுதியான வரவு
@@ -102,6 +128,19 @@ ta:
     out_of_scope: "உங்கள் கடையின் பதிவுகளில் இருந்து மட்டுமே பதில் சொல்ல முடியும். எவ்வளவு வரி கட்ட வேண்டும், எந்த பில்கள் சிக்கியுள்ளன என்று கேளுங்கள்."
   too_many: நிறைய கேள்விகள் கேட்டுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.
 kn:
+  # each reads as a whole clause, so it stays clear wherever an answer puts it
+  phrases:
+    to_pay: "ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ {value}"
+    pay_by: "ಅದನ್ನು ಕಟ್ಟಲು ಕೊನೆಯ ದಿನ {value}"
+    tax_collected: "ಮಾರಾಟದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ {value}"
+    credit_confirmed: "ದೃಢಪಟ್ಟ ಜಮೆ {value}"
+    stuck: "ಇನ್ನೂ ಸಿಲುಕಿರುವ ಜಮೆ {value}"
+    fix_by: "ಪೂರೈಕೆದಾರರು ಸರಿಪಡಿಸಲು ಕೊನೆಯ ದಿನ {value}"
+    missing_bill: "{supplier} ಅವರ ಬಿಲ್ {number} ಇನ್ನೂ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಬಂದಿಲ್ಲ; ಸಿಲುಕಿರುವ ಮೊತ್ತ {amount} ({status})"
+    unknown_record: "{supplier} ಹೆಸರಿನಲ್ಲಿ {amount} ತೆರಿಗೆ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿದೆ, ಆದರೆ ನಿಮ್ಮ ಬಳಿ ಅದರ ಬಿಲ್ ಇಲ್ಲ ({status})"
+    rate_mismatch: "ಬಿಲ್ {number} ನಲ್ಲಿ HSN {hsn} ಗೆ {printed}% ತೆರಿಗೆ ಇದೆ, ನಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ {listed}% ({status})"
+    waiting: "{date} ರಿಂದ ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವುದು: {what}"
+    step: "{date} ರಂದು {what}"
   figures:
     tax_collected: ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ
     credit_confirmed: ದೃಢಪಟ್ಟ ಜಮೆ
@@ -152,6 +191,19 @@ kn:
     out_of_scope: "ನಿಮ್ಮ ಅಂಗಡಿಯ ದಾಖಲೆಗಳಿಂದ ಮಾತ್ರ ಉತ್ತರಿಸಬಲ್ಲೆ. ಎಷ್ಟು ತೆರಿಗೆ ಕಟ್ಟಬೇಕು, ಯಾವ ಬಿಲ್‌ಗಳು ಸಿಲುಕಿವೆ ಎಂದು ಕೇಳಿ."
   too_many: ನೀವು ಬಹಳ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದೀರಿ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.
 hi:
+  # each reads as a whole clause, so it stays clear wherever an answer puts it
+  phrases:
+    to_pay: "भरने वाला टैक्स {value} है"
+    pay_by: "उसे भरने की आख़िरी तारीख़ {value} है"
+    tax_collected: "बिक्री पर वसूला गया टैक्स {value} है"
+    credit_confirmed: "पक्का क्रेडिट {value} है"
+    stuck: "अभी अटका क्रेडिट {value} है"
+    fix_by: "सप्लायर के पास सुधारने के लिए {value} तक का समय है"
+    missing_bill: "{supplier} का बिल {number} अब तक सरकारी सूची में नहीं आया है; अटकी रकम {amount} है ({status})"
+    unknown_record: "सरकारी सूची में {supplier} का {amount} टैक्स दिखता है, पर आपके पास उसका बिल नहीं है ({status})"
+    rate_mismatch: "बिल {number} में HSN {hsn} पर {printed}% टैक्स लगा है, जबकि हमारी सूची में {listed}% है ({status})"
+    waiting: "{date} से आपके जवाब का इंतज़ार है: {what}"
+    step: "{date} को {what}"
   figures:
     tax_collected: वसूला गया टैक्स
     credit_confirmed: पक्का क्रेडिट

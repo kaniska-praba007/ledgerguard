@@ -34,17 +34,17 @@ ACTIONS = {
     "p-why-01": "NO_ACTION",
     "p-why-month-01": "NO_ACTION",
     "p-month-summary-02": "NO_ACTION",
-    "p-ask-01": "NO_ACTION",
+    "p-ask-02": "NO_ACTION",
 }
 MONEY_SLOTS = ("to_pay", "pay_by", "tax_collected", "credit_confirmed", "stuck")
 ASK_FACTS = {  # synthetic, shaped like app/passports/ask.py's
-    "to_pay": "tax to pay: ₹31,600",
-    "pay_by": "pay by: 20-12-2026",
-    "credit_confirmed": "credit confirmed: ₹59,000",
-    "stuck": "credit still stuck: ₹9,000",
+    "to_pay": "the tax to pay is ₹31,600",
+    "pay_by": "the last day to pay it is 20 Dec 2026",
+    "credit_confirmed": "the confirmed credit is ₹59,000",
+    "stuck": "the credit still stuck is ₹9,000",
     "case_1": (
-        "Bill not yet in the government list: bill 0457, Nandi Paint Distributors, "
-        "at stake ₹9,000, waiting for the supplier"
+        "bill 0457 from Nandi Paint Distributors is not in the government list yet, "
+        "with ₹9,000 at stake (waiting for the supplier)"
     ),
     "out_of_scope": "I can only answer from your business's records.",
 }
@@ -70,7 +70,7 @@ def task_for(prompt_id: str, turn: int) -> StepTask:
     agent = load_registry().agent(prompt.agent)
     read = next(t for t in agent.tools if t.startswith("read_"))
     untrusted = {}
-    if prompt_id == "p-ask-01":
+    if prompt_id == "p-ask-02":
         values = slots = ASK_FACTS
         facts = DraftFacts(bill_numbers=("0457",), names=("Nandi Paint Distributors", "Kaaval"))
         untrusted = {"question": QUESTIONS[turn % len(QUESTIONS)]}

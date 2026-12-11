@@ -16,7 +16,6 @@ It is L0. Nothing here changes a case, a proposal or a book.
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import date
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -32,12 +31,13 @@ from app.agents.orchestrator import StepOutcome, run_agent_step
 from app.agents.prompts import load_library
 from app.agents.record import last_card_hash, record_step, usage_today
 from app.api.models import story as m
+from app.dates import day_text
 from app.db.models import Client
 from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime, DraftFacts, StepTask
 
 ASK_PACK = "ops.ask"
-PROMPT = "p-ask-01"
+PROMPT = "p-ask-02"
 RUN_KIND = "ASK"
 OUT_OF_SCOPE = "out_of_scope"
 RECENT_STEPS = 5
@@ -54,7 +54,7 @@ class Fact:
     ref: str  # the citation
     label: str
     value: str
-    phrase: str  # what the slot becomes: it carries its own label
+    phrase: str  # what the slot becomes: a whole clause that says what it is
     about: tuple[str, ...] = ()  # bill numbers and names a question might mention
 
 
@@ -68,14 +68,6 @@ def refusal_for(question: str, patterns: list[dict[str, Any]]) -> str | None:
     return None
 
 
-def _dmy(day: str) -> str:
-    return date.fromisoformat(day).strftime("%d-%m-%Y")
-
-
-def _fact(slot: str, ref: str, label: str, value: str, about: tuple[str, ...] = ()) -> Fact:
-    return Fact(slot, ref, label, value, f"{label}: {value}", about)
-
-
 def gather(snapshot: m.StorySnapshot, lang: str, limit: int) -> tuple[list[Fact], DraftFacts]:
     """The month's figures, the cases, what waits for a person and the latest steps (each with
     its Decision Card), from one business's snapshot and nothing else."""
@@ -84,10 +76,13 @@ def gather(snapshot: m.StorySnapshot, lang: str, limit: int) -> tuple[list[Fact]
     bills = {b.id: b for b in snapshot.bills}
     suppliers = {s.id: s.name for s in snapshot.suppliers}
     facts: list[Fact] = []
+    phrases = t["phrases"]
     for name in ("to_pay", "pay_by", "tax_collected", "credit_confirmed", "stuck", "fix_by"):
         raw = getattr(month, name)
-        value = _dmy(raw) if name.endswith("_by") else inr(Decimal(raw))
-        facts.append(_fact(name, f"figure:{month.period}:{name}", t["figures"][name], value))
+        value = day_text(raw) if name.endswith("_by") else inr(Decimal(raw))
+        phrase = phrases[name].format(value=value)
+        ref = f"figure:{month.period}:{name}"
+        facts.append(Fact(name, ref, t["figures"][name], value, phrase))
 
     for i, case in enumerate(snapshot.cases, 1):
         about: tuple[str, ...] = ()
@@ -95,14 +90,19 @@ def gather(snapshot: m.StorySnapshot, lang: str, limit: int) -> tuple[list[Fact]
             bill, supplier = bills.get(case.bill_id), suppliers.get(case.supplier_id, "")
             number = bill.invoice_number if bill else case.id
             label = t["missing_bill"]
-            value = (
-                f"{t['bill']} {number}, {supplier}, {t['at_stake']} "
-                f"{inr(Decimal(case.amount_at_stake))}, {t['status'][case.stage]}"
+            at_stake, status = inr(Decimal(case.amount_at_stake)), t["status"][case.stage]
+            value = f"{t['bill']} {number}, {supplier}, {t['at_stake']} {at_stake}, {status}"
+            phrase = phrases["missing_bill"].format(
+                number=number, supplier=supplier, amount=at_stake, status=status
             )
             about = (number, supplier)
         elif case.kind == "unknown_record":
             label = t["unknown_record"]
-            value = f"{case.supplier_label}, {inr(Decimal(case.tax))}, {t['status'][case.status]}"
+            tax, status = inr(Decimal(case.tax)), t["status"][case.status]
+            value = f"{case.supplier_label}, {tax}, {status}"
+            phrase = phrases["unknown_record"].format(
+                supplier=case.supplier_label, amount=tax, status=status
+            )
             about = (case.supplier_label,)
         else:
             bill = bills.get(case.bill_id)
@@ -112,20 +112,29 @@ def gather(snapshot: m.StorySnapshot, lang: str, limit: int) -> tuple[list[Fact]
                 f"{t['bill']} {number}, HSN {case.hsn}, {t['printed_rate']} {case.printed_rate}%, "
                 f"{t['listed_rate']} {case.rule_rate}%, {t['status'][case.status]}"
             )
+            phrase = phrases["rate_mismatch"].format(
+                number=number,
+                hsn=case.hsn,
+                printed=case.printed_rate,
+                listed=case.rule_rate,
+                status=t["status"][case.status],
+            )
             about = (number,)
-        facts.append(_fact(f"case_{i}", f"case:{case.id}", label, value, about))
+        facts.append(Fact(f"case_{i}", f"case:{case.id}", label, value, phrase, about))
 
     pending = [p for p in snapshot.proposals or [] if p.status == "pending"]
     for i, p in enumerate(pending, 1):
-        value = f"{t['proposal'][p.kind]} ({_dmy(p.at)})"
-        facts.append(_fact(f"waiting_{i}", p.decision_id, t["waiting"], value))
+        what, day = t["proposal"][p.kind], day_text(p.at)
+        phrase = phrases["waiting"].format(what=what, date=day)
+        facts.append(Fact(f"waiting_{i}", p.decision_id, t["waiting"], f"{what} ({day})", phrase))
 
     steps = [f for f in snapshot.feed or [] if f.decision_id]
     steps = sorted(steps, key=lambda f: (f.at, f.time or ""), reverse=True)[:RECENT_STEPS]
     seen = {f.ref for f in facts}
     for i, item in enumerate((s for s in steps if s.decision_id not in seen), 1):
-        value = f"{_dmy(item.at)}, {t['feed'][item.kind]}"
-        facts.append(_fact(f"step_{i}", item.decision_id, t["step"], value))
+        what, day = t["feed"][item.kind], day_text(item.at)
+        phrase = phrases["step"].format(what=what, date=day)
+        facts.append(Fact(f"step_{i}", item.decision_id, t["step"], f"{day}, {what}", phrase))
 
     names = (
         snapshot.business.name,
@@ -244,7 +253,8 @@ def answer(
         if text.strip().rstrip(".।") == slots[OUT_OF_SCOPE].rstrip(".।"):
             return _refused(lang, OUT_OF_SCOPE, outcome)
         # the facts the sentence used: their phrases are in it, put there by code
-        shown = [f for f in facts if f.phrase in text]
+        said = text.casefold()  # a phrase that opens a sentence gets a capital
+        shown = [f for f in facts if f.phrase.casefold() in said]
     else:
         text = load_library()[PROMPT].fallback[lang]["text"]
         shown = _relevant(question, facts)

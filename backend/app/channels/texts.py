@@ -35,10 +35,10 @@ _T: dict[str, tuple[str, str, str, str]] = {
         "अलग कर दिया। अब मैं कुछ नहीं भेजूँगा।",
     ),
     "help": (
-        "/numbers – this month's four numbers\n/needs – what needs you\n/bills – latest bills\n/why 1 – why, for item 1 of the last list\n/ask – ask about your records\n/lang – language\n/day 14 Dec – look at another date (this chat only)\n/stop – disconnect\n\nSend a photo or PDF of a bill to add it. Sending it as a file reads better.",
-        "/numbers – இந்த மாதத்தின் நான்கு எண்கள்\n/needs – உங்கள் கவனம் தேவை\n/bills – சமீபத்திய பில்கள்\n/why 1 – கடைசிப் பட்டியலின் 1-ஆவதற்கு ஏன்\n/ask – உங்கள் பதிவுகள் பற்றிக் கேளுங்கள்\n/lang – மொழி\n/day 14 Dec – வேறு தேதியைப் பார்க்க (இந்த உரையாடலில் மட்டும்)\n/stop – துண்டிக்க\n\nபில்லைச் சேர்க்க அதன் புகைப்படம் அல்லது PDF அனுப்பவும். கோப்பாக அனுப்பினால் நன்றாகப் படிக்க முடியும்.",
-        "/numbers – ಈ ತಿಂಗಳ ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳು\n/needs – ನೀವು ನೋಡಬೇಕಾದವು\n/bills – ಇತ್ತೀಚಿನ ಬಿಲ್‌ಗಳು\n/why 1 – ಕೊನೆಯ ಪಟ್ಟಿಯ 1ನೆಯದಕ್ಕೆ ಏಕೆ\n/ask – ನಿಮ್ಮ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ\n/lang – ಭಾಷೆ\n/day 14 Dec – ಬೇರೆ ದಿನಾಂಕ ನೋಡಿ (ಈ ಚಾಟ್‌ಗೆ ಮಾತ್ರ)\n/stop – ಸಂಪರ್ಕ ಕಡಿತ\n\nಬಿಲ್ ಸೇರಿಸಲು ಅದರ ಫೋಟೋ ಅಥವಾ PDF ಕಳುಹಿಸಿ. ಫೈಲ್ ಆಗಿ ಕಳುಹಿಸಿದರೆ ಚೆನ್ನಾಗಿ ಓದಬಹುದು.",
-        "/numbers – इस महीने की चार संख्याएँ\n/needs – आपके लिए काम\n/bills – हाल के बिल\n/why 1 – पिछली सूची के पहले आइटम का कारण\n/ask – अपने रिकॉर्ड के बारे में पूछें\n/lang – भाषा\n/day 14 Dec – दूसरी तारीख देखें (सिर्फ़ इस चैट में)\n/stop – अलग करें\n\nबिल जोड़ने के लिए उसकी फ़ोटो या PDF भेजें। फ़ाइल के रूप में भेजें तो बेहतर पढ़ा जाता है।",
+        "/numbers – this month's four numbers\n/needs – what needs you\n/bills – latest bills\n/why 0457 – why, for a bill (or /why 1 after /needs)\n/ask – ask about your records\n/lang – language\n/day 14 Dec – look at another date (this chat only)\n/stop – disconnect\n\nSend a photo or PDF of a bill to add it. Sending it as a file reads better.",
+        "/numbers – இந்த மாதத்தின் நான்கு எண்கள்\n/needs – உங்கள் கவனம் தேவை\n/bills – சமீபத்திய பில்கள்\n/why 0457 – ஒரு பில் பற்றி ஏன் (அல்லது /needs பிறகு /why 1)\n/ask – உங்கள் பதிவுகள் பற்றிக் கேளுங்கள்\n/lang – மொழி\n/day 14 Dec – வேறு தேதியைப் பார்க்க (இந்த உரையாடலில் மட்டும்)\n/stop – துண்டிக்க\n\nபில்லைச் சேர்க்க அதன் புகைப்படம் அல்லது PDF அனுப்பவும். கோப்பாக அனுப்பினால் நன்றாகப் படிக்க முடியும்.",
+        "/numbers – ಈ ತಿಂಗಳ ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳು\n/needs – ನೀವು ನೋಡಬೇಕಾದವು\n/bills – ಇತ್ತೀಚಿನ ಬಿಲ್‌ಗಳು\n/why 0457 – ಒಂದು ಬಿಲ್ ಬಗ್ಗೆ ಏಕೆ (ಅಥವಾ /needs ನಂತರ /why 1)\n/ask – ನಿಮ್ಮ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ\n/lang – ಭಾಷೆ\n/day 14 Dec – ಬೇರೆ ದಿನಾಂಕ ನೋಡಿ (ಈ ಚಾಟ್‌ಗೆ ಮಾತ್ರ)\n/stop – ಸಂಪರ್ಕ ಕಡಿತ\n\nಬಿಲ್ ಸೇರಿಸಲು ಅದರ ಫೋಟೋ ಅಥವಾ PDF ಕಳುಹಿಸಿ. ಫೈಲ್ ಆಗಿ ಕಳುಹಿಸಿದರೆ ಚೆನ್ನಾಗಿ ಓದಬಹುದು.",
+        "/numbers – इस महीने की चार संख्याएँ\n/needs – आपके लिए काम\n/bills – हाल के बिल\n/why 0457 – किसी बिल का कारण (या /needs के बाद /why 1)\n/ask – अपने रिकॉर्ड के बारे में पूछें\n/lang – भाषा\n/day 14 Dec – दूसरी तारीख देखें (सिर्फ़ इस चैट में)\n/stop – अलग करें\n\nबिल जोड़ने के लिए उसकी फ़ोटो या PDF भेजें। फ़ाइल के रूप में भेजें तो बेहतर पढ़ा जाता है।",
     ),
     "header": (
         "{business} · as of {date} · sample data",
@@ -155,11 +155,24 @@ _T: dict[str, tuple[str, str, str, str]] = {
     "no_bills": ("No bills yet.", "இன்னும் பில்கள் இல்லை.", "ಇನ್ನೂ ಬಿಲ್‌ಗಳಿಲ್ಲ.", "अभी कोई बिल नहीं।"),
     "attention": ("needs attention", "கவனம் தேவை", "ಗಮನ ಬೇಕು", "ध्यान चाहिए"),
     "why_usage": (
-        "Send /needs first, then /why 1.",
-        "முதலில் /needs, பிறகு /why 1 அனுப்பவும்.",
-        "ಮೊದಲು /needs, ನಂತರ /why 1 ಕಳುಹಿಸಿ.",
-        "पहले /needs भेजें, फिर /why 1।",
+        "Send /why with a bill number, like /why 0457. Or send /needs, then /why 1.",
+        "/why உடன் பில் எண்ணை அனுப்பவும், எ.கா. /why 0457. அல்லது /needs, பிறகு /why 1.",
+        "/why ಜೊತೆ ಬಿಲ್ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ, ಉದಾ. /why 0457. ಅಥವಾ /needs, ನಂತರ /why 1.",
+        "/why के साथ बिल नंबर भेजें, जैसे /why 0457। या /needs, फिर /why 1।",
     ),
+    "why_nothing": (
+        "Nothing has been flagged or done about bill {number} as of this date.",
+        "இந்தத் தேதி வரை பில் {number} பற்றி எதுவும் குறிக்கப்படவோ செய்யப்படவோ இல்லை.",
+        "ಈ ದಿನಾಂಕದವರೆಗೆ ಬಿಲ್ {number} ಬಗ್ಗೆ ಏನನ್ನೂ ಗುರುತಿಸಿಲ್ಲ ಅಥವಾ ಮಾಡಿಲ್ಲ.",
+        "इस तारीख तक बिल {number} के बारे में कुछ चिह्नित या किया नहीं गया है।",
+    ),
+    "send_it": (
+        "Approved. Send it from your own WhatsApp with the link below, then tap the button.",
+        "ஒப்புதல் ஆனது. கீழே உள்ள இணைப்பில் உங்கள் WhatsApp-இலிருந்து அனுப்பி, பொத்தானை அழுத்தவும்.",
+        "ಒಪ್ಪಿಗೆಯಾಗಿದೆ. ಕೆಳಗಿನ ಲಿಂಕ್‌ನಿಂದ ನಿಮ್ಮ WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ, ನಂತರ ಬಟನ್ ಒತ್ತಿ.",
+        "मंज़ूर हो गया। नीचे के लिंक से अपने WhatsApp से भेजें, फिर बटन दबाएँ।",
+    ),
+    "i_sent_it": ("I sent it", "அனுப்பிவிட்டேன்", "ಕಳುಹಿಸಿದೆ", "भेज दिया"),
     "ask_usage": (
         "Send your question after /ask, for example: /ask how much tax do I have to pay?",
         "/ask என்பதற்குப் பிறகு உங்கள் கேள்வியை அனுப்பவும், எ.கா. /ask எவ்வளவு வரி கட்ட வேண்டும்?",

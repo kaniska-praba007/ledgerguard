@@ -322,18 +322,65 @@ def test_s3_telegram_the_four_numbers_for_this_chats_date(api, owner):
     assert "14 Dec 2026" in reply and "sample data" in reply
 
 
-def test_s3_telegram_day_changes_this_chat_only_and_runs_nothing(session, api, owner, bookkeeper):
-    runs = len(session.exec(select(AgentRun)).all())
-    before = web(api, "2026-12-09")
-    runs = len(session.exec(select(AgentRun)).all())
+def runs_of(session) -> int:
+    session.expire_all()
+    return len(session.exec(select(AgentRun)).all())
+
+
+def test_s3_telegram_a_read_runs_what_is_due_once_then_replays(session, api, owner, bookkeeper):
+    owner.say("/day 9 Dec")
+    assert runs_of(session) == 0  # choosing a date runs nothing
+    reply = text_of(owner.say("/numbers"))
+    ran = runs_of(session)
+    assert ran and say("en", "not_run") not in reply
+    owner.say("/needs")
+    web(api, "2026-12-09")  # the web sees the same steps, and none runs again
+    assert runs_of(session) == ran
+    assert "9 Dec 2026" not in text_of(bookkeeper.say("/day 8 Dec"))  # a date is per chat
+
+
+def test_s3_telegram_over_the_rate_limit_nothing_runs(session, api, owner, monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_PROCESS_PER_HOUR", "1")
     owner.say("/day 14 Jan")
     reply = text_of(owner.say("/numbers"))
-    assert "14 Jan 2027" in reply and say("en", "not_run") in reply
-    owner.say("/needs")
-    session.expire_all()
-    assert len(session.exec(select(AgentRun)).all()) == runs  # nothing ran
-    assert "14 Jan 2027" not in text_of(bookkeeper.say("/numbers"))
-    assert web(api, "2026-12-09") == before
+    assert say("en", "not_run") in reply and runs_of(session) == 0
+
+
+def test_s3_telegram_without_demo_mode_a_read_runs_nothing(session, api, owner, monkeypatch):
+    monkeypatch.delenv(DEMO_MODE_ENV)
+    owner.say("/numbers")
+    assert runs_of(session) == 0
+
+
+def test_s3_telegram_the_whole_chase_on_the_9th(session, api, owner):
+    """From a cold start: no web read first. /needs, approve, send."""
+    owner.say("/day 9 Dec")
+    chase = card(owner.say("/needs"), say("en", "send_chase"), "0457")
+    assert {say("en", "approve"), say("en", "skip")} <= set(buttons(chase))
+
+    replies = owner.press(buttons(chase)[say("en", "approve")])
+    assert "Recorded: Ramesh, 9 Dec 2026 at " in text_of(replies)
+    approved = recorded(session)[-1]
+    assert (approved["type"], approved["by"], approved["on"]) == (
+        "proposal_approved",
+        OWNER,
+        "2026-12-09",
+    )
+    assert approved["time"]
+
+    to_send = card(replies, say("en", "send_it"), "https://wa.me/?text=")
+    assert "0457" in to_send["text"]
+    done = text_of(owner.press(buttons(to_send)[say("en", "i_sent_it")]))
+    assert "Recorded: Ramesh" in done
+    assert [r["type"] for r in recorded(session)[-2:]] == ["message_opened", "message_sent"]
+    assert {r["by"] for r in recorded(session)[-2:]} == {OWNER}
+
+
+def test_s3_telegram_why_a_bill_number_without_needs_first(owner):
+    owner.say("/day 9 Dec")
+    reply = text_of(owner.say("/why 0457"))
+    assert "0457" in reply and say("en", "why_usage") not in reply
+    assert say("en", "why_usage") in text_of(owner.say("/why 9999"))
 
 
 def test_s3_telegram_day_refuses_a_date_outside_the_data(owner):

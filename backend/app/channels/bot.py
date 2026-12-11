@@ -2,8 +2,9 @@
 
 Everything goes through the services the web uses: the snapshot for reading, `actions.perform`
 for anything a person decides (so the approver matrix, the recorded who-and-when and the audit
-chain are the same), and the web upload's own storage and pipeline for bills. The bot never runs
-an agent step: a step runs once and everyone sees its result, so one chat must not cause it.
+chain are the same), and the web upload's own storage and pipeline for bills. A read runs the
+agent steps due by its date exactly as the web's snapshot read does (sample businesses in
+DEMO_MODE only, each step once, the same rate limit).
 
 Nothing here logs message text, file contents or tokens.
 """
@@ -14,6 +15,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
+from urllib.parse import quote
 
 from fastapi import HTTPException
 from pydantic import TypeAdapter
@@ -39,6 +41,7 @@ from app.channels.port import (
     Unreachable,
 )
 from app.channels.texts import LANGUAGES, say
+from app.dates import day_text as nice
 from app.db.enums import ActorType, ProcessingStatus, RuleStatus
 from app.db.models import (
     ChannelButton,
@@ -60,6 +63,7 @@ from app.ratelimit import ASKS, PROCESSING, UPLOADS, limiter
 from app.rules.base import money_of
 from app.rules.packs import PackRegistry
 from app.runtime.catch_up import demo_mode
+from app.runtime.demo_steps import catch_up
 from app.runtime.port import AgentRuntime
 from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
 from app.uploads import store_upload
@@ -83,11 +87,6 @@ MAGIC = (
 def sniff(data: bytes) -> str | None:
     """The type from the first bytes, never from the file's name."""
     return next((mime for magic, mime in MAGIC if data.startswith(magic)), None)
-
-
-def nice(day: date | str) -> str:
-    d = date.fromisoformat(day) if isinstance(day, str) else day
-    return f"{d.day} {d:%b %Y}"
 
 
 def amount(value: str) -> str:
@@ -220,6 +219,7 @@ class Bot:
         """The snapshot for this chat's date, and the heading that says what it is."""
         try:
             day = self.day_of(who)
+            self._catch_up(who, day)
             snapshot = build_snapshot(self.session, who.client, day, self.packs)
         except NoData:
             self.send(who.chat_id, say(lang, "no_data"))
@@ -231,6 +231,20 @@ class Bot:
         ):
             heading = f"{heading}\n{say(lang, 'not_run')}"
         return snapshot, heading
+
+    def _catch_up(self, who: links.Identity, day: date) -> None:
+        """Run what is due by this chat's date, as a web read of that date would. Over the
+        hourly limit nothing runs, and the heading says the checks have not run."""
+        client_id, chat_id = who.client.id, who.chat_id
+        person = f"person:{who.business_id}:{who.person_id}"
+        try:
+            ran = catch_up(
+                None, self.session, who.client, day, self.packs, self.runtime, who=person
+            )
+        except HTTPException:
+            return
+        if ran:  # tell the others who now have something to do
+            self.push(client_id, day, skip=chat_id)
 
     # ---------- reading ----------
 
@@ -357,6 +371,23 @@ class Bot:
             self.send(who.chat_id, say(lang, "more", count=len(mine) - len(shown)))
 
     def _why_command(self, who: links.Identity, lang: str, args: str) -> None:
+        """/why 0457 (a bill number), or /why 1 (the first item of the last list)."""
+        if not args:
+            self.send(who.chat_id, say(lang, "why_usage"))
+            return
+        if (view := self._view(who, lang)) is None:
+            return
+        snapshot, _ = view
+        wanted = args.casefold()
+        bills = [b for b in snapshot.bills if b.invoice_number.casefold() == wanted]
+        if bills:
+            decision = _decision_about(snapshot, {b.id for b in bills})
+            if decision is None:
+                number = bills[0].invoice_number
+                self.send(who.chat_id, say(lang, "why_nothing", number=number))
+                return
+            self._why(who, lang, decision)
+            return
         chat = self.session.get(ChannelChat, (self.channel, who.chat_id))
         listed = chat.listed if chat else []
         if not args.isdigit() or not 1 <= int(args) <= len(listed):
@@ -439,6 +470,8 @@ class Bot:
         data = button.data
         if data["verb"] == "why":
             self._why(who, lang, data["decision"])
+        elif data["verb"] == "sent":
+            self._sent(who, lang, data)
         elif data["verb"] == "lang" and data["value"] in LANGUAGES:
             choose_language(self.session, who.client, who.user, data["value"])
             self.session.commit()
@@ -476,6 +509,9 @@ class Bot:
             AgentSettings.from_env(),
             self.runtime,
         )
+        send = None  # an approved message, for the person to send themselves
+        if data["verb"] == "approve" and proposal.kind == "send_chase" and proposal.draft:
+            send = self._send_card(who, lang, snapshot, proposal)
         try:
             recorded = perform(doer, ACTIONS.validate_python(raw))
             self.session.commit()
@@ -487,17 +523,67 @@ class Bot:
             self.session.rollback()
             self.send(who.chat_id, say(lang, "failed"))
             return
-        self.send(
-            who.chat_id,
-            say(
-                lang,
-                "recorded",
-                name=who.user.name,
-                date=nice(recorded.at),
-                time=recorded.time,
-            ),
-        )
+        self._confirm(who, lang, recorded)
+        if send:
+            self.adapter.send(who.chat_id, send)
         self.push(client_id, day)  # what it led to, for whoever has to act next
+
+    def _confirm(self, who: links.Identity, lang: str, recorded) -> None:
+        text = say(lang, "recorded", name=who.user.name, date=nice(recorded.at), time=recorded.time)
+        self.send(who.chat_id, text)
+
+    def _send_card(
+        self, who: links.Identity, lang: str, snapshot: m.StorySnapshot, p: m.Proposal
+    ) -> OutboundMessage:
+        """The approved message with a WhatsApp link, and a button to say it has gone. Kaaval
+        sends nothing to a supplier itself."""
+        case = next(c for c in snapshot.cases if c.id == p.case_id)
+        supplier = next((s for s in snapshot.suppliers if s.id == case.supplier_id), None)
+        number = (supplier.wa_number if supplier else None) or ""
+        link = f"https://wa.me/{number}?text={quote(p.draft.text)}"
+        button = self._button(
+            who,
+            say(lang, "i_sent_it"),
+            verb="sent",
+            case=p.case_id,
+            round=str(p.params.round if p.params and p.params.round else 1),
+            lang=p.draft.lang,
+            day=snapshot.as_of,
+        )
+        text = f"{say(lang, 'send_it')}\n\n{p.draft.text}\n\n{link}"
+        return OutboundMessage(text, ((button,),))
+
+    def _sent(self, who: links.Identity, lang: str, data: dict) -> None:
+        """The person says they sent it: recorded as opened and sent, with who and when."""
+        doer = Doer(
+            self.session,
+            who.client,
+            who.user,
+            date.fromisoformat(data["day"]),
+            datetime.now(IST).strftime("%H:%M"),
+            self.packs,
+            AgentSettings.from_env(),
+            self.runtime,
+        )
+        message = {"caseId": data["case"], "round": int(data["round"])}
+        try:
+            perform(
+                doer,
+                ACTIONS.validate_python(
+                    {"type": "message_opened", "lang": data["lang"], **message}
+                ),
+            )
+            recorded = perform(doer, ACTIONS.validate_python({"type": "message_sent", **message}))
+            self.session.commit()
+        except Refused as no:
+            self.session.rollback()
+            self.send(who.chat_id, say(lang, "refused", reason=no.reason))
+            return
+        except (IntegrityError, StaleDataError):
+            self.session.rollback()
+            self.send(who.chat_id, say(lang, "failed"))
+            return
+        self._confirm(who, lang, recorded)
 
     # ---------- a bill ----------
 
@@ -586,13 +672,16 @@ class Bot:
 
     # ---------- going out ----------
 
-    def push(self, client_id: int, up_to: date) -> None:
-        """Send each linked person what now needs them, once each."""
+    def push(self, client_id: int, up_to: date, skip: str | None = None) -> None:
+        """Send each linked person what now needs them, once each. `skip`: the chat that is
+        about to be answered anyway."""
         client = self.session.get(Client, client_id)
         if client is None or not client.is_sample:
             return
         chats = [r.chat_id for r in links.live(self.session, self.channel, business_id(client))]
         for chat_id in chats:
+            if chat_id == skip:
+                continue
             who = links.identity(self.session, self.channel, chat_id)
             if who is None or who.client.id != client_id:  # an old demo copy
                 continue
@@ -637,6 +726,22 @@ class Bot:
                 raise
         if len(new) > len(shown):
             self.send(who.chat_id, say(lang, "more", count=len(new) - len(shown)))
+
+
+def _decision_about(snapshot: m.StorySnapshot, bill_ids: set[str]) -> str | None:
+    """The Decision Card to explain for a bill: what waits for a person first, else the latest
+    step about it."""
+    cases = {c.id for c in snapshot.cases if getattr(c, "bill_id", None) in bill_ids}
+
+    def about(item) -> bool:
+        return item.case_id in cases or bool(item.params and item.params.bill_id in bill_ids)
+
+    for p in sorted(snapshot.proposals or [], key=lambda p: p.status != "pending"):
+        if about(p):
+            return p.decision_id
+    steps = [f for f in snapshot.feed or [] if f.decision_id and about(f)]
+    latest = max(steps, key=lambda f: (f.at, f.time or ""), default=None)
+    return latest.decision_id if latest else None
 
 
 def handle_update(bind: Engine, event: InboundEvent, **parts) -> None:

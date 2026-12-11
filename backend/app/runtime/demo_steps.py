@@ -18,14 +18,16 @@ from app.runtime.port import AgentRuntime
 
 
 def catch_up(
-    request: Request,
+    request: Request | None,
     session: Session,
     client: Client,
     up_to: date,
     packs: PackRegistry,
     runtime: AgentRuntime,
+    who: str | None = None,
 ) -> bool:
-    """True if any step ran just now."""
+    """True if any step ran just now. `who`: the person asking from a chat, where there is no
+    request to take an address from."""
     ref = BusinessRef(client.id, client.is_sample)
     if not catch_up_allowed(ref):
         return False
@@ -53,5 +55,7 @@ def catch_up(
         )
         return {}
 
-    done = catch_up_on_read(request, ref, list(due), Runs(), run, limiter, as_of=up_to.isoformat())
+    done = catch_up_on_read(
+        request, ref, list(due), Runs(), run, limiter, as_of=up_to.isoformat(), who=who
+    )
     return bool(done and done.ran)

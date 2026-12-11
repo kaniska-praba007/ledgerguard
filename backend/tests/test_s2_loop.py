@@ -114,12 +114,12 @@ def test_s2_loop_sample_month(session, business):
     assert chase["kind"] == "send_chase" and chase["caseId"] == "case-0457"
     assert chase["draft"]["templateId"] == "p-chase-r1-01.kn"
     assert chase["approverRoles"] == ["owner"] and chase["status"] == "pending"
-    for expected in ("0457", "₹59,000", "11-12-2026"):
+    for expected in ("0457", "₹59,000", "11 Dec 2026"):
         assert expected in chase["draft"]["text"]
     assert "33EXNLE3604R2ZA" in chase["draft"]["factLine"]
     assert rate["caseId"] == "rate-hosur-004" and rate["status"] == "pending"
     assert rate["draft"]["templateId"] == "p-corrected-bill-02.kn"
-    for expected in ("A-045", "28%", "18%", "22-09-2025"):
+    for expected in ("A-045", "28%", "18%", "22 Sep 2025"):
         assert expected in rate["draft"]["text"]
 
     # 10th: the refreshed IMS view shows a record with no bill (an import, not a date)
@@ -135,7 +135,7 @@ def test_s2_loop_sample_month(session, business):
     missed, again = [i for _, i in feed_on(r)]
     assert "missed the cut-off" in missed["summary"] and "₹9,000" in missed["summary"]
     assert again["params"]["round"] == 2 and again["params"]["date"] == "2027-01-11"
-    assert "11-01-2027" in proposals(session, business)[-1]["draft"]["text"]
+    assert "11 Jan 2027" in proposals(session, business)[-1]["draft"]["text"]
 
     # 14th: the GSTR-2B makes the figures final
     r = go(session, business, "2026-12-14")
