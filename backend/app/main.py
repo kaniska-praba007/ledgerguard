@@ -12,7 +12,7 @@ from app.api.channel_routes import router as channel_router
 from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
-from app.ratelimit import DEMO_RESETS, PROCESSING, SUPPLIER_REPLIES, UPLOADS, per_hour
+from app.ratelimit import ASKS, DEMO_RESETS, PROCESSING, SUPPLIER_REPLIES, UPLOADS, per_hour
 from app.rules.packs import load_packs
 
 DEFAULT_ORIGIN = "http://localhost:3000"
@@ -43,6 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         per_hour(PROCESSING),
         per_hour(SUPPLIER_REPLIES),
         per_hour(DEMO_RESETS),
+        per_hour(ASKS),
     )  # a non-numeric limit stops startup too
     load_registry()  # a bad agent or prompt file stops startup
     AgentSettings.from_env()  # so does a cost cap or price that is not a number

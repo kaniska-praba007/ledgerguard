@@ -195,13 +195,24 @@ def _snapshot_of(
     packs: PackRegistry,
     runtime: AgentRuntime,
 ) -> StorySnapshot:
-    window = data_window(session, client.id)
-    if window is None:
-        raise HTTPException(status_code=409, detail="no government list has been imported yet")
-    day = min(max(_day(as_of), window[0]), window[1])
+    day = _day_in_window(session, client, as_of)
     client_id = client.id
     catch_up(request, session, client, day, packs, runtime)
     return build_snapshot(session, session.get(Client, client_id), day, packs)
+
+
+def _day_in_window(session: Session, client: Client, as_of: str | None) -> date:
+    window = data_window(session, client.id)
+    if window is None:
+        raise HTTPException(status_code=409, detail="no government list has been imported yet")
+    return min(max(_day(as_of), window[0]), window[1])
+
+
+def snapshot_as_of(
+    session: Session, client: Client, as_of: str | None, packs: PackRegistry
+) -> StorySnapshot:
+    """What is stored for that date. It runs no agent step: asking a question changes nothing."""
+    return build_snapshot(session, client, _day_in_window(session, client, as_of), packs)
 
 
 @router.get("/me", response_model=Me, tags=["story"])

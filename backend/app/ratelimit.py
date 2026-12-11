@@ -33,6 +33,7 @@ UPLOADS = Limit("RATE_LIMIT_UPLOADS_PER_HOUR", "uploads")
 PROCESSING = Limit("RATE_LIMIT_PROCESS_PER_HOUR", "processing runs")
 SUPPLIER_REPLIES = Limit("RATE_LIMIT_SUPPLIER_PER_HOUR", "supplier replies")
 DEMO_RESETS = Limit("RATE_LIMIT_RESETS_PER_HOUR", "demo resets")
+ASKS = Limit("RATE_LIMIT_ASK_PER_HOUR", "questions")
 
 
 def per_hour(limit: Limit) -> int:

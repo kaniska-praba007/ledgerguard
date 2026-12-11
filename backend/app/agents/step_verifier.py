@@ -21,6 +21,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from app.agents import draft_checks as dc
+from app.agents import slots
 from app.agents.policy import level_of, within
 from app.agents.tools import TOOLS
 from app.agents.verifier import Report, _check_schema, _cites, _numbers, _texts
@@ -114,7 +115,7 @@ def _quoted(quote: str, message: str) -> bool:
     return len(quote.split()) >= 2 and bool(re.search(rf"(?<!\w){re.escape(quote)}(?!\w)", message))
 
 
-def _figures(card: Mapping, output: Mapping, req: AgentStepRequest) -> list[str]:
+def _figures(card: Mapping, output: Mapping, req: AgentStepRequest, slotted: bool) -> list[str]:
     task = req.task
     problems = []
     for claim in (card.get("rationale") or {}).get("claims") or []:
@@ -130,6 +131,11 @@ def _figures(card: Mapping, output: Mapping, req: AgentStepRequest) -> list[str]
         for item in output["claims"]:
             if not any(_quoted(item["quote"], t) for t in task.untrusted.values()):
                 problems.append(f"quoted words are not in the message: {item['quote']!r}")
+    elif slotted:
+        text = output["text"]
+        problems += slots.problems(text, task.slots, task.required_slots)
+        # what is left after the slots is the model's own: names, dates in words, links
+        problems += dc.fact_problems(slots.skeleton(text), task.facts, (), task.lang)
     else:
         values = {k: v for source in task.sources.values() for k, v in source.items()}
         required = (*task.required, *(values[k] for k in MUST_STATE.get(req.prompt.id, ())))
@@ -137,13 +143,17 @@ def _figures(card: Mapping, output: Mapping, req: AgentStepRequest) -> list[str]
     return problems
 
 
-def _lint(card: Mapping, output: Mapping, req: AgentStepRequest, rules: GuardRules) -> list[str]:
+def _lint(
+    card: Mapping, output: Mapping, req: AgentStepRequest, rules: GuardRules, slotted: bool
+) -> list[str]:
     texts = _texts(card)
+    text = ""
     if not req.prompt.reads_claims:  # a quote is the sender's words, not ours
-        texts.append(output["text"])
+        # what the reader will see, with the slots filled
+        text = slots.fill(output["text"], req.task.slots) if slotted else output["text"]
+        texts.append(text)
     problems = dc.banned_problems(texts, rules.banned)
     if not req.prompt.reads_claims:
-        text = output["text"]
         problems += dc.pattern_problems(text, rules.patterns, req.task.facts)
         problems += dc.script_problems(text, req.task.lang, req.task.facts, rules.min_script_share)
         if len(text) > rules.max_chars:
@@ -159,7 +169,10 @@ def verify_step(
     *,
     action: str,
     runtime: str,
+    template: bool = False,
 ) -> Report:
+    """`template`: the output is our own filled wording, so there are no slots to check."""
+    slotted = bool(request.task.slots) and not template
     report = Report()
     steps = (
         ("schema_ok", lambda: _schema(card, output, request)),
@@ -167,8 +180,8 @@ def verify_step(
         ("citations_valid", lambda: [
             f"cited ID does not exist: {c}" for c in _cites(card) if c not in request.task.evidence
         ]),
-        ("arithmetic_recomputed", lambda: _figures(card, output, request)),
-        ("linter_ok", lambda: _lint(card, output, request, rules)),
+        ("arithmetic_recomputed", lambda: _figures(card, output, request, slotted)),
+        ("linter_ok", lambda: _lint(card, output, request, rules, slotted)),
     )  # fmt: skip
     for name, check in steps:
         problems = check()
