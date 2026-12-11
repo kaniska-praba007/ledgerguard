@@ -1,0 +1,13 @@
+dataset: reference.hsn_sac
+version: 1
+status: UNVERIFIED
+source:
+  url: https://services.gst.gov.in/services/searchhsnsac
+  citation: GST portal, Search HSN Code, 'Download HSN Directory in Excel Format' (sheets HSN_MSTR
+    and SAC_MSTR). Downloaded by hand. No licence text seen.
+  original_file: HSN-directory.xlsx
+  fetched_at: '2026-12-11'
+  sha256: 051108e31063f1ef0d6dfb005a622bcc848878fa2d94fae51a73e67f8916871e
+file: data.csv.gz
+file_sha256: 28c86acc9892a7b535634c7b795366880eba0d99544241ab14dade29807afc9b
+rows: 22616

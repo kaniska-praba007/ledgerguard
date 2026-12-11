@@ -1,0 +1,21 @@
+dataset: reference.pincodes
+version: 1
+status: UNVERIFIED
+source:
+  url: https://data.gov.in/resource/all-india-pincode-directory-till-last-month
+  citation: Department of Posts, All India Pincode Directory, data.gov.in. Downloaded by hand. Rows
+    with State 'NA' are left out.
+  original_file: Pincode-directory.csv
+  fetched_at: '2026-12-11'
+  sha256: 701ee84ba125a914e7ffc979c0308b3a041b8adffa85ec9d5f4e0579ecf062e5
+file: data.csv.gz
+file_sha256: 37feb3bf004febfd9626dd4ae7b398662f6880aaf4fea025bb2f47c6ff7cfda3
+rows: 20824
+licence: 'Government Open Data License - India (as reported; the licence page was not read). Attribution:
+  Department of Posts, data.gov.in.'
+state_aliases:
+  ANDAMAN AND NICOBAR ISLANDS:
+  - '35'
+  THE DADRA AND NAGAR HAVELI AND DAMAN AND DIU:
+  - '25'
+  - '26'

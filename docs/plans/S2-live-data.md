@@ -85,3 +85,21 @@ must show the live/test/offline label). GSTR-2B fetch. QR signature verification
   expect small conflicts at rebase.
 - Sandbox pricing and its terms on storing results were not on the pages read.
 - The deployed image must include `data/reference/` before anything uses it there (lane C).
+
+### As built in 9a
+- Port, offline, Sandbox (test host only) and live adapters in `backend/app/gstin_verify/`. The
+  provider-specific part is `live_provider.py`; its request and response shape is ASSUMED until a
+  provider is chosen, and it needs `GSTIN_PROVIDER_URL` as well as the key.
+- No automatic re-check after processing a bill: a live lookup needs the person's consent first, so
+  a supplier re-check is the person asking through the endpoint (`supplier_on_bill`).
+- The demo header signs in sample businesses only, and sample data never goes live, so **no live
+  lookup can happen through the API until real sign-in exists.** Tests and `just gstin-live` cover it.
+- "Deleted with the business" is a cascading foreign key. The app has no way to delete a business yet.
+- Datasets: `data/reference/hsn_sac/v1`, `data/reference/pincodes/v1`; lookups in
+  `backend/app/reference.py`. Not copied into the Docker image until something calls them (lane C).
+
+### Follow-ups
+- **Contract, needs an OK:** to show the datasets, optional `pincode` on `GstinCheckIn` with
+  `addressMatches` on `GstinCheckOut`, and HSN descriptions on `ExtractionOut`.
+- E-invoice signed-QR verification, once NIC or GSTN publishes a production key.
+

@@ -1,0 +1,22 @@
+{
+  "code": 200,
+  "data": {
+    "data": {
+      "gstin": "{GSTIN}",
+      "lgnm": "SYNTHETIC TRADERS PRIVATE LIMITED",
+      "tradeNam": "Synthetic Traders",
+      "sts": "Active",
+      "dty": "Regular",
+      "pradr": {
+        "addr": {
+          "stcd": "Tamil Nadu",
+          "pncd": "000000",
+          "bno": "1",
+          "st": "Synthetic Street"
+        },
+        "ntr": "Retail Business"
+      }
+    },
+    "status_cd": "1"
+  }
+}

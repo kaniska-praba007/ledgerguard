@@ -1,0 +1,7 @@
+cases:
+- name: cache age
+  get: cache_max_age_days
+  equals: 30
+- name: the consent line has an id
+  get: consent_notice.id
+  equals: gstin-consent-1

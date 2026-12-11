@@ -325,6 +325,7 @@ def test_k1_all_starter_packs_load_with_expected_status():
         "ops.learning": "DESIGN_CHOICE",
         "ops.agent_schedule": "DESIGN_CHOICE",
         "ops.draft_checks": "DESIGN_CHOICE",
+        "ops.gstin_verification": "DESIGN_CHOICE",
     }
     assert all(p.verified_by is None for p in reg.all())  # nothing is CA-verified yet
 

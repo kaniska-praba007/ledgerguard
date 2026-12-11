@@ -1,0 +1,10 @@
+{
+  "code": 200,
+  "data": {
+    "error": {
+      "error_cd": "FO8000",
+      "message": "No records found"
+    },
+    "status_cd": "0"
+  }
+}
