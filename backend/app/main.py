@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
+from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
 from app.ratelimit import PROCESSING, UPLOADS, per_hour
@@ -45,6 +46,7 @@ app = FastAPI(title="LedgerGuard AI", version="0.1.0", lifespan=lifespan)
 add_cors(app)
 app.include_router(router)
 app.include_router(story_router)
+app.include_router(gstin_router)
 
 
 @app.get("/health")

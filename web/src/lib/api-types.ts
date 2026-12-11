@@ -19,7 +19,8 @@ export interface paths {
          * @description Store originals (immutable, SHA-256). All-or-nothing: any file over 5 MB fails the batch
          *     with 413 and nothing is stored. Identical bytes for the same client return the existing
          *     document with `duplicate_of` set. Each new document gets a DOCUMENT_UPLOADED audit event in
-         *     the same transaction.
+         *     the same transaction. Every file counts towards the hourly upload limit (429). While no model
+         *     may be called (kill switch or daily limit), a new bill is also marked as waiting to be read.
          */
         post: operations["upload_documents_documents_post"];
         delete?: never;
@@ -99,6 +100,9 @@ export interface paths {
          * @description Accept the document and process it in the background: classify, extract, run the rules,
          *     verify and store one Decision Card, all in one transaction. Poll `/results` for DONE or FAILED.
          *     Processing again adds a new extraction version; earlier ones are kept.
+         *
+         *     With the kill switch on, or today's model limit reached, the answer is WAITING: the bill is
+         *     kept and is read later.
          */
         post: operations["process_documents__document_id__process_post"];
         delete?: never;
@@ -204,10 +208,291 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Decision Card */
+        /**
+         * Get Decision Card
+         * @description The card exactly as stored, so its hash can be recomputed from the answer. An approval is
+         *     recorded beside the card, never written into it.
+         */
         get: operations["get_decision_card_decision_cards__decision_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Me */
+        get: operations["get_me_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Prefs */
+        put: operations["put_prefs_api_me_prefs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Snapshot */
+        get: operations["get_snapshot_api_businesses__business_id__snapshot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Case */
+        get: operations["get_case_api_cases__case_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Decision
+         * @description "Why did you do this?": a view of the Decision Card behind a step.
+         */
+        get: operations["get_decision_api_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Action
+         * @description Records who and when. `as_of` (DEMO_MODE, sample businesses only) is the story date the
+         *     action is filed under; the wall-clock time is recorded too.
+         */
+        post: operations["post_action_api_businesses__business_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Import
+         * @description GSTR-2B (portal JSON or Excel), IMS/2A view, GSTR-1 JSON or a sales register CSV. The
+         *     original is stored with its SHA-256 and never edited. Bookkeeper only; sample businesses only
+         *     until real sign-in exists. A file that cannot be read exactly is rejected whole (422).
+         */
+        post: operations["post_import_api_businesses__business_id__imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/figures/{period}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trace
+         * @description Why each of the month's numbers is what it is: every sale, bill, record and set-off step,
+         *     whether it counts and why. Sample businesses only until real sign-in exists. `as_of` is held
+         *     inside the dates the business has files for.
+         */
+        get: operations["get_trace_api_businesses__business_id__figures__period__trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agents
+         * @description The agent registry: each agent's job, tools, prompts and highest autonomy level. It holds
+         *     no business data, so it needs no sign-in.
+         */
+        get: operations["get_agents_api_agents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/agent-runs/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Tick
+         * @description Daily trigger (GitHub Actions schedule): runs whatever is due today, for every business,
+         *     and reads any bills that were left waiting while no model could be called. Idempotent: a run
+         *     happens once per (business, period, kind).
+         */
+        post: operations["post_tick_api_agent_runs_tick_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Runs
+         * @description Run as of date X: every run due up to that date, in date order. Idempotent.
+         */
+        post: operations["post_runs_api_businesses__business_id__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-responses/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Supplier Response
+         * @description The supplier page (Simulated). Recorded as evidence on the case; never closes it.
+         */
+        post: operations["post_supplier_response_api_supplier_responses__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{business_id}/demo/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Demo Reset
+         * @description DEMO_MODE, sample businesses only: a fresh copy of the sample business (decision D5).
+         */
+        post: operations["post_demo_reset_api_businesses__business_id__demo_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gstin/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Gstin Check
+         * @description Check the owner's own GSTIN at onboarding, or a supplier GSTIN on an uploaded bill.
+         *     The result is labelled `live`, `test` or `offline`.
+         */
+        post: operations["post_gstin_check_api_gstin_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -235,16 +520,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActionResult: {
+            [key: string]: unknown;
+        };
         /**
          * ActionType
          * @enum {string}
          */
-        ActionType: "ASK_OWNER" | "REQUEST_RETAKE" | "DRAFT_SUPPLIER_QUERY" | "ROUTE_TO_ACCOUNTANT" | "SUGGEST_IMS_ACTION" | "SCHEDULE_RECHECK" | "OPEN_PASSPORT" | "NO_ACTION" | "ABSTAIN";
+        ActionType: "ASK_OWNER" | "REQUEST_RETAKE" | "DRAFT_SUPPLIER_QUERY" | "ROUTE_TO_ACCOUNTANT" | "SUGGEST_IMS_ACTION" | "SCHEDULE_RECHECK" | "RECORD_EVIDENCE" | "UPDATE_CASE_STAGE" | "SEND_REMINDER" | "ASK_BOOKKEEPER" | "OPEN_PASSPORT" | "NO_ACTION" | "ABSTAIN";
         /**
          * Agent
          * @enum {string}
          */
         Agent: "DOCUMENT" | "EXCEPTION" | "RESOLUTION" | "WATCHER";
+        AgentInfo: {
+            [key: string]: unknown;
+        };
         /** ApprovalOut */
         ApprovalOut: {
             /** Id */
@@ -275,10 +566,94 @@ export interface components {
          * @enum {string}
          */
         AutonomyLevel: "L0" | "L1" | "L2";
+        Bill: {
+            [key: string]: unknown;
+        };
+        BillLine: {
+            [key: string]: unknown;
+        };
+        /** Body_post_import_api_businesses__business_id__imports_post */
+        Body_post_import_api_businesses__business_id__imports_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_upload_documents_documents_post */
         Body_upload_documents_documents_post: {
             /** Files */
             files: string[];
+        };
+        Business: {
+            [key: string]: unknown;
+        };
+        /** CaDecided */
+        CaDecided: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ca_decided";
+            /** Flagid */
+            flagId: string;
+            /** Option */
+            option: string;
+            /** Note */
+            note: string;
+        };
+        CaFlag: {
+            [key: string]: unknown;
+        };
+        CaFlagDecision: {
+            [key: string]: unknown;
+        };
+        CaFlagOption: {
+            [key: string]: unknown;
+        };
+        CalendarMark: {
+            [key: string]: unknown;
+        };
+        /** CallChosen */
+        CallChosen: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "call_chosen";
+            /** Caseid */
+            caseId: string;
+        };
+        Capture: {
+            [key: string]: unknown;
+        };
+        /** CaptureConfirmed */
+        CaptureConfirmed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "capture_confirmed";
+            /** Billid */
+            billId: string;
+        };
+        /**
+         * CaptureCorrected
+         * @description The person corrects what was READ from a bill (a new extraction version). The stored
+         *     original never changes; an amount is never taken from voice without this confirmation.
+         */
+        CaptureCorrected: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "capture_corrected";
+            /** Billid */
+            billId: string;
+            /** Field */
+            field: string;
+            /** Value */
+            value: string;
         };
         /** CardApproval */
         CardApproval: {
@@ -302,12 +677,42 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
+        /**
+         * CaseClosed
+         * @description Decision D1: the CA, or the owner if no CA is linked, closes a verified case.
+         */
+        CaseClosed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "case_closed";
+            /** Caseid */
+            caseId: string;
+            /** Note */
+            note: string;
+        };
+        CaseEvent: {
+            [key: string]: unknown;
+        };
+        ChaseCase: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "supplier_chase";
+        } & {
+            [key: string]: unknown;
+        };
         /** Claim */
         Claim: {
             /** Text */
             text: string;
             /** Cites */
             cites: string[];
+        };
+        ClosedBy: {
+            [key: string]: unknown;
         };
         /**
          * ClosedReason
@@ -319,6 +724,15 @@ export interface components {
          * @enum {string}
          */
         Confidence: "RULE_VERIFIED" | "UNCERTAIN" | "NEEDS_PROFESSIONAL_REVIEW";
+        ConsentNotice: {
+            [key: string]: unknown;
+        };
+        DataWindow: {
+            [key: string]: unknown;
+        };
+        Decided: {
+            [key: string]: unknown;
+        };
         /** DecisionCardOut */
         DecisionCardOut: {
             /** Decision Id */
@@ -347,6 +761,22 @@ export interface components {
             prev_hash: string | null;
             /** Hash */
             hash: string;
+        };
+        DecisionView: {
+            [key: string]: unknown;
+        };
+        DemoResetOut: {
+            [key: string]: unknown;
+        };
+        /** DepositConfirmed */
+        DepositConfirmed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "deposit_confirmed";
+            /** Period */
+            period: string;
         };
         /**
          * DocType
@@ -380,6 +810,12 @@ export interface components {
          * @enum {string}
          */
         DocumentRole: "ORIGINAL" | "CORRECTION" | "CREDIT_NOTE" | "SUPPLIER_REPLY";
+        Draft: {
+            [key: string]: unknown;
+        };
+        Explanation: {
+            [key: string]: unknown;
+        };
         /**
          * ExtractedField
          * @description `value` is a string for every field except `line_items`, whose value is a list of lines,
@@ -424,6 +860,41 @@ export interface components {
              */
             created_at: string;
         };
+        FeedActor: {
+            [key: string]: unknown;
+        };
+        FeedItem: {
+            [key: string]: unknown;
+        };
+        FigureTrace: {
+            [key: string]: unknown;
+        };
+        /** GstinCheckIn */
+        GstinCheckIn: {
+            /** Businessid */
+            businessId: string;
+            /** Gstin */
+            gstin: string;
+            /**
+             * Subject
+             * @description own_business: the GSTIN the person typed about their business at onboarding. supplier_on_bill: the supplier GSTIN read from a bill this business uploaded.
+             * @enum {string}
+             */
+            subject: "own_business" | "supplier_on_bill";
+            /**
+             * Documentid
+             * @description The bill. Required for supplier_on_bill.
+             */
+            documentId?: number | null;
+            /**
+             * Consentid
+             * @description The id of the consent notice the person agreed to.
+             */
+            consentId?: string | null;
+        };
+        GstinCheckOut: {
+            [key: string]: unknown;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -440,6 +911,12 @@ export interface components {
             /** Rank */
             rank: number;
         };
+        ImportOut: {
+            [key: string]: unknown;
+        };
+        LearnedRule: {
+            [key: string]: unknown;
+        };
         /**
          * LineEntry
          * @description One field of one line item, with its own confidence.
@@ -454,6 +931,9 @@ export interface components {
              * @default false
              */
             uncertain: boolean;
+        };
+        LineParams: {
+            [key: string]: unknown;
         };
         /** LineageDocument */
         LineageDocument: {
@@ -484,6 +964,44 @@ export interface components {
             /** Documents */
             documents: components["schemas"]["LineageDocument"][];
         };
+        Me: {
+            [key: string]: unknown;
+        };
+        /** MessageOpened */
+        MessageOpened: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "message_opened";
+            /** Caseid */
+            caseId: string;
+            /**
+             * Round
+             * @enum {integer}
+             */
+            round: 1 | 2;
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "ta" | "kn" | "hi" | "en";
+        };
+        /** MessageSent */
+        MessageSent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "message_sent";
+            /** Caseid */
+            caseId: string;
+            /**
+             * Round
+             * @enum {integer}
+             */
+            round: 1 | 2;
+        };
         /** ModelInfo */
         ModelInfo: {
             /** Name */
@@ -494,6 +1012,24 @@ export interface components {
             temperature?: number | null;
             /** Raw Output Ref */
             raw_output_ref?: string | null;
+            /** Runtime */
+            runtime?: ("local" | "lyzr") | null;
+            /** Prompt Sha256 */
+            prompt_sha256?: string | null;
+            /** Fallback */
+            fallback?: boolean | null;
+        };
+        MonthCalendar: {
+            [key: string]: unknown;
+        };
+        MonthClose: {
+            [key: string]: unknown;
+        };
+        MonthFigures: {
+            [key: string]: unknown;
+        };
+        OwnerDecision: {
+            [key: string]: unknown;
         };
         /**
          * PackRef
@@ -553,7 +1089,34 @@ export interface components {
          * PassportType
          * @enum {string}
          */
-        PassportType: "VALUE_MISMATCH" | "TAX_TYPE" | "GSTIN_INVALID" | "MISSING_FIELD" | "DUPLICATE" | "MISSING_IN_2B" | "UNKNOWN_IN_2B" | "TIMING" | "SPLIT_MERGE" | "CREDIT_NOTE_UNMATCHED";
+        PassportType: "VALUE_MISMATCH" | "TAX_TYPE" | "GSTIN_INVALID" | "MISSING_FIELD" | "DUPLICATE" | "MISSING_IN_2B" | "UNKNOWN_IN_2B" | "TIMING" | "SPLIT_MERGE" | "CREDIT_NOTE_UNMATCHED" | "RATE_MISMATCH";
+        Person: {
+            [key: string]: unknown;
+        };
+        PlanItem: {
+            [key: string]: unknown;
+        };
+        /** PortalActionRecorded */
+        PortalActionRecorded: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "portal_action_recorded";
+            /** Caseid */
+            caseId: string;
+        };
+        /** Prefs */
+        "Prefs-Input": {
+            /**
+             * Lang
+             * @enum {string}
+             */
+            lang: "ta" | "kn" | "hi" | "en";
+        };
+        "Prefs-Output": {
+            [key: string]: unknown;
+        };
         /**
          * ProcessResponse
          * @description 202: the run was accepted. Poll `/documents/{id}/results` for the outcome.
@@ -568,7 +1131,38 @@ export interface components {
          * @description Derived from audit events (app/processing.py); not a column.
          * @enum {string}
          */
-        ProcessingStatus: "PROCESSING" | "DONE" | "FAILED";
+        ProcessingStatus: "PROCESSING" | "DONE" | "FAILED" | "WAITING";
+        PromptRef: {
+            [key: string]: unknown;
+        };
+        Proposal: {
+            [key: string]: unknown;
+        };
+        /** ProposalApproved */
+        ProposalApproved: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal_approved";
+            /** Proposalid */
+            proposalId: string;
+            /** Editedtext */
+            editedText?: string | null;
+        };
+        ProposalQuestion: {
+            [key: string]: unknown;
+        };
+        /** ProposalSkipped */
+        ProposalSkipped: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal_skipped";
+            /** Proposalid */
+            proposalId: string;
+        };
         /** ProposedAction */
         ProposedAction: {
             type: components["schemas"]["ActionType"];
@@ -577,10 +1171,25 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        RateCase: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "rate_mismatch";
+        } & {
+            [key: string]: unknown;
+        };
+        RatePackRef: {
+            [key: string]: unknown;
+        };
         /** Rationale */
         Rationale: {
             /** Claims */
             claims?: components["schemas"]["Claim"][] | null;
+        };
+        Recorded: {
+            [key: string]: unknown;
         };
         /**
          * ResultsOut
@@ -608,6 +1217,38 @@ export interface components {
             };
             /** Rule Results */
             rule_results: components["schemas"]["RuleResultView"][];
+        };
+        /** RuleAccepted */
+        RuleAccepted: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rule_accepted";
+            /** Ruleid */
+            ruleId: string;
+        };
+        /** RuleCaApproved */
+        RuleCaApproved: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rule_ca_approved";
+            /** Ruleid */
+            ruleId: string;
+            /** Note */
+            note: string;
+        };
+        /** RuleDeclined */
+        RuleDeclined: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rule_declined";
+            /** Ruleid */
+            ruleId: string;
         };
         /**
          * RuleResultOut
@@ -691,6 +1332,59 @@ export interface components {
          * @enum {string}
          */
         RuleStatus: "PASS" | "FAIL" | "UNCERTAIN";
+        RunsResult: {
+            [key: string]: unknown;
+        };
+        SignOff: {
+            [key: string]: unknown;
+        };
+        /** SignedOff */
+        SignedOff: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "signed_off";
+            /** Period */
+            period: string;
+            /** Note */
+            note: string;
+        };
+        Sourced_int_: {
+            [key: string]: unknown;
+        };
+        /**
+         * StepUndone
+         * @description Undo a reversible (L0 or L1) step from the feed. An L2 step is not undone this way.
+         */
+        StepUndone: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "step_undone";
+            /** Feedid */
+            feedId: string;
+        };
+        StorySnapshot: {
+            [key: string]: unknown;
+        };
+        Supplier: {
+            [key: string]: unknown;
+        };
+        /** SupplierResponseIn */
+        SupplierResponseIn: {
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "added" | "something_wrong";
+            /** Note */
+            note?: string | null;
+        };
+        SupplierResponseOut: {
+            [key: string]: unknown;
+        };
         /** ToolCall */
         ToolCall: {
             /** Tool */
@@ -700,10 +1394,53 @@ export interface components {
             /** Result Ref */
             result_ref: string;
         };
+        TraceFigure: {
+            [key: string]: unknown;
+        };
+        TraceLine: {
+            [key: string]: unknown;
+        };
+        /** UnknownDecided */
+        UnknownDecided: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "unknown_decided";
+            /** Caseid */
+            caseId: string;
+            /**
+             * Choice
+             * @enum {string}
+             */
+            choice: "reject" | "pending" | "mine";
+        };
+        /** UnknownDecisionUndone */
+        UnknownDecisionUndone: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "unknown_decision_undone";
+            /** Caseid */
+            caseId: string;
+        };
+        UnknownRecordCase: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "unknown_record";
+        } & {
+            [key: string]: unknown;
+        };
         /** UploadBatchResponse */
         UploadBatchResponse: {
             /** Items */
             items: components["schemas"]["UploadResponse"][];
+        };
+        UploadRecord: {
+            [key: string]: unknown;
         };
         /** UploadResponse */
         UploadResponse: {
@@ -809,6 +1546,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description hourly upload limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -948,6 +1692,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+            /** @description hourly processing limit reached */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1115,6 +1866,478 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DecisionCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_me_api_me_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_prefs_api_me_prefs_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Prefs-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prefs-Output"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_snapshot_api_businesses__business_id__snapshot_get: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorySnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_case_api_cases__case_id__get: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChaseCase"] | components["schemas"]["UnknownRecordCase"] | components["schemas"]["RateCase"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_decision_api_decisions__decision_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_action_api_businesses__business_id__actions_post: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageOpened"] | components["schemas"]["MessageSent"] | components["schemas"]["CallChosen"] | components["schemas"]["UnknownDecided"] | components["schemas"]["UnknownDecisionUndone"] | components["schemas"]["CaptureConfirmed"] | components["schemas"]["DepositConfirmed"] | components["schemas"]["PortalActionRecorded"] | components["schemas"]["CaDecided"] | components["schemas"]["SignedOff"] | components["schemas"]["CaptureCorrected"] | components["schemas"]["ProposalApproved"] | components["schemas"]["ProposalSkipped"] | components["schemas"]["RuleAccepted"] | components["schemas"]["RuleDeclined"] | components["schemas"]["RuleCaApproved"] | components["schemas"]["CaseClosed"] | components["schemas"]["StepUndone"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_import_api_businesses__business_id__imports_post: {
+        parameters: {
+            query: {
+                kind: "IMS_2A_VIEW" | "GSTR_2B" | "BILLS" | "BANK_STATEMENT" | "GSTR_1" | "SALES_REGISTER";
+                period: string;
+            };
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_post_import_api_businesses__business_id__imports_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trace_api_businesses__business_id__figures__period__trace_get: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                business_id: string;
+                period: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FigureTrace"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agents_api_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentInfo"][];
+                };
+            };
+        };
+    };
+    post_tick_api_agent_runs_tick_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunsResult"];
+                };
+            };
+        };
+    };
+    post_runs_api_businesses__business_id__runs_post: {
+        parameters: {
+            query?: {
+                /** @description Story date, yyyy-mm-dd (IST). Defaults to today; clamped to the data window. */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunsResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_supplier_response_api_supplier_responses__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierResponseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierResponseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_demo_reset_api_businesses__business_id__demo_reset_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoResetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_gstin_check_api_gstin_check_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Demo sign-in (decision D2): a person slug. Sample businesses only. */
+                "X-Person-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GstinCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GstinCheckOut"];
                 };
             };
             /** @description Validation Error */
