@@ -51,11 +51,12 @@ from app.db.models import (
     RuleResult,
 )
 from app.passports.actions import Doer, Refused, perform
+from app.passports.ask import answer, texts
 from app.passports.month import data_window
 from app.passports.people import choose_language, language_of
 from app.passports.snapshot import NoData, build_snapshot, business_id
 from app.passports.why import card_event, decision_view
-from app.ratelimit import PROCESSING, UPLOADS, limiter
+from app.ratelimit import ASKS, PROCESSING, UPLOADS, limiter
 from app.rules.base import money_of
 from app.rules.packs import PackRegistry
 from app.runtime.catch_up import demo_mode
@@ -69,6 +70,8 @@ ACTIONS = TypeAdapter(m.Action)
 MAX_LISTED = 8
 MAX_PUSHED = 5
 MAX_BILLS = 10
+MAX_FACTS = 8
+MAX_QUESTION = 500
 PUSH_GAP_SECONDS = 1.0  # Telegram asks for about one message a second to a chat
 MAGIC = (
     (b"\xff\xd8\xff", "image/jpeg"),
@@ -154,6 +157,7 @@ class Bot:
                 "needs": self._needs,
                 "bills": self._bills,
                 "why": self._why_command,
+                "ask": self._ask,
                 "lang": self._lang,
                 "day": self._day_command,
                 "stop": self._stop,
@@ -381,6 +385,37 @@ class Bot:
         if view.rule_ref:
             lines.append(say(lang, "rule", rule=view.rule_ref))
         self.send(who.chat_id, "\n".join(line for line in lines if line))
+
+    def _ask(self, who: links.Identity, lang: str, args: str) -> None:
+        """Ask Kaaval, about this person's own business only. The question is not stored."""
+        if not args:
+            self.send(who.chat_id, say(lang, "ask_usage"))
+            return
+        try:
+            limiter.acquire(None, ASKS, who.client.id, who=f"user:{who.user.id}")
+        except HTTPException:
+            self.send(who.chat_id, texts()[lang]["too_many"])
+            return
+        if (view := self._view(who, lang)) is None:
+            return
+        snapshot, heading = view
+        reply = answer(
+            self.session,
+            who.client,
+            snapshot,
+            args[:MAX_QUESTION],
+            lang,
+            packs=self.packs,
+            settings=AgentSettings.from_env(),
+            runtime=self.runtime,
+        )
+        lines = [heading, "", reply.text]
+        if not reply.ai_written.fallback and not reply.refused:
+            lines.append(say(lang, "ai_written"))
+        if facts := reply.ai_written.facts[:MAX_FACTS]:
+            lines += ["", say(lang, "from_records")]
+            lines += [f"• {f.label}: {f.value}" for f in facts]
+        self.send(who.chat_id, "\n".join(lines))
 
     def _lang(self, who: links.Identity, lang: str, args: str) -> None:
         row = tuple(

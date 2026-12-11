@@ -31,6 +31,7 @@ from app.db.models import (
 )
 from app.db.session import get_session
 from app.main import app
+from app.passports.ask import texts
 from app.passports.sample import load_sample
 from app.ratelimit import limiter
 from app.runtime.catch_up import DEMO_MODE_ENV
@@ -547,3 +548,14 @@ def test_s3_telegram_a_failure_is_logged_without_content(api, owner, caplog, mon
     monkeypatch.setattr(bot.Bot, "_numbers", broken)
     assert say("en", "failed") in text_of(owner.say("/numbers"))
     assert "private words" not in caplog.text and "ValueError" in caplog.text
+
+
+def test_s3_ask_on_telegram_answers_from_the_records_and_refuses_eligibility(owner):
+    owner.say("/day 9 Dec")
+    reply = text_of(owner.say("/ask how much tax do I have to pay?"))
+    assert say("en", "from_records") in reply and "₹" in reply
+    assert say("en", "ai_written") not in reply  # no model is set up in this test
+    refused = text_of(owner.say("/ask can I claim ITC on bill 0457?"))
+    assert texts()["en"]["refusal"]["itc_eligibility"] in refused
+    assert say("en", "from_records") not in refused
+    assert say("en", "ask_usage") in text_of(owner.say("/ask"))

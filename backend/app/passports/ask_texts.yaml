@@ -1,0 +1,203 @@
+# The words Ask Kaaval builds its facts and refusals from, so that a screen in Tamil, Kannada or
+# Hindi never drops into English. ta, kn and hi await native review.
+native_review: { en: not_needed, ta: pending, kn: pending, hi: pending }
+en:
+  figures:
+    tax_collected: tax collected
+    credit_confirmed: credit confirmed
+    stuck: credit still stuck
+    to_pay: tax to pay
+    pay_by: pay by
+    fix_by: suppliers can fix it until
+  bill: bill
+  missing_bill: Bill not yet in the government list
+  unknown_record: A government record with no bill of yours
+  rate_mismatch: Tax rate differs from our rate list
+  at_stake: at stake
+  printed_rate: on the bill
+  listed_rate: on our list
+  status:
+    chase_now: waiting for the supplier
+    missed: the supplier missed the date
+    closed: settled
+    awaiting_owner: waiting for your decision
+    owner_decided: you have decided
+    deemed_accepted: counted as accepted
+    held: waiting for the accountant
+  waiting: Waiting for a yes or no
+  proposal:
+    send_chase: a message to a supplier
+    ims_action: a choice on a government record
+    upload_needed: a file to upload
+    remember_rule: a rule to remember
+    close_case: a case to close
+    confirm_reading: a question about a bill
+    confirm_match: a question about a match
+  step: What was done
+  feed:
+    bill_read: a bill was read
+    returns_matched: bills were matched with the government list
+    mismatch_found: a difference was found
+    message_drafted: a message was drafted
+    reminder: a reminder was sent
+    figures_updated: the month's figures were updated
+    case_verified: a bill appeared in the government list
+    rule_learned: a rule was learned
+    person_acted: someone took an action
+    rule_applied: a learned rule was used
+  refusal:
+    itc_eligibility: "I can't say whether tax credit may be claimed. Please ask your accountant. I can show which bills have a potential reconciliation issue."
+    legal_advice: "I can't give legal advice. Please ask your accountant or a lawyer. I can show what your records say."
+    filing: "I never file or submit anything. I can show what is ready and what is still stuck."
+    out_of_scope: "I can only answer from your business's records. Try asking how much tax is to pay, or which bills are stuck."
+  too_many: You have asked many questions. Please try again later.
+ta:
+  figures:
+    tax_collected: வசூலித்த வரி
+    credit_confirmed: உறுதியான வரவு
+    stuck: இன்னும் சிக்கிய வரவு
+    to_pay: கட்ட வேண்டிய வரி
+    pay_by: கட்ட கடைசி நாள்
+    fix_by: சப்ளையர் சரிசெய்ய கடைசி நாள்
+  bill: பில்
+  missing_bill: அரசு பட்டியலில் இன்னும் வராத பில்
+  unknown_record: உங்கள் பில் இல்லாத அரசு பதிவு
+  rate_mismatch: வரி விகிதம் எங்கள் பட்டியலுடன் பொருந்தவில்லை
+  at_stake: சிக்கிய தொகை
+  printed_rate: பில்லில்
+  listed_rate: பட்டியலில்
+  status:
+    chase_now: சப்ளையருக்காகக் காத்திருக்கிறது
+    missed: சப்ளையர் தேதியைத் தவறவிட்டார்
+    closed: முடிந்தது
+    awaiting_owner: உங்கள் முடிவுக்காகக் காத்திருக்கிறது
+    owner_decided: நீங்கள் முடிவு செய்துவிட்டீர்கள்
+    deemed_accepted: ஏற்றதாகக் கணக்கிடப்பட்டது
+    held: கணக்காளருக்காகக் காத்திருக்கிறது
+  waiting: உங்கள் பதிலுக்காகக் காத்திருப்பது
+  proposal:
+    send_chase: சப்ளையருக்கு ஒரு செய்தி
+    ims_action: அரசு பதிவு குறித்த ஒரு தேர்வு
+    upload_needed: பதிவேற்ற வேண்டிய ஒரு கோப்பு
+    remember_rule: நினைவில் வைக்க ஒரு விதி
+    close_case: முடிக்க வேண்டிய ஒரு விவகாரம்
+    confirm_reading: ஒரு பில் பற்றிய கேள்வி
+    confirm_match: ஒரு பொருத்தம் பற்றிய கேள்வி
+  step: செய்யப்பட்டது
+  feed:
+    bill_read: ஒரு பில் படிக்கப்பட்டது
+    returns_matched: பில்கள் அரசு பட்டியலுடன் ஒப்பிடப்பட்டன
+    mismatch_found: ஒரு வேறுபாடு கண்டறியப்பட்டது
+    message_drafted: ஒரு செய்தி தயாரிக்கப்பட்டது
+    reminder: ஒரு நினைவூட்டல் அனுப்பப்பட்டது
+    figures_updated: மாதக் கணக்கு புதுப்பிக்கப்பட்டது
+    case_verified: ஒரு பில் அரசு பட்டியலில் வந்தது
+    rule_learned: ஒரு விதி கற்றுக்கொள்ளப்பட்டது
+    person_acted: ஒருவர் நடவடிக்கை எடுத்தார்
+    rule_applied: கற்ற விதி பயன்படுத்தப்பட்டது
+  refusal:
+    itc_eligibility: "வரி வரவு எடுக்கலாமா என்று நான் சொல்ல முடியாது. உங்கள் கணக்காளரிடம் கேளுங்கள். எந்த பில்களில் பொருத்தப் பிரச்சினை இருக்கலாம் என்று காட்ட முடியும்."
+    legal_advice: "நான் சட்ட ஆலோசனை தர முடியாது. உங்கள் கணக்காளர் அல்லது வழக்கறிஞரிடம் கேளுங்கள். உங்கள் பதிவுகளில் உள்ளதைக் காட்ட முடியும்."
+    filing: "நான் எதையும் தாக்கல் செய்வதில்லை. எது தயார், எது சிக்கியுள்ளது என்று காட்ட முடியும்."
+    out_of_scope: "உங்கள் கடையின் பதிவுகளில் இருந்து மட்டுமே பதில் சொல்ல முடியும். எவ்வளவு வரி கட்ட வேண்டும், எந்த பில்கள் சிக்கியுள்ளன என்று கேளுங்கள்."
+  too_many: நிறைய கேள்விகள் கேட்டுவிட்டீர்கள். சிறிது நேரம் கழித்து முயலுங்கள்.
+kn:
+  figures:
+    tax_collected: ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ
+    credit_confirmed: ದೃಢಪಟ್ಟ ಜಮೆ
+    stuck: ಇನ್ನೂ ಸಿಲುಕಿರುವ ಜಮೆ
+    to_pay: ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ
+    pay_by: ಕಟ್ಟಲು ಕೊನೆಯ ದಿನ
+    fix_by: ಪೂರೈಕೆದಾರರು ಸರಿಪಡಿಸಲು ಕೊನೆಯ ದಿನ
+  bill: ಬಿಲ್
+  missing_bill: ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇನ್ನೂ ಬರದ ಬಿಲ್
+  unknown_record: ನಿಮ್ಮ ಬಿಲ್ ಇಲ್ಲದ ಸರ್ಕಾರಿ ದಾಖಲೆ
+  rate_mismatch: ತೆರಿಗೆ ದರ ನಮ್ಮ ಪಟ್ಟಿಗೆ ಹೊಂದುತ್ತಿಲ್ಲ
+  at_stake: ಸಿಲುಕಿರುವ ಮೊತ್ತ
+  printed_rate: ಬಿಲ್‌ನಲ್ಲಿ
+  listed_rate: ಪಟ್ಟಿಯಲ್ಲಿ
+  status:
+    chase_now: ಪೂರೈಕೆದಾರರಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ
+    missed: ಪೂರೈಕೆದಾರರು ದಿನಾಂಕ ತಪ್ಪಿಸಿದರು
+    closed: ಮುಗಿದಿದೆ
+    awaiting_owner: ನಿಮ್ಮ ನಿರ್ಧಾರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ
+    owner_decided: ನೀವು ನಿರ್ಧರಿಸಿದ್ದೀರಿ
+    deemed_accepted: ಒಪ್ಪಿದ್ದೆಂದು ಪರಿಗಣಿಸಲಾಗಿದೆ
+    held: ಲೆಕ್ಕಿಗರಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ
+  waiting: ನಿಮ್ಮ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವುದು
+  proposal:
+    send_chase: ಪೂರೈಕೆದಾರರಿಗೆ ಒಂದು ಸಂದೇಶ
+    ims_action: ಸರ್ಕಾರಿ ದಾಖಲೆಯ ಬಗ್ಗೆ ಒಂದು ಆಯ್ಕೆ
+    upload_needed: ಅಪ್‌ಲೋಡ್ ಮಾಡಬೇಕಾದ ಒಂದು ಕಡತ
+    remember_rule: ನೆನಪಿಡಬೇಕಾದ ಒಂದು ನಿಯಮ
+    close_case: ಮುಚ್ಚಬೇಕಾದ ಒಂದು ಪ್ರಕರಣ
+    confirm_reading: ಒಂದು ಬಿಲ್ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ
+    confirm_match: ಒಂದು ಹೊಂದಾಣಿಕೆಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆ
+  step: ಮಾಡಿದ್ದು
+  feed:
+    bill_read: ಒಂದು ಬಿಲ್ ಓದಲಾಯಿತು
+    returns_matched: ಬಿಲ್‌ಗಳನ್ನು ಸರ್ಕಾರಿ ಪಟ್ಟಿಯೊಂದಿಗೆ ಹೋಲಿಸಲಾಯಿತು
+    mismatch_found: ಒಂದು ವ್ಯತ್ಯಾಸ ಕಂಡುಬಂತು
+    message_drafted: ಒಂದು ಸಂದೇಶ ಸಿದ್ಧಪಡಿಸಲಾಯಿತು
+    reminder: ಒಂದು ಜ್ಞಾಪನೆ ಕಳುಹಿಸಲಾಯಿತು
+    figures_updated: ತಿಂಗಳ ಲೆಕ್ಕ ನವೀಕರಿಸಲಾಯಿತು
+    case_verified: ಒಂದು ಬಿಲ್ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಬಂತು
+    rule_learned: ಒಂದು ನಿಯಮ ಕಲಿಯಲಾಯಿತು
+    person_acted: ಒಬ್ಬರು ಕ್ರಮ ಕೈಗೊಂಡರು
+    rule_applied: ಕಲಿತ ನಿಯಮ ಬಳಸಲಾಯಿತು
+  refusal:
+    itc_eligibility: "ತೆರಿಗೆ ಜಮೆ ತೆಗೆದುಕೊಳ್ಳಬಹುದೇ ಎಂದು ನಾನು ಹೇಳಲಾರೆ. ನಿಮ್ಮ ಲೆಕ್ಕಿಗರನ್ನು ಕೇಳಿ. ಯಾವ ಬಿಲ್‌ಗಳಲ್ಲಿ ಹೊಂದಾಣಿಕೆಯ ಸಮಸ್ಯೆ ಇರಬಹುದು ಎಂದು ತೋರಿಸಬಲ್ಲೆ."
+    legal_advice: "ನಾನು ಕಾನೂನು ಸಲಹೆ ನೀಡಲಾರೆ. ನಿಮ್ಮ ಲೆಕ್ಕಿಗರು ಅಥವಾ ವಕೀಲರನ್ನು ಕೇಳಿ. ನಿಮ್ಮ ದಾಖಲೆಗಳಲ್ಲಿ ಇರುವುದನ್ನು ತೋರಿಸಬಲ್ಲೆ."
+    filing: "ನಾನು ಏನನ್ನೂ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. ಯಾವುದು ಸಿದ್ಧ, ಯಾವುದು ಸಿಲುಕಿದೆ ಎಂದು ತೋರಿಸಬಲ್ಲೆ."
+    out_of_scope: "ನಿಮ್ಮ ಅಂಗಡಿಯ ದಾಖಲೆಗಳಿಂದ ಮಾತ್ರ ಉತ್ತರಿಸಬಲ್ಲೆ. ಎಷ್ಟು ತೆರಿಗೆ ಕಟ್ಟಬೇಕು, ಯಾವ ಬಿಲ್‌ಗಳು ಸಿಲುಕಿವೆ ಎಂದು ಕೇಳಿ."
+  too_many: ನೀವು ಬಹಳ ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದೀರಿ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.
+hi:
+  figures:
+    tax_collected: वसूला गया टैक्स
+    credit_confirmed: पक्का क्रेडिट
+    stuck: अभी अटका क्रेडिट
+    to_pay: भरने वाला टैक्स
+    pay_by: भरने की आख़िरी तारीख़
+    fix_by: सप्लायर के सुधारने की आख़िरी तारीख़
+  bill: बिल
+  missing_bill: सरकारी सूची में अब तक न आया बिल
+  unknown_record: ऐसा सरकारी रिकॉर्ड जिसका आपके पास बिल नहीं
+  rate_mismatch: टैक्स दर हमारी सूची से अलग है
+  at_stake: अटकी रकम
+  printed_rate: बिल पर
+  listed_rate: सूची में
+  status:
+    chase_now: सप्लायर का इंतज़ार है
+    missed: सप्लायर तारीख़ चूक गया
+    closed: निपट गया
+    awaiting_owner: आपके फ़ैसले का इंतज़ार है
+    owner_decided: आपने फ़ैसला कर लिया है
+    deemed_accepted: स्वीकार माना गया
+    held: अकाउंटेंट का इंतज़ार है
+  waiting: आपके जवाब का इंतज़ार
+  proposal:
+    send_chase: सप्लायर को एक संदेश
+    ims_action: सरकारी रिकॉर्ड पर एक चुनाव
+    upload_needed: अपलोड करने के लिए एक फ़ाइल
+    remember_rule: याद रखने के लिए एक नियम
+    close_case: बंद करने के लिए एक मामला
+    confirm_reading: एक बिल के बारे में सवाल
+    confirm_match: एक मिलान के बारे में सवाल
+  step: किया गया काम
+  feed:
+    bill_read: एक बिल पढ़ा गया
+    returns_matched: बिल सरकारी सूची से मिलाए गए
+    mismatch_found: एक अंतर मिला
+    message_drafted: एक संदेश तैयार किया गया
+    reminder: एक याद दिलाने वाला संदेश भेजा गया
+    figures_updated: महीने का हिसाब अपडेट हुआ
+    case_verified: एक बिल सरकारी सूची में आ गया
+    rule_learned: एक नियम सीखा गया
+    person_acted: किसी ने कदम उठाया
+    rule_applied: सीखा हुआ नियम लगाया गया
+  refusal:
+    itc_eligibility: "टैक्स क्रेडिट लिया जा सकता है या नहीं, यह मैं नहीं बता सकता। अपने अकाउंटेंट से पूछिए। मैं दिखा सकता हूँ कि किन बिलों में मिलान की दिक्कत हो सकती है।"
+    legal_advice: "मैं कानूनी सलाह नहीं दे सकता। अपने अकाउंटेंट या वकील से पूछिए। मैं दिखा सकता हूँ कि आपके रिकॉर्ड में क्या है।"
+    filing: "मैं कुछ भी फाइल नहीं करता। मैं दिखा सकता हूँ कि क्या तैयार है और क्या अटका है।"
+    out_of_scope: "मैं सिर्फ़ आपकी दुकान के रिकॉर्ड से जवाब दे सकता हूँ। पूछिए कि कितना टैक्स भरना है या कौन से बिल अटके हैं।"
+  too_many: आपने बहुत सवाल पूछे हैं। थोड़ी देर बाद कोशिश कीजिए।

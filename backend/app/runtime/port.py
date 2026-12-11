@@ -89,6 +89,9 @@ class StepTask:
     pack_versions: Mapping[str, int] = field(default_factory=dict)
     passport_id: int | None = None
     params: Mapping[str, Any] | None = None  # the card's proposed_action.params
+    # Set: the model writes `{name}` and code fills these in (app/agents/slots.py)
+    slots: Mapping[str, str] = field(default_factory=dict)
+    required_slots: tuple[str, ...] = ()
 
 
 @dataclass

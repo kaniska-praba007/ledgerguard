@@ -27,6 +27,7 @@ from app.agents.card import seal
 from app.agents.policy import EFFECT, level_of
 from app.agents.prompts import Prompt, load_library
 from app.agents.registry import VERSION_KEY, AgentSpec, Registry, load_registry
+from app.agents.slots import fill
 from app.agents.step_card import build_card
 from app.agents.step_verifier import GuardRules, verify_step
 from app.agents.tools import Toolbox, ToolNotAllowed
@@ -252,6 +253,8 @@ def run_agent_step(
             report = None
         else:
             if report.ok:
+                if task.slots:
+                    output = {**output, "text": fill(output["text"], task.slots)}
                 accepted = AgentStep(_our_card(request(task), card, calls, box), output), report
             else:
                 theirs = str(card.get("hash") or "") if isinstance(card, Mapping) else ""
@@ -281,7 +284,9 @@ def run_agent_step(
             action=action,
             extra_claims=(note,),
         )
-        report = verify_step(card, output, base, rules, action=action, runtime=runtime_name)
+        report = verify_step(
+            card, output, base, rules, action=action, runtime=runtime_name, template=True
+        )
         if not report.ok:
             log.error("agent %s: the template failed: %s", agent.id, report.problems)
             outcome.rejections.append(Rejection(0, report.failed, report.problems))

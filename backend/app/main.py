@@ -15,6 +15,7 @@ from app.api.routes import router
 from app.api.story_routes import router as story_router
 from app.channels.telegram import link_ttl
 from app.ratelimit import (
+    ASKS,
     DEMO_RESETS,
     LINK_CODES,
     PROCESSING,
@@ -52,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         per_hour(PROCESSING),
         per_hour(SUPPLIER_REPLIES),
         per_hour(DEMO_RESETS),
+        per_hour(ASKS),
         per_hour(LINK_CODES),
         link_ttl(),
     )  # a non-numeric limit stops startup too
