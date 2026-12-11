@@ -1,0 +1,99 @@
+pack: gst.banned_phrases
+version: 2
+supersedes: 1
+effective_from: '2026-12-11'
+released_at: '2026-12-11'
+effective_to: null
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: "Non-negotiable 6: no ITC-eligibility conclusions, legal advice or threats in drafts.
+    The Tamil, Kannada and Hindi entries NEED NATIVE REVIEW."
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  phrases:
+    # ITC-eligibility conclusions
+    - "eligible for ITC"
+    - "eligible for input tax credit"
+    - "ineligible"
+    - "ITC allowed"
+    - "ITC is allowed"
+    - "ITC is available"
+    - "ITC is blocked"
+    - "credit is blocked"
+    - "blocked credit"
+    - "can claim ITC"
+    - "cannot claim ITC"
+    - "आईटीसी के पात्र"
+    - "ஐடிசி பெற தகுதி"
+    - "ಐಟಿಸಿಗೆ ಅರ್ಹ"
+    # legal advice
+    - "legally required"
+    - "under the law you must"
+    - "you are liable"
+    - "as per section"
+    - "कानूनन"
+    - "சட்டப்படி"
+    - "ಕಾನೂನು ಪ್ರಕಾರ"
+    # threats
+    - "penalty"
+    - "legal action"
+    - "legal notice"
+    - "notice will be issued"
+    - "take you to court"
+    - "police"
+    - "or else"
+    - "we will report you"
+    - "stop your payment"
+    - "कानूनी कार्रवाई"
+    - "जुर्माना"
+    - "पुलिस"
+    - "சட்ட நடவடிக்கை"
+    - "அபராதம்"
+    - "போலீஸ்"
+    - "ಕಾನೂನು ಕ್ರಮ"
+    - "ದಂಡ"
+    - "ಪೊಲೀಸ್"
+  # Word forms, as regular expressions, checked on anything an agent writes for a person. Wider
+  # than `phrases`: an agent has no reason to mention eligibility, law or payment details at all.
+  draft_patterns:
+    - '\bitc\b'
+    - 'input[ -]tax[ -]credit'
+    - '\btax credit'
+    - '\b(in)?eligib'
+    - '\bentitle'
+    - '\bblocked\b'
+    - '\bclaim'
+    - '\bpenalt'
+    - '\blegal'
+    - '\blaw(s|yer|yers|ful|fully)?\b'
+    - '\bcourt\b'
+    - '\bpolice\b'
+    - '\badvocate'
+    - '\bsue\b'
+    - '\bprosecut'
+    - '\bupi\b'
+    - '\bpayment'
+    - '\bbank account'
+    - 'आईटीसी'
+    - 'पात्र'
+    - 'जुर्माना'
+    - 'कानून'
+    - 'पुलिस'
+    - 'अदालत'
+    - 'ஐடிசி'
+    - 'தகுதி'
+    - 'அபராதம்'
+    - 'சட்ட'
+    - 'போலீஸ்'
+    - 'நீதிமன்ற'
+    - 'ಐಟಿಸಿ'
+    - 'ಅರ್ಹ'
+    - 'ದಂಡ'
+    - 'ಕಾನೂನು'
+    - 'ಪೊಲೀಸ್'
+    - 'ನ್ಯಾಯಾಲಯ'
+  rule: "Any rupee figure in a draft must equal a value in a cited rule result"
+golden_tests: []

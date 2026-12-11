@@ -178,6 +178,19 @@ class RunKind(StrEnum):
     IMPORT_CHECK = "IMPORT_CHECK"
 
 
+class RunStatus(StrEnum):
+    DONE = "DONE"
+    WAITING_DATA = "WAITING_DATA"
+    SKIPPED = "SKIPPED"
+    FAILED = "FAILED"
+
+
+class CallOutcome(StrEnum):
+    OK = "OK"
+    ERROR = "ERROR"  # the provider failed
+    REJECTED = "REJECTED"  # it answered, and the answer was not used
+
+
 class ActorType(StrEnum):
     USER = "USER"
     AGENT = "AGENT"
@@ -203,6 +216,7 @@ class AuditEventType(StrEnum):
     CASE_RECATEGORISED = "CASE_RECATEGORISED"  # e.g. TIMING became MISSING_IN_2B (S2)
     CA_DECIDED = "CA_DECIDED"  # the accountant answered a CA flag (S2)
     OWNER_ANSWERED = "OWNER_ANSWERED"  # the owner's answer about an unknown record (S2)
+    AGENT_STEP_FAILED = "AGENT_STEP_FAILED"  # even the template failed; nothing changed (S2)
 
 
 def check_name(column: str, enum: type[StrEnum]) -> str:

@@ -318,6 +318,8 @@ def test_k1_all_starter_packs_load_with_expected_status():
         "gst.tax_rates_demo": "UNVERIFIED",
         "gst.timing_windows": "UNVERIFIED",
         "gst.tolerances": "DESIGN_CHOICE",
+        "ops.agent_budget": "DESIGN_CHOICE",
+        "ops.draft_checks": "DESIGN_CHOICE",
     }
     assert all(p.verified_by is None for p in reg.all())  # nothing is CA-verified yet
 

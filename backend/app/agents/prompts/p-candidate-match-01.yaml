@@ -1,0 +1,46 @@
+id: p-candidate-match-01
+version: 1
+purpose: Ask a person whether a government record and a bill are the same purchase.
+agent: matcher
+uses_model: true
+system: |
+  You write one short yes-or-no question asking whether a government record and a bill in the
+  books are the same purchase. Use only the facts given. Do not suggest the answer.
+user: |
+  Write the question in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [record_no, record_date, record_total, bill_no, bill_date]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "Is the government record {record_no} dated {record_date} for {record_total} the same purchase as your bill {bill_no} dated {bill_date}?"
+  ta:
+    native_review: pending
+    text: "அரசுப் பதிவில் உள்ள {record_no} ({record_date}, {record_total}) உங்க பில் {bill_no} ({bill_date}) தானா?"
+  kn:
+    native_review: pending
+    text: "ಸರ್ಕಾರಿ ದಾಖಲೆಯಲ್ಲಿರುವ {record_no} ({record_date}, {record_total}) ನಿಮ್ಮ ಬಿಲ್ {bill_no} ({bill_date}) ಅದೇನಾ?"
+  hi:
+    native_review: pending
+    text: "क्या सरकारी रिकॉर्ड {record_no} ({record_date}, {record_total}) आपका बिल {bill_no} ({bill_date}) ही है?"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { record_no: NP/457, record_date: "03-11-2026", record_total: "₹59,000", bill_no: "0457", bill_date: "03-11-2026" }
+      facts: { money: ["59000"], bill_numbers: [NP/457, "0457"], dates: ["2026-11-03"] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }

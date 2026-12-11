@@ -1,0 +1,22 @@
+pack: ops.draft_checks
+version: 1
+supersedes: null
+effective_from: '2026-12-11'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. Length limits and the share of letters that must be in the
+    recipient's script. The numbers are ASSUMED.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  max_chars_default: 600
+  max_chars:
+    p-candidate-match-01: 300
+    p-month-summary-01: 900
+    p-ca-note-01: 1500
+  min_script_share: '0.80'
+golden_tests: []

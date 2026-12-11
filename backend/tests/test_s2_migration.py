@@ -174,3 +174,42 @@ def test_s2_postgres_sample_business_loads(pg_url, monkeypatch):
             session.commit()
         month = build_month(session, client, "2026-11", date(2026, 12, 14), packs)
     assert (month.credit_confirmed.value, month.to_pay.value) == (59000, 31600)
+
+
+AGENT_RUN = (
+    "INSERT INTO agent_runs (id, client_id, period, kind, trigger_ref, due_on, ran_on, runtime,"
+    " status, decision_ids, result, created_at) VALUES ({id}, 1, '2026-11', 'CHASE', '',"
+    " '2026-12-09', '2026-12-09', 'local', 'DONE', '[]', '{{}}', CURRENT_TIMESTAMP)"
+)
+MODEL_CALL = (
+    "INSERT INTO model_calls (id, client_id, period, run_kind, agent_id, decision_id, prompt_id,"
+    " prompt_version, prompt_sha256, provider, model, input_sha256, tokens_in, tokens_out,"
+    " outcome, created_at)"
+    " VALUES (1, 1, '2026-11', 'CHASE', 'chaser', 'd', 'p', 1, 's', 'x', 'm', 'h', 1, 1, 'OK',"
+    " CURRENT_TIMESTAMP)"
+)
+
+
+def test_s2_migration_0004_a_run_happens_once_and_the_record_is_kept(tmp_path, monkeypatch):
+    url = f"sqlite:///{tmp_path / 'agents.db'}"
+    engine = _upgrade_keeps_rows(url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(text(AGENT_RUN.format(id=1)))
+        c.execute(text(MODEL_CALL))
+    with pytest.raises(DBAPIError, match="(?i)unique"), engine.begin() as c:
+        c.execute(text(AGENT_RUN.format(id=2)))
+    with pytest.raises(RuntimeError, match="agent_runs holds rows"):
+        command.downgrade(_config(url), "0003")
+
+
+def test_s2_postgres_agent_tables_are_append_only(pg_url, monkeypatch):
+    with create_engine(pg_url).begin() as c:
+        c.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine = _upgrade_keeps_rows(pg_url, monkeypatch)
+    with engine.begin() as c:
+        c.execute(text(AGENT_RUN.format(id=1)))
+        c.execute(text(MODEL_CALL))
+    for table in ("agent_runs", "model_calls"):
+        for statement in (f"UPDATE {table} SET id = id", f"DELETE FROM {table}"):
+            with pytest.raises(DBAPIError, match="append-only"), engine.begin() as c:
+                c.execute(text(statement))
