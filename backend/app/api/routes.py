@@ -29,8 +29,8 @@ from app.api.models.documents import (
 )
 from app.api.models.passports import ApprovalOut, LineageOut, PassportOut
 from app.api.models.results import ProcessResponse, ResultsOut, RuleResultView
-from app.audit.chain import append_event, doc_chain_id
-from app.db.enums import ActorType, AuditEventType, DocType, ProcessingStatus
+from app.audit.chain import doc_chain_id
+from app.db.enums import AuditEventType, DocType, ProcessingStatus
 from app.db.models import (
     AuditEvent,
     Client,
@@ -51,6 +51,7 @@ from app.storage import (
     PostgresByteaStorage,
     StoredObjectCorrupt,
 )
+from app.uploads import store_upload
 
 router = APIRouter()
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -103,11 +104,6 @@ def _get_doc(session: Session, client_id: int, document_id: int) -> Document:
     return doc
 
 
-def _find_by_hash(session: Session, client_id: int, sha256: str) -> Document | None:
-    stmt = select(Document).where(Document.client_id == client_id, Document.sha256 == sha256)
-    return session.exec(stmt).first()
-
-
 def _doc_out(doc: Document) -> DocumentOut:
     return DocumentOut(
         id=doc.id, client_id=doc.client_id, sha256=doc.sha256, mime=doc.mime, size=doc.size,
@@ -140,7 +136,6 @@ def upload_documents(
     may be called (kill switch or daily limit), a new bill is also marked as waiting to be read."""
     _require_client(session, client_id)
     limiter.acquire(request, UPLOADS, client_id, cost=len(files))
-    storage = PostgresByteaStorage(session)
     items: list[UploadResponse] = []
     try:
         for upload in files:
@@ -149,61 +144,21 @@ def upload_documents(
             if not data:
                 raise HTTPException(status_code=400, detail=f"{name}: file is empty")
             try:
-                blob = storage.put(data)
+                doc, again = store_upload(
+                    session,
+                    client_id=client_id,
+                    data=data,
+                    filename=name,
+                    mime=upload.content_type or "application/octet-stream",
+                    received_on=datetime.now(IST).date(),
+                )
             except FileTooLarge:
                 raise HTTPException(
                     status_code=413, detail=f"{name}: larger than {MAX_UPLOAD_BYTES} bytes"
                 ) from None
-            existing = _find_by_hash(session, client_id, blob.sha256)
-            if existing is not None:
-                append_event(
-                    session,
-                    chain_id=doc_chain_id(existing.id),
-                    client_id=client_id,
-                    event_type=AuditEventType.DOCUMENT_DUPLICATE_RECEIVED,
-                    actor_type=ActorType.SYSTEM,
-                    actor_id="api:documents",
-                    payload={
-                        "document_id": existing.id,
-                        "sha256": blob.sha256,
-                        "size": blob.size,
-                        "mime": upload.content_type or "application/octet-stream",
-                        "original_filename": name,  # the name on this repeat upload
-                        "channel": existing.channel,
-                    },
-                )
-                items.append(UploadResponse(document=_doc_out(existing), duplicate_of=existing.id))
-                continue
-            doc = Document(
-                client_id=client_id,
-                sha256=blob.sha256,
-                mime=upload.content_type or "application/octet-stream",
-                size=blob.size,
-                original_filename=name,
-                storage_backend=blob.backend,
-                storage_key=blob.key,
-                content=blob.content,
-                received_on=datetime.now(IST).date(),
+            items.append(
+                UploadResponse(document=_doc_out(doc), duplicate_of=doc.id if again else None)
             )
-            session.add(doc)
-            session.flush()  # need the id for the chain
-            append_event(
-                session,
-                chain_id=doc_chain_id(doc.id),
-                client_id=client_id,
-                event_type=AuditEventType.DOCUMENT_UPLOADED,
-                actor_type=ActorType.SYSTEM,
-                actor_id="api:documents",
-                payload={
-                    "document_id": doc.id,
-                    "sha256": doc.sha256,
-                    "size": doc.size,
-                    "mime": doc.mime,
-                    "original_filename": doc.original_filename,
-                    "channel": doc.channel,
-                },
-            )
-            items.append(UploadResponse(document=_doc_out(doc)))
         session.commit()
     except BaseException:
         session.rollback()

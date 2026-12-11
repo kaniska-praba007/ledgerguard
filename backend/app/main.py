@@ -8,11 +8,21 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.agents.budget import AgentSettings
 from app.agents.registry import load_registry
 from app.api.ask_routes import router as ask_router
+from app.api.audit_routes import router as audit_router
 from app.api.channel_routes import router as channel_router
 from app.api.gstin_routes import router as gstin_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
-from app.ratelimit import ASKS, DEMO_RESETS, PROCESSING, SUPPLIER_REPLIES, UPLOADS, per_hour
+from app.channels.telegram import link_ttl
+from app.ratelimit import (
+    ASKS,
+    DEMO_RESETS,
+    LINK_CODES,
+    PROCESSING,
+    SUPPLIER_REPLIES,
+    UPLOADS,
+    per_hour,
+)
 from app.rules.packs import load_packs
 
 DEFAULT_ORIGIN = "http://localhost:3000"
@@ -44,6 +54,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         per_hour(SUPPLIER_REPLIES),
         per_hour(DEMO_RESETS),
         per_hour(ASKS),
+        per_hour(LINK_CODES),
+        link_ttl(),
     )  # a non-numeric limit stops startup too
     load_registry()  # a bad agent or prompt file stops startup
     AgentSettings.from_env()  # so does a cost cap or price that is not a number
@@ -57,6 +69,7 @@ app.include_router(story_router)
 app.include_router(gstin_router)
 app.include_router(channel_router)
 app.include_router(ask_router)
+app.include_router(audit_router)
 
 
 @app.get("/health")

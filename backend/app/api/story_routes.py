@@ -62,6 +62,7 @@ from app.api.models.story import (
     UploadKind,
 )
 from app.api.routes import IST, PacksDep, SessionDep, get_runtime
+from app.channels.deps import Notify, NotifyDep
 from app.db.enums import DataBadge, ImportKind, Role
 from app.db.models import Client, Document, Passport, User
 from app.passports import supplier_page
@@ -194,10 +195,12 @@ def _snapshot_of(
     as_of: str | None,
     packs: PackRegistry,
     runtime: AgentRuntime,
+    notify: Notify,
 ) -> StorySnapshot:
     day = _day_in_window(session, client, as_of)
     client_id = client.id
-    catch_up(request, session, client, day, packs, runtime)
+    if catch_up(request, session, client, day, packs, runtime):
+        notify(session.get_bind(), client_id, day, packs, runtime)
     return build_snapshot(session, session.get(Client, client_id), day, packs)
 
 
@@ -241,11 +244,12 @@ def get_snapshot(
     session: SessionDep,
     packs: PacksDep,
     runtime: LoopRuntimeDep,
+    notify: NotifyDep,
     as_of: AsOf = None,
     x_person_id: PersonHeader = None,
 ) -> StorySnapshot:
     client, _ = demo_person(session, business_id, x_person_id)
-    return _snapshot_of(request, session, client, as_of, packs, runtime)
+    return _snapshot_of(request, session, client, as_of, packs, runtime, notify)
 
 
 @router.get("/cases/{case_id}", response_model=Case, tags=["story"])
@@ -255,11 +259,12 @@ def get_case(
     session: SessionDep,
     packs: PacksDep,
     runtime: LoopRuntimeDep,
+    notify: NotifyDep,
     as_of: AsOf = None,
     x_person_id: PersonHeader = None,
 ) -> Case:
     client, _ = _signed_in(session, x_person_id)
-    snapshot = _snapshot_of(request, session, client, as_of, packs, runtime)
+    snapshot = _snapshot_of(request, session, client, as_of, packs, runtime, notify)
     found = next((c for c in snapshot.cases if c.id == case_id), None)
     if found is None:
         raise HTTPException(status_code=404, detail="no such case on this date")
@@ -304,6 +309,7 @@ def post_action(
     session: SessionDep,
     packs: PacksDep,
     runtime: LoopRuntimeDep,
+    notify: NotifyDep,
     as_of: AsOf = None,
     x_person_id: PersonHeader = None,
 ) -> ActionResult:
@@ -335,6 +341,7 @@ def post_action(
         raise HTTPException(
             status_code=409, detail="someone else changed this at the same time; try again"
         ) from None
+    notify(session.get_bind(), client_id, day, packs, runtime)  # who has to act next
     snapshot = build_snapshot(session, session.get(Client, client_id), day, packs)
     return ActionResult(snapshot=snapshot, recorded=recorded)
 
@@ -487,6 +494,7 @@ def post_tick(
     session: SessionDep,
     packs: PacksDep,
     runtime: LoopRuntimeDep,
+    notify: NotifyDep,
 ) -> RunsResult:
     """Daily trigger (GitHub Actions schedule): runs whatever is due today, for every business,
     and reads any bills that were left waiting while no model could be called. Idempotent: a run
@@ -499,6 +507,7 @@ def post_tick(
             client = session.get(Client, client_id)
             business = client.slug or str(client_id)
             results.append((business, _run(session, client, today, packs, runtime)))
+            notify(session.get_bind(), client_id, today, packs, runtime)
         except Exception:  # one business must not stop the others
             session.rollback()
             log.exception("tick failed for business %s", client_id)
@@ -532,6 +541,7 @@ def post_runs(
     session: SessionDep,
     packs: PacksDep,
     runtime: LoopRuntimeDep,
+    notify: NotifyDep,
     as_of: AsOf = None,
 ) -> RunsResult:
     """Run as of date X: every run due up to that date, in date order. Idempotent."""
@@ -542,8 +552,10 @@ def post_runs(
         day = date.fromisoformat(as_of) if as_of else datetime.now(IST).date()
     except ValueError:
         raise HTTPException(status_code=422, detail="as_of is not a date") from None
-    business = client.slug or str(client.id)
-    return _runs_out(day, [(business, _run(session, client, day, packs, runtime))])
+    business, client_id = client.slug or str(client.id), client.id
+    result = _run(session, client, day, packs, runtime)
+    notify(session.get_bind(), client_id, day, packs, runtime)
+    return _runs_out(day, [(business, result)])
 
 
 # ---------- Supplier page and demo ----------
