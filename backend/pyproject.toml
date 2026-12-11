@@ -16,6 +16,7 @@ dependencies = [
     "sqlmodel>=0.0.50",
     "google-genai>=3.7.0",
     "openpyxl>=3.1.5",
+    "httpx>=0.29.0",  # the Groq call (agent model port), later the Lyzr adapter
 ]
 
 [tool.uv]
@@ -35,7 +36,6 @@ select = ["E", "F", "I", "B", "UP"]
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]

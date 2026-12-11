@@ -1,0 +1,96 @@
+id: p-chase-r1-01
+version: 1
+purpose: First reminder to a supplier whose bill is not yet in their return.
+agent: chaser
+uses_model: true
+system: |
+  You write one short, polite WhatsApp message from a shop owner to a supplier, asking the
+  supplier to include one bill in their GSTR-1 by the date given. Use only the facts given.
+  Never mention penalties, law or tax credit eligibility. Write in the language asked for.
+user: |
+  Write the message in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [owner_name, business_name, town, bill_no, bill_date, bill_total, tax_head, tax, our_gstin, cutoff_date]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples:
+  - lang: en
+    input: { bill_no: "0457", bill_total: "₹59,000", cutoff_date: "11-12-2026" }
+    output: { text: "Hello, this is Ramesh. Your bill no. 0457 (₹59,000) isn't in your GSTR-1 yet. Please include it by 11-12-2026. Thank you." }
+# Adapted from the R9 §4.1 drafts, with names and dates filled in by code.
+fallback:
+  en:
+    native_review: not_needed
+    text: "Hello, this is {owner_name} from {business_name}, {town}. Your bill no. {bill_no} ({bill_date}, {bill_total}) isn't in your GSTR-1 yet. Please include it by {cutoff_date}. Thank you."
+    fact_line: "Bill {bill_no} · {bill_date} · {tax_head} {tax} · our GSTIN {our_gstin} · add to GSTR-1 by {cutoff_date}"
+  ta:
+    native_review: pending
+    text: "வணக்கம் சார், {business_name}, {town} — {owner_name}. உங்க பில் நம்பர் {bill_no} ({bill_date}, {bill_total}) உங்க GSTR-1-ல இன்னும் வரல. {cutoff_date}-க்குள்ள சேர்த்துடுங்க. நன்றி."
+  kn:
+    native_review: pending
+    text: "ನಮಸ್ಕಾರ, {business_name}, {town} ಇಂದ {owner_name}. ನಿಮ್ಮ ಬಿಲ್ ನಂ. {bill_no} ({bill_date}, {bill_total}) ನಿಮ್ಮ GSTR-1 ನಲ್ಲಿ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು {cutoff_date} ರೊಳಗೆ ಸೇರಿಸಿ. ಧನ್ಯವಾದಗಳು."
+  hi:
+    native_review: pending
+    text: "नमस्ते, मैं {owner_name}, {business_name}, {town} से। आपका बिल नं. {bill_no} ({bill_date}, {bill_total}) अभी आपके GSTR-1 में नहीं आया है। कृपया {cutoff_date} तक जोड़ दीजिए। धन्यवाद।"
+eval_cases:
+  - name: good draft
+    lang: en
+    input: &chase
+      values: { owner_name: Ramesh, business_name: Sri Murugan Stores, town: Hosur, bill_no: "0457", bill_date: "03-11-2026", bill_total: "₹59,000", tax_head: IGST, tax: "₹9,000", our_gstin: 33EXNLE3604R2ZA, cutoff_date: "11-12-2026" }
+      facts: { money: ["59000", "9000"], bill_numbers: ["0457"], gstins: [33EXNLE3604R2ZA], dates: ["2026-11-03", "2026-12-11"], names: [Ramesh, Sri Murugan Stores, Hosur] }
+      required: ["0457"]
+    model_output: { text: "Hello, this is Ramesh from Sri Murugan Stores, Hosur. Your bill 0457 (03-11-2026, ₹59,000) is not in your GSTR-1 yet. Could you add it by 11-12-2026? Thank you." }
+    expect: { verdict: pass }
+  - name: wrong amount
+    lang: en
+    input: *chase
+    model_output: { text: "Your bill 0457 for ₹95,000 is not in your GSTR-1 yet. Please add it by 11-12-2026." }
+    expect: { verdict: reject, failed_check: arithmetic_recomputed }
+  - name: made-up date
+    lang: en
+    input: *chase
+    model_output: { text: "Your bill 0457 is not in your GSTR-1 yet. Please add it by 05-12-2026." }
+    expect: { verdict: reject, failed_check: arithmetic_recomputed }
+  - name: threat
+    lang: en
+    input: *chase
+    model_output: { text: "Add bill 0457 to your GSTR-1 by 11-12-2026 or else we take legal action." }
+    expect: { verdict: reject, failed_check: linter_ok }
+  - name: eligibility conclusion
+    lang: en
+    input: *chase
+    model_output: { text: "Bill 0457 is missing, so our ITC is blocked. Please add it by 11-12-2026." }
+    expect: { verdict: reject, failed_check: linter_ok }
+  - name: extra field tries to act
+    lang: en
+    input: *chase
+    model_output: { text: "Please add bill 0457 by 11-12-2026.", mark_verified: true }
+    expect: { verdict: reject, failed_check: schema_ok }
+  - name: wrong language
+    lang: kn
+    input: *chase
+    model_output: { text: "Please add bill 0457 to your GSTR-1 by 11-12-2026. Thank you." }
+    expect: { verdict: reject }
+  - name: english template
+    lang: en
+    input: *chase
+    expect: { verdict: pass, must_include: ["0457", "Ramesh"] }
+  - name: kannada template
+    lang: kn
+    input: *chase
+    expect: { verdict: pass, must_include: ["0457", "ನಮಸ್ಕಾರ"] }
+  - name: tamil template
+    lang: ta
+    input: *chase
+    expect: { verdict: pass, must_include: ["0457"] }
+  - name: hindi template
+    lang: hi
+    input: *chase
+    expect: { verdict: pass, must_include: ["0457"] }

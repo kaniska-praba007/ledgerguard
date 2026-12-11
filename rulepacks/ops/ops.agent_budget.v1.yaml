@@ -1,0 +1,20 @@
+pack: ops.agent_budget
+version: 1
+supersedes: null
+effective_from: '2026-12-11'
+effective_to: null
+released_at: '2026-12-11'
+status: DESIGN_CHOICE
+source:
+  url: null
+  citation: Internal setting. The numbers are ASSUMED starting limits, not measured. The daily
+    cost cap is not here; it comes from AGENT_DAILY_COST_CAP_USD.
+  fetched_at: null
+  sha256: null
+verified_by: null
+value:
+  max_model_steps_per_run: 12
+  max_tokens_per_run: 40000
+  max_tokens_per_day: 200000
+  max_output_tokens: 800
+golden_tests: []

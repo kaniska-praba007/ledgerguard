@@ -1,0 +1,40 @@
+id: p-bookkeeper-gstin-01
+version: 1
+purpose: Tell the bookkeeper a bill's supplier GSTIN fails its check (a follow-up inside the app).
+agent: matcher
+uses_model: false
+input_schema:
+  type: object
+  required: [bill_no, supplier_name, printed_gstin]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "Bill {bill_no} from {supplier_name}: the printed GSTIN {printed_gstin} fails its check character. Please check the paper bill."
+  ta:
+    native_review: pending
+    text: "{supplier_name} பில் {bill_no}: அச்சான GSTIN {printed_gstin} சரிபார்ப்பில் தவறுகிறது. காகித பில்லைப் பாருங்கள்."
+  kn:
+    native_review: pending
+    text: "{supplier_name} ಬಿಲ್ {bill_no}: ಮುದ್ರಿತ GSTIN {printed_gstin} ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಕಾಗದದ ಬಿಲ್ ನೋಡಿ."
+  hi:
+    native_review: pending
+    text: "{supplier_name} का बिल {bill_no}: छपा GSTIN {printed_gstin} जाँच में गलत है। कृपया कागज़ का बिल देखें।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { bill_no: A-117, supplier_name: Kaveri Agencies, printed_gstin: 29AJKVP3755C9ZU }
+      facts: { bill_numbers: [A-117], gstins: [29AJKVP3755C9ZU], names: [Kaveri Agencies] }
+      required: [A-117]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }

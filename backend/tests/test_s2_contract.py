@@ -20,7 +20,7 @@ from app.api.models import story as m
 from app.main import app
 from app.runtime.catch_up import RUN_TOKEN_ENV
 from app.runtime.local import LocalRuntime
-from app.runtime.port import AgentRuntime, WatcherRequest
+from app.runtime.port import AgentRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 TYPES_TS = ROOT / "web" / "src" / "lib" / "story" / "types.ts"
@@ -289,7 +289,6 @@ def test_s2_contract_routes_in_openapi():
 def test_s2_contract_stubs_answer_501():
     assert client.get("/api/businesses/sri-murugan/snapshot?as_of=2026-12-09").status_code == 501
     assert client.get("/api/decisions/d-ims-08").status_code == 501
-    assert client.get("/api/agents").status_code == 501
     action = {"type": "call_chosen", "caseId": "case-0457"}
     assert client.post("/api/businesses/sri-murugan/actions", json=action).status_code == 501
     bad = {"type": "file_return"}
@@ -321,12 +320,7 @@ def test_s2_run_routes_401_when_server_has_no_token(path, monkeypatch):
 
 def test_s2_port_has_watcher_and_local_runtime_conforms():
     assert hasattr(AgentRuntime, "run_watcher")
-    runtime = LocalRuntime(document_agent=None)  # type: ignore[arg-type]
+    runtime = LocalRuntime()
+    assert runtime.name == "local"
     for name in ("run_document", "run_exception", "run_resolution", "run_watcher"):
         assert callable(getattr(runtime, name))
-    with pytest.raises(NotImplementedError):
-        runtime.run_watcher(
-            WatcherRequest(
-                client_id=1, period="2026-11", run_kind="GOV_LIST", as_of=None, packs=None
-            )  # type: ignore[arg-type]
-        )

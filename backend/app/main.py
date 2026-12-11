@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agents.budget import AgentSettings
+from app.agents.registry import load_registry
 from app.api.routes import router
 from app.api.story_routes import router as story_router
 from app.ratelimit import PROCESSING, UPLOADS, per_hour
@@ -34,6 +36,8 @@ def add_cors(app: FastAPI) -> None:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.packs = load_packs()  # raises PackError: a bad pack stops startup (K1)
     per_hour(UPLOADS), per_hour(PROCESSING)  # a non-numeric limit stops startup too
+    load_registry()  # a bad agent or prompt file stops startup
+    AgentSettings.from_env()  # so does a cost cap or price that is not a number
     yield
 
 

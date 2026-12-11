@@ -1,9 +1,9 @@
 """LedgerGuard tables (contract: S0). Money is Decimal (Numeric 18,2), never float.
 
 Originals are immutable (non-negotiable 3): `documents`, `document_fingerprints`, `extractions`,
-`decision_cards`, `audit_events`, `import_batches`, `return_records`, `sales_records`, `matches`
-and `originals` reject ORM updates/deletes here, and Postgres has triggers on the same tables
-(migrations 0001 to 0003).
+`decision_cards`, `audit_events`, `import_batches`, `return_records`, `sales_records`, `matches`,
+`originals`, `agent_runs` and `model_calls` reject ORM updates/deletes here, and Postgres has
+triggers on the same tables (migrations 0001 to 0004).
 """
 
 from datetime import UTC, date, datetime
@@ -438,6 +438,58 @@ class Match(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow)
 
 
+class AgentRun(SQLModel, table=True):
+    """One run of the monthly loop. The unique key is what makes running a date twice do nothing.
+    `trigger_ref` tells event runs apart ("import:12"); it is "" for a scheduled run. Append-only.
+    """
+
+    __tablename__ = "agent_runs"
+    __table_args__ = (
+        _in("kind", e.RunKind),
+        _in("status", e.RunStatus),
+        UniqueConstraint("client_id", "period", "kind", "trigger_ref", name="uq_agent_runs_once"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    period: str
+    kind: str
+    trigger_ref: str = ""
+    due_on: date
+    ran_on: date
+    runtime: str
+    status: str
+    decision_ids: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    result: dict[str, Any] = _json()
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ModelCallRow(SQLModel, table=True):
+    """Every attempted model call: which prompt, what went in and out (hashes), tokens and cost.
+    The daily limits are counted from here. Append-only."""
+
+    __tablename__ = "model_calls"
+    __table_args__ = (_in("outcome", e.CallOutcome),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    client_id: int = Field(foreign_key="clients.id", index=True)
+    period: str
+    run_kind: str
+    agent_id: str
+    decision_id: str  # no foreign key: a rejected attempt has no stored card
+    prompt_id: str
+    prompt_version: int
+    provider: str
+    model: str
+    input_sha256: str
+    output_sha256: str | None = None
+    tokens_in: int = 0
+    tokens_out: int = 0
+    cost_usd: Decimal | None = Field(default=None, max_digits=12, decimal_places=6)
+    outcome: str
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
 @event.listens_for(Document, "before_update")
 @event.listens_for(Document, "before_delete")
 @event.listens_for(DocumentFingerprint, "before_update")
@@ -458,5 +510,9 @@ class Match(SQLModel, table=True):
 @event.listens_for(Match, "before_delete")
 @event.listens_for(Original, "before_update")
 @event.listens_for(Original, "before_delete")
+@event.listens_for(AgentRun, "before_update")
+@event.listens_for(AgentRun, "before_delete")
+@event.listens_for(ModelCallRow, "before_update")
+@event.listens_for(ModelCallRow, "before_delete")
 def _reject_mutation(mapper: Any, connection: Any, target: Any) -> None:
     raise ImmutableError(f"{type(target).__name__} rows are append-only")

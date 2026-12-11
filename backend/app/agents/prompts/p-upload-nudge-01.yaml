@@ -1,0 +1,39 @@
+id: p-upload-nudge-01
+version: 1
+purpose: Remind the bookkeeper that the month's GSTR-2B has not been uploaded.
+agent: kaaval
+uses_model: false
+input_schema:
+  type: object
+  required: [month_label]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "The GSTR-2B for {month_label} hasn't been uploaded yet. Please upload it so the month can be checked."
+  ta:
+    native_review: pending
+    text: "{month_label} மாதத்தின் GSTR-2B இன்னும் பதிவேற்றப்படவில்லை. கணக்கைச் சரிபார்க்க அதைப் பதிவேற்றுங்கள்."
+  kn:
+    native_review: pending
+    text: "{month_label} ತಿಂಗಳ GSTR-2B ಇನ್ನೂ ಅಪ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ತಿಂಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ದಯವಿಟ್ಟು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+  hi:
+    native_review: pending
+    text: "{month_label} का GSTR-2B अभी अपलोड नहीं हुआ है। महीने की जाँच के लिए कृपया इसे अपलोड करें।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { month_label: November 2026 }
+      facts: { names: [November 2026] }
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }

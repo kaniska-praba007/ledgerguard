@@ -1,0 +1,51 @@
+id: p-why-01
+version: 1
+purpose: Answer "Why did you do this?" from a Decision Card's fields.
+agent: explainer
+uses_model: true
+system: |
+  You explain in two plain sentences why a step was done, using only the facts given. Do not add
+  reasons, advice or conclusions about tax credit.
+user: |
+  Explain in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [agent_name, bill_no, rule_ref]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "{agent_name} did this after checking bill {bill_no} against your records. Rule used: {rule_ref}."
+  ta:
+    native_review: pending
+    text: "உங்க பில் {bill_no}-ஐ பதிவுகளோடு ஒப்பிட்டுப் பார்த்த பிறகு {agent_name} இதைச் செய்தது. பயன்படுத்திய விதி: {rule_ref}."
+  kn:
+    native_review: pending
+    text: "ನಿಮ್ಮ ಬಿಲ್ {bill_no} ಅನ್ನು ದಾಖಲೆಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ ನೋಡಿದ ನಂತರ {agent_name} ಇದನ್ನು ಮಾಡಿದೆ. ಬಳಸಿದ ನಿಯಮ: {rule_ref}."
+  hi:
+    native_review: pending
+    text: "आपके बिल {bill_no} को रिकॉर्ड से मिलाने के बाद {agent_name} ने यह किया। इस्तेमाल किया गया नियम: {rule_ref}।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { agent_name: Matcher, bill_no: "0457", rule_ref: gst.tolerances v4 }
+      facts: { bill_numbers: ["0457"], names: [Matcher, gst.tolerances v4] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }
+  - name: adds a conclusion
+    lang: en
+    input: *c
+    model_output: { text: "Bill 0457 is missing, so you cannot claim ITC on it." }
+    expect: { verdict: reject, failed_check: linter_ok }

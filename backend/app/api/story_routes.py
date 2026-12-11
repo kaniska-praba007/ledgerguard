@@ -23,6 +23,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Requ
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlmodel import Session, select
 
+from app.agents.prompts import load_library
+from app.agents.registry import load_registry
 from app.api.models.story import (
     Action,
     ActionResult,
@@ -34,6 +36,7 @@ from app.api.models.story import (
     ImportOut,
     Me,
     Prefs,
+    PromptRef,
     RunsResult,
     StorySnapshot,
     SupplierResponseIn,
@@ -246,7 +249,23 @@ def get_trace(
 def get_agents() -> list[AgentInfo]:
     """The agent registry: each agent's job, tools, prompts and highest autonomy level. It holds
     no business data, so it needs no sign-in."""
-    raise _stub("PR 4a (S2 agent platform)")
+    registry, library = load_registry(), load_library()
+    return [
+        AgentInfo(
+            id=a.id,
+            name=a.name,
+            job=a.job,
+            card_agent=a.card_agent,
+            tools=list(a.tools),
+            max_level=a.max_level,
+            prompts=[
+                PromptRef(id=p, version=library[p].version, sha256=library[p].sha256)
+                for p in a.prompts
+            ],
+            registry_version=registry.version,
+        )
+        for a in registry.agents.values()
+    ]
 
 
 # ---------- Agent runs (token required) ----------

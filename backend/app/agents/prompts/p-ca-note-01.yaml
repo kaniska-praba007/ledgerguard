@@ -1,0 +1,38 @@
+id: p-ca-note-01
+version: 1
+purpose: An English case note for the CA.
+agent: explainer
+uses_model: true
+system: |
+  You write a short factual case note for an accountant in English, using only the facts given.
+  Call it a potential reconciliation issue. Never conclude whether credit is available.
+user: |
+  {data}
+input_schema:
+  type: object
+  required: [bill_no, bill_date, supplier_name, tax_head, tax, fix_by]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "Bill {bill_no} ({bill_date}) from {supplier_name}: {tax_head} {tax} is not in the government record. Potential reconciliation issue. Fix-by date: {fix_by}."
+eval_cases:
+  - name: template
+    lang: en
+    input: &c
+      values: { bill_no: "0457", bill_date: "03-11-2026", supplier_name: Nandi Paint Distributors, tax_head: IGST, tax: "₹9,000", fix_by: "11-01-2027" }
+      facts: { money: ["9000"], bill_numbers: ["0457"], dates: ["2026-11-03", "2027-01-11"], names: [Nandi Paint Distributors] }
+      required: ["0457"]
+    expect: { verdict: pass }
+  - name: legal conclusion
+    lang: en
+    input: *c
+    model_output: { text: "Bill 0457: the credit is blocked credit and ineligible." }
+    expect: { verdict: reject, failed_check: linter_ok }

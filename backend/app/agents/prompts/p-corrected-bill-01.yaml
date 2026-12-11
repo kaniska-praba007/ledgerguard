@@ -1,0 +1,59 @@
+id: p-corrected-bill-01
+version: 1
+purpose: Ask a supplier for a corrected bill when the GSTIN printed on it fails its check.
+agent: chaser
+uses_model: true
+system: |
+  You write one short, polite message from a shop owner to a supplier. The GSTIN printed on one
+  bill fails the GSTIN check. Quote the printed GSTIN and the one the shop has on file, ask the
+  supplier to check, and ask for a corrected bill. Do not say which one is right. Use only the
+  facts given. Never mention penalties, law or tax credit eligibility.
+user: |
+  Write the message in language "{lang}".
+  {data}
+input_schema:
+  type: object
+  required: [owner_name, business_name, town, bill_no, bill_date, printed_gstin, supplier_gstin, our_gstin]
+output_schema:
+  type: object
+  additionalProperties: false
+  required: [text]
+  properties:
+    text: { type: string, minLength: 1 }
+languages: [en, ta, kn, hi]
+examples: []
+fallback:
+  en:
+    native_review: not_needed
+    text: "Hello, this is {owner_name} from {business_name}, {town}. The GSTIN printed on your bill {bill_no} ({bill_date}) is {printed_gstin}, which fails the GSTIN check. We have {supplier_gstin} for you. Please check, and send a corrected bill. Thank you."
+    fact_line: "Bill {bill_no} · {bill_date} · printed GSTIN {printed_gstin} · on file {supplier_gstin} · our GSTIN {our_gstin} · corrected bill please"
+  ta:
+    native_review: pending
+    text: "வணக்கம் சார், {business_name}, {town} — {owner_name}. உங்க பில் {bill_no} ({bill_date})-ல அச்சான GSTIN {printed_gstin} சரிபார்ப்பில் தவறுன்னு வருது. எங்ககிட்ட உள்ளது {supplier_gstin}. சரிபார்த்து, திருத்தின பில் அனுப்புங்க. நன்றி."
+  kn:
+    native_review: pending
+    text: "ನಮಸ್ಕಾರ, {business_name}, {town} ಇಂದ {owner_name}. ನಿಮ್ಮ ಬಿಲ್ {bill_no} ({bill_date}) ನಲ್ಲಿ ಮುದ್ರಿತ GSTIN {printed_gstin} ಪರಿಶೀಲನೆಯಲ್ಲಿ ತಪ್ಪು ಎಂದು ಬರುತ್ತಿದೆ. ನಮ್ಮಲ್ಲಿರುವುದು {supplier_gstin}. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ ಸರಿಪಡಿಸಿದ ಬಿಲ್ ಕಳುಹಿಸಿ. ಧನ್ಯವಾದಗಳು."
+  hi:
+    native_review: pending
+    text: "नमस्ते, मैं {owner_name}, {business_name}, {town} से। आपके बिल {bill_no} ({bill_date}) पर छपा GSTIN {printed_gstin} जाँच में गलत आ रहा है। हमारे पास {supplier_gstin} है। कृपया जाँच लें और सही बिल भेज दें। धन्यवाद।"
+eval_cases:
+  - name: template english
+    lang: en
+    input: &c
+      values: { owner_name: Ramesh, business_name: Sri Murugan Stores, town: Hosur, bill_no: A-117, bill_date: "12-11-2026", printed_gstin: 29AJKVP3755C9ZU, supplier_gstin: 29GODOE6094V6ZP, our_gstin: 33EXNLE3604R2ZA }
+      facts: { bill_numbers: [A-117], gstins: [29AJKVP3755C9ZU, 29GODOE6094V6ZP, 33EXNLE3604R2ZA], dates: ["2026-11-12"], names: [Ramesh, Sri Murugan Stores, Hosur] }
+      required: [A-117, 29AJKVP3755C9ZU]
+    expect: { verdict: pass }
+  - { name: template kannada, lang: kn, input: *c, expect: { verdict: pass } }
+  - { name: template tamil, lang: ta, input: *c, expect: { verdict: pass } }
+  - { name: template hindi, lang: hi, input: *c, expect: { verdict: pass } }
+  - name: invented GSTIN
+    lang: en
+    input: *c
+    model_output: { text: "Bill A-117 shows GSTIN 29AJKVP3755C9ZU; it should be 29ABCDE1234F1Z5. Please correct it." }
+    expect: { verdict: reject, failed_check: arithmetic_recomputed }
+  - name: another bill number
+    lang: en
+    input: *c
+    model_output: { text: "Bills A-117 and A-118 show GSTIN 29AJKVP3755C9ZU. Please correct them." }
+    expect: { verdict: reject, failed_check: arithmetic_recomputed }
