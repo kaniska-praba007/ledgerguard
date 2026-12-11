@@ -34,7 +34,7 @@
       "additionalProperties": false,
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["ASK_OWNER", "REQUEST_RETAKE", "DRAFT_SUPPLIER_QUERY", "ROUTE_TO_ACCOUNTANT", "SUGGEST_IMS_ACTION", "SCHEDULE_RECHECK", "OPEN_PASSPORT", "NO_ACTION", "ABSTAIN"] },
+        "type": { "enum": ["ASK_OWNER", "REQUEST_RETAKE", "DRAFT_SUPPLIER_QUERY", "ROUTE_TO_ACCOUNTANT", "SUGGEST_IMS_ACTION", "SCHEDULE_RECHECK", "RECORD_EVIDENCE", "UPDATE_CASE_STAGE", "SEND_REMINDER", "ASK_BOOKKEEPER", "OPEN_PASSPORT", "NO_ACTION", "ABSTAIN"] },
         "params": { "type": "object" }
       }
     },
@@ -60,7 +60,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["name", "prompt_version"],
-      "properties": { "name": { "type": "string" }, "prompt_version": { "type": "string" }, "temperature": { "type": "number" }, "raw_output_ref": { "type": "string" } }
+      "properties": { "name": { "type": "string" }, "prompt_version": { "type": "string" }, "temperature": { "type": "number" }, "raw_output_ref": { "type": "string" }, "runtime": { "enum": ["local", "lyzr"] }, "prompt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "fallback": { "type": "boolean" } }
     },
     "prev_hash": { "type": ["string", "null"] },
     "hash": { "type": "string" }

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prompt",
+  "description": "One versioned template per file: backend/app/agents/prompts/<id>.yaml. The number ending the id is the version, so a changed prompt is a new file with a new id. Loaded and hashed like rule packs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "purpose", "agent", "uses_model", "input_schema", "output_schema", "languages", "examples", "fallback", "eval_cases"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^p-[a-z0-9-]+-[0-9]{2}$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "purpose": { "type": "string", "minLength": 1 },
+    "agent": { "description": "Registry id of the agent that uses it.", "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "uses_model": { "description": "false: the fallback template is the only wording.", "type": "boolean" },
+    "system": { "type": "string", "minLength": 1 },
+    "user": { "description": "The user message. {data} is where the delimited, untrusted data goes.", "type": "string", "pattern": "\\{data\\}" },
+    "input_schema": { "type": "object" },
+    "output_schema": { "type": "object" },
+    "languages": { "type": "array", "items": { "$ref": "#/$defs/lang" }, "minItems": 1, "uniqueItems": true },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lang", "input", "output"],
+        "properties": { "lang": { "$ref": "#/$defs/lang" }, "input": { "type": "object" }, "output": { "type": "object" } }
+      }
+    },
+    "fallback": {
+      "description": "Deterministic wording per language, used when the model is off, fails or is rejected twice. The loader requires one for every language in `languages`.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/lang" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "native_review"],
+        "properties": {
+          "text": { "type": "string", "minLength": 1 },
+          "fact_line": { "description": "The English fact line under a supplier message.", "type": "string" },
+          "native_review": { "enum": ["pending", "done", "not_needed"] }
+        }
+      }
+    },
+    "eval_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "lang", "input", "expect"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "lang": { "$ref": "#/$defs/lang" },
+          "input": { "type": "object" },
+          "model_output": { "description": "A recorded or hostile answer to run through the guardrails.", "type": "object" },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["verdict"],
+            "properties": {
+              "verdict": { "enum": ["pass", "reject"] },
+              "failed_check": { "type": "string" },
+              "must_include": { "type": "array", "items": { "type": "string" } },
+              "must_not_include": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": { "properties": { "uses_model": { "const": true } } },
+  "then": { "required": ["system", "user"] },
+  "$defs": { "lang": { "enum": ["ta", "kn", "hi", "en"] } }
+}

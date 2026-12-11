@@ -156,6 +156,10 @@ class ActionType(StrEnum):
     ROUTE_TO_ACCOUNTANT = "ROUTE_TO_ACCOUNTANT"
     SUGGEST_IMS_ACTION = "SUGGEST_IMS_ACTION"
     SCHEDULE_RECHECK = "SCHEDULE_RECHECK"
+    RECORD_EVIDENCE = "RECORD_EVIDENCE"  # e.g. a supplier reply; never closes a case
+    UPDATE_CASE_STAGE = "UPDATE_CASE_STAGE"  # missed, carried or verified, from imported data
+    SEND_REMINDER = "SEND_REMINDER"  # to a person of the business, inside the app
+    ASK_BOOKKEEPER = "ASK_BOOKKEEPER"
     OPEN_PASSPORT = "OPEN_PASSPORT"
     NO_ACTION = "NO_ACTION"
     ABSTAIN = "ABSTAIN"
@@ -166,9 +170,12 @@ class RunKind(StrEnum):
 
     IMS_CHECK = "IMS_CHECK"  # the 8th: IMS/2A view against bills
     CHASE = "CHASE"  # the 9th: chase drafts
+    CUTOFF_CHECK = "CUTOFF_CHECK"  # the 11th: the supplier cut-off has passed
     GOV_LIST = "GOV_LIST"  # the 14th: GSTR-2B
     DEPOSIT = "DEPOSIT"  # the 20th: deposit reminder
     CLOSURE_CHECK = "CLOSURE_CHECK"  # next month's 14th: closure against the new 2B
+    # Triggered by an event, not a date: a government list was imported. Not a plan item.
+    IMPORT_CHECK = "IMPORT_CHECK"
 
 
 class ActorType(StrEnum):

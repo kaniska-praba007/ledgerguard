@@ -363,7 +363,7 @@ class DataWindow(Contract):
 
 # ---------- ADDED (S2 §2.3): the agentic layer ----------
 
-RunKind = Literal["ims_check", "chase", "gov_list", "deposit", "closure_check"]
+RunKind = Literal["ims_check", "chase", "cutoff_check", "gov_list", "deposit", "closure_check"]
 AutonomyLevel = Literal["L0", "L1", "L2"]  # L3 does not exist
 
 
@@ -453,11 +453,13 @@ ProposalKind = Literal[
     "remember_rule",
     "close_case",
     "confirm_reading",  # low confidence: one question, two answers
+    "confirm_match",  # is this government record the same bill? one question, two answers
 ]
 
 
 class ProposalQuestion(Contract):
-    """The question behind `confirm_reading`. It is answered with `capture_corrected`."""
+    """The question behind `confirm_reading` and `confirm_match`. It is answered with
+    `capture_corrected`; for `confirm_match`, `field` is `return_record:<id>`."""
 
     bill_id: str
     field: str
@@ -480,7 +482,7 @@ class Proposal(Contract):
     approver_roles: list[Role]
     status: Literal["pending", "approved", "skipped"]
     decided: Decided | None = None
-    question: ProposalQuestion | None = None  # only with `confirm_reading`
+    question: ProposalQuestion | None = None  # only with `confirm_reading` and `confirm_match`
     params: LineParams | None = None  # ADDED
 
 
@@ -502,6 +504,15 @@ class LearnedRule(Contract):
     source: str
 
 
+class Explanation(Contract):
+    """The Explainer's "Why?", written from the card's fields only."""
+
+    lang: Lang
+    text: str
+    template_id: str  # the prompt it came from, e.g. p-why-01
+    fallback: bool  # True: the standard template, not the model's text
+
+
 class DecisionView(Contract):
     """The parts of a Decision Card (schemas/decision_card.schema.json) that
     "Why did you do this?" shows."""
@@ -514,6 +525,29 @@ class DecisionView(Contract):
     confidence: Literal["high", "low"]
     verifier: Literal["passed", "rejected"]
     approval: Decided | None = None
+    explanation: Explanation | None = None  # ADDED
+
+
+# ---------- ADDED (S2 PR 4): who does what ----------
+
+
+class PromptRef(Contract):
+    id: str
+    version: int
+    sha256: str
+
+
+class AgentInfo(Contract):
+    """One agent from the registry (`GET /api/agents`), so a screen can show who does what."""
+
+    id: str  # e.g. "chaser"
+    name: str  # e.g. "Chaser"
+    job: str  # English
+    card_agent: Literal["DOCUMENT", "EXCEPTION", "RESOLUTION", "WATCHER"]  # the code on its cards
+    tools: list[str]
+    max_level: AutonomyLevel  # the most it may ever do; L3 does not exist
+    prompts: list[PromptRef]
+    registry_version: int
 
 
 # ---------- The snapshot ----------

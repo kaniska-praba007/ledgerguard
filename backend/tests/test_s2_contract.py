@@ -113,6 +113,9 @@ MIRRORS = {
     "Proposal": m.Proposal,
     "LearnedRule": m.LearnedRule,
     "DecisionView": m.DecisionView,
+    "Explanation": m.Explanation,
+    "PromptRef": m.PromptRef,
+    "AgentInfo": m.AgentInfo,
 }
 
 # String unions in types.ts whose values must match exactly.
@@ -274,6 +277,7 @@ def test_s2_contract_routes_in_openapi():
         "/api/businesses/{business_id}/actions",
         "/api/businesses/{business_id}/imports",
         "/api/businesses/{business_id}/figures/{period}/trace",
+        "/api/agents",
         "/api/agent-runs/tick",
         "/api/businesses/{business_id}/runs",
         "/api/supplier-responses/{token}",
@@ -285,6 +289,7 @@ def test_s2_contract_routes_in_openapi():
 def test_s2_contract_stubs_answer_501():
     assert client.get("/api/businesses/sri-murugan/snapshot?as_of=2026-12-09").status_code == 501
     assert client.get("/api/decisions/d-ims-08").status_code == 501
+    assert client.get("/api/agents").status_code == 501
     action = {"type": "call_chosen", "caseId": "case-0457"}
     assert client.post("/api/businesses/sri-murugan/actions", json=action).status_code == 501
     bad = {"type": "file_return"}
