@@ -269,6 +269,7 @@ class Ctx:
             settings=self.settings,
             budget=self.budget,
             prev_card_hash=last_card_hash(self.session, self.client.id, self.period),
+            is_sample=self.client.is_sample,
         )
         record_step(
             self.session,

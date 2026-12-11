@@ -117,6 +117,24 @@ gstin-synthetic-list:
 build-reference folder downloaded version="1":
     uv run --directory backend python -m app.scripts.build_reference "{{folder}}" --downloaded {{downloaded}} --version {{version}}
 
+# What providers, models and LLM credentials the Lyzr account can use (read-only; LYZR_API_KEY)
+lyzr-models:
+    uv run --directory backend python -m app.scripts.lyzr_models
+
+# Make the Lyzr agents match our registry and prompts (writes to your Lyzr account; never
+# deletes). `just lyzr-sync --check` changes nothing and fails on drift.
+lyzr-sync *flags:
+    uv run --directory backend python -m app.scripts.lyzr_sync {{flags}}
+
+# Run the sample month on Local, Lyzr (recorded stand-ins) and a hostile runtime, and write
+# docs/eval/conformance.md. No outside calls.
+conformance-report:
+    uv run --directory backend python -m tests.conformance.report
+
+# The same, plus the month on REAL Lyzr (synthetic data). Costs Lyzr credits. Run lyzr-sync first.
+lyzr-live:
+    uv run --directory backend python -m tests.conformance.report --live
+
 # D1 synthetic bills (development only) into data/synthetic/d1/; PDFs via headless Edge
 gen-bills count="12" seed="1":
     uv run --directory backend python -m app.scripts.gen_bills {{count}} {{seed}}

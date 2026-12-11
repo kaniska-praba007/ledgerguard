@@ -162,6 +162,7 @@ def _explanation(
             settings=settings,
             budget=RunBudget.from_packs(packs, today, day_tokens=tokens, day_cost=cost),
             prev_card_hash=last_card_hash(session, client.id, period),
+            is_sample=client.is_sample,
         )
         if outcome.status != "done":  # paused or failed: say nothing, try again later
             return None

@@ -177,7 +177,7 @@ Revised 11 Dec 2026 (the plan for the rest of the hackathon). Every PR keeps the
 | 5 | 5.0 `feat/S2-snapshot-contract`, 5a `feat/S2-snapshot`, 5b `feat/S2-actions` | A+B | Snapshot, "Why?", `/me`, actions, A-117 case, A-045 step, case progress, supplier page, demo reset | `test_s2_snapshot_matches_mock_*` (the swap test), `ns12`, `k7`, `d1` | Planned (PR 5 plan) |
 | 6 | `feat/S2-A-learning` | A+B | Thin learning: a confirmed candidate match proposes a numbering rule for that supplier; accepted, it applies at L1 with Undo | `test_s2_learned_rule_*` | Planned (PR 6 plan) |
 | 7 | 7.0 `feat/S3-channel-contract`, 7a `feat/S3-A-telegram`, 7b `feat/S3-A-whatsapp` | A | Channel port; Telegram (full); WhatsApp (thin) | `test_s3_telegram_*`, `test_s3_whatsapp_*`, `just channels-live` | Planned (PR 7 plan) |
-| 8 | `feat/S3-A-lyzr-conformance` | A | Lyzr runtime, agent sync script, OpenAI-compatible model port, conformance suite and report, runtime per agent | `test_rq17_conformance_*`, `docs/eval/conformance.md`, `just lyzr-live` | Planned (PR 8 plan) |
+| 8 | `feat/S2-orchestrator` | A | Lyzr runtime, agent sync script, OpenAI-compatible model port, conformance suite and report, runtime per agent | `test_rq17_conformance_*`, `docs/eval/conformance.md`, `just lyzr-live` | Planned (PR 8 plan) |
 | 9 | 9.0 contract if needed, `feat/S3-B-live-data` | B | GSTIN verification port (offline, Sandbox, one live provider); official datasets; e-invoice QR if the key is official | `test_s3_gstin_*`, `test_s3_datasets_*`, `just gstin-live` | Planned (PR 9 plan) |
 | 10 | 10.0 `feat/S3-ask-contract`, `feat/S3-A-visible-ai` | A | Ask Kaaval (web + Telegram), live drafts and "Why?", the AI-written marker, Telegram voice (if time) | `test_s3_ask_*`, `just ask-live` | Planned (PR 10 plan) |
 
@@ -826,31 +826,31 @@ Bot API, Cloud API and webhook details are checked against the current official 
 
   `just channels-live --whatsapp` sends one template to a test number you give.
 
-## PR 8 plan: orchestrator validation and Lyzr (Sat 12 Dec, waiting for OK)
-Branch `feat/S3-A-lyzr-conformance`. Lane A. **Before any code, I read Lyzr's current API docs** and write down what they say, with links, at the top of `app/runtime/lyzr.py`. Anything I can't confirm stays UNVERIFIED.
-- **`LyzrRuntime`** behind `AgentRuntime`. It sends the same request as the local runtime: the fenced facts, the read-only tool results and the prompt's output schema. It returns a card and structured output, like LocalRuntime. It has no write handle, and the orchestrator re-verifies everything (4a). It uses httpx (declared, D3).
-- **Agent sync** (`backend/app/scripts/lyzr_sync.py`, `just lyzr-sync`). It creates or updates one Lyzr agent per registry agent, from `agents.v3.yaml` and the prompt library. Our registry stays the source of truth. The script:
-  - writes the Lyzr ids it got to a local, uncommitted file, or prints them for the env vars;
-  - stores the registry and prompt SHA-256 in each Lyzr agent's description;
-  - has a `--check` mode, which fails when Lyzr has drifted from the registry.
-- **Model port.** `OpenAICompatText(base_url, api_key, model)` covers any OpenAI-compatible endpoint. Groq becomes one configuration of it. Env vars: `OPENAI_COMPAT_BASE_URL`, `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_MODEL`. It has the same recorded fixtures, cost cap and kill switch as the others.
-- **Runtime by setting.** `AGENT_RUNTIME=local|lyzr` sets the default, and `AGENT_RUNTIME_<AGENT>` (e.g. `AGENT_RUNTIME_CHASER=lyzr`) overrides it per agent. The registry lists which runtimes each agent allows, and the loader refuses an override it doesn't allow. The card's `model.runtime` records which one ran.
-- **Conformance suite** (`tests/conformance/`, `test_rq17_conformance_*`). It runs the whole sample month (8 Dec → 14 Jan), plus the 5b story taps and a PR 6 rule, through each runtime:
-  - LocalRuntime with recorded models;
-  - LyzrRuntime with recorded Lyzr responses in CI;
-  - the hostile scripted runtime.
+## PR 8 plan: orchestrator validation and Lyzr (approved 11 Dec 2026, built)
+Branch `feat/S2-orchestrator`. Lane A. **No contract change and no migration** (`runtime: local | lyzr` already exists). No new dependency. No channel code (PR 7).
 
-  For Local and Lyzr it asserts **identical** sets of decisions (agent, action, autonomy level, inputs, citations), proposals and approvals, case stages, figures, and audit event types in order. Only the wording fields may differ. For the hostile runtime, every guardrail blocks, nothing changes state, and each rejection is logged (NS-32).
+**What Lyzr's docs say** (read 11 Dec 2026; nothing tried live)
+- Chat: `POST https://agent-prod.studio.lyzr.ai/v3/inference/chat/`, header `x-api-key`, body `user_id`, `agent_id`, `session_id`, `message`; the answer is `{"response": "..."}` ([chat](https://docs.lyzr.ai/enterprise/api/agents/chat)). A new `session_id` each time means no memory between calls.
+- Agents: `POST /v3/agents/`, `PUT /v3/agents/{id}` ([create](https://docs.lyzr.ai/enterprise/api/agents/create), [update](https://docs.lyzr.ai/enterprise/api/agents/update)), with `agent_role`, `agent_goal`, `agent_instructions`, `provider_id`, `model`, `llm_credential_id`.
+- **Not documented:** token counts or model name in the answer, the JSON-output setting's shape, how to get `llm_credential_id`, data retention or training on inputs. The get-one and quickstart pages show other paths. These stay UNVERIFIED until the first live run.
+- Price: $0.06 per run on the [pricing page](https://docs.lyzr.ai/enterprise/get-started/pricing); the credits page describes per-token billing instead.
 
-  **What "identical" can honestly mean:** in CI it is by construction from recordings. The live run (`just lyzr-live`, your keys) is the real check, and it reports any disagreement as a failure, not a footnote.
-- **Report.** The suite writes `docs/eval/conformance.md`:
-  - the runtimes, models and prompt versions;
-  - the date and commit;
-  - per run: decisions compared and equal;
-  - the guardrail cases blocked;
-  - whether it came from recordings or a live run.
+**Build**
+1. **`LyzrRuntime`** (`app/runtime/lyzr.py`). Same facts, fencing and output schema as LocalRuntime, sent as one message with a fresh session. JSON is asked for in the text and checked by our verifier. Lyzr reports no tokens, so they are estimated from text length (ASSUMED, rounded up) and count against the budget. Bill reading stays local: the docs give no way to send a file.
+2. **Choosing it.** `AGENT_RUNTIME=local|lyzr`, default local. With `lyzr` but no key or agent id, agents use their templates, as today without a model. **Lyzr is used only for sample businesses** until its data terms are known. The per-agent override in the earlier plan is dropped: it needs a registry schema change.
+3. **Sync** (`just lyzr-sync`, `--check` for drift). One Lyzr agent for each registry agent that calls a model (Matcher, Chaser, Explainer), built from the registry and prompt library, with their hashes in its description and message storage off. Prints the ids for `LYZR_AGENT_ID_<AGENT>`; never deletes.
+4. **OpenAI-compatible model** (`OpenAICompatText`): `OPENAI_COMPAT_BASE_URL`, `_API_KEY`, `_MODEL`, tried after Gemini and Groq. Groq becomes one configuration of it.
+5. **Conformance** (`tests/conformance/`, `test_rq17_conformance_*`). The sample month, story taps and learned rule, on a fresh database per runtime:
+   - **Local and Lyzr** (recorded): identical decisions (agent, action, level, inputs, citations), proposals, approvals, case stages, figures, and audit event types in order. Only wording, model name and hashes may differ.
+   - **Hostile** (the existing tamper cases, applied across the month): every one of its answers is rejected and logged, none of its text is stored, and decisions, approvals and figures equal Local's. The audit log differs only by the rejection events.
+6. **Report** (`docs/eval/conformance.md`), generated by the suite: runtimes, prompt versions, commit, counts compared and blocked. It says in its first lines whether Lyzr's answers were **recorded or live**. Until your key is set they are hand-written synthetic fixtures, which shows our guardrails and adapter work, **not** that Lyzr agrees.
+7. **`just lyzr-live`** (opt-in): the same comparison against real Lyzr on the synthetic month; any difference fails.
 
-  Every number in it comes from the run (non-negotiable 5).
+**Provider settings (decided while building).** `just lyzr-models` asks Lyzr what the account has: it has no LLM credential of its own, so the defaults are Lyzr's managed credential `lyzr_openai`, provider `OpenAI`, model `gpt-4o-mini`. The credential id comes from Lyzr's SDK docs and is UNVERIFIED over REST until `just lyzr-sync` runs. The three `LYZR_*` settings override them.
+
+**Still to do:** `just lyzr-sync`, then `just lyzr-live`, which fills the report's live section.
+
+**Shared files with PR 7:** `.env.example`, `justfile`, and `get_loop_runtime` in `story_routes.py` (a few lines). Whichever merges second resolves them.
 
 ## PR 9 plan: live data validation (Sat 12 Dec, waiting for OK)
 Branch `feat/S3-B-live-data`. Lane B, with a 9.0 contract PR only if onboarding needs new API shapes (a `GstinCheck` on `Business` and on suppliers).

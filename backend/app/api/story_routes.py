@@ -40,7 +40,6 @@ from app.agents.budget import AgentSettings
 from app.agents.loop import LISTS, Result, plan_id, plan_item, run_up_to
 from app.agents.prompts import load_library
 from app.agents.registry import load_registry
-from app.agents.textmodel import text_model_from_env
 from app.agents.tools import kind_of
 from app.api.models.story import (
     Action,
@@ -79,8 +78,8 @@ from app.ratelimit import DEMO_RESETS, SUPPLIER_REPLIES, UPLOADS, limiter
 from app.rules.packs import PackRegistry
 from app.runtime.catch_up import demo_mode, token_ok
 from app.runtime.demo_steps import catch_up
-from app.runtime.local import LocalRuntime
 from app.runtime.port import AgentRuntime
+from app.runtime.select import loop_runtime_from_env
 from app.storage import MAX_UPLOAD_BYTES, FileTooLarge
 
 log = logging.getLogger(__name__)
@@ -122,10 +121,11 @@ RunToken = Depends(require_run_token)
 
 
 def get_loop_runtime(request: Request) -> AgentRuntime:
-    """The runtime of the monthly loop. Without model keys it writes with the templates."""
+    """The runtime of the monthly loop (AGENT_RUNTIME). Without model keys it writes with the
+    templates."""
     runtime = getattr(request.app.state, "loop_runtime", None)
     if runtime is None:
-        runtime = request.app.state.loop_runtime = LocalRuntime(model=text_model_from_env())
+        runtime = request.app.state.loop_runtime = loop_runtime_from_env()
     return runtime
 
 
