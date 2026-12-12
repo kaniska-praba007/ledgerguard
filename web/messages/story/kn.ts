@@ -39,6 +39,23 @@ const kn: DeepStrings<typeof en> = {
     mockOnlyTitle: "ಈ ಪರದೆ ಸದ್ಯಕ್ಕೆ ಮಾದರಿ ಡೇಟಾದಲ್ಲಿ ಮಾತ್ರ ನಡೆಯುತ್ತದೆ",
     mockOnlyBody: "ನೋಡಲು NEXT_PUBLIC_USE_MOCK=true ಇಟ್ಟು ಆಪ್ ಆರಂಭಿಸಿ. API ಜೋಡಿಸಿದ ನಂತರ ಅದರಿಂದ ಓದುತ್ತದೆ.",
   },
+  // NEEDS NATIVE REVIEW: F-01 shared state strings
+  states: {
+    loading: "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    waking: "ಸರ್ವರ್ ಎಚ್ಚರಗೊಳ್ಳುತ್ತಿದೆ, ಸುಮಾರು ಒಂದು ನಿಮಿಷ",
+    errorTitle: "ಲೋಡ್ ಮಾಡಲು ಆಗಲಿಲ್ಲ",
+    staleAt: "{time} ಸಮಯದ ಡೇಟಾ ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+    retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    refusedTitle: "ಅನುಮತಿ ಇಲ್ಲ",
+    refused403: "ಇದಕ್ಕೆ ನಿಮಗೆ ಅನುಮತಿ ಇಲ್ಲ.",
+    refused409: "ಈ ಹಂತವನ್ನು ಈಗ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
+    rateLimitedTitle: "ತುಂಬಾ ವಿನಂತಿಗಳು",
+    rateLimitedBody: "{minutes} ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    demoResetTitle: "ಡೆಮೊ ಮರುಹೊಂದಿಸಲಾಗಿದೆ",
+    reload: "ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ",
+    killSwitchBanner: "ಕಾವಲು ವಿರಾಮದಲ್ಲಿದೆ. ಹೊಸ ಕರಡುಗಳು ಸಿದ್ಧವಾಗುವುದಿಲ್ಲ.",
+    emptyDefault: "ಇನ್ನೂ ಏನೂ ಇಲ್ಲ",
+  },
   demo: {
     toggle: "ಡೆಮೊ",
     title: "ಡೆಮೊ",

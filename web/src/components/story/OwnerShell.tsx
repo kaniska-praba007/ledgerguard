@@ -6,7 +6,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
 import { isMockActive } from "@/lib/env";
-import { useStory } from "@/lib/story/repo";
+import { useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
@@ -14,6 +14,7 @@ import { LampGlyph } from "./LampGlyph";
 import { MicButton } from "./MicButton";
 import { MockGate } from "./MockGate";
 import { MonthStrip } from "./MonthStrip";
+import { KillSwitchBanner } from "./StoryStates";
 
 /**
  * The owner's app. A phone fills the screen edge to edge; a tablet or laptop gets a wider
@@ -22,7 +23,7 @@ import { MonthStrip } from "./MonthStrip";
 export function OwnerShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("story.shell");
   const pathname = usePathname();
-  const { story } = useStory();
+  const { story, killSwitch } = useStoryStatus();
   useRoleGuard(["owner", "family"]);
 
   const nav = [
@@ -33,15 +34,18 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="@container/app flex min-h-dvh flex-1 flex-col bg-paper text-ink">
       <ComplianceLine />
+      {killSwitch && <KillSwitchBanner />}
 
       <header className="border-b border-paper-edge bg-paper">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <LampGlyph className="size-7 shrink-0" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-base font-semibold">{t("kaavalName")}</p>
-            <p className="truncate text-xs text-ink-soft">
-              {story.business.name}, {story.business.town}
-            </p>
+            {story && (
+              <p className="truncate text-xs text-ink-soft">
+                {story.business.name}, {story.business.town}
+              </p>
+            )}
           </div>
           <nav className="no-print hidden items-center gap-1 @3xl/app:flex" aria-label={t("kaavalName")}>
             {nav.map((n) => (
@@ -65,9 +69,11 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="no-print border-b border-paper-edge bg-white/40 px-3 pt-1 pb-2">
-        <MonthStrip calendar={story.calendar} today={story.asOf} className="mx-auto max-w-3xl" />
-      </div>
+      {story && (
+        <div className="no-print border-b border-paper-edge bg-white/40 px-3 pt-1 pb-2">
+          <MonthStrip calendar={story.calendar} today={story.asOf} className="mx-auto max-w-3xl" />
+        </div>
+      )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 pb-32 @3xl/app:px-6 @3xl/app:pb-16">
         <MockGate>{children}</MockGate>

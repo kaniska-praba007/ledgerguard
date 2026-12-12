@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { useLocale } from "next-intl";
 import { setDemo, useDemo } from "@/lib/demo/demo";
-import { useStory } from "@/lib/story/repo";
+import { useStoryStatus } from "@/lib/story/repo";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
 
@@ -15,7 +15,7 @@ const HOLD_MS = 900;
  */
 export function HeaderDate({ className, responsive = false }: { className?: string; responsive?: boolean }) {
   const locale = useLocale();
-  const { story } = useStory();
+  const { story } = useStoryStatus();
   const demo = useDemo();
   const timer = useRef<number | null>(null);
 
@@ -29,6 +29,8 @@ export function HeaderDate({ className, responsive = false }: { className?: stri
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = null;
   };
+
+  if (!story) return null;
 
   return (
     <p

@@ -1,0 +1,170 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { fetchDeepHealth, fetchMe, fetchSnapshot, type Me, StoryApiError } from "@/lib/api/story";
+import { useDemo } from "@/lib/demo/demo";
+import { ENV, isMockActive } from "@/lib/env";
+import { useStoryState } from "@/lib/mock/story/store";
+import { useSessionState } from "@/lib/session/session";
+import type { IsoDate, StorySnapshot } from "@/lib/story/types";
+
+const WAKING_DELAY_MS = 5000;
+
+function todayIso(): IsoDate {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+export interface LiveStoryContextValue {
+  activated: boolean;
+  activate: () => void;
+  businessId: string;
+  setBusinessId: (id: string) => void;
+  effectivePersonId: string;
+  requestedAsOf: IsoDate;
+  story: StorySnapshot | null;
+  meProfile: Me | null;
+  loading: boolean;
+  waking: boolean;
+  error: StoryApiError | Error | null;
+  lastLoadedAt: Date | null;
+  killSwitch: boolean;
+  retry: () => void;
+}
+
+const LiveStoryContext = createContext<LiveStoryContextValue | null>(null);
+
+export function StoryProvider({ children }: { children: React.ReactNode }) {
+  const mockActive = isMockActive();
+  const demo = useDemo();
+  const mockState = useStoryState();
+  const { personId } = useSessionState();
+
+  const [activated, setActivated] = useState(false);
+  const [businessId, setBusinessId] = useState<string>(ENV.demoBusinessId);
+  const [story, setStory] = useState<StorySnapshot | null>(null);
+  const [meProfile, setMeProfile] = useState<Me | null>(null);
+  const [settledKey, setSettledKey] = useState<string | null>(null);
+  const [wakingKey, setWakingKey] = useState<string | null>(null);
+  const [error, setError] = useState<StoryApiError | Error | null>(null);
+  const [lastLoadedAt, setLastLoadedAt] = useState<Date | null>(null);
+  const [killSwitch, setKillSwitch] = useState(false);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  const healthFetchedRef = useRef(false);
+
+  const fallbackPersonId = ENV.demoPersonId && ENV.demoPersonId !== "demo-owner" ? ENV.demoPersonId : "ramesh";
+  const effectivePersonId = personId ?? fallbackPersonId;
+  const requestedAsOf: IsoDate = demo.on ? mockState.date : todayIso();
+  const requestKey = `${businessId}|${effectivePersonId}|${requestedAsOf}|${reloadNonce}`;
+
+  const activate = useCallback(() => {
+    setActivated(true);
+  }, []);
+
+  const retry = useCallback(() => {
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  // Check /health/deep once per page load, only after a story consumer mounts.
+  useEffect(() => {
+    if (mockActive || !activated || healthFetchedRef.current) return;
+    healthFetchedRef.current = true;
+    let cancelled = false;
+    fetchDeepHealth()
+      .then((health) => {
+        if (!cancelled) setKillSwitch(Boolean(health.killSwitch));
+      })
+      .catch(() => {
+        // Health check failure shouldn't block reading if the snapshot itself succeeds.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mockActive, activated]);
+
+  // Fetch /api/me and /api/businesses/{id}/snapshot?as_of= in live mode once activated.
+  useEffect(() => {
+    if (mockActive || !activated) return;
+    let cancelled = false;
+    const key = requestKey;
+
+    const wakingTimer = window.setTimeout(() => {
+      if (!cancelled) setWakingKey(key);
+    }, WAKING_DELAY_MS);
+
+    Promise.all([
+      fetchMe(effectivePersonId),
+      fetchSnapshot(businessId, effectivePersonId, requestedAsOf),
+    ])
+      .then(([me, snap]) => {
+        if (cancelled) return;
+        setMeProfile(me);
+        setStory(snap);
+        setLastLoadedAt(new Date());
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err : new Error(String(err)));
+      })
+      .finally(() => {
+        window.clearTimeout(wakingTimer);
+        if (!cancelled) {
+          setSettledKey(key);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(wakingTimer);
+    };
+  }, [mockActive, activated, requestKey, businessId, effectivePersonId, requestedAsOf]);
+
+  const loading = !mockActive && activated && settledKey !== requestKey;
+  const waking = loading && wakingKey === requestKey;
+
+  const value = useMemo<LiveStoryContextValue>(
+    () => ({
+      activated,
+      activate,
+      businessId,
+      setBusinessId,
+      effectivePersonId,
+      requestedAsOf,
+      story,
+      meProfile,
+      loading,
+      waking,
+      error,
+      lastLoadedAt,
+      killSwitch,
+      retry,
+    }),
+    [
+      activated,
+      activate,
+      businessId,
+      effectivePersonId,
+      requestedAsOf,
+      story,
+      meProfile,
+      loading,
+      waking,
+      error,
+      lastLoadedAt,
+      killSwitch,
+      retry,
+    ]
+  );
+
+  return <LiveStoryContext.Provider value={value}>{children}</LiveStoryContext.Provider>;
+}
+
+export function useLiveStoryContext(): LiveStoryContextValue {
+  const ctx = useContext(LiveStoryContext);
+  if (!ctx) {
+    throw new Error("useStory() must be used inside <StoryProvider>");
+  }
+  return ctx;
+}

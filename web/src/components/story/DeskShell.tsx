@@ -5,7 +5,7 @@ import { LogOut } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
-import { useStory } from "@/lib/story/repo";
+import { useStoryStatus } from "@/lib/story/repo";
 import { signOut } from "@/lib/session/session";
 import type { Role } from "@/lib/story/types";
 import { cn } from "cn";
@@ -13,6 +13,7 @@ import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
 import { LampGlyph } from "./LampGlyph";
 import { MockGate } from "./MockGate";
+import { KillSwitchBanner } from "./StoryStates";
 
 /** The bookkeeper's and CA's frame: dense, plain, same ink. Works on a phone, made for a laptop. */
 export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper" | "ca">; children: React.ReactNode }) {
@@ -20,7 +21,7 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
   const tApp = useTranslations("app");
   const pathname = usePathname();
   const router = useRouter();
-  const { story } = useStory();
+  const { story, killSwitch } = useStoryStatus();
   const { me } = useRoleGuard([role]);
 
   const links =
@@ -34,14 +35,17 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-[#fbfcfa] text-ink">
       <ComplianceLine />
+      {killSwitch && <KillSwitchBanner />}
       <header className="border-b border-ink/10 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <LampGlyph className="size-5 shrink-0" />
             <span className="font-semibold">{tApp("name")}</span>
-            <span className="hidden truncate text-sm text-ink-soft sm:inline">
-              {story.business.name} · <span className="tabular-nums">{story.business.gstin}</span>
-            </span>
+            {story && (
+              <span className="hidden truncate text-sm text-ink-soft sm:inline">
+                {story.business.name} · <span className="tabular-nums">{story.business.gstin}</span>
+              </span>
+            )}
           </div>
           <nav className="flex gap-1 text-sm">
             {links.map((l) => {

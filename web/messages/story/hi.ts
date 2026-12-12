@@ -41,6 +41,23 @@ const hi: DeepStrings<typeof en> = {
     mockOnlyTitle: "यह स्क्रीन अभी सिर्फ़ नमूना डेटा पर चलती है",
     mockOnlyBody: "देखने के लिए NEXT_PUBLIC_USE_MOCK=true के साथ ऐप शुरू करें। API जुड़ने के बाद यह उसी से पढ़ेगी।",
   },
+  // NEEDS NATIVE REVIEW: F-01 shared state strings
+  states: {
+    loading: "लोड हो रहा है…",
+    waking: "सर्वर शुरू हो रहा है, लगभग एक मिनट",
+    errorTitle: "लोड नहीं हो सका",
+    staleAt: "{time} का डेटा दिखाया जा रहा है",
+    retry: "फिर से कोशिश करें",
+    refusedTitle: "अनुमति नहीं है",
+    refused403: "आपको इसकी अनुमति नहीं है।",
+    refused409: "यह कदम अभी नहीं किया जा सकता।",
+    rateLimitedTitle: "बहुत अधिक अनुरोध",
+    rateLimitedBody: "{minutes} मिनट में फिर कोशिश करें",
+    demoResetTitle: "डेमो रीसेट हो गया था",
+    reload: "रीलोड करें",
+    killSwitchBanner: "कावल रुका हुआ है। कोई नया ड्राफ़्ट नहीं बनेगा।",
+    emptyDefault: "अभी दिखाने के लिए कुछ नहीं है",
+  },
   demo: {
     toggle: "डेमो",
     title: "डेमो",
