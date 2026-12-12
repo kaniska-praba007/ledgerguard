@@ -37,10 +37,17 @@ def allowed_origins() -> list[str]:
     return origins or [DEFAULT_ORIGIN]
 
 
+def allowed_origin_regex() -> str | None:
+    """Optional CORS_ALLOWED_ORIGIN_REGEX for dynamic preview origins (e.g. Vercel previews)."""
+    raw = os.environ.get("CORS_ALLOWED_ORIGIN_REGEX", "").strip()
+    return raw or None
+
+
 def add_cors(app: FastAPI) -> None:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allowed_origins(),
+        allow_origin_regex=allowed_origin_regex(),
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["*"],
         expose_headers=["Content-Disposition", "X-Document-SHA256", "Retry-After"],
