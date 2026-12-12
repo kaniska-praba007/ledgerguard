@@ -19,6 +19,7 @@ Real values go in `.env` (local, never committed) or the host's dashboard. Place
 | `SUPPLIER_LINK_SECRET` | Signs supplier and bill image links; without it both answer 503 | Required | L, R | `<long-random-string>` |
 | `DEMO_MODE` | `1`/`true`: demo date stepper and practice uploads for sample businesses | Optional (off) | L, R | `1` |
 | `CORS_ALLOWED_ORIGINS` | Web addresses allowed to call the API (default `http://localhost:3000`) | Required when deployed | R | `https://your-app.vercel.app` |
+| `CORS_ALLOWED_ORIGIN_REGEX` | Optional regex for dynamic preview origins (e.g. Vercel previews) | Optional | R | `^https://ledgerguard-ai-[a-z0-9-]+\.vercel\.app$` |
 | `AGENT_RUN_TOKEN` | Protects the agent-run routes; without it they answer 401 | Optional | L, R | `<long-random-string>` |
 | `PUBLIC_API_URL` | The API's public address, put in front of bill image links. Not needed on Render | Optional | L | `https://api.example.com` |
 | `PROCESSING_TIMEOUT_SECONDS` | A stuck bill reads as failed after this (default 600) | Optional | R | `600` |

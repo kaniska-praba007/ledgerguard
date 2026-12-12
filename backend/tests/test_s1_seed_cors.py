@@ -72,3 +72,20 @@ def test_rq01_cors_defaults_to_localhost(monkeypatch):
         assert _preflight(target, "http://localhost:3000") == "http://localhost:3000"
         assert _preflight(target, "https://other.example") is None
     assert any(m.cls.__name__ == "CORSMiddleware" for m in app.user_middleware)
+
+
+def test_rq01_cors_allows_only_matching_preview_regex(monkeypatch):
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "https://ledgerguard-ai.vercel.app")
+    monkeypatch.setenv(
+        "CORS_ALLOWED_ORIGIN_REGEX",
+        r"^https://ledgerguard-ai-[a-z0-9-]+\.vercel\.app$",
+    )
+    target = FastAPI()
+    add_cors(target)
+    preview = "https://ledgerguard-ai-abc123-team.vercel.app"
+    branch_alias = "https://ledgerguard-ai-git-feat-80-f01-live-swap-team.vercel.app"
+    assert _preflight(target, preview) == preview
+    assert _preflight(target, branch_alias) == branch_alias
+    assert _preflight(target, "https://ledgerguard-ai.vercel.app") == "https://ledgerguard-ai.vercel.app"
+    assert _preflight(target, "https://other-app-abc123.vercel.app") is None
+    assert _preflight(target, "https://ledgerguard-ai.evil.vercel.app") is None
