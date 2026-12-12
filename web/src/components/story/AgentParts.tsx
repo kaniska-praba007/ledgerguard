@@ -29,6 +29,10 @@ import { StoryLoading, StoryStatusBanner } from "./StoryStates";
 
 const decisionCache = new Map<string, DecisionView>();
 
+export function clearDecisionCache(): void {
+  decisionCache.clear();
+}
+
 const PACK_ID_PAREN = /\(((?:gst|ops)\.[a-z0-9_]+(?:\s+v\d+)?[^)]*)\)/i;
 const BARE_PACK_ID = /^(?:(?:gst|ops)\.[a-z0-9_]+|rule-[a-z0-9-]+)$/i;
 
@@ -76,7 +80,7 @@ export function WhyStep({
   const x = useAgentText(story);
   const tCommon = useTranslations("story.common");
   const tSend = useTranslations("story.send");
-  const { effectivePersonId } = useStoryStatus();
+  const { businessId, effectivePersonId, resetGeneration } = useStoryStatus();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data: DecisionView } | null>(null);
@@ -84,7 +88,7 @@ export function WhyStep({
 
   const mockActive = isMockActive();
   const mockDecision = mockActive ? decisionById(decisionId) : undefined;
-  const cacheKey = decisionId ? `${effectivePersonId}|${decisionId}` : "";
+  const cacheKey = decisionId ? `${businessId}|${resetGeneration}|${effectivePersonId}|${decisionId}` : "";
   const liveDecision = !mockActive && cacheKey
     ? (loaded?.key === cacheKey ? loaded.data : decisionCache.get(cacheKey) ?? null)
     : null;

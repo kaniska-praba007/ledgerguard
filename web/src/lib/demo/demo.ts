@@ -15,6 +15,8 @@ export interface DemoState {
   menuOpen: boolean;
   /** Show the app inside a phone outline on a wide screen. */
   phoneFrame: boolean;
+  /** Live-mode override after POST /demo/reset; cleared on 410 reload to fall back to ENV.demoBusinessId. */
+  businessId?: string;
 }
 
 export const demoStore = createBrowserStore<DemoState>(
@@ -35,6 +37,14 @@ export function toggleDemoMenu(open?: boolean) {
 
 export function setPhoneFrame(phoneFrame: boolean) {
   demoStore.update(() => ({ phoneFrame }));
+}
+
+export function setDemoBusinessId(businessId: string) {
+  demoStore.update(() => ({ businessId }));
+}
+
+export function clearDemoBusinessId() {
+  demoStore.update(() => ({ businessId: undefined }));
 }
 
 /**

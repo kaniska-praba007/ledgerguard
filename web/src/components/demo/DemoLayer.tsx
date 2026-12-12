@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, ChevronLeft, ChevronRight, LogOut, RotateCcw, Smartphone } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Loader2, LogOut, RotateCcw, Smartphone } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
+import { useLiveStoryContext } from "@/components/story/StoryProvider";
+import { StoryStatusBanner } from "@/components/story/StoryStates";
+import { postDemoReset, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
 import { useHydrated } from "@/lib/browser-store";
 import { applyDemoParams, setDemo, setPhoneFrame, toggleDemoMenu, useDemo } from "@/lib/demo/demo";
@@ -19,17 +22,20 @@ const VIEW_AS: Exclude<Role, "family">[] = ["owner", "bookkeeper", "ca"];
 /**
  * The demo layer around the whole app. Off: nothing here renders. On: one slim bar at the top
  * whose menu holds the story date, "View as…", the phone frame, reset and "Leave demo".
- * It sits above the product, never on top of its buttons.
+ * Shown in mock mode or when the live API confirms both `Me.demo` and `business.sample`.
  */
 export function DemoLayer({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
   const demo = useDemo();
+  const live = useLiveStoryContext();
 
   useEffect(() => {
-    if (isMockActive()) applyDemoParams();
+    applyDemoParams();
   }, []);
 
-  if (!hydrated || !demo.on || !isMockActive()) return <>{children}</>;
+  const mockActive = isMockActive();
+  const liveAllowed = Boolean(live.meProfile?.demo) && Boolean(live.story?.business.sample);
+  if (!hydrated || !demo.on || (!mockActive && !liveAllowed)) return <>{children}</>;
 
   return (
     <>
@@ -54,7 +60,12 @@ function DemoBar() {
   const router = useRouter();
   const demo = useDemo();
   const state = useStoryState();
-  const { story, me } = useStoryStatus();
+  const { story, me, loading, businessId, effectivePersonId, applyDemoReset } = useStoryStatus();
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<StoryApiError | Error | null>(null);
+
+  const mockActive = isMockActive();
+  const busy = !mockActive && (loading || resetting);
   const index = STORY_DATES.indexOf(state.date);
 
   useEffect(() => {
@@ -67,8 +78,28 @@ function DemoBar() {
   }, [demo.menuOpen]);
 
   const step = (delta: number) => {
+    if (busy) return;
     const next = STORY_DATES[index + delta];
     if (next) setStoryDate(next);
+  };
+
+  const handleReset = async () => {
+    if (busy) return;
+    if (mockActive) {
+      resetStory();
+      return;
+    }
+    setResetting(true);
+    setResetError(null);
+    try {
+      const res = await postDemoReset(businessId, effectivePersonId);
+      applyDemoReset(res.businessId);
+      toggleDemoMenu(false);
+    } catch (err: unknown) {
+      setResetError(err instanceof Error ? err : new Error("Reset failed"));
+    } finally {
+      setResetting(false);
+    }
   };
 
   const viewAs = (role: Role) => {
@@ -94,14 +125,20 @@ function DemoBar() {
           {me && <span className="opacity-80">· {tShell(`roles.${me.role}`)}</span>}
           <ChevronDown className={cn("size-3.5 transition-transform", demo.menuOpen && "rotate-180")} />
         </button>
+        {busy && (
+          <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-xs text-amber-200">
+            <Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+            <span>{resetting ? t("resetting") : t("catchingUp")}</span>
+          </span>
+        )}
         <div className="ml-auto flex items-center">
-          <button type="button" onClick={() => step(-1)} disabled={index <= 0} aria-label={t("previous")} className="rounded-full p-1.5 hover:bg-white/10 disabled:opacity-30">
+          <button type="button" onClick={() => step(-1)} disabled={busy || index <= 0} aria-label={t("previous")} className="rounded-full p-1.5 hover:bg-white/10 disabled:opacity-30">
             <ChevronLeft className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => step(1)}
-            disabled={index >= STORY_DATES.length - 1}
+            disabled={busy || index >= STORY_DATES.length - 1}
             aria-label={t("next")}
             className="rounded-full p-1.5 hover:bg-white/10 disabled:opacity-30"
           >
@@ -109,6 +146,12 @@ function DemoBar() {
           </button>
         </div>
       </div>
+
+      {resetError && (
+        <div className="mx-auto max-w-6xl px-3 pb-2">
+          <StoryStatusBanner error={resetError} onRetry={() => setResetError(null)} compact />
+        </div>
+      )}
 
       {demo.menuOpen && (
         <section aria-label={t("title")} className="absolute inset-x-0 top-full border-b border-ink/20 bg-white text-ink shadow-[0_12px_30px_-12px_rgb(31_42_68/0.45)]">
@@ -123,10 +166,11 @@ function DemoBar() {
                     <li key={d}>
                       <button
                         type="button"
+                        disabled={busy}
                         onClick={() => setStoryDate(d)}
                         aria-current={active ? "step" : undefined}
                         className={cn(
-                          "flex w-full flex-col items-start rounded-md border px-2 py-1.5 text-left text-sm",
+                          "flex w-full flex-col items-start rounded-md border px-2 py-1.5 text-left text-sm disabled:opacity-50",
                           active ? "border-ink bg-ink text-white" : "border-ink/15 hover:bg-ink/5",
                           i < index && !active && "text-ink-soft"
                         )}
@@ -176,9 +220,14 @@ function DemoBar() {
                   <Smartphone className="size-4" />
                   {t("phoneFrame")}
                 </button>
-                <button type="button" onClick={resetStory} className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-ink/5">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleReset}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-ink/5 disabled:opacity-50"
+                >
                   <RotateCcw className="size-4" />
-                  {t("reset")}
+                  {mockActive ? t("reset") : resetting ? t("resetting") : t("resetLive")}
                 </button>
                 <button type="button" onClick={() => setDemo(false)} className="inline-flex items-center gap-1.5 rounded-full border border-ink/25 px-3 py-1.5 hover:bg-ink/5">
                   <LogOut className="size-4" />

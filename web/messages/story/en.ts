@@ -65,6 +65,9 @@ const en = {
     phoneFrame: "Phone frame",
     leave: "Leave demo",
     reset: "Clear taps",
+    resetLive: "Reset demo",
+    resetting: "Resetting…",
+    catchingUp: "Kaaval is catching up…",
     previous: "Earlier date",
     next: "Later date",
     captions: {

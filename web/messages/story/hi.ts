@@ -70,6 +70,10 @@ const hi: DeepStrings<typeof en> = {
     phoneFrame: "फ़ोन फ़्रेम",
     leave: "डेमो से बाहर",
     reset: "टैप मिटाएँ",
+    // NEEDS NATIVE REVIEW
+    resetLive: "डेमो रीसेट करें",
+    resetting: "रीसेट हो रहा है…",
+    catchingUp: "कावल आगे बढ़ रहा है…",
     previous: "पिछली तारीख",
     next: "अगली तारीख",
     captions: {

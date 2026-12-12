@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { useLocale } from "next-intl";
+import { isMockActive } from "@/lib/env";
 import { setDemo, useDemo } from "@/lib/demo/demo";
 import { useStoryStatus } from "@/lib/story/repo";
 import { formatStoryDate } from "@/lib/story/format";
@@ -15,11 +16,13 @@ const HOLD_MS = 900;
  */
 export function HeaderDate({ className, responsive = false }: { className?: string; responsive?: boolean }) {
   const locale = useLocale();
-  const { story } = useStoryStatus();
+  const { story, meProfile } = useStoryStatus();
   const demo = useDemo();
   const timer = useRef<number | null>(null);
+  const canDemo = isMockActive() || (Boolean(meProfile?.demo) && Boolean(story?.business.sample));
 
   const start = () => {
+    if (!canDemo) return;
     timer.current = window.setTimeout(() => {
       navigator.vibrate?.(15);
       setDemo(!demo.on);

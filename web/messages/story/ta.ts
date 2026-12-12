@@ -68,6 +68,10 @@ const ta: DeepStrings<typeof en> = {
     phoneFrame: "போன் சட்டகம்",
     leave: "டெமோவை விட்டு வெளியேறு",
     reset: "தட்டியதை அழி",
+    // NEEDS NATIVE REVIEW
+    resetLive: "டெமோவை மீட்டமை",
+    resetting: "மீட்டமைக்கிறது…",
+    catchingUp: "காவல் புதுப்பிக்கிறது…",
     previous: "முந்தைய தேதி",
     next: "அடுத்த தேதி",
     captions: {
