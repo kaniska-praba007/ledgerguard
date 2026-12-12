@@ -12,7 +12,7 @@
  * the same `Action` (see docs/plans/S1-mock-v3.md, "Data contract").
  */
 import { useEffect, useMemo } from "react";
-import { useLiveStoryContext } from "@/components/story/StoryProvider";
+import { dispatchLiveAction, useLiveStoryContext } from "@/components/story/StoryProvider";
 import type { Me, StoryApiError } from "@/lib/api/story";
 import { useDemo, demoStore } from "@/lib/demo/demo";
 import { isMockActive } from "@/lib/env";
@@ -75,12 +75,16 @@ export interface StoryStatusView {
   loading: boolean;
   waking: boolean;
   error: StoryApiError | Error | null;
+  acting: boolean;
+  actionError: StoryApiError | Error | null;
+  clearActionError: () => void;
   lastLoadedAt: Date | null;
   killSwitch: boolean;
   businessId: string;
   effectivePersonId: string;
   setBusinessId: (id: string) => void;
   retry: () => void;
+  act: (action: Action) => Promise<boolean>;
   canWrite: boolean;
 }
 
@@ -123,12 +127,16 @@ export function useStoryStatus(): StoryStatusView {
       loading: false,
       waking: false,
       error: null,
+      acting: false,
+      actionError: null,
+      clearActionError: NOOP,
       lastLoadedAt: null,
       killSwitch: false,
       businessId: story.business.id,
       effectivePersonId: personId ?? "ramesh",
       setBusinessId: NOOP,
       retry: NOOP,
+      act,
       canWrite: true,
     };
   }
@@ -150,13 +158,17 @@ export function useStoryStatus(): StoryStatusView {
     loading: live.loading,
     waking: live.waking,
     error: live.error,
+    acting: live.acting,
+    actionError: live.actionError,
+    clearActionError: live.clearActionError,
     lastLoadedAt: live.lastLoadedAt,
     killSwitch: live.killSwitch,
     businessId: live.businessId,
     effectivePersonId: live.effectivePersonId,
     setBusinessId: live.setBusinessId,
     retry: live.retry,
-    canWrite: false,
+    act: live.performAction,
+    canWrite: true,
   };
 }
 
@@ -169,14 +181,15 @@ export function useStory(): StoryView {
 }
 
 /** Records an action by the signed-in person, on today's (or the demo's) date. */
-export function act(action: Action) {
+export function act(action: Action): Promise<boolean> {
   if (!isMockActive()) {
-    throw new Error("Writes are disabled in live mode until F-04.");
+    return dispatchLiveAction(action);
   }
   const state = storyStore.get();
   const on = clampToWindow(requestedDate(demoStore.get().on, state));
   const by = sessionStore.get().personId ?? "unknown";
   applyAction(action, { by, on });
+  return Promise.resolve(true);
 }
 
 // ---------- Selectors ----------
@@ -236,6 +249,93 @@ export function supplierOfCase(story: StorySnapshot, c: Case): Supplier | undefi
 export function messageStatus(state: StoryState, caseId: string, round: 1 | 2): { opened?: Stamp; sent?: Stamp } {
   const key = messageKey(caseId, round);
   return { opened: state.opened[key], sent: state.sent[key] };
+}
+
+export function caseRefOfProposal(p: Proposal): string | undefined {
+  if (p.caseId) return p.caseId;
+  if (p.params?.billId) return `gstin-${p.params.billId}`;
+  return undefined;
+}
+
+export function findSendProposal(story: StorySnapshot, caseId: string, round: 1 | 2): Proposal | undefined {
+  return (story.proposals ?? []).find(
+    (p) => p.kind === "send_chase" && caseRefOfProposal(p) === caseId && (p.params?.round ?? 1) === round
+  );
+}
+
+/**
+ * Approval, WhatsApp-opened, and sent stamps for a chase/rate message.
+ * Reads mock `StoryState` in mock mode and live `StorySnapshot` (`proposals`, `events`, `feed`) in live mode.
+ */
+export function liveMessageStatus(
+  story: StorySnapshot,
+  state: StoryState,
+  caseId: string,
+  round: 1 | 2
+): { approved?: Stamp; opened?: Stamp; sent?: Stamp } {
+  if (isMockActive()) {
+    return messageStatus(state, caseId, round);
+  }
+  const proposal = findSendProposal(story, caseId, round);
+  const approved: Stamp | undefined =
+    proposal?.status === "approved" && proposal.decided ? proposal.decided : undefined;
+
+  const foundCase = caseById(story, caseId);
+  let opened: Stamp | undefined;
+  if (foundCase && (foundCase.kind === "supplier_chase" || foundCase.kind === "rate_mismatch")) {
+    const events = "events" in foundCase ? (foundCase as ChaseCase).events ?? [] : [];
+    const wantKind = foundCase.kind === "supplier_chase" && round === 2 ? "rechase_opened" : "chase_opened";
+    const ev = [...events].reverse().find((e) => e.kind === wantKind);
+    if (ev) {
+      opened = { by: ev.by ?? "owner", on: ev.at, time: ev.time ?? "" };
+    }
+  } else if (caseId.startsWith("gstin-")) {
+    const ev = [...(story.feed ?? [])]
+      .reverse()
+      .find((f) => f.kind === "person_acted" && !f.caseId && f.evidenceRefs[0] === "message_opened");
+    if (ev) {
+      opened = { by: ev.actor.id, on: ev.at, time: ev.time ?? "" };
+    }
+  }
+
+  const sentFeed = [...(story.feed ?? [])]
+    .reverse()
+    .find(
+      (f) =>
+        f.kind === "person_acted" &&
+        f.evidenceRefs[0] === "message_sent" &&
+        (caseId.startsWith("gstin-") ? !f.caseId : f.caseId === caseId) &&
+        (round === 1 || !opened || f.at >= opened.on)
+    );
+  const sent: Stamp | undefined = sentFeed
+    ? { by: sentFeed.actor.id, on: sentFeed.at, time: sentFeed.time ?? "" }
+    : undefined;
+
+  return { approved, opened, sent };
+}
+
+export function liveCallChosen(story: StorySnapshot, state: StoryState, caseId: string): Stamp | undefined {
+  if (isMockActive()) return state.callChosen;
+  const ev = [...(story.feed ?? [])]
+    .reverse()
+    .find((f) => f.kind === "person_acted" && f.caseId === caseId && f.evidenceRefs[0] === "call_chosen");
+  return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
+}
+
+export function liveCaptureSaved(story: StorySnapshot, state: StoryState): Stamp | undefined {
+  if (isMockActive()) return state.captureConfirmed;
+  const ev = [...(story.feed ?? [])]
+    .reverse()
+    .find((f) => f.kind === "person_acted" && f.evidenceRefs[0] === "capture_confirmed");
+  return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
+}
+
+export function isChaseClosed(chase: ChaseCase): boolean {
+  return !!chase.verifiedOn;
+}
+
+export function supplierSaidEvent(chase: ChaseCase) {
+  return [...(chase.events ?? [])].reverse().find((e) => e.kind === "supplier_said") ?? null;
 }
 
 // ---------- The agentic layer (P3) ----------

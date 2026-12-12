@@ -3,8 +3,19 @@
 import { useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
-import { SupplierIcon } from "@/components/icons/vocab";
-import { act, billById, caseById, caseHref, messageStatus, supplierById, useStory } from "@/lib/story/repo";
+import { StatusIcon, SupplierIcon } from "@/components/icons/vocab";
+import {
+  billById,
+  caseById,
+  caseHref,
+  isChaseClosed,
+  liveCallChosen,
+  liveMessageStatus,
+  personById,
+  supplierById,
+  supplierSaidEvent,
+  useStory,
+} from "@/lib/story/repo";
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
@@ -29,8 +40,10 @@ function daysBetween(from: string, to: string): number {
 export function ChaseScreen({ caseId }: { caseId: string }) {
   const t = useTranslations("story.chase");
   const tKhata = useTranslations("story.khata");
+  const tSend = useTranslations("story.send");
+  const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state } = useStory();
+  const { story, state, acting, act } = useStory();
   const { month } = story;
   const [callOpen, setCallOpen] = useState(false);
   const found = caseById(story, caseId);
@@ -42,8 +55,10 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
 
   const amount = rupees(chase.amountAtStake);
   const round = chase.stage === "chase_now" ? 1 : 2;
-  const msg = messageStatus(state, chase.id, round);
-  const closed = chase.stage === "closed";
+  const msg = liveMessageStatus(story, state, chase.id, round);
+  const callChosen = liveCallChosen(story, state, chase.id);
+  const supplierSaid = supplierSaidEvent(chase);
+  const closed = isChaseClosed(chase);
   const daysLeft = Math.max(0, daysBetween(story.asOf, chase.fixBy));
   // The window runs from the day Kaaval found it to the supplier's deadline.
   const windowDays = chase.stage === "chase_now" ? daysBetween(calendarDate(story, "kaaval_check"), chase.fixBy) : daysBetween(calendarDate(story, "supplier_cutoff"), chase.fixBy);
@@ -51,6 +66,12 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
   const say = closed ? (
     <KaavalSays tone="good" actions={<StoryLink href={caseHref.closed(chase.id)} variant="secondary">{tKhata("act.seeHow")}</StoryLink>}>
       {tKhata("say.back", { amount, supplier: supplier.name })}
+    </KaavalSays>
+  ) : supplierSaid ? (
+    <KaavalSays>
+      {supplierSaid.note.toLowerCase().includes("wrong")
+        ? t("say.supplierWrong", { date: d(chase.checkOn) })
+        : t("say.supplierAdded", { date: d(chase.checkOn) })}
     </KaavalSays>
   ) : msg.sent ? (
     <KaavalSays>{t("say.sent", { date: d(chase.checkOn) })}</KaavalSays>
@@ -79,7 +100,7 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
                   {t("billTotal", { date: d(bill.invoiceDate, "day"), total: rupees(bill.total) })}
                 </p>
               </div>
-              <SampleMark className="mt-1 shrink-0" />
+              {story.business.sample && <SampleMark className="mt-1 shrink-0" />}
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-ink/20 pt-3">
               <div>
@@ -114,12 +135,35 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
           </section>
         )}
 
+        {!closed && supplierSaid && (
+          <p className="mx-4 flex flex-wrap items-center gap-2 rounded-lg border border-brass/30 bg-white px-3 py-2 text-sm text-ink @3xl/app:mx-0">
+            <StatusIcon state="waiting" className="size-4 shrink-0" />
+            <span>
+              {supplierSaid.note.toLowerCase().includes("wrong")
+                ? t("supplierSaidWrong", { date: d(supplierSaid.at, "day") })
+                : t("supplierSaidAdded", { date: d(supplierSaid.at, "day") })}
+            </span>
+            <span className="rounded-sm border border-dashed border-ink/40 px-1 text-[0.7rem] text-ink-soft">
+              {tCommon("simulated")}
+            </span>
+          </p>
+        )}
+
         {!closed && (
           <div className="mx-4 space-y-3 @3xl/app:mx-0">
+            {msg.approved && !msg.opened && (
+              <p className="text-sm font-medium text-settled">
+                {tSend("approvedBy", {
+                  name: personById(story, msg.approved.by)?.name ?? msg.approved.by,
+                  date: d(msg.approved.on, "day"),
+                  time: msg.approved.time || "—",
+                })}
+              </p>
+            )}
             {!msg.sent && (
               <div className="flex flex-wrap items-center gap-2">
                 <StoryLink href={caseHref.send(chase.id, round)} className="min-h-12 px-5 text-base">
-                  {round === 1 ? t("send") : t("second")}
+                  {msg.approved ? tSend("open") : round === 1 ? t("send") : t("second")}
                 </StoryLink>
                 <StoryButton variant="quiet" onClick={() => setCallOpen(true)}>
                   <Phone className="size-4" />
@@ -140,10 +184,14 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
           <li>{t("callLine2", { deadline: d(chase.fixBy) })}</li>
           <li>{t("callLine3")}</li>
         </ol>
-        {state.callChosen ? (
-          <p className="mt-4 text-settled">{t("calledNote", { date: d(state.callChosen.on, "day"), time: state.callChosen.time })}</p>
+        {callChosen ? (
+          <p className="mt-4 text-settled">{t("calledNote", { date: d(callChosen.on, "day"), time: callChosen.time })}</p>
         ) : (
-          <StoryButton className="mt-4 min-h-12" onClick={() => act({ type: "call_chosen", caseId: chase.id })}>
+          <StoryButton
+            className="mt-4 min-h-12"
+            disabled={acting}
+            onClick={() => void act({ type: "call_chosen", caseId: chase.id })}
+          >
             {t("called")}
           </StoryButton>
         )}

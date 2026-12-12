@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { ChaseCase } from "@/lib/story/types";
-import { billById, messageStatus, supplierById, useStory } from "@/lib/story/repo";
+import { billById, isChaseClosed, liveMessageStatus, supplierById, supplierSaidEvent, useStory } from "@/lib/story/repo";
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { CaseTimeline, type TimelineStep } from "./CaseTimeline";
@@ -31,8 +31,10 @@ export function ChaseTimeline({
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const by = (iso: string) => t("by", { date: d(iso) });
 
-  const first = messageStatus(state, chase.id, 1);
-  const second = messageStatus(state, chase.id, 2);
+  const first = liveMessageStatus(story, state, chase.id, 1);
+  const second = liveMessageStatus(story, state, chase.id, 2);
+  const supplierSaid = supplierSaidEvent(chase);
+  const closed = isChaseClosed(chase);
   const firstCutoff = calendarDate(story, "supplier_cutoff");
   const firstList = calendarDate(story, "gov_list");
   const amount = rupees(chase.amountAtStake);
@@ -78,20 +80,20 @@ export function ChaseTimeline({
   });
 
   let steps: TimelineStep[];
-  if (chase.stage === "chase_now") {
+  if (!closed && chase.stage === "chase_now") {
     const sent = !!first.sent;
     steps = [
       remind(1, sent, first.sent?.on),
-      adds("adds-1", by(chase.fixBy), "waiting", sent),
+      adds("adds-1", supplierSaid ? d(supplierSaid.at) : by(chase.fixBy), supplierSaid ? "done" : "waiting", sent && !supplierSaid),
       list("list-1", chase.checkOn, "waiting"),
       credit(false),
     ];
-  } else if (chase.stage === "missed") {
+  } else if (!closed) {
     const sent2 = !!second.sent;
     steps = [
       missedRound(story.asOf >= firstList ? firstList : firstCutoff),
       remind(2, sent2, second.sent?.on),
-      adds("adds-2", by(chase.fixBy), "waiting", sent2),
+      adds("adds-2", supplierSaid ? d(supplierSaid.at) : by(chase.fixBy), supplierSaid ? "done" : "waiting", sent2 && !supplierSaid),
       list("list-2", chase.checkOn, "waiting"),
       credit(false),
     ];
@@ -99,7 +101,7 @@ export function ChaseTimeline({
     steps = [
       missedRound(firstCutoff),
       remind(2, true, chase.rechasedOn),
-      adds("adds-2", d(chase.fixedOn!), "done"),
+      adds("adds-2", chase.fixedOn ? d(chase.fixedOn) : d(chase.verifiedOn!), "done"),
       list("list-2", chase.verifiedOn!, "done"),
       credit(true, chase.verifiedOn),
     ];

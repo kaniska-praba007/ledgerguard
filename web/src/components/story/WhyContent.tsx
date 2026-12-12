@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { CoinIcon, GovListIcon, StatusIcon, SupplierIcon, type StatusState } from "@/components/icons/vocab";
-import { billById, caseById, supplierById, useStory } from "@/lib/story/repo";
+import { billById, caseById, isChaseClosed, supplierById, useStory } from "@/lib/story/repo";
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import type { Money } from "@/lib/story/types";
@@ -34,7 +34,7 @@ export function WhyContent({ caseId, headingId, showTitle = true }: { caseId: st
   const amount = rupees(chase.amountAtStake);
 
   const listOn = calendarDate(story, "gov_list");
-  const closed = chase.stage === "closed";
+  const closed = isChaseClosed(chase);
   const listOut = story.asOf >= listOn;
 
   const chain: { key: string; Icon: typeof SupplierIcon; text: string; state: StatusState }[] = closed

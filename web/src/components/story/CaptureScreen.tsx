@@ -4,9 +4,10 @@ import { useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Camera, ChevronDown, Mic } from "lucide-react";
 import { StatusIcon, SupplierIcon } from "@/components/icons/vocab";
+import { isMockActive } from "@/lib/env";
 import { voiceScriptFor } from "@/lib/mock/story/voice-scripts";
 import type { Lang } from "@/lib/story/types";
-import { act, billById, caseHref, messageStatus, personByRole, rateCases, supplierById, useStory } from "@/lib/story/repo";
+import { billById, caseHref, liveCaptureSaved, liveMessageStatus, personByRole, rateCases, supplierById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { BillImage } from "./BillImage";
@@ -28,7 +29,7 @@ function ReadBack({ billId }: { billId?: string }) {
   const t = useTranslations("story.capture");
   const tCommon = useTranslations("story.common");
   const locale = useLocale() as Lang;
-  const { story, state } = useStory();
+  const { story, state, acting, act } = useStory();
   const bill = billById(story, billId ?? story.latestCapture?.billId ?? story.bills[0].id);
   const rateCase = rateCases(story).find((c) => c.billId === bill.id);
   const supplier = supplierById(story, bill.supplierId);
@@ -36,10 +37,10 @@ function ReadBack({ billId }: { billId?: string }) {
   const line = bill.lines[0];
   const [fixing, setFixing] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const voice = voiceScriptFor("/capture", story);
+  const voice = isMockActive() ? voiceScriptFor("/capture", story) : null;
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
-  const saved = state.captureConfirmed;
-  const asked = rateCase ? messageStatus(state, rateCase.id, 1) : {};
+  const saved = liveCaptureSaved(story, state);
+  const asked = rateCase ? liveMessageStatus(story, state, rateCase.id, 1) : {};
 
   const say = asked.sent
     ? t("sayAsked")
@@ -111,7 +112,7 @@ function ReadBack({ billId }: { billId?: string }) {
       {!saved ? (
         <div className={cn("space-y-2 px-4", stickyActionsClass)}>
           <div className="grid grid-cols-2 gap-2">
-            <StoryButton className="min-h-12" onClick={() => act({ type: "capture_confirmed", billId: bill.id })}>
+            <StoryButton className="min-h-12" disabled={acting} onClick={() => void act({ type: "capture_confirmed", billId: bill.id })}>
               {t("confirm")}
             </StoryButton>
             <StoryButton variant="secondary" className="min-h-12" aria-expanded={fixing} onClick={() => setFixing((f) => !f)}>

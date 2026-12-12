@@ -9,7 +9,8 @@ import { updateStoryState } from "@/lib/mock/story/store";
 import {
   billById,
   caseHref,
-  messageStatus,
+  isChaseClosed,
+  liveMessageStatus,
   personByRole,
   rateCases,
   stuckCase,
@@ -56,7 +57,7 @@ export function KhataScreen() {
   const bill = chase ? billById(story, chase.billId) : null;
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
-  const closed = chase?.stage === "closed";
+  const closed = !!chase && isChaseClosed(chase);
   const animateStamp = !!close && !state.stampSeen;
   const animateSettle = closed && !state.settleSeen;
 
@@ -289,7 +290,7 @@ export function KhataScreen() {
     }
     if (rate) {
       const rateSupplier = supplierById(story, billById(story, rate.billId).supplierId);
-      const asked = messageStatus(state, rate.id, 1);
+      const asked = liveMessageStatus(story, state, rate.id, 1);
       list.push({
         id: rate.id,
         href: caseHref.open(rate.id),

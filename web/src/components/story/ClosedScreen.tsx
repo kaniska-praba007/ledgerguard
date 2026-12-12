@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { GovListIcon } from "@/components/icons/vocab";
-import { billById, caseById, caseHref, supplierById, useStory } from "@/lib/story/repo";
+import { billById, caseById, caseHref, isChaseClosed, supplierById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { CaseNotFound } from "./CaseNotFound";
 import { ChaseTimeline } from "./ChaseTimeline";
@@ -28,7 +28,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
   const amount = rupees(chase.amountAtStake);
   const d = (iso: string, style: "weekday" | "day" = "day") => formatStoryDate(iso, locale, style);
 
-  if (chase.stage !== "closed") {
+  if (!isChaseClosed(chase)) {
     return (
       <div className="mx-auto max-w-2xl space-y-5 pt-3 @3xl/app:pt-6">
         <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{tKhata("chips.bill", { billNo: bill.invoiceNumber, supplier: supplier.name })}</StoryLink>}>
@@ -63,7 +63,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
       <p className="mx-6 mt-6 flex flex-wrap items-center gap-2 border-t border-ink/15 pt-4 text-sm text-ink-soft">
         <GovListIcon className="size-4" />
         {t("proof", { date: d(chase.verifiedOn!) })}
-        <SampleMark />
+        {story.business.sample && <SampleMark />}
         <WhyButton caseId={chase.id} />
       </p>
 
