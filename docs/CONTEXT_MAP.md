@@ -2,7 +2,7 @@
 
 Read this first (5 minutes). It points to the docs; it does not replace them. Written 12 Dec 2026, from `origin/main` at `c487c2a`. Prototype submission: **15 Dec 2026** (check the exact time); the demo must be live on the real API by **Mon 14 Dec, 12:00** (`docs/plans/S3-frontend-app.md`). Anything not confirmed in code or tests is marked **UNVERIFIED**.
 
-Not present in the repo: `CHANGELOG.md`, `vercel.json`, any Vercel config file.
+Not present in the repo: `CHANGELOG.md`, `vercel.json`, any Vercel config file (Vercel settings live in its dashboard). Facts from the owner (Vercel, Telegram, Render variables) are marked "reported by the owner".
 
 ## 1. Problem & Solution in Plain English
 
@@ -38,16 +38,16 @@ WhatsApp: wa.me link  │        │
 | Endpoint | URL / path | Status |
 |---|---|---|
 | API base (Render) | `https://ledgerguard-api-q81c.onrender.com` (from `docs/handoff/frontend-team.md`) | `/health` answered 200 on 12 Dec |
-| Interactive docs | `/docs`, `/openapi.json` | Standard FastAPI; `/docs` not fetched |
-| Health | `/health`, `/health/deep` (database, schema, settings) | `/health/deep` UNVERIFIED live |
-| Telegram webhook | `POST /api/channels/telegram/webhook` (`backend/app/api/channel_routes.py`, `docs/howto/telegram-webhook.md`) | Whether it is registered with Telegram: UNVERIFIED |
-| Web (Vercel) | Project root `web/`; the production URL is not in the repo | UNVERIFIED |
+| Interactive docs | `/docs`, `/openapi.json` | `/docs` answered 200 (Swagger UI) on 12 Dec |
+| Health | `/health`, `/health/deep` (database, schema, settings) | `/health/deep` answered 200 on 12 Dec: database true, migrations 0007 at head, kill switch off, demo mode on, runtime `local` |
+| Telegram webhook | `POST /api/channels/telegram/webhook` (`backend/app/api/channel_routes.py`, `docs/howto/telegram-webhook.md`) | Registered (`getWebhookInfo` returned this path); the bot answered `/numbers /needs /why /ask /day` and uploads on a real phone on 11 Dec (reported by the owner) |
+| Web (Vercel) | `https://ledgerguard-ai-mu.vercel.app`; Root Directory `web`, deploys `main`; production still has `NEXT_PUBLIC_USE_MOCK=true` (reported by the owner) |
 
 **Environment variable names** (never values; `docs/reference/env.md`, `render.yaml`):
 
 | Where | Required | Optional |
 |---|---|---|
-| Render | `DATABASE_URL`, `SUPPLIER_LINK_SECRET`, `CORS_ALLOWED_ORIGINS` (must hold the Vercel origin) | `MIGRATION_DATABASE_URL`, `DEMO_MODE`, `GEMINI_API_KEY` + `GEMINI_MODEL_EXTRACT` + `GEMINI_MODEL_ESCALATE` (without them bills are not read), `GEMINI_MODEL_TEXT`, `GROQ_API_KEY`, `GROQ_MODEL`, `AGENT_LIVE_DRAFT_LANGS`, `AGENT_KILL_SWITCH`, `AGENT_DAILY_COST_CAP_USD`, `AGENT_RUN_TOKEN`, `AGENT_RUNTIME`, `LYZR_*`, `GSTIN_*`, `RATE_LIMIT_*`. Telegram needs all three or is off: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME` |
+| Render | `DATABASE_URL`, `SUPPLIER_LINK_SECRET`, `CORS_ALLOWED_ORIGINS` (must hold the Vercel origin) | `MIGRATION_DATABASE_URL`, `DEMO_MODE`, `GEMINI_API_KEY` + `GEMINI_MODEL_EXTRACT` + `GEMINI_MODEL_ESCALATE` (without them bills are not read), `GEMINI_MODEL_TEXT`, `GROQ_API_KEY`, `GROQ_MODEL`, `AGENT_LIVE_DRAFT_LANGS`, `AGENT_KILL_SWITCH`, `AGENT_DAILY_COST_CAP_USD`, `AGENT_RUN_TOKEN`, `AGENT_RUNTIME`, `LYZR_*`, `GSTIN_*`, `RATE_LIMIT_*`. Telegram needs all three or is off: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_BOT_USERNAME` (all three are set on Render, reported by the owner) |
 | Vercel | `NEXT_PUBLIC_API_URL` | `NEXT_PUBLIC_USE_MOCK`, `NEXT_PUBLIC_DEMO_PERSON_ID`, `NEXT_PUBLIC_DEMO_CLIENT_ID` |
 | GitHub Actions | none for CI | repository variable `RENDER_URL` (keep-warm) |
 
@@ -58,7 +58,7 @@ WhatsApp: wa.me link  │        │
 | LIVE & TESTED | PARTIAL / STUBBED | BACKLOG / NOT BUILT |
 |---|---|---|
 | Bill upload, reading, six rule checks, Decision Cards: `test_s0_documents.py`, `test_s1_pipeline.py`, `test_s1_rule_*.py` | Web owner, CA and bookkeeper screens: mock fixtures only (below) | Ask Kaaval screen in web (F-05) |
-| Hash-chained audit and verify: `test_s0_audit_chain.py`, `test_s2_audit_verify.py` | Gemini reading: needs `GEMINI_*` set on Render (UNVERIFIED) | Web uploads on the live API (F-07) |
+| Hash-chained audit and verify: `test_s0_audit_chain.py`, `test_s2_audit_verify.py` | Gemini reading: needs `GEMINI_*` set on Render (UNVERIFIED, owner to confirm) | Web uploads on the live API (F-07) |
 | Imports, reconcile, the four numbers and trace: `test_s2_imports.py`, `test_s2_reconcile.py`, `test_s2_figures.py` | Tamil, Kannada, Hindi model drafts: fixed templates until native review (B-02) | Bookkeeper desk on API (F-09) |
 | Snapshot (matches the mock on six dates): `test_s2_snapshot_matches_mock.py`, `test_s2_read_api.py` | `GET /passports*`: answer 501 (`api/routes.py`) | Onboarding, settings, agents, audit screens (F-11 to F-16) |
 | Actions (approve, skip, sign off): `test_s2_actions.py` | GSTIN lookup: offline by default; no real-key call made (B-16) | Voice, Sarvam (B-04, F-19, F-20): not in code |
@@ -74,9 +74,9 @@ WhatsApp: wa.me link  │        │
 ## 4. Branch & Build Reality Check
 
 - **`origin/main`:** `c487c2a` docs: full app plan (S3) and issues backlog (#79) · `5400713` docs: backend guide, how-tos, reference, ADRs (#78) · `75c4ea9` S3(A): practice uploads in demo mode (#77). CI is green on all three.
-- **Deploys:** Render builds `main` after CI (`render.yaml`), but a `buildFilter` skips web and docs-only changes. Vercel deploying `main` with root `web/`: from `README.md`; **UNVERIFIED** (no config in the repo).
-- **Open PRs:** none (`gh pr list`). **Worktrees:** `ledgerguard` (main), `ledgerguard-docs` (this PR), `ledgerguard-s2` (`docs/app-plan-and-backlog`, at `6b7e28c`; its content merged as #79, so safe to ignore), `ledgerguard-s9` (`fix/S3-practice-uploads`, merged as #77, safe to ignore), `ledgerguard-web` (`feat/mock-v3-p3` at `a3fabc0`; the handoff says P1 to P3 are live, so safe to ignore). I did not diff the other ~60 local and remote `feat/*` and `fix/*` branches; I assume they are merged leftovers. **UNVERIFIED.**
-- **Must merge before 15 Dec:** the ten Prototype issues, #80 to #89 (F-01 swap, F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17, F-18). Everything else is safe to defer. F-24 is not in the repo or in GitHub's Prototype milestone.
+- **Deploys:** Render builds `main` after CI (`render.yaml`), but a `buildFilter` skips web and docs-only changes. Vercel deploys `main` with Root Directory `web` (reported by the owner; no config file in the repo).
+- **Open PRs:** none (`gh pr list`). **Worktrees:** `ledgerguard` (main), `ledgerguard-docs` (this PR), `ledgerguard-s2` (`docs/app-plan-and-backlog`, at `6b7e28c`; its content merged as #79, so safe to ignore), `ledgerguard-s9` (`fix/S3-practice-uploads`, merged as #77, safe to ignore), `ledgerguard-web` (`feat/mock-v3-p3` at `a3fabc0`; the handoff says P1 to P3 are live, so safe to ignore). The other ~60 local and remote `feat/*` and `fix/*` branches are not checked (**UNVERIFIED**; housekeeping will check them).
+- **Must merge before 15 Dec:** the ten Prototype issues, #80 to #89 (F-01 swap, F-02, F-03, F-04, F-06, F-08, F-10, F-13, F-17, F-18). Everything else is safe to defer. F-24 (Talk to Kaaval) is planned only: no issue exists yet, so don't rely on it.
 
 | | Mock mode (`NEXT_PUBLIC_USE_MOCK=true`) | Live mode (default) |
 |---|---|---|
@@ -87,7 +87,7 @@ WhatsApp: wa.me link  │        │
 
 ## 5. Safe 90-Second Demo & Minimal Frontend Tasks
 
-**Happy path** (only LIVE & TESTED features; follows `docs/demo/storyboard.md`; reset the sample, wake Render and link Telegram first; the bot being live on Render is UNVERIFIED, so rehearse it):
+**Happy path** (only LIVE & TESTED features; follows `docs/demo/storyboard.md`; reset the sample, wake Render and link Telegram first; the bot answered on a real phone on 11 Dec, but this exact path is UNVERIFIED until rehearsed):
 
 | Sec | Channel | Step |
 |---|---|---|
