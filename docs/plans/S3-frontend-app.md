@@ -149,7 +149,7 @@ States: loading, error, 429 on the GSTIN check, sample label. Leaving and return
 - **WhatsApp:** "Opens your own WhatsApp; you press send" until B-05. After it: supplier consent and send (F-21).
 - **GSTIN lookup consent:** the notice text, which service is named, and that it is asked at the time of a lookup. There is no revoke endpoint, so the screen doesn't offer one.
 - **GST portal and bank:** one "Coming" card each. No fake connect.
-- **Accept:** a chat linked from a phone answers `/numbers`; Disconnect stops it; after a demo reset the screen says to connect again.
+- **Accept:** a chat linked from a phone answers `/numbers`; Disconnect stops it; linked Telegram chats survive a demo reset (`test_s3_telegram_the_link_survives_a_demo_reset`).
 
 ### 3.7 Settings · `/settings` **New** · F-14
 

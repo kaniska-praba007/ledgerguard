@@ -33,6 +33,8 @@ const ta: DeepStrings<typeof en> = {
     navPassport: "Exception Passport",
     navClients: "வாடிக்கையாளர்கள்",
     navBills: "பில்கள்",
+    // NEEDS NATIVE REVIEW
+    navConnections: "இணைப்புகள்",
     language: "மொழி",
     outsideAfter: "மாதிரி கடை: {date} வரை தரவு",
     outsideBefore: "மாதிரி கடை: {date} முதல் தரவு",
@@ -702,6 +704,28 @@ const ta: DeepStrings<typeof en> = {
     badLinkBody: "இணைப்பின் நேரம் முடிந்திருக்கலாம், மாற்றப்பட்டிருக்கலாம் அல்லது தவறாக இருக்கலாம்.",
     notConfigured: "இந்த சேவையகத்தில் சப்ளையர் இணைப்புகள் இன்னும் அமைக்கப்படவில்லை.",
     privacyNotice: "கணக்கு தேவையில்லை. {business} பதிவுகளுக்காக இந்த பில்லும் உங்கள் பதிலும் மட்டுமே பகிரப்படும்.",
+  },
+  // NEEDS NATIVE REVIEW
+  connections: {
+    title: "இணைப்புகள்",
+    subtitle: "கணக்கு விவரங்கள், ஒப்புதல்கள், கேள்விகளைப் பார்க்க உங்கள் அரட்டை செயலியை இணைக்கவும்.",
+    sampleOnly: "மாதிரி தரவு: Telegram அரட்டை {business} விவரங்களை மட்டுமே காட்டும்.",
+    telegramTitle: "Telegram",
+    telegramBody: "நான்கு எண்கள், உங்களுக்கான பணிகள், பில் சரிபார்ப்புகளை Telegram-ல் நேரடியாகப் பார்க்கலாம்.",
+    connectButton: "Telegram இணை",
+    creatingLink: "இணைப்பு உருவாகிறது…",
+    openTelegram: "Telegram திற",
+    linkHint: "10 நிமிடங்கள் செல்லும், ஒரு முறை மட்டுமே. Telegram திற தட்டி, அரட்டையில் Start அழுத்தவும்.",
+    refreshStatus: "நிலையைப் புதுப்பி",
+    refreshing: "பார்க்கிறது…",
+    connectedBadge: "இணைக்கப்பட்டது",
+    linkedSince: "{date} அன்று இணைக்கப்பட்டது",
+    commandsHint: "அரட்டையில் /numbers, /needs, /why 0457, அல்லது /ask அனுப்பிப் பாருங்கள்.",
+    disconnectButton: "துண்டி",
+    disconnecting: "துண்டிக்கிறது…",
+    unavailable: "இந்த சேவையகத்தில் அரட்டை இணைப்புகள் இன்னும் அமைக்கப்படவில்லை.",
+    mockNote: "மாதிரி முறையில் முன்னோட்டம் மட்டுமே. Telegram இணைக்க நேரடி API-க்கு மாறவும்.",
+    backHome: "பின்னால",
   },
 };
 

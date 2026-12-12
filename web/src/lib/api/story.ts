@@ -4,10 +4,13 @@ import type {
   Action,
   CaFlag,
   CaseEvent,
+  ChannelLinkCode,
+  ChannelName,
   DecisionView,
   IsoDate,
   Lang,
   Money,
+  MyChannels,
   Person,
   PersonId,
   RateCase,
@@ -216,6 +219,22 @@ export function postDemoReset(businessId: string, personId: string): Promise<Dem
     personId,
     { method: "POST" }
   );
+}
+
+export function fetchMyChannels(personId: string): Promise<MyChannels> {
+  return storyFetchJson<MyChannels>("/api/me/channels", personId);
+}
+
+export function createTelegramLink(personId: string): Promise<ChannelLinkCode> {
+  return storyFetchJson<ChannelLinkCode>("/api/me/channels/telegram/link", personId, {
+    method: "POST",
+  });
+}
+
+export function disconnectChannel(personId: string, channel: ChannelName): Promise<MyChannels> {
+  return storyFetchJson<MyChannels>(`/api/me/channels/${encodeURIComponent(channel)}`, personId, {
+    method: "DELETE",
+  });
 }
 
 export async function fetchDeepHealth(): Promise<DeepHealth> {

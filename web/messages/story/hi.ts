@@ -35,6 +35,8 @@ const hi: DeepStrings<typeof en> = {
     navPassport: "Exception Passport",
     navClients: "क्लाइंट",
     navBills: "बिल",
+    // NEEDS NATIVE REVIEW
+    navConnections: "कनेक्शन",
     language: "भाषा",
     outsideAfter: "नमूना कारोबार: {date} तक का डेटा",
     outsideBefore: "नमूना कारोबार: {date} से डेटा",
@@ -704,6 +706,28 @@ const hi: DeepStrings<typeof en> = {
     badLinkBody: "लिंक की समय-सीमा ख़त्म हो गई होगी, रीसेट हुआ होगा या ग़लत है।",
     notConfigured: "इस सर्वर पर सप्लायर लिंक अभी चालू नहीं हैं।",
     privacyNotice: "खाते की ज़रूरत नहीं। {business} के रिकॉर्ड के लिए केवल यह बिल और आपका जवाब साझा किया जाता है।",
+  },
+  // NEEDS NATIVE REVIEW
+  connections: {
+    title: "कनेक्शन",
+    subtitle: "आँकड़े, मंज़ूरियाँ और सवाल देखने के लिए अपना चैट ऐप जोड़ें।",
+    sampleOnly: "नमूना डेटा: Telegram चैट केवल {business} दिखाता है।",
+    telegramTitle: "Telegram",
+    telegramBody: "चार आँकड़े, आपके लिए काम और बिल की जाँच सीधे Telegram में देखें।",
+    connectButton: "Telegram जोड़ें",
+    creatingLink: "लिंक बन रहा है…",
+    openTelegram: "Telegram खोलें",
+    linkHint: "10 मिनट के लिए मान्य, एक बार इस्तेमाल। Telegram खोलें दबाएँ और चैट में Start दबाएँ।",
+    refreshStatus: "स्थिति ताज़ा करें",
+    refreshing: "जाँच हो रही है…",
+    connectedBadge: "जुड़ा हुआ",
+    linkedSince: "{date} को जुड़ा",
+    commandsHint: "चैट में /numbers, /needs, /why 0457, या /ask भेजकर देखें।",
+    disconnectButton: "हटाएँ",
+    disconnecting: "हटाया जा रहा है…",
+    unavailable: "इस सर्वर पर चैट चैनल अभी चालू नहीं हैं।",
+    mockNote: "मॉक मोड में केवल झलक। Telegram जोड़ने के लिए लाइव API पर जाएँ।",
+    backHome: "वापस",
   },
 };
 
