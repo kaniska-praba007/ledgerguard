@@ -616,6 +616,28 @@ const en = {
       print: "Print",
     },
   },
+  supplierPage: {
+    simulatedLabel: "Simulated",
+    heading: "Your bill isn't in your return yet.",
+    fromBusiness: "Asked by",
+    supplierName: "Supplier",
+    billNo: "Bill number",
+    billDate: "Bill date",
+    total: "Total",
+    noteLabel: "Note (optional)",
+    notePlaceholder: "Add a short note, e.g. filed date or what needs checking",
+    added: "Added it",
+    somethingWrong: "Something's wrong",
+    sending: "Sending…",
+    thankYouTitle: "Thank you — your reply is recorded",
+    thankYouAdded: "You marked this bill as added ({date}).",
+    thankYouWrong: "You reported a problem with this bill ({date}).",
+    thankYouNote: "Your reply is saved as evidence. No account is needed, and the buyer's records update only when the government list shows the bill.",
+    badLinkTitle: "This link no longer works",
+    badLinkBody: "The link may have expired, been reset, or is incorrect.",
+    notConfigured: "Supplier links are not set up on this server yet.",
+    privacyNotice: "No account needed. Only this bill and your reply are shared for {business}'s records.",
+  },
 };
 
 export default en;
