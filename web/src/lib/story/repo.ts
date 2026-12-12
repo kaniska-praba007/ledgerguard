@@ -32,7 +32,9 @@ import type {
   LearnedRule,
   Person,
   Proposal,
+  ProposalKind,
   RateCase,
+  Role,
   StorySnapshot,
   Supplier,
   UnknownRecordCase,
@@ -248,6 +250,60 @@ export function decisionById(id: string | undefined): DecisionView | undefined {
 
 export function pendingProposals(story: StorySnapshot): Proposal[] {
   return (story.proposals ?? []).filter((p) => p.status === "pending");
+}
+
+const PROPOSAL_URGENCY: Record<ProposalKind, number> = {
+  send_chase: 0,
+  ims_action: 1,
+  confirm_reading: 2,
+  confirm_match: 3,
+  remember_rule: 4,
+  close_case: 5,
+  upload_needed: 6,
+};
+
+function proposalDeadline(story: StorySnapshot, p: Proposal): IsoDate | null {
+  if (p.params?.date) return p.params.date;
+  if (!p.caseId) return null;
+  const c = caseById(story, p.caseId);
+  if (!c) return null;
+  if (c.kind === "supplier_chase") return c.fixBy;
+  if (c.kind === "unknown_record") return c.deemedAcceptOn;
+  return null;
+}
+
+/**
+ * Pending proposals and questions for `role`, matching Telegram's `/needs` filter,
+ * sorted by earliest deadline (proposal date or linked case cut-off), then kind, then `at`.
+ * Returns `[]` if `role` is not yet known.
+ */
+export function needsForRole(story: StorySnapshot, role: Role | undefined): Proposal[] {
+  if (!role) return [];
+  const items = (story.proposals ?? []).filter(
+    (p) => p.status === "pending" && p.approverRoles.includes(role)
+  );
+  return [...items].sort((a, b) => {
+    const da = proposalDeadline(story, a);
+    const db = proposalDeadline(story, b);
+    if (da && db) {
+      const cmp = da.localeCompare(db);
+      if (cmp !== 0) return cmp;
+    } else if (da || db) {
+      return da ? -1 : 1;
+    }
+    const ka = PROPOSAL_URGENCY[a.kind] ?? 99;
+    const kb = PROPOSAL_URGENCY[b.kind] ?? 99;
+    if (ka !== kb) return ka - kb;
+    return a.at.localeCompare(b.at);
+  });
+}
+
+/** Earliest upcoming check date from `snapshot.plan`, for the empty state on `/needs`. */
+export function nextCheckDate(story: StorySnapshot): IsoDate | undefined {
+  const upcoming = (story.plan ?? [])
+    .filter((item) => item.status !== "done" && item.status !== "skipped")
+    .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
+  return upcoming[0]?.dueOn;
 }
 
 export function ruleById(story: StorySnapshot, id: string | undefined): LearnedRule | undefined {

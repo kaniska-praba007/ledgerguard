@@ -1,38 +1,86 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { StatusIcon } from "@/components/icons/vocab";
-import type { FeedItem, PlanItem, Proposal, StorySnapshot } from "@/lib/story/types";
-import { act, caseHref, decisionById, ruleById } from "@/lib/story/repo";
+import { fetchDecision, StoryApiError } from "@/lib/api/story";
+import { isMockActive } from "@/lib/env";
+import type { DecisionView, FeedItem, PlanItem, Proposal, StorySnapshot } from "@/lib/story/types";
+import { act, caseHref, decisionById, ruleById, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { FEED_ICONS, useAgentText } from "./agentText";
 import { Sheet } from "./Sheet";
 import { StoryButton, StoryLink } from "./StoryButton";
+import { StoryLoading, StoryStatusBanner } from "./StoryStates";
 
 
 // ---------- "Why did you do this?" ----------
+
+const decisionCache = new Map<string, DecisionView>();
 
 /** Opens the Decision Card behind a step: what it read, how sure, the check, and whose OK. */
 export function WhyStep({
   story,
   decisionId,
   approval,
+  fallbackWhy,
   className,
   ask = "done",
 }: {
   story: StorySnapshot;
   decisionId?: string;
   approval?: FeedItem["undone"];
+  fallbackWhy?: string;
   className?: string;
   /** "done": a step already taken ("Why did you do this?"); "proposed": not yet ("Why?"). */
   ask?: "done" | "proposed";
 }) {
   const x = useAgentText(story);
   const tCommon = useTranslations("story.common");
+  const { effectivePersonId } = useStoryStatus();
   const [open, setOpen] = useState(false);
-  const d = decisionById(decisionId);
-  if (!d) return null;
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; data: DecisionView } | null>(null);
+  const [error, setError] = useState<StoryApiError | Error | null>(null);
+
+  const mockActive = isMockActive();
+  const mockDecision = mockActive ? decisionById(decisionId) : undefined;
+  const cacheKey = decisionId ? `${effectivePersonId}|${decisionId}` : "";
+  const liveDecision = !mockActive && cacheKey
+    ? (loaded?.key === cacheKey ? loaded.data : decisionCache.get(cacheKey) ?? null)
+    : null;
+
+  useEffect(() => {
+    if (!open || mockActive || !decisionId) return;
+    if (decisionCache.has(cacheKey) && reloadNonce === 0) return;
+    let cancelled = false;
+    fetchDecision(decisionId, effectivePersonId)
+      .then((data) => {
+        if (cancelled) return;
+        decisionCache.set(cacheKey, data);
+        setLoaded({ key: cacheKey, data });
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err : new Error(String(err)));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mockActive, decisionId, effectivePersonId, cacheKey, reloadNonce]);
+
+  if (!decisionId) return null;
+  if (mockActive && !mockDecision) return null;
+
+  const d = mockActive ? mockDecision : liveDecision;
+  const loading = open && !mockActive && !d && !error;
+  const retry = () => {
+    setError(null);
+    if (cacheKey) decisionCache.delete(cacheKey);
+    setReloadNonce((n) => n + 1);
+  };
+
   const row = (label: string, value: React.ReactNode) => (
     <div className="grid grid-cols-[8.5rem_1fr] gap-3 border-b border-ink/10 py-2.5 last:border-0">
       <dt className="text-sm text-ink-soft">{label}</dt>
@@ -45,38 +93,50 @@ export function WhyStep({
         {ask === "done" ? x.t("whyDid") : tCommon("why")}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={x.t("decision.title")}>
-        <dl>
-          {row(
-            x.t("decision.looked"),
-            <ul className="space-y-0.5">
-              {[...new Set(d.inputs.map((ref) => x.evidenceLabel(ref)))].map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          )}
-          {row(x.t("decision.sure"), d.confidence === "high" ? x.t("decision.high") : x.t("decision.low"))}
-          {row(
-            x.t("decision.checked"),
-            <span className="flex items-center gap-1.5">
-              <StatusIcon state={d.verifier === "passed" ? "done" : "failed"} className="size-4" />
-              {d.verifier === "passed" ? x.t("decision.passed") : x.t("decision.stopped")}
-            </span>
-          )}
-          {row(
-            x.t("decision.ok"),
-            d.autonomyLevel !== "L2"
-              ? x.t("decision.okNotNeeded")
-              : approval
-                ? x.t("decision.okGiven", { name: x.name(approval.by), date: x.day(approval.on), time: approval.time })
-                : x.t("decision.okWaiting")
-          )}
-        </dl>
-        {d.ruleRef && (
-          <details className="mt-3 text-sm text-ink-soft">
-            <summary className="cursor-pointer">{x.t("decision.rule")}</summary>
-            {/* English rule reference, for the CA. */}
-            <p className="mt-1 font-mono text-xs">{d.ruleRef}</p>
-          </details>
+        {loading && <StoryLoading className="px-0 py-2" />}
+        {!loading && error && !d && (
+          <div className="space-y-3">
+            <StoryStatusBanner error={error} onRetry={retry} compact />
+            {fallbackWhy && <p className="text-sm text-ink-soft">{fallbackWhy}</p>}
+          </div>
+        )}
+        {d && (
+          <>
+            {d.explanation?.text && <p className="mb-3 text-sm leading-relaxed text-ink">{d.explanation.text}</p>}
+            <dl>
+              {row(
+                x.t("decision.looked"),
+                <ul className="space-y-0.5">
+                  {[...new Set(d.inputs.map((ref) => x.evidenceLabel(ref)))].map((label) => (
+                    <li key={label}>{label}</li>
+                  ))}
+                </ul>
+              )}
+              {row(x.t("decision.sure"), d.confidence === "high" ? x.t("decision.high") : x.t("decision.low"))}
+              {row(
+                x.t("decision.checked"),
+                <span className="flex items-center gap-1.5">
+                  <StatusIcon state={d.verifier === "passed" ? "done" : "failed"} className="size-4" />
+                  {d.verifier === "passed" ? x.t("decision.passed") : x.t("decision.stopped")}
+                </span>
+              )}
+              {row(
+                x.t("decision.ok"),
+                d.autonomyLevel !== "L2"
+                  ? x.t("decision.okNotNeeded")
+                  : approval
+                    ? x.t("decision.okGiven", { name: x.name(approval.by), date: x.day(approval.on), time: approval.time })
+                    : x.t("decision.okWaiting")
+              )}
+            </dl>
+            {d.ruleRef && (
+              <details className="mt-3 text-sm text-ink-soft">
+                <summary className="cursor-pointer">{x.t("decision.rule")}</summary>
+                {/* English rule reference, for the CA. */}
+                <p className="mt-1 font-mono text-xs">{d.ruleRef}</p>
+              </details>
+            )}
+          </>
         )}
       </Sheet>
     </>
@@ -162,43 +222,53 @@ export function FeedList({ story, items, approvalFor }: { story: StorySnapshot; 
 /** Something Kaaval wants to do that needs a person: what, why, evidence, and the choice. */
 export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }) {
   const x = useAgentText(story);
+  const { canWrite } = useStoryStatus();
   const skip = () => act({ type: "proposal_skipped", proposalId: p.id });
   const round: 1 | 2 = p.decisionId.endsWith("-2") ? 2 : 1;
   let actions: React.ReactNode = null;
+  let hasWriteButton = false;
   if (p.kind === "send_chase" && p.caseId) {
+    hasWriteButton = true;
     actions = (
       <>
         <StoryLink href={caseHref.send(p.caseId, round)}>{x.t("proposal.approve")}</StoryLink>
         <StoryLink variant="secondary" href={caseHref.send(p.caseId, round, true)}>
           {x.t("proposal.edit")}
         </StoryLink>
-        <StoryButton variant="quiet" onClick={skip}>
+        <StoryButton variant="quiet" disabled={!canWrite} onClick={skip}>
           {x.t("proposal.skip")}
         </StoryButton>
       </>
     );
   } else if (p.kind === "ims_action" && p.caseId) {
+    hasWriteButton = true;
     actions = (
       <>
-        <StoryButton onClick={() => act({ type: "unknown_decided", caseId: p.caseId!, choice: "reject" })}>{x.t("proposal.approve")}</StoryButton>
+        <StoryButton disabled={!canWrite} onClick={() => act({ type: "unknown_decided", caseId: p.caseId!, choice: "reject" })}>
+          {x.t("proposal.approve")}
+        </StoryButton>
         <StoryLink variant="secondary" href={caseHref.open(p.caseId)}>
           {x.t("proposal.edit")}
         </StoryLink>
-        <StoryButton variant="quiet" onClick={skip}>
+        <StoryButton variant="quiet" disabled={!canWrite} onClick={skip}>
           {x.t("proposal.skip")}
         </StoryButton>
       </>
     );
   } else if (p.kind === "remember_rule" && p.ruleId) {
+    hasWriteButton = true;
     actions = (
       <>
-        <StoryButton onClick={() => act({ type: "rule_accepted", ruleId: p.ruleId! })}>{x.t("proposal.remember")}</StoryButton>
-        <StoryButton variant="secondary" onClick={() => act({ type: "rule_declined", ruleId: p.ruleId! })}>
+        <StoryButton disabled={!canWrite} onClick={() => act({ type: "rule_accepted", ruleId: p.ruleId! })}>
+          {x.t("proposal.remember")}
+        </StoryButton>
+        <StoryButton variant="secondary" disabled={!canWrite} onClick={() => act({ type: "rule_declined", ruleId: p.ruleId! })}>
           {x.t("proposal.dontRemember")}
         </StoryButton>
       </>
     );
   } else if (p.kind === "confirm_reading" && p.question) {
+    hasWriteButton = true;
     const q = p.question;
     // Low confidence: one question, two big answers, never a guess.
     actions = (
@@ -207,6 +277,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
           <StoryButton
             key={o}
             variant="secondary"
+            disabled={!canWrite}
             className="min-h-14 text-base"
             onClick={() => act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
           >
@@ -215,18 +286,44 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
         ))}
       </div>
     );
+  } else if (p.kind === "confirm_match" && p.question) {
+    hasWriteButton = true;
+    const q = p.question;
+    actions = (
+      <div className="grid w-full grid-cols-2 gap-2">
+        {q.options.map((o, idx) => (
+          <StoryButton
+            key={o}
+            variant={idx === 0 ? "primary" : "secondary"}
+            disabled={!canWrite}
+            className="min-h-14 text-base"
+            onClick={() => act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
+          >
+            {o === "yes" || o === "match"
+              ? x.t("proposal.matchYes")
+              : o === "no" || o === "not_match"
+                ? x.t("proposal.matchNo")
+                : o}
+          </StoryButton>
+        ))}
+      </div>
+    );
   }
+  const whyText = x.proposalWhy(p);
   return (
     <article className="pop-in rounded-xl border border-ink/15 bg-white px-4 py-3 shadow-[0_1px_0_rgb(0_0_0/0.04)]">
       <p className="font-medium leading-snug">{x.proposalTitle(p)}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
-        <span>{x.proposalWhy(p)}</span>
-        <WhyStep story={story} decisionId={p.decisionId} ask="proposed" />
+        <span>{whyText}</span>
+        <WhyStep story={story} decisionId={p.decisionId} fallbackWhy={whyText} ask="proposed" />
       </p>
       {p.draft && (
         <p className="mt-2 line-clamp-2 rounded-lg rounded-tl-none bg-[#d9fdd3] px-3 py-2 text-sm">{p.draft.text}</p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">{actions}</div>
+      {!canWrite && hasWriteButton && (
+        <p className="mt-2 text-xs text-ink-soft">{x.t("proposal.comingSoonWrite")}</p>
+      )}
     </article>
   );
 }

@@ -27,6 +27,8 @@ const hi: DeepStrings<typeof en> = {
     roles: { owner: "मालिक", bookkeeper: "मुनीम", ca: "CA", family: "परिवार" },
     nameWithRole: "{name}, {role}",
     navKhata: "खाता",
+    // NEEDS NATIVE REVIEW
+    navNeeds: "आपके लिए",
     navCapture: "बिल जोड़ें",
     navSpeak: "बोलिए",
     navUploads: "अपलोड",
@@ -389,11 +391,21 @@ const hi: DeepStrings<typeof en> = {
       remember: "हाँ, याद रखो",
       dontRemember: "नहीं",
       question: "बिल {billNo}, फ़र्श की टाइल्स: बेचने के लिए या दुकान के फ़र्श के लिए?",
+      // NEEDS NATIVE REVIEW
+      confirmMatch: "क्या यह सरकारी रिकॉर्ड बिल {billNo} है?",
+      // NEEDS NATIVE REVIEW
+      matchYes: "हाँ, वही बिल",
+      // NEEDS NATIVE REVIEW
+      matchNo: "नहीं, अलग है",
       whyChase: "अभी {supplier} के रिटर्न में नहीं",
       whyIms: "आपके खाते में बिल नहीं",
       whyRule: "अगली बार बिना पूछे {name} की सूची में रखूँगा",
       whyRuleDraft: "अगली बार सिर्फ़ मसौदा; हर बार भेजने से पहले आपकी हाँ",
       whyQuestion: "बिल पर लिखा नहीं",
+      // NEEDS NATIVE REVIEW
+      whyMatch: "बिल नंबर मिलता-जुलता है, पर बिल्कुल एक जैसा नहीं",
+      // NEEDS NATIVE REVIEW
+      comingSoonWrite: "वेब पर मंज़ूरी आगे आएगी (F-04)",
     },
     rules: {
       toCa: "दुकान के फ़र्श की टाइल्स के बिल {name} की जाँच सूची में",
@@ -402,6 +414,14 @@ const hi: DeepStrings<typeof en> = {
       proposed: "आपकी हाँ का इंतज़ार",
       declined: "याद नहीं रखा",
     },
+  },
+  // NEEDS NATIVE REVIEW: F-03 What needs me
+  needs: {
+    title: "आपके लिए बाकी काम",
+    subtitle: "सबसे ज़रूरी पहले।",
+    empty: "आपके लिए कुछ बाकी नहीं",
+    nextCheck: "अगली जाँच {date}",
+    viewAll: "सभी देखें ({count})",
   },
   mic: {
     speak: "बोलिए",

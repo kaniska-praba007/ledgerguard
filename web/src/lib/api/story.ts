@@ -1,6 +1,6 @@
 import type { PackRef } from "@/lib/api/documents";
 import { ENV } from "@/lib/env";
-import type { IsoDate, Lang, Money, Person, StorySnapshot } from "@/lib/story/types";
+import type { DecisionView, IsoDate, Lang, Money, Person, StorySnapshot } from "@/lib/story/types";
 
 export type TraceLineKind = "sale" | "return_record" | "bill" | "setoff_step" | "hold";
 
@@ -127,6 +127,10 @@ export function fetchFigureTrace(
     `/api/businesses/${encodeURIComponent(businessId)}/figures/${encodeURIComponent(period)}/trace${query}`,
     personId
   );
+}
+
+export function fetchDecision(decisionId: string, personId: string): Promise<DecisionView> {
+  return storyFetchJson<DecisionView>(`/api/decisions/${encodeURIComponent(decisionId)}`, personId);
 }
 
 export async function fetchDeepHealth(): Promise<DeepHealth> {

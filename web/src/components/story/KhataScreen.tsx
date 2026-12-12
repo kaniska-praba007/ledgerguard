@@ -25,6 +25,7 @@ import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { FigureWhyButton } from "./FigureTraceSheet";
 import { KaavalSays } from "./KaavalSays";
+import { NeedsBlock } from "./NeedsScreen";
 import { SampleMark } from "./SampleMark";
 import { StoryLink } from "./StoryButton";
 import { StoryEmpty } from "./StoryStates";
@@ -196,6 +197,7 @@ export function KhataScreen() {
       </div>
 
       <div className="@3xl/app:col-start-1 @3xl/app:row-start-2">
+        <NeedsBlock limit={3} className="mb-4 px-4 @3xl/app:px-0" />
         {chipList()}
         <ActivityEntry className="@6xl/app:hidden" />
       </div>
