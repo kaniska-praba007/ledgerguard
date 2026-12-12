@@ -112,7 +112,7 @@ async function parseErrorDetail(res: Response): Promise<string> {
   return res.statusText || `HTTP ${res.status}`;
 }
 
-async function storyFetchJson<T>(path: string, personId?: string, init: RequestInit = {}): Promise<T> {
+export async function storyFetchJson<T>(path: string, personId?: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (personId) {
     headers["X-Person-Id"] = personId;

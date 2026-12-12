@@ -645,6 +645,30 @@ const hi: DeepStrings<typeof en> = {
       print: "प्रिंट",
     },
   },
+  // NEEDS NATIVE REVIEW
+  supplierPage: {
+    simulatedLabel: "नकली चलन",
+    heading: "आपका बिल अभी आपके रिटर्न में नहीं आया है।",
+    fromBusiness: "पूछने वाले",
+    supplierName: "सप्लायर",
+    billNo: "बिल नंबर",
+    billDate: "बिल तारीख़",
+    total: "कुल रकम",
+    noteLabel: "नोट (वैकल्पिक)",
+    notePlaceholder: "छोटा नोट लिखें (जैसे दाख़िल करने की तारीख़ या गड़बड़ी)",
+    added: "जोड़ दिया है",
+    somethingWrong: "कुछ गड़बड़ है",
+    sending: "भेजा जा रहा है…",
+    thankYouTitle: "धन्यवाद — आपका जवाब दर्ज हो गया",
+    thankYouAdded: "आपने इस बिल को जोड़ा हुआ बताया ({date})।",
+    thankYouWrong: "आपने इस बिल में गड़बड़ी बताई ({date})।",
+    thankYouAlready: "इस बिल के लिए जवाब पहले ही दर्ज हो चुका है।",
+    thankYouNote: "आपका जवाब सबूत के तौर पर सहेजा गया है। किसी खाते की ज़रूरत नहीं; सरकारी सूची में बिल दिखने पर ही ख़रीदार का हिसाब बदलेगा।",
+    badLinkTitle: "यह लिंक अब काम नहीं कर रहा",
+    badLinkBody: "लिंक की समय-सीमा ख़त्म हो गई होगी, रीसेट हुआ होगा या ग़लत है।",
+    notConfigured: "इस सर्वर पर सप्लायर लिंक अभी चालू नहीं हैं।",
+    privacyNotice: "खाते की ज़रूरत नहीं। {business} के रिकॉर्ड के लिए केवल यह बिल और आपका जवाब साझा किया जाता है।",
+  },
 };
 
 export default hi;
