@@ -332,28 +332,58 @@ const ta: DeepStrings<typeof en> = {
       closure_check: "தாமத பில்களைப் பார்க்கிறேன்",
     },
     did: "நான் செஞ்சது",
+    // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
+    emptyFeed: "இன்னும் படிகள் இல்லை. முதல் சோதனை 8-ஆம் தேதி.",
     remember: "நான் நினைவு வெச்சிருப்பது",
     never: "காவல் ரிட்டர்ன் போடாது, பணம் கட்டாது, பில்லை மாத்தாது.",
     lines: {
       returnsMatched: "உங்க பில்களை சப்ளையர்கள் போட்டதோட பொருத்தினேன்",
       missing: "பில் {billNo} {supplier} ரிட்டர்ன்ல இல்ல",
       gstin: "பில் {billNo}: சப்ளையர் GSTIN சரிபார்ப்புல தோல்வி",
+      // NEEDS NATIVE REVIEW
+      candidate: "{supplier} பில் {billNo} உடன் நெருக்கமாக ஒரு அரசுப் பதிவு உள்ளது",
       rate: "{supplier} பில் {billNo}: பில்லுல {printed}, ரேட் லிஸ்ட்ல {rule}",
       unknown: "உங்க GST நம்பர்ல ஒரு டைல்ஸ் பில், உங்க கணக்குல இல்ல",
       drafted: "நினைவூட்டல் வரைவு: {supplier}",
       drafted2: "இரண்டாவது நினைவூட்டல் வரைவு: {supplier}",
+      // NEEDS NATIVE REVIEW
+      draftedCorrected: "பில் {billNo}-க்கு திருத்திய பில் கோரிக்கை வரைவு: {supplier}",
+      caNote: "பில் {billNo} குறித்து {name}-க்கு குறிப்பு எழுதினேன்",
       billRead: "படிச்சேன்: {supplier} பில் {billNo}",
       carried: "{supplier} கடைசி நாளை விட்டாங்க: {amount} ஜனவரிக்கு",
+      // NEEDS NATIVE REVIEW
+      missedCutoff: "{supplier} கடைசி நாளைத் தவறவிட்டார்: {amount} அடுத்த மாதத்திற்கு",
+      depositReady: "{date}-க்குள் கட்ட வேண்டிய வரி: {amount}",
       final: "அரசாங்க லிஸ்ட் படி கணக்கு உறுதி",
       verified: "{amount} கிரெடிட் திரும்ப வந்தது",
       learned: "நினைவு வெச்சேன்: {rule}",
       applied: "உங்க விதிப்படி: பில் {billNo} {name} சரிபார்க்கும் பட்டியல்ல",
+      // NEEDS NATIVE REVIEW
+      appliedMatch: "உங்க எண் விதிப்படி பில் {billNo} தானாகவே பொருந்தியது",
+      uploadReminder: "அடுத்த அரசுப் பட்டியலுக்காகக் காத்திருக்கிறது",
       opened: "{name} WhatsApp திறந்தாங்க: {supplier}",
       sent: "{name} மெசேஜ் அனுப்பினாங்க: {supplier}",
+      // NEEDS NATIVE REVIEW
+      approved: "{name} வரைவுக்கு ஒப்புதல் அளித்தார்",
+      skipped: "{name} இந்தப் பரிந்துரையைத் தவிர்த்தார்",
+      called: "{name} {supplier}-க்கு போன் செய்ததாகப் பதிந்தார்",
       answered: "டைல்ஸ் பதிவு, {name}: {answer}",
+      // NEEDS NATIVE REVIEW
+      unknownUndone: "{name} டைல்ஸ் பதிவு பதிலை மாற்றினார்",
       portal: "{name} GST போர்ட்டல்ல டைல்ஸ் பதிவை நிராகரிச்சாங்க",
       captureSaved: "{name} பில் {billNo} படிச்சது சரின்னு சொன்னாங்க",
       useAnswer: "{name}: பில் {billNo} டைல்ஸ் {answer}",
+      // NEEDS NATIVE REVIEW
+      matchAnswer: "{name} பில் பொருத்தத்திற்குப் பதிலளித்தார்: {answer}",
+      corrected: "{name} பில் விவரத்தைத் திருத்தினார்",
+      ruleAccepted: "{name} விதியை ஏற்றுக்கொண்டார்",
+      ruleDeclined: "{name} விதியை நிராகரித்தார்",
+      ruleCaApproved: "{name} விதிக்கு ஒப்புதல் அளித்தார்",
+      caDecided: "{name} முடிவு செய்தார்",
+      caseClosed: "{name} வழக்கை முடித்தார்",
+      signedOff: "{name} கணக்கை உறுதி செய்தார்",
+      depositConfirmed: "{name} வரி கட்டியதை உறுதி செய்தார்",
+      personActed: "{name} ஒரு செயல் பதிவு செய்தார்",
     },
     choice: {
       reject: "என்னோடது இல்ல",
@@ -363,6 +393,11 @@ const ta: DeepStrings<typeof en> = {
     use: {
       for_sale: "விற்பனைக்கு",
       shop_floor: "கடைத் தரைக்கு",
+    },
+    // NEEDS NATIVE REVIEW
+    gstin: {
+      printed_wrong: "பில்லில் தவறாக அச்சிடப்பட்டுள்ளது",
+      read_wrong: "படத்தில் தவறாகப் படிக்கப்பட்டது",
     },
     badge: {
       auto: "நானே செஞ்சேன்",
@@ -376,6 +411,10 @@ const ta: DeepStrings<typeof en> = {
     decision: {
       title: "ஏன் இதைச் செஞ்சேன்",
       looked: "நான் பார்த்தது",
+      // NEEDS NATIVE REVIEW
+      amount: "தொகை",
+      message: "தயாரான செய்தி",
+      details: "விவரங்கள்",
       sure: "எவ்வளவு உறுதி",
       high: "உறுதி",
       low: "உறுதி இல்ல, அதனால உங்ககிட்ட கேட்டேன்",
@@ -384,6 +423,8 @@ const ta: DeepStrings<typeof en> = {
       stopped: "நிறுத்தப்பட்டது",
       ok: "உங்க சரி",
       okGiven: "{name}, {date}, {time}",
+      // NEEDS NATIVE REVIEW
+      okGivenNoTime: "{name}, {date}",
       okWaiting: "உங்க சரிக்கு காத்திருக்கு",
       okNotNeeded: "தேவையில்ல: கடையை விட்டு எதுவும் போகல, திரும்பப் பெறலாம்",
       rule: "விதி",
@@ -396,32 +437,44 @@ const ta: DeepStrings<typeof en> = {
       skipped: "விட்டாச்சு",
       sendChase: "பில் {billNo} நினைவூட்டல் அனுப்பவா? {supplier}",
       sendChase2: "இரண்டாவது நினைவூட்டல் அனுப்பவா? {supplier}",
+      // NEEDS NATIVE REVIEW
+      sendCorrected: "{supplier}-கிட்ட பில் {billNo}-க்கு திருத்திய பில் கேட்கவா?",
       imsAction: "டைல்ஸ் பதிவு உங்களோடது இல்லன்னு சொல்லவா?",
       rememberRule: "இதை நினைவு வெச்சுக்கவா? {rule}",
       remember: "ஆமா, நினைவு வெச்சுக்கோ",
       dontRemember: "வேண்டாம்",
       question: "பில் {billNo}, தரை டைல்ஸ்: விற்பனைக்கா, கடைத் தரைக்கா?",
       // NEEDS NATIVE REVIEW
+      questionGstin: "பில் {billNo}: GST எண் தவறாக அச்சிடப்பட்டுள்ளதா அல்லது தவறாகப் படிக்கப்பட்டதா?",
       confirmMatch: "இந்த அரசுப் பதிவு பில் {billNo} தானா?",
-      // NEEDS NATIVE REVIEW
       matchYes: "ஆமாம், அதே பில்",
-      // NEEDS NATIVE REVIEW
       matchNo: "இல்லை, வேறு",
+      // NEEDS NATIVE REVIEW
+      uploadNeeded: "அடுத்த அரசுப் பட்டியலைப் பதிவேற்றவும்",
+      closeCase: "பில் {billNo} வழக்கை முடிக்கவா?",
       whyChase: "இன்னும் {supplier} ரிட்டர்ன்ல இல்ல",
       whyIms: "உங்க கணக்குல பில் இல்ல",
       whyRule: "அடுத்த தடவை கேட்காமலே {name} பட்டியல்ல வைப்பேன்",
+      // NEEDS NATIVE REVIEW
+      whyRuleMatch: "அடுத்த முறை இதே போன்ற பில் எண்களை நானே பொருத்துவேன்",
       whyRuleDraft: "அடுத்த தடவை வரைவு மட்டும்; ஒவ்வொரு அனுப்பலுக்கும் உங்க சரி வேணும்",
       whyQuestion: "பில்லுல சொல்லல",
       // NEEDS NATIVE REVIEW
+      whyGstin: "பில்லில் உள்ள GST எண் சரிபார்ப்பில் தோல்வியடைந்தது",
       whyMatch: "பில் எண் நெருக்கமாக உள்ளது, ஆனால் சரியாகப் பொருந்தவில்லை",
-      // NEEDS NATIVE REVIEW
+      whyUpload: "இந்த மாதக் கணக்கு உறுதியாக இது தேவை",
+      whyClose: "அரசுப் பட்டியலில் பில் உறுதி செய்யப்பட்டது",
       comingSoonWrite: "இணையத்தில் ஒப்புதல் அடுத்து வரும் (F-04)",
     },
     rules: {
       toCa: "கடைத் தரை டைல்ஸ் பில்கள் {name} சரிபார்க்கும் பட்டியல்ல",
+      // NEEDS NATIVE REVIEW
+      numbering: "{supplier}: குறியீடுகள் அல்லது பூஜ்ஜியங்கள் மட்டும் மாறினால் பில் எண்களைப் பொருத்துகிறேன்",
       correctedBill: "{supplier}: ரேட் வேற இருந்தா சரியான பில் கேட்க வரைவு, உங்க சரிக்கு",
       on: "இயக்கத்துல · {name}, {date}",
       proposed: "உங்க சரிக்கு காத்திருக்கு",
+      // NEEDS NATIVE REVIEW
+      awaitingCa: "CA ஒப்புதலுக்குக் காத்திருக்கிறது",
       declined: "நினைவு வெக்கல",
     },
   },

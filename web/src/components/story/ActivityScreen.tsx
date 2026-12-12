@@ -4,19 +4,31 @@ import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { KaavalIcon } from "@/components/icons/vocab";
-import type { FeedItem, StorySnapshot } from "@/lib/story/types";
-import { ACTIVITY_HREF, feedNewestFirst, pendingProposals, useStory } from "@/lib/story/repo";
+import type { ChaseCase, FeedItem, StorySnapshot } from "@/lib/story/types";
+import { ACTIVITY_HREF, caseById, feedNewestFirst, needsForRole, pendingProposals, useStory } from "@/lib/story/repo";
 import { cn } from "cn";
 import { FeedList, FeedRow, PlanList, ProposalCard, RuleList } from "./AgentParts";
 import { KaavalSays } from "./KaavalSays";
 import { StoryLink } from "./StoryButton";
+import { StoryEmpty } from "./StoryStates";
 
-/** The approval behind an L2 feed step: the proposal for the same Decision Card, once approved. */
+/** The approval behind an L2 feed step: the proposal for the same Decision Card, or case open stamp. */
 export function approvalFinder(story: StorySnapshot) {
   return (f: FeedItem): FeedItem["undone"] => {
-    if (f.level !== "L2" || !f.decisionId) return undefined;
-    const p = story.proposals?.find((x) => x.decisionId === f.decisionId && x.status === "approved");
-    return p?.decided;
+    if (f.level !== "L2") return undefined;
+    if (f.decisionId) {
+      const p = story.proposals?.find((x) => x.decisionId === f.decisionId && x.status === "approved");
+      if (p?.decided) return p.decided;
+    }
+    if (f.kind === "message_drafted" && f.caseId) {
+      const c = caseById(story, f.caseId);
+      if (c && "events" in c && (c as ChaseCase).events) {
+        const wantKind = f.params?.round === 2 || f.evidenceRefs.includes("round-2") ? "rechase_opened" : "chase_opened";
+        const ev = [...((c as ChaseCase).events ?? [])].reverse().find((e) => e.kind === wantKind && e.by);
+        if (ev?.by) return { by: ev.by, on: ev.at, time: ev.time ?? "" };
+      }
+    }
+    return undefined;
   };
 }
 
@@ -27,8 +39,8 @@ export function approvalFinder(story: StorySnapshot) {
 export function ActivityScreen() {
   const t = useTranslations("story.agent");
   const tCommon = useTranslations("story.common");
-  const { story } = useStory();
-  const pending = pendingProposals(story);
+  const { story, me } = useStory();
+  const pending = me ? needsForRole(story, me.role) : pendingProposals(story);
   const feed = feedNewestFirst(story);
   const done = feed.filter((f) => f.actor.type === "agent" && !f.undone).length;
 
@@ -65,7 +77,11 @@ export function ActivityScreen() {
 
       <div className="space-y-4 px-4 @3xl/app:px-0">
         <h2 className="text-lg font-semibold">{t("did")}</h2>
-        <FeedList story={story} items={feed} approvalFor={approvalFinder(story)} />
+        {feed.length === 0 ? (
+          <StoryEmpty message={t("emptyFeed")} />
+        ) : (
+          <FeedList story={story} items={feed} approvalFor={approvalFinder(story)} />
+        )}
         <p className="border-t border-ink/15 pt-3 text-sm text-ink-soft">{t("never")}</p>
         <StoryLink variant="secondary" href="/khata">
           {tCommon("backHome")}
@@ -78,8 +94,8 @@ export function ActivityScreen() {
 /** On the khata page (phone and tablet): one row, one tap to "What Kaaval did". */
 export function ActivityEntry({ className }: { className?: string }) {
   const t = useTranslations("story.agent");
-  const { story } = useStory();
-  const need = pendingProposals(story).length;
+  const { story, me } = useStory();
+  const need = (me ? needsForRole(story, me.role) : pendingProposals(story)).length;
   return (
     <Link
       href={ACTIVITY_HREF}
@@ -101,8 +117,8 @@ export function ActivityEntry({ className }: { className?: string }) {
 /** On wide screens the khata page keeps the agent's work beside it: what needs you, then the latest steps. */
 export function ActivityPanel({ className }: { className?: string }) {
   const t = useTranslations("story.agent");
-  const { story } = useStory();
-  const pending = pendingProposals(story);
+  const { story, me } = useStory();
+  const pending = me ? needsForRole(story, me.role) : pendingProposals(story);
   const recent = feedNewestFirst(story).slice(0, 5);
   const approvalFor = approvalFinder(story);
   return (

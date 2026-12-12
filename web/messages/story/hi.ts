@@ -334,28 +334,58 @@ const hi: DeepStrings<typeof en> = {
       closure_check: "देर वाले बिल जाँचना",
     },
     did: "मैंने क्या किया",
+    // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
+    emptyFeed: "अभी कोई कदम नहीं। पहली जाँच 8 तारीख को है।",
     remember: "मुझे क्या याद है",
     never: "कावल रिटर्न नहीं भरता, पैसे नहीं भरता, बिल नहीं बदलता।",
     lines: {
       returnsMatched: "आपके बिल सप्लायरों के भरे से मिलाए",
       missing: "बिल {billNo} {supplier} के रिटर्न में नहीं",
       gstin: "बिल {billNo}: सप्लायर का GSTIN जाँच में फ़ेल",
+      // NEEDS NATIVE REVIEW
+      candidate: "{supplier} के बिल {billNo} से मिलता-जुलता एक सरकारी रिकॉर्ड है",
       rate: "{supplier} बिल {billNo}: बिल पर {printed}, रेट सूची में {rule}",
       unknown: "आपके GST नंबर पर एक टाइल्स बिल, आपके खाते में नहीं",
       drafted: "याद-दहानी का मसौदा: {supplier}",
       drafted2: "दूसरी याद-दहानी का मसौदा: {supplier}",
+      // NEEDS NATIVE REVIEW
+      draftedCorrected: "बिल {billNo} के लिए सही बिल माँग का मसौदा: {supplier}",
+      caNote: "बिल {billNo} के बारे में {name} के लिए नोट लिखा",
       billRead: "पढ़ा: {supplier} बिल {billNo}",
       carried: "{supplier} आख़िरी तारीख चूके: {amount} जनवरी में",
+      // NEEDS NATIVE REVIEW
+      missedCutoff: "{supplier} आख़िरी तारीख चूके: {amount} अगले महीने में गया",
+      depositReady: "{date} तक भरने वाला टैक्स: {amount}",
       final: "सरकारी सूची से हिसाब पक्का",
       verified: "{amount} का क्रेडिट वापस",
       learned: "याद रखा: {rule}",
       applied: "आपके नियम से: बिल {billNo} {name} की जाँच सूची में",
+      // NEEDS NATIVE REVIEW
+      appliedMatch: "आपके नंबर नियम से बिल {billNo} अपने-आप मिल गया",
+      uploadReminder: "अगली सरकारी सूची का इंतज़ार है",
       opened: "{name} ने WhatsApp खोला: {supplier}",
       sent: "{name} ने संदेश भेजा: {supplier}",
+      // NEEDS NATIVE REVIEW
+      approved: "{name} ने मसौदे को मंज़ूरी दी",
+      skipped: "{name} ने यह सुझाव छोड़ा",
+      called: "{name} ने {supplier} को फ़ोन दर्ज किया",
       answered: "टाइल्स रिकॉर्ड, {name}: {answer}",
+      // NEEDS NATIVE REVIEW
+      unknownUndone: "{name} ने टाइल्स रिकॉर्ड का जवाब हटाया",
       portal: "{name} ने GST पोर्टल पर टाइल्स रिकॉर्ड अस्वीकार किया",
       captureSaved: "{name} ने बिल {billNo} का पढ़ा सही माना",
       useAnswer: "{name}: बिल {billNo} की टाइल्स {answer}",
+      // NEEDS NATIVE REVIEW
+      matchAnswer: "{name} ने बिल मिलान का जवाब दिया: {answer}",
+      corrected: "{name} ने बिल का विवरण ठीक किया",
+      ruleAccepted: "{name} ने नियम स्वीकार किया",
+      ruleDeclined: "{name} ने नियम अस्वीकार किया",
+      ruleCaApproved: "{name} ने नियम को मंज़ूरी दी",
+      caDecided: "{name} ने फ़ैसला दर्ज किया",
+      caseClosed: "{name} ने मामला बंद किया",
+      signedOff: "{name} ने अवधि पर साइन-ऑफ़ किया",
+      depositConfirmed: "{name} ने टैक्स जमा की पुष्टि की",
+      personActed: "{name} ने एक कार्रवाई दर्ज की",
     },
     choice: {
       reject: "मेरा नहीं",
@@ -365,6 +395,11 @@ const hi: DeepStrings<typeof en> = {
     use: {
       for_sale: "बेचने के लिए",
       shop_floor: "दुकान के फ़र्श के लिए",
+    },
+    // NEEDS NATIVE REVIEW
+    gstin: {
+      printed_wrong: "बिल पर गलत छपा है",
+      read_wrong: "फ़ोटो से गलत पढ़ा गया",
     },
     badge: {
       auto: "मैंने ख़ुद किया",
@@ -378,6 +413,10 @@ const hi: DeepStrings<typeof en> = {
     decision: {
       title: "मैंने यह क्यों किया",
       looked: "मैंने क्या देखा",
+      // NEEDS NATIVE REVIEW
+      amount: "रकम",
+      message: "तैयार संदेश",
+      details: "विवरण",
       sure: "कितना पक्का",
       high: "पक्का",
       low: "पक्का नहीं, इसलिए आपसे पूछा",
@@ -386,6 +425,8 @@ const hi: DeepStrings<typeof en> = {
       stopped: "रोका गया",
       ok: "आपकी हाँ",
       okGiven: "{name}, {date}, {time}",
+      // NEEDS NATIVE REVIEW
+      okGivenNoTime: "{name}, {date}",
       okWaiting: "आपकी हाँ का इंतज़ार",
       okNotNeeded: "ज़रूरत नहीं: दुकान से कुछ बाहर नहीं गया, वापस ले सकते हैं",
       rule: "नियम",
@@ -398,32 +439,44 @@ const hi: DeepStrings<typeof en> = {
       skipped: "छोड़ा",
       sendChase: "बिल {billNo} की याद-दहानी भेजूँ? {supplier}",
       sendChase2: "दूसरी याद-दहानी भेजूँ? {supplier}",
+      // NEEDS NATIVE REVIEW
+      sendCorrected: "{supplier} से बिल {billNo} का सही बिल माँगूँ?",
       imsAction: "टाइल्स रिकॉर्ड आपका नहीं, यह कहूँ?",
       rememberRule: "यह याद रखूँ? {rule}",
       remember: "हाँ, याद रखो",
       dontRemember: "नहीं",
       question: "बिल {billNo}, फ़र्श की टाइल्स: बेचने के लिए या दुकान के फ़र्श के लिए?",
       // NEEDS NATIVE REVIEW
+      questionGstin: "बिल {billNo}: GST नंबर गलत छपा है या गलत पढ़ा गया?",
       confirmMatch: "क्या यह सरकारी रिकॉर्ड बिल {billNo} है?",
-      // NEEDS NATIVE REVIEW
       matchYes: "हाँ, वही बिल",
-      // NEEDS NATIVE REVIEW
       matchNo: "नहीं, अलग है",
+      // NEEDS NATIVE REVIEW
+      uploadNeeded: "अगली सरकारी सूची अपलोड करें",
+      closeCase: "बिल {billNo} का मामला बंद करें?",
       whyChase: "अभी {supplier} के रिटर्न में नहीं",
       whyIms: "आपके खाते में बिल नहीं",
       whyRule: "अगली बार बिना पूछे {name} की सूची में रखूँगा",
+      // NEEDS NATIVE REVIEW
+      whyRuleMatch: "अगली बार मिलते-जुलते बिल नंबर अपने-आप मिला दूँगा",
       whyRuleDraft: "अगली बार सिर्फ़ मसौदा; हर बार भेजने से पहले आपकी हाँ",
       whyQuestion: "बिल पर लिखा नहीं",
       // NEEDS NATIVE REVIEW
+      whyGstin: "बिल पर लिखा GST नंबर जाँच में फ़ेल रहा",
       whyMatch: "बिल नंबर मिलता-जुलता है, पर बिल्कुल एक जैसा नहीं",
-      // NEEDS NATIVE REVIEW
+      whyUpload: "इस महीने के पक्के हिसाब के लिए ज़रूरी",
+      whyClose: "सरकारी सूची में बिल सत्यापित है",
       comingSoonWrite: "वेब पर मंज़ूरी आगे आएगी (F-04)",
     },
     rules: {
       toCa: "दुकान के फ़र्श की टाइल्स के बिल {name} की जाँच सूची में",
+      // NEEDS NATIVE REVIEW
+      numbering: "{supplier}: केवल चिह्न या शून्य अलग होने पर बिल नंबर मिलाएँ",
       correctedBill: "{supplier}: रेट अलग हो तो सही बिल की माँग का मसौदा, आपकी हाँ के लिए",
       on: "चालू · {name}, {date}",
       proposed: "आपकी हाँ का इंतज़ार",
+      // NEEDS NATIVE REVIEW
+      awaitingCa: "CA की मंज़ूरी का इंतज़ार",
       declined: "याद नहीं रखा",
     },
   },

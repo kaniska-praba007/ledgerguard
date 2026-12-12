@@ -332,28 +332,58 @@ const kn: DeepStrings<typeof en> = {
       closure_check: "ತಡವಾದ ಬಿಲ್‌ಗಳ ಪರಿಶೀಲನೆ",
     },
     did: "ನಾನು ಮಾಡಿದ್ದು",
+    // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
+    emptyFeed: "ಇನ್ನೂ ಹಂತಗಳಿಲ್ಲ. ಮೊದಲ ಪರಿಶೀಲನೆ 8ನೇ ತಾರೀಖು.",
     remember: "ನಾನು ನೆನಪಿಟ್ಟುಕೊಂಡಿರುವುದು",
     never: "ಕಾವಲು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ, ಪಾವತಿಸುವುದಿಲ್ಲ, ಬಿಲ್ ಬದಲಿಸುವುದಿಲ್ಲ.",
     lines: {
       returnsMatched: "ನಿಮ್ಮ ಬಿಲ್‌ಗಳನ್ನು ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದ್ದರೊಂದಿಗೆ ಹೊಂದಿಸಿದೆ",
       missing: "ಬಿಲ್ {billNo} {supplier} ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
       gstin: "ಬಿಲ್ {billNo}: ಪೂರೈಕೆದಾರರ GSTIN ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲ",
+      // NEEDS NATIVE REVIEW
+      candidate: "{supplier} ಬಿಲ್ {billNo} ಗೆ ಹತ್ತಿರವಿರುವ ಸರ್ಕಾರಿ ದಾಖಲೆ ಇದೆ",
       rate: "{supplier} ಬಿಲ್ {billNo}: ಬಿಲ್‌ನಲ್ಲಿ {printed}, ದರ ಪಟ್ಟಿಯಲ್ಲಿ {rule}",
       unknown: "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಲ್ಲಿ ಒಂದು ಟೈಲ್ಸ್ ಬಿಲ್, ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಇಲ್ಲ",
       drafted: "ನೆನಪಿನ ಕರಡು: {supplier}",
       drafted2: "ಎರಡನೇ ನೆನಪಿನ ಕರಡು: {supplier}",
+      // NEEDS NATIVE REVIEW
+      draftedCorrected: "ಬಿಲ್ {billNo} ಗಾಗಿ ಸರಿಪಡಿಸಿದ ಬಿಲ್ ವಿನಂತಿಯ ಕರಡು: {supplier}",
+      caNote: "ಬಿಲ್ {billNo} ಕುರಿತು {name} ಅವರಿಗೆ ಟಿಪ್ಪಣಿ ಬರೆದೆ",
       billRead: "ಓದಿದೆ: {supplier} ಬಿಲ್ {billNo}",
       carried: "{supplier} ಕೊನೆಯ ದಿನ ತಪ್ಪಿಸಿದರು: {amount} ಜನವರಿಗೆ",
+      // NEEDS NATIVE REVIEW
+      missedCutoff: "{supplier} ಕೊನೆಯ ದಿನ ತಪ್ಪಿಸಿದರು: {amount} ಮುಂದಿನ ತಿಂಗಳಿಗೆ",
+      depositReady: "{date} ರೊಳಗೆ ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ: {amount}",
       final: "ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಿಂದ ಲೆಕ್ಕ ಖಚಿತ",
       verified: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು",
       learned: "ನೆನಪಿಟ್ಟುಕೊಂಡೆ: {rule}",
       applied: "ನಿಮ್ಮ ನಿಯಮದಂತೆ: ಬಿಲ್ {billNo} {name} ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯಲ್ಲಿ",
+      // NEEDS NATIVE REVIEW
+      appliedMatch: "ನಿಮ್ಮ ಸಂಖ್ಯೆ ನಿಯಮದಿಂದ ಬಿಲ್ {billNo} ತಾನಾಗಿಯೇ ಹೊಂದಾಣಿಕೆಯಾಯಿತು",
+      uploadReminder: "ಮುಂದಿನ ಸರ್ಕಾರಿ ಪಟ್ಟಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
       opened: "{name} WhatsApp ತೆರೆದರು: {supplier}",
       sent: "{name} ಸಂದೇಶ ಕಳುಹಿಸಿದರು: {supplier}",
+      // NEEDS NATIVE REVIEW
+      approved: "{name} ಕರಡಿಗೆ ಒಪ್ಪಿಗೆ ನೀಡಿದರು",
+      skipped: "{name} ಈ ಸಲಹೆಯನ್ನು ಬಿಟ್ಟರು",
+      called: "{name} {supplier} ಗೆ ಕರೆ ಮಾಡಿದ್ದಾಗಿ ದಾಖಲಿಸಿದರು",
       answered: "ಟೈಲ್ಸ್ ದಾಖಲೆ, {name}: {answer}",
+      // NEEDS NATIVE REVIEW
+      unknownUndone: "{name} ಟೈಲ್ಸ್ ದಾಖಲೆಯ ಉತ್ತರವನ್ನು ತೆರವುಗೊಳಿಸಿದರು",
       portal: "{name} GST ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಟೈಲ್ಸ್ ದಾಖಲೆ ತಿರಸ್ಕರಿಸಿದರು",
       captureSaved: "{name} ಬಿಲ್ {billNo} ಓದಿದ್ದು ಸರಿ ಎಂದರು",
       useAnswer: "{name}: ಬಿಲ್ {billNo} ಟೈಲ್ಸ್ {answer}",
+      // NEEDS NATIVE REVIEW
+      matchAnswer: "{name} ಬಿಲ್ ಹೊಂದಾಣಿಕೆಗೆ ಉತ್ತರಿಸಿದರು: {answer}",
+      corrected: "{name} ಬಿಲ್ ವಿವರವನ್ನು ಸರಿಪಡಿಸಿದರು",
+      ruleAccepted: "{name} ನಿಯಮವನ್ನು ಒಪ್ಪಿಕೊಂಡರು",
+      ruleDeclined: "{name} ನಿಯಮವನ್ನು ನಿರಾಕರಿಸಿದರು",
+      ruleCaApproved: "{name} ನಿಯಮಕ್ಕೆ ಒಪ್ಪಿಗೆ ನೀಡಿದರು",
+      caDecided: "{name} ನಿರ್ಧಾರ ದಾಖಲಿಸಿದರು",
+      caseClosed: "{name} ಪ್ರಕರಣವನ್ನು ಮುಚ್ಚಿದರು",
+      signedOff: "{name} ಅವಧಿಗೆ ಸಹಿ ಮಾಡಿದರು",
+      depositConfirmed: "{name} ತೆರಿಗೆ ಪಾವತಿ ದೃಢಪಡಿಸಿದರು",
+      personActed: "{name} ಕ್ರಿಯೆ ದಾಖಲಿಸಿದರು",
     },
     choice: {
       reject: "ನನ್ನದಲ್ಲ",
@@ -363,6 +393,11 @@ const kn: DeepStrings<typeof en> = {
     use: {
       for_sale: "ಮಾರಾಟಕ್ಕೆ",
       shop_floor: "ಅಂಗಡಿ ನೆಲಕ್ಕೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    gstin: {
+      printed_wrong: "ಬಿಲ್‌ನಲ್ಲಿ ತಪ್ಪಾಗಿ ಮುದ್ರಿಸಲಾಗಿದೆ",
+      read_wrong: "ಫೋಟೋದಿಂದ ತಪ್ಪಾಗಿ ಓದಲಾಗಿದೆ",
     },
     badge: {
       auto: "ನಾನೇ ಮಾಡಿದೆ",
@@ -376,6 +411,10 @@ const kn: DeepStrings<typeof en> = {
     decision: {
       title: "ಇದನ್ನು ಏಕೆ ಮಾಡಿದೆ",
       looked: "ನಾನು ನೋಡಿದ್ದು",
+      // NEEDS NATIVE REVIEW
+      amount: "ಮೊತ್ತ",
+      message: "ಸಿದ್ಧಪಡಿಸಿದ ಸಂದೇಶ",
+      details: "ವಿವರಗಳು",
       sure: "ಎಷ್ಟು ಖಚಿತ",
       high: "ಖಚಿತ",
       low: "ಖಚಿತವಿಲ್ಲ, ಹಾಗಾಗಿ ನಿಮ್ಮನ್ನು ಕೇಳಿದೆ",
@@ -384,6 +423,8 @@ const kn: DeepStrings<typeof en> = {
       stopped: "ನಿಲ್ಲಿಸಲಾಗಿದೆ",
       ok: "ನಿಮ್ಮ ಒಪ್ಪಿಗೆ",
       okGiven: "{name}, {date}, {time}",
+      // NEEDS NATIVE REVIEW
+      okGivenNoTime: "{name}, {date}",
       okWaiting: "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ",
       okNotNeeded: "ಬೇಕಿಲ್ಲ: ಅಂಗಡಿಯಿಂದ ಏನೂ ಹೊರಹೋಗಿಲ್ಲ, ರದ್ದುಮಾಡಬಹುದು",
       rule: "ನಿಯಮ",
@@ -396,32 +437,44 @@ const kn: DeepStrings<typeof en> = {
       skipped: "ಬಿಡಲಾಗಿದೆ",
       sendChase: "ಬಿಲ್ {billNo} ನೆನಪು ಕಳುಹಿಸಲೇ? {supplier}",
       sendChase2: "ಎರಡನೇ ನೆನಪು ಕಳುಹಿಸಲೇ? {supplier}",
+      // NEEDS NATIVE REVIEW
+      sendCorrected: "{supplier} ಅವರಿಂದ ಬಿಲ್ {billNo} ಸರಿಪಡಿಸಿದ ಬಿಲ್ ಕೇಳಲೇ?",
       imsAction: "ಟೈಲ್ಸ್ ದಾಖಲೆ ನಿಮ್ಮದಲ್ಲ ಎಂದು ಹೇಳಲೇ?",
       rememberRule: "ಇದನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಲೇ? {rule}",
       remember: "ಹೌದು, ನೆನಪಿಟ್ಟುಕೊ",
       dontRemember: "ಬೇಡ",
       question: "ಬಿಲ್ {billNo}, ನೆಲದ ಟೈಲ್ಸ್: ಮಾರಾಟಕ್ಕೋ, ಅಂಗಡಿ ನೆಲಕ್ಕೋ?",
       // NEEDS NATIVE REVIEW
+      questionGstin: "ಬಿಲ್ {billNo}: GST ಸಂಖ್ಯೆ ತಪ್ಪಾಗಿ ಮುದ್ರಿಸಲಾಗಿದೆಯೇ ಅಥವಾ ತಪ್ಪಾಗಿ ಓದಲಾಗಿದೆಯೇ?",
       confirmMatch: "ಈ ಸರ್ಕಾರಿ ದಾಖಲೆ ಬಿಲ್ {billNo} ಹೌದೇ?",
-      // NEEDS NATIVE REVIEW
       matchYes: "ಹೌದು, ಅದೇ ಬಿಲ್",
-      // NEEDS NATIVE REVIEW
       matchNo: "ಇಲ್ಲ, ಬೇರೆ",
+      // NEEDS NATIVE REVIEW
+      uploadNeeded: "ಮುಂದಿನ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+      closeCase: "ಬಿಲ್ {billNo} ಪ್ರಕರಣ ಮುಚ್ಚಲೇ?",
       whyChase: "ಇನ್ನೂ {supplier} ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
       whyIms: "ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಬಿಲ್ ಇಲ್ಲ",
       whyRule: "ಮುಂದಿನ ಸಲ ಕೇಳದೆ {name} ಪಟ್ಟಿಗೆ ಸೇರಿಸುತ್ತೇನೆ",
+      // NEEDS NATIVE REVIEW
+      whyRuleMatch: "ಮುಂದಿನ ಬಾರಿ ಇದೇ ರೀತಿಯ ಬಿಲ್ ಸಂಖ್ಯೆಗಳನ್ನು ನಾನೇ ಹೊಂದಿಸುತ್ತೇನೆ",
       whyRuleDraft: "ಮುಂದಿನ ಸಲ ಕರಡು ಮಾತ್ರ; ಪ್ರತಿ ಕಳುಹಿಸುವಿಕೆಗೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು",
       whyQuestion: "ಬಿಲ್‌ನಲ್ಲಿ ಹೇಳಿಲ್ಲ",
       // NEEDS NATIVE REVIEW
+      whyGstin: "ಬಿಲ್‌ನಲ್ಲಿರುವ GST ಸಂಖ್ಯೆ ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲವಾಗಿದೆ",
       whyMatch: "ಬಿಲ್ ಸಂಖ್ಯೆ ಹತ್ತಿರದಲ್ಲಿದೆ, ಆದರೆ ನಿಖರವಾಗಿ ಹೊಂದುತ್ತಿಲ್ಲ",
-      // NEEDS NATIVE REVIEW
+      whyUpload: "ಈ ತಿಂಗಳ ಲೆಕ್ಕ ಖಚಿತವಾಗಲು ಇದು ಬೇಕು",
+      whyClose: "ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಬಿಲ್ ದೃಢಪಟ್ಟಿದೆ",
       comingSoonWrite: "ವೆಬ್‌ನಲ್ಲಿ ಅನುಮೋದನೆ ಮುಂದೆ ಬರುತ್ತದೆ (F-04)",
     },
     rules: {
       toCa: "ಅಂಗಡಿ ನೆಲದ ಟೈಲ್ಸ್ ಬಿಲ್‌ಗಳು {name} ಪರಿಶೀಲನಾ ಪಟ್ಟಿಗೆ",
+      // NEEDS NATIVE REVIEW
+      numbering: "{supplier}: ವಿರಾಮ ಚಿಹ್ನೆ ಅಥವಾ ಸೊನ್ನೆಗಳು ಮಾತ್ರ ಭಿನ್ನವಾಗಿದ್ದರೆ ಬಿಲ್ ಸಂಖ್ಯೆಗಳನ್ನು ಹೊಂದಿಸುತ್ತೇನೆ",
       correctedBill: "{supplier}: ದರ ಬೇರೆ ಇದ್ದರೆ ಸರಿಯಾದ ಬಿಲ್ ವಿನಂತಿಯ ಕರಡು, ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ",
       on: "ಚಾಲ್ತಿಯಲ್ಲಿ · {name}, {date}",
       proposed: "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ",
+      // NEEDS NATIVE REVIEW
+      awaitingCa: "CA ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ",
       declined: "ನೆನಪಿಟ್ಟುಕೊಂಡಿಲ್ಲ",
     },
   },
