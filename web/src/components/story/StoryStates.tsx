@@ -104,7 +104,9 @@ export function StoryRefused({
   className?: string;
 }) {
   const t = useTranslations("story.states");
+  const locale = useLocale();
   const fallback = status === 403 ? t("refused403") : t("refused409");
+  const message = locale === "en" && reason ? reason : fallback;
   return (
     <div
       role="alert"
@@ -117,7 +119,7 @@ export function StoryRefused({
       <ShieldAlert className="mt-0.5 size-5 shrink-0 text-bahi" aria-hidden="true" />
       <div>
         <p className="text-sm font-semibold">{t("refusedTitle")}</p>
-        <p className="text-sm text-ink-soft">{reason || fallback}</p>
+        <p className="text-sm text-ink-soft">{message}</p>
       </div>
     </div>
   );

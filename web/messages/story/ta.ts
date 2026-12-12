@@ -197,10 +197,16 @@ const ta: DeepStrings<typeof en> = {
     callLine3: "நன்றி.",
     called: "போன் பண்ணிட்டேன்",
     calledNote: "போன் பண்ணீங்க {date}, {time}",
+    // NEEDS NATIVE REVIEW: F-04 supplier reply & live approvals
+    supplierSaidAdded: "சப்ளையர் சேர்த்துவிட்டதாகக் கூறுகிறார் ({date})",
+    supplierSaidWrong: "சப்ளையர் ஏதோ தவறு இருப்பதாகக் கூறுகிறார் ({date})",
     say: {
       now: "{date}-க்குள்ள {supplier}-க்கு நினைவூட்டுங்க.",
       sent: "அனுப்பியாச்சு. {date} அன்னைக்கு அரசாங்க லிஸ்ட்ல பார்க்கிறேன்.",
       missed: "{supplier} {date} கடைசி நாளை விட்டுட்டாங்க. ஜனவரிக்கு நினைவூட்டுங்க.",
+      // NEEDS NATIVE REVIEW
+      supplierAdded: "சப்ளையர் சேர்த்துவிட்டதாகக் கூறுகிறார். {date} அரசாங்கப் பட்டியலில் பார்க்கும் வரை திறந்திருக்கும்.",
+      supplierWrong: "சப்ளையர் தவறு உள்ளதாகக் கூறுகிறார். {date} வரை இந்த வழக்கு திறந்திருக்கும்.",
     },
   },
   send: {
@@ -214,6 +220,12 @@ const ta: DeepStrings<typeof en> = {
     glossChase1: "பில் {billNo} இன்னும் உங்க ரிட்டர்ன்ல வரல. {date}-க்குள்ள சேர்த்துடுங்க.",
     glossChase2: "பில் {billNo} நவம்பர்ல விட்டுப்போச்சு. டிசம்பர்ல {date}-க்குள்ள சேர்த்துடுங்க.",
     glossRate: "பில் {billNo}-ல சிமெண்ட்டுக்கு {printed} போட்டிருக்கு. சரிபார்த்து சரியான பில் அனுப்புங்க.",
+    // NEEDS NATIVE REVIEW
+    glossGstin: "பில் {billNo}-இல் GST எண் சரிபார்ப்பு சிக்கல் உள்ளது. சரிபார்த்து திருத்திய பில் அனுப்புங்கள்.",
+    approve: "ஒப்புதல்",
+    approvedBy: "ஒப்புதல்: {name}, {date}, {time}",
+    aiWritten: "AI எழுதியது",
+    standardWording: "வழக்கமான வாசகம்",
     open: "WhatsApp திறங்க",
     edit: "மாத்துங்க",
     editTitle: "மெசேஜை மாத்துங்க",

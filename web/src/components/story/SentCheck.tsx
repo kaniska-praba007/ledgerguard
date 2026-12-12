@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { act, messageStatus, useStory } from "@/lib/story/repo";
-import { formatStoryDate } from "@/lib/story/format";
 import { StatusIcon } from "@/components/icons/vocab";
+import { formatStoryDate } from "@/lib/story/format";
+import { liveMessageStatus, useStory } from "@/lib/story/repo";
 import { StoryButton } from "./StoryButton";
 
 /**
@@ -14,9 +14,9 @@ import { StoryButton } from "./StoryButton";
 export function SentCheck({ caseId, round }: { caseId: string; round: 1 | 2 }) {
   const t = useTranslations("story.send");
   const locale = useLocale();
-  const { state } = useStory();
+  const { story, state, acting, act } = useStory();
   const [later, setLater] = useState(false);
-  const { opened, sent } = messageStatus(state, caseId, round);
+  const { opened, sent } = liveMessageStatus(story, state, caseId, round);
 
   if (sent) {
     return (
@@ -31,10 +31,14 @@ export function SentCheck({ caseId, round }: { caseId: string; round: 1 | 2 }) {
     <div role="group" aria-label={t("sentQ")} className="pop-in rounded-lg border border-ink/15 bg-white p-3">
       <p className="font-semibold">{t("sentQ")}</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <StoryButton className="min-h-12" onClick={() => act({ type: "message_sent", caseId, round })}>
+        <StoryButton
+          className="min-h-12"
+          disabled={acting}
+          onClick={() => void act({ type: "message_sent", caseId, round })}
+        >
           {t("sentYes")}
         </StoryButton>
-        <StoryButton variant="secondary" className="min-h-12" onClick={() => setLater(true)}>
+        <StoryButton variant="secondary" className="min-h-12" disabled={acting} onClick={() => setLater(true)}>
           {t("sentNo")}
         </StoryButton>
       </div>

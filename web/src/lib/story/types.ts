@@ -165,7 +165,10 @@ export type CaseEventKind =
   | "verified"
   | "owner_decided"
   | "ca_decided"
-  | "held";
+  | "held"
+  | "drafted"
+  | "supplier_said"
+  | "closed";
 
 export interface CaseEvent {
   at: IsoDate;

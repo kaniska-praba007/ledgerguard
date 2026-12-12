@@ -1,6 +1,16 @@
 import type { PackRef } from "@/lib/api/documents";
 import { ENV } from "@/lib/env";
-import type { DecisionView, IsoDate, Lang, Money, Person, StorySnapshot } from "@/lib/story/types";
+import type {
+  Action,
+  DecisionView,
+  IsoDate,
+  Lang,
+  Money,
+  Person,
+  PersonId,
+  StorySnapshot,
+  SupplierLinkOut,
+} from "@/lib/story/types";
 
 export type TraceLineKind = "sale" | "return_record" | "bill" | "setoff_step" | "hold";
 
@@ -31,6 +41,17 @@ export interface FigureTrace {
   toPay: TraceFigure;
   toPayIfFixed: TraceFigure;
   creditIfFixed: TraceFigure;
+}
+
+export interface Recorded {
+  by: PersonId;
+  at: IsoDate;
+  time: string;
+}
+
+export interface ActionResult {
+  snapshot: StorySnapshot;
+  recorded: Recorded;
 }
 
 export interface Prefs {
@@ -91,13 +112,17 @@ async function parseErrorDetail(res: Response): Promise<string> {
   return res.statusText || `HTTP ${res.status}`;
 }
 
-async function storyFetchJson<T>(path: string, personId?: string): Promise<T> {
+async function storyFetchJson<T>(path: string, personId?: string, init: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (personId) {
     headers["X-Person-Id"] = personId;
   }
+  if (init.body) {
+    headers["Content-Type"] = "application/json";
+  }
   const res = await fetch(`${ENV.apiUrl}${path}`, {
-    headers,
+    ...init,
+    headers: { ...headers, ...(init.headers as Record<string, string> | undefined) },
     cache: "no-store",
   });
   if (!res.ok) {
@@ -131,6 +156,31 @@ export function fetchFigureTrace(
 
 export function fetchDecision(decisionId: string, personId: string): Promise<DecisionView> {
   return storyFetchJson<DecisionView>(`/api/decisions/${encodeURIComponent(decisionId)}`, personId);
+}
+
+export function postAction(
+  businessId: string,
+  personId: string,
+  action: Action,
+  asOf: IsoDate
+): Promise<ActionResult> {
+  const query = `?as_of=${encodeURIComponent(asOf)}`;
+  return storyFetchJson<ActionResult>(
+    `/api/businesses/${encodeURIComponent(businessId)}/actions${query}`,
+    personId,
+    { method: "POST", body: JSON.stringify(action) }
+  );
+}
+
+export function fetchSupplierLink(
+  caseId: string,
+  personId: string,
+  round: 1 | 2 = 1
+): Promise<SupplierLinkOut> {
+  return storyFetchJson<SupplierLinkOut>(
+    `/api/cases/${encodeURIComponent(caseId)}/supplier-link?round=${round}`,
+    personId
+  );
 }
 
 export async function fetchDeepHealth(): Promise<DeepHealth> {

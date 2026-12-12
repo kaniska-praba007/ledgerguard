@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { fetchDeepHealth, fetchMe, fetchSnapshot, type Me, StoryApiError } from "@/lib/api/story";
+import { fetchDeepHealth, fetchMe, fetchSnapshot, postAction, type Me, StoryApiError } from "@/lib/api/story";
 import { useDemo } from "@/lib/demo/demo";
 import { ENV, isMockActive } from "@/lib/env";
 import { useStoryState } from "@/lib/mock/story/store";
 import { useSessionState } from "@/lib/session/session";
-import type { IsoDate, StorySnapshot } from "@/lib/story/types";
+import type { Action, IsoDate, StorySnapshot } from "@/lib/story/types";
 
 const WAKING_DELAY_MS = 5000;
 
@@ -29,10 +29,23 @@ export interface LiveStoryContextValue {
   error: StoryApiError | Error | null;
   lastLoadedAt: Date | null;
   killSwitch: boolean;
+  acting: boolean;
+  actionError: StoryApiError | Error | null;
+  clearActionError: () => void;
+  performAction: (action: Action) => Promise<boolean>;
   retry: () => void;
 }
 
 const LiveStoryContext = createContext<LiveStoryContextValue | null>(null);
+
+let liveActionDispatcher: ((action: Action) => Promise<boolean>) | null = null;
+
+export function dispatchLiveAction(action: Action): Promise<boolean> {
+  if (!liveActionDispatcher) {
+    return Promise.reject(new Error("StoryProvider is not mounted."));
+  }
+  return liveActionDispatcher(action);
+}
 
 export function StoryProvider({ children }: { children: React.ReactNode }) {
   const mockActive = isMockActive();
@@ -49,9 +62,12 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<StoryApiError | Error | null>(null);
   const [lastLoadedAt, setLastLoadedAt] = useState<Date | null>(null);
   const [killSwitch, setKillSwitch] = useState(false);
+  const [acting, setActing] = useState(false);
+  const [actionError, setActionError] = useState<StoryApiError | Error | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const healthFetchedRef = useRef(false);
+  const actingRef = useRef(false);
 
   const fallbackPersonId = ENV.demoPersonId && ENV.demoPersonId !== "demo-owner" ? ENV.demoPersonId : "ramesh";
   const effectivePersonId = personId ?? fallbackPersonId;
@@ -63,8 +79,46 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const retry = useCallback(() => {
+    setActionError(null);
     setReloadNonce((n) => n + 1);
   }, []);
+
+  const clearActionError = useCallback(() => {
+    setActionError(null);
+  }, []);
+
+  const performAction = useCallback(
+    async (action: Action): Promise<boolean> => {
+      if (mockActive || actingRef.current) return false;
+      actingRef.current = true;
+      setActing(true);
+      setActionError(null);
+      try {
+        const result = await postAction(businessId, effectivePersonId, action, requestedAsOf);
+        setStory(result.snapshot);
+        setLastLoadedAt(new Date());
+        setError(null);
+        return true;
+      } catch (err: unknown) {
+        setActionError(err instanceof Error ? err : new Error(String(err)));
+        return false;
+      } finally {
+        actingRef.current = false;
+        setActing(false);
+      }
+    },
+    [mockActive, businessId, effectivePersonId, requestedAsOf]
+  );
+
+  useEffect(() => {
+    if (mockActive) return;
+    liveActionDispatcher = performAction;
+    return () => {
+      if (liveActionDispatcher === performAction) {
+        liveActionDispatcher = null;
+      }
+    };
+  }, [mockActive, performAction]);
 
   // Check /health/deep once per page load, only after a story consumer mounts.
   useEffect(() => {
@@ -139,6 +193,10 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       error,
       lastLoadedAt,
       killSwitch,
+      acting,
+      actionError,
+      clearActionError,
+      performAction,
       retry,
     }),
     [
@@ -154,6 +212,10 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       error,
       lastLoadedAt,
       killSwitch,
+      acting,
+      actionError,
+      clearActionError,
+      performAction,
       retry,
     ]
   );

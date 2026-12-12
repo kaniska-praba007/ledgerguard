@@ -199,10 +199,16 @@ const hi: DeepStrings<typeof en> = {
     callLine3: "धन्यवाद।",
     called: "फ़ोन कर दिया",
     calledNote: "फ़ोन किया {date}, {time}",
+    // NEEDS NATIVE REVIEW: F-04 supplier reply & live approvals
+    supplierSaidAdded: "सप्लायर ने कहा कि बिल जोड़ दिया है ({date})",
+    supplierSaidWrong: "सप्लायर ने कहा कि कुछ गड़बड़ है ({date})",
     say: {
       now: "{date} तक {supplier} को याद दिलाइए।",
       sent: "भेज दिया। {date} को सरकारी सूची देखूँगा।",
       missed: "{supplier} {date} चूक गए। जनवरी के लिए याद दिलाइए।",
+      // NEEDS NATIVE REVIEW
+      supplierAdded: "सप्लायर ने कहा कि जोड़ दिया है। {date} की सरकारी सूची देखने तक मामला खुला रहेगा।",
+      supplierWrong: "सप्लायर ने गड़बड़ बताई है। {date} तक मामला खुला रहेगा।",
     },
   },
   send: {
@@ -216,6 +222,12 @@ const hi: DeepStrings<typeof en> = {
     glossChase1: "बिल {billNo} अभी आपके रिटर्न में नहीं है। {date} तक जोड़ दीजिए।",
     glossChase2: "बिल {billNo} नवंबर में छूट गया। दिसंबर में {date} तक जोड़ दीजिए।",
     glossRate: "बिल {billNo} में सीमेंट पर {printed} लगा है। जाँचकर सही बिल भेजिए।",
+    // NEEDS NATIVE REVIEW
+    glossGstin: "बिल {billNo} के GST नंबर की जाँच में समस्या है। जाँचकर सही बिल भेजिए।",
+    approve: "मंज़ूरी दें",
+    approvedBy: "मंज़ूरी: {name}, {date}, {time}",
+    aiWritten: "AI द्वारा लिखा गया",
+    standardWording: "मानक शब्द",
     open: "WhatsApp खोलें",
     edit: "बदलें",
     editTitle: "संदेश बदलें",

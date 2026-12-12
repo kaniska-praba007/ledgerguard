@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
 import { StatusIcon } from "@/components/icons/vocab";
 import { fetchDecision, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
 import type { DecisionView, FeedItem, PlanItem, Proposal, StorySnapshot } from "@/lib/story/types";
-import { act, caseHref, decisionById, ruleById, useStoryStatus } from "@/lib/story/repo";
+import { act, caseHref, caseRefOfProposal, decisionById, ruleById, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { FEED_ICONS, useAgentText } from "./agentText";
 import { Sheet } from "./Sheet";
@@ -147,6 +148,7 @@ export function WhyStep({
 
 export function FeedRow({ story, item, approval, compact = false }: { story: StorySnapshot; item: FeedItem; approval?: FeedItem["undone"]; compact?: boolean }) {
   const x = useAgentText(story);
+  const { acting } = useStoryStatus();
   const Icon = FEED_ICONS[x.feedIcon(item)];
   const undoable = item.kind === "rule_applied" && !item.undone;
   const badge =
@@ -180,8 +182,9 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
           {undoable && (
             <button
               type="button"
-              onClick={() => act({ type: "step_undone", feedId: item.id })}
-              className="font-medium text-bahi underline underline-offset-4"
+              disabled={acting}
+              onClick={() => void act({ type: "step_undone", feedId: item.id })}
+              className="font-medium text-bahi underline underline-offset-4 disabled:opacity-50"
             >
               {x.t("undo")}
             </button>
@@ -222,20 +225,38 @@ export function FeedList({ story, items, approvalFor }: { story: StorySnapshot; 
 /** Something Kaaval wants to do that needs a person: what, why, evidence, and the choice. */
 export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }) {
   const x = useAgentText(story);
-  const { canWrite } = useStoryStatus();
-  const skip = () => act({ type: "proposal_skipped", proposalId: p.id });
-  const round: 1 | 2 = p.decisionId.endsWith("-2") ? 2 : 1;
+  const router = useRouter();
+  const { acting, canWrite } = useStoryStatus();
+  const mockActive = isMockActive();
+  const skip = () => void act({ type: "proposal_skipped", proposalId: p.id });
+  const round: 1 | 2 = p.params?.round === 2 || p.decisionId.endsWith("-2") ? 2 : 1;
+  const chaseRef = caseRefOfProposal(p);
   let actions: React.ReactNode = null;
   let hasWriteButton = false;
-  if (p.kind === "send_chase" && p.caseId) {
+  if (p.kind === "send_chase" && chaseRef) {
     hasWriteButton = true;
-    actions = (
+    actions = mockActive ? (
       <>
-        <StoryLink href={caseHref.send(p.caseId, round)}>{x.t("proposal.approve")}</StoryLink>
-        <StoryLink variant="secondary" href={caseHref.send(p.caseId, round, true)}>
+        <StoryLink href={caseHref.send(chaseRef, round)}>{x.t("proposal.approve")}</StoryLink>
+        <StoryLink variant="secondary" href={caseHref.send(chaseRef, round, true)}>
           {x.t("proposal.edit")}
         </StoryLink>
-        <StoryButton variant="quiet" disabled={!canWrite} onClick={skip}>
+        <StoryButton variant="quiet" disabled={!canWrite || acting} onClick={skip}>
+          {x.t("proposal.skip")}
+        </StoryButton>
+      </>
+    ) : (
+      <>
+        <StoryButton
+          disabled={!canWrite || acting}
+          onClick={async () => {
+            const ok = await act({ type: "proposal_approved", proposalId: p.id });
+            if (ok) router.push(caseHref.send(chaseRef, round));
+          }}
+        >
+          {x.t("proposal.approve")}
+        </StoryButton>
+        <StoryButton variant="quiet" disabled={!canWrite || acting} onClick={skip}>
           {x.t("proposal.skip")}
         </StoryButton>
       </>
@@ -244,13 +265,13 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     hasWriteButton = true;
     actions = (
       <>
-        <StoryButton disabled={!canWrite} onClick={() => act({ type: "unknown_decided", caseId: p.caseId!, choice: "reject" })}>
+        <StoryButton disabled={!canWrite || acting} onClick={() => void act({ type: "unknown_decided", caseId: p.caseId!, choice: "reject" })}>
           {x.t("proposal.approve")}
         </StoryButton>
         <StoryLink variant="secondary" href={caseHref.open(p.caseId)}>
           {x.t("proposal.edit")}
         </StoryLink>
-        <StoryButton variant="quiet" disabled={!canWrite} onClick={skip}>
+        <StoryButton variant="quiet" disabled={!canWrite || acting} onClick={skip}>
           {x.t("proposal.skip")}
         </StoryButton>
       </>
@@ -259,10 +280,10 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     hasWriteButton = true;
     actions = (
       <>
-        <StoryButton disabled={!canWrite} onClick={() => act({ type: "rule_accepted", ruleId: p.ruleId! })}>
+        <StoryButton disabled={!canWrite || acting} onClick={() => void act({ type: "rule_accepted", ruleId: p.ruleId! })}>
           {x.t("proposal.remember")}
         </StoryButton>
-        <StoryButton variant="secondary" disabled={!canWrite} onClick={() => act({ type: "rule_declined", ruleId: p.ruleId! })}>
+        <StoryButton variant="secondary" disabled={!canWrite || acting} onClick={() => void act({ type: "rule_declined", ruleId: p.ruleId! })}>
           {x.t("proposal.dontRemember")}
         </StoryButton>
       </>
@@ -277,9 +298,9 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
           <StoryButton
             key={o}
             variant="secondary"
-            disabled={!canWrite}
+            disabled={!canWrite || acting}
             className="min-h-14 text-base"
-            onClick={() => act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
+            onClick={() => void act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
           >
             {x.t(`use.${o as "for_sale" | "shop_floor"}`)}
           </StoryButton>
@@ -295,13 +316,13 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
           <StoryButton
             key={o}
             variant={idx === 0 ? "primary" : "secondary"}
-            disabled={!canWrite}
+            disabled={!canWrite || acting}
             className="min-h-14 text-base"
-            onClick={() => act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
+            onClick={() => void act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
           >
-            {o === "yes" || o === "match"
+            {o === "yes" || o === "match" || o === "same"
               ? x.t("proposal.matchYes")
-              : o === "no" || o === "not_match"
+              : o === "no" || o === "not_match" || o === "different"
                 ? x.t("proposal.matchNo")
                 : o}
           </StoryButton>

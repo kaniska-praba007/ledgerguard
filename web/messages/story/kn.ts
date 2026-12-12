@@ -197,10 +197,16 @@ const kn: DeepStrings<typeof en> = {
     callLine3: "ಧನ್ಯವಾದಗಳು.",
     called: "ಫೋನ್ ಮಾಡಿದೆ",
     calledNote: "ಫೋನ್ ಮಾಡಿದಿರಿ {date}, {time}",
+    // NEEDS NATIVE REVIEW: F-04 supplier reply & live approvals
+    supplierSaidAdded: "ಸೇರಿಸಿರುವುದಾಗಿ ಪೂರೈಕೆದಾರರು ಹೇಳಿದ್ದಾರೆ ({date})",
+    supplierSaidWrong: "ಏನೋ ತಪ್ಪಿದೆ ಎಂದು ಪೂರೈಕೆದಾರರು ಹೇಳಿದ್ದಾರೆ ({date})",
     say: {
       now: "{date} ರೊಳಗೆ {supplier} ಅವರಿಗೆ ನೆನಪಿಸಿ.",
       sent: "ಕಳುಹಿಸಲಾಗಿದೆ. {date} ರಂದು ಸರ್ಕಾರಿ ಪಟ್ಟಿ ನೋಡುತ್ತೇನೆ.",
       missed: "{supplier} ಅವರು {date} ತಪ್ಪಿಸಿದರು. ಜನವರಿಗಾಗಿ ನೆನಪಿಸಿ.",
+      // NEEDS NATIVE REVIEW
+      supplierAdded: "ಪೂರೈಕೆದಾರರು ಸೇರಿಸಿದ್ದೇನೆ ಎಂದಿದ್ದಾರೆ. {date} ರ ಸರ್ಕಾರಿ ಪಟ್ಟಿ ನೋಡುವವರೆಗೆ ತೆರೆದಿರುತ್ತದೆ.",
+      supplierWrong: "ಪೂರೈಕೆದಾರರು ತಪ್ಪಿದೆ ಎಂದಿದ್ದಾರೆ. {date} ರವರೆಗೆ ಪ್ರಕರಣ ತೆರೆದಿರುತ್ತದೆ.",
     },
   },
   send: {
@@ -214,6 +220,12 @@ const kn: DeepStrings<typeof en> = {
     glossChase1: "ಬಿಲ್ {billNo} ಇನ್ನೂ ನಿಮ್ಮ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ. {date} ರೊಳಗೆ ಸೇರಿಸಿ.",
     glossChase2: "ಬಿಲ್ {billNo} ನವೆಂಬರ್‌ನಲ್ಲಿ ತಪ್ಪಿತು. ಡಿಸೆಂಬರ್‌ನಲ್ಲಿ {date} ರೊಳಗೆ ಸೇರಿಸಿ.",
     glossRate: "ಬಿಲ್ {billNo} ನಲ್ಲಿ ಸಿಮೆಂಟ್‌ಗೆ {printed} ಇದೆ. ಪರಿಶೀಲಿಸಿ ಸರಿಯಾದ ಬಿಲ್ ಕಳುಹಿಸಿ.",
+    // NEEDS NATIVE REVIEW
+    glossGstin: "ಬಿಲ್ {billNo} ನ GST ಸಂಖ್ಯೆಯಲ್ಲಿ ದೋಷವಿದೆ. ಪರಿಶೀಲಿಸಿ ಸರಿಪಡಿಸಿದ ಬಿಲ್ ಕಳುಹಿಸಿ.",
+    approve: "ಅನುಮೋದಿಸಿ",
+    approvedBy: "ಅನುಮೋದಿಸಿದವರು {name}, {date}, {time}",
+    aiWritten: "AI ಬರೆದದ್ದು",
+    standardWording: "ಪ್ರಮಾಣಿತ ಪದಗಳು",
     open: "WhatsApp ತೆರೆಯಿರಿ",
     edit: "ಬದಲಿಸಿ",
     editTitle: "ಸಂದೇಶ ಬದಲಿಸಿ",

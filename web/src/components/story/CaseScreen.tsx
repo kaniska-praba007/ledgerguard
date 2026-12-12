@@ -1,9 +1,10 @@
 "use client";
 
-import { caseById, useStory } from "@/lib/story/repo";
+import { caseById, findSendProposal, useStory } from "@/lib/story/repo";
 import { CaptureScreen } from "./CaptureScreen";
 import { CaseNotFound } from "./CaseNotFound";
 import { ChaseScreen } from "./ChaseScreen";
+import { SendScreen } from "./SendScreen";
 import { UnknownScreen } from "./UnknownScreen";
 
 /**
@@ -13,7 +14,12 @@ import { UnknownScreen } from "./UnknownScreen";
 export function CaseScreen({ caseId }: { caseId: string }) {
   const { story } = useStory();
   const c = caseById(story, caseId);
-  if (!c) return <CaseNotFound />;
+  if (!c) {
+    if (caseId.startsWith("gstin-") && findSendProposal(story, caseId, 1)) {
+      return <SendScreen caseId={caseId} round={1} startEditing={false} />;
+    }
+    return <CaseNotFound />;
+  }
   switch (c.kind) {
     case "supplier_chase":
       return <ChaseScreen caseId={c.id} />;

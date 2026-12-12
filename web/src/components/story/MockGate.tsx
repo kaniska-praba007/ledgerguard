@@ -9,7 +9,7 @@ import { StoryLoading, StoryStatusBanner } from "./StoryStates";
  * snapshot in live mode, showing shared loading and error states until the snapshot arrives.
  */
 export function MockGate({ children }: { children: React.ReactNode }) {
-  const { story, waking, error, lastLoadedAt, retry } = useStoryStatus();
+  const { story, waking, error, actionError, clearActionError, lastLoadedAt, retry } = useStoryStatus();
 
   if (isMockActive()) return <>{children}</>;
 
@@ -27,6 +27,14 @@ export function MockGate({ children }: { children: React.ReactNode }) {
           error={error}
           lastLoadedAt={lastLoadedAt}
           onRetry={retry}
+          compact
+          className="mx-4 mt-3"
+        />
+      )}
+      {actionError && (
+        <StoryStatusBanner
+          error={actionError}
+          onRetry={clearActionError}
           compact
           className="mx-4 mt-3"
         />

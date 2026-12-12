@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Camera } from "lucide-react";
 import { GovListIcon, StatusIcon } from "@/components/icons/vocab";
 import type { OwnerImsChoice } from "@/lib/story/types";
-import { act, caseById, personByRole, useStory } from "@/lib/story/repo";
+import { caseById, personByRole, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { CaseNotFound } from "./CaseNotFound";
@@ -27,7 +27,7 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
   const t = useTranslations("story.unknown");
   const tKhata = useTranslations("story.khata");
   const locale = useLocale();
-  const { story } = useStory();
+  const { story, acting, act } = useStory();
   const found = caseById(story, caseId);
   const d = (iso: string, style: "weekday" | "day" = "day") => formatStoryDate(iso, locale, style);
   if (found?.kind !== "unknown_record") return <CaseNotFound />;
@@ -35,7 +35,7 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
   const bookkeeper = personByRole(story, "bookkeeper");
   const ca = personByRole(story, "ca");
 
-  const choose = (choice: OwnerImsChoice) => act({ type: "unknown_decided", caseId: record.id, choice });
+  const choose = (choice: OwnerImsChoice) => void act({ type: "unknown_decided", caseId: record.id, choice });
   const awaiting = record.status === "awaiting_owner";
   const settled = !!record.portalDone && record.decision === "reject";
   const daysLeft = Math.max(0, daysBetween(story.asOf, record.deemedAcceptOn));
@@ -66,7 +66,8 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
               <h1 className="mt-1 text-xl font-semibold">{t("item")}</h1>
               <p className={cn("figures text-2xl", settled ? "line-through decoration-2" : "text-red-ink")}>{t("tax", { amount: rupees(record.tax) })}</p>
               <p className="mt-1 text-sm text-ink-soft">
-                {t("seller", { town: record.supplierTown })} · <span className="tabular-nums">{record.supplierGstinMasked}</span> <SampleMark />
+                {t("seller", { town: record.supplierTown })} · <span className="tabular-nums">{record.supplierGstinMasked}</span>{" "}
+                {story.business.sample && <SampleMark />}
               </p>
               <p className="mt-2 flex items-center gap-1.5 font-medium text-red-ink">
                 <StatusIcon state="failed" className="size-4" />
@@ -80,14 +81,14 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
 
       {awaiting ? (
         <section className="mx-4 space-y-2">
-          <StoryButton onClick={() => choose("reject")} className="min-h-14 w-full justify-between px-5 text-lg">
+          <StoryButton disabled={acting} onClick={() => choose("reject")} className="min-h-14 w-full justify-between px-5 text-lg">
             {t("reject")}
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-normal">{t("suggested")}</span>
           </StoryButton>
-          <StoryButton variant="secondary" onClick={() => choose("mine")} className="min-h-14 w-full text-lg">
+          <StoryButton variant="secondary" disabled={acting} onClick={() => choose("mine")} className="min-h-14 w-full text-lg">
             {t("mine")}
           </StoryButton>
-          <StoryButton variant="quiet" onClick={() => choose("pending")} className="w-full">
+          <StoryButton variant="quiet" disabled={acting} onClick={() => choose("pending")} className="w-full">
             {t("pending")}
           </StoryButton>
         </section>
@@ -103,7 +104,7 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
             </p>
           )}
           {record.decided && !record.decided.assumed && !record.portalDone && (
-            <StoryButton variant="quiet" className="mx-2" onClick={() => act({ type: "unknown_decision_undone", caseId: record.id })}>
+            <StoryButton variant="quiet" className="mx-2" disabled={acting} onClick={() => void act({ type: "unknown_decision_undone", caseId: record.id })}>
               {t("change")}
             </StoryButton>
           )}
