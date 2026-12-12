@@ -113,8 +113,10 @@ const ta: DeepStrings<typeof en> = {
     creditConfirmed: "உறுதியான கிரெடிட்",
     stuck: "மாட்டியது",
     toPay: "கட்ட வேண்டியது",
-    basisEstimate: "மதிப்பீடு · {date} அன்னைக்கு உறுதியாகும்",
+    // NEEDS NATIVE REVIEW
+    basisEstimate: "14-ஆம் தேதி வரை மதிப்பீடு",
     basisFinal: "உறுதி · {date} அரசாங்க லிஸ்ட்",
+    emptyBills: "உங்கள் முதல் பில்லைப் படம் எடுங்கள்",
     paid: "கட்டியாச்சு {date}, {time}",
     closedStamp: "கணக்கு முடிஞ்சது ✓",
     minutes: "இந்த மாசம் உங்க நேரம் {minutes} நிமிஷம்",
@@ -148,6 +150,21 @@ const ta: DeepStrings<typeof en> = {
       photo: "போட்டோ வேணும்",
       held: "{printed} vs {rule}, நிறுத்தி வெச்சிருக்கு",
       asked: "சரியான பில் கேட்டாச்சு",
+    },
+  },
+  // NEEDS NATIVE REVIEW: F-02 trace labels
+  trace: {
+    total: "மொத்தம்",
+    empty: "இந்த எண்ணுக்குப் பின்னால் இன்னும் பதிவுகள் இல்லை.",
+    included: "சேர்க்கப்பட்டது",
+    excluded: "நிறுத்தி வைக்கப்பட்டது",
+    rulesUsed: "பயன்படுத்திய விதிகள்",
+    kinds: {
+      sale: "விற்பனை",
+      return_record: "அரசுப் பட்டியல்",
+      bill: "கொள்முதல் பில்",
+      setoff_step: "கழிவுப் படி",
+      hold: "நிறுத்தம்",
     },
   },
   timeline: {

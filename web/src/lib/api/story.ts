@@ -1,5 +1,37 @@
+import type { PackRef } from "@/lib/api/documents";
 import { ENV } from "@/lib/env";
-import type { IsoDate, Lang, Person, StorySnapshot } from "@/lib/story/types";
+import type { IsoDate, Lang, Money, Person, StorySnapshot } from "@/lib/story/types";
+
+export type TraceLineKind = "sale" | "return_record" | "bill" | "setoff_step" | "hold";
+
+export interface TraceLine {
+  ref: string;
+  kind: TraceLineKind;
+  label: string;
+  igst: Money;
+  cgst: Money;
+  sgst: Money;
+  included: boolean;
+  reason: string;
+}
+
+export interface TraceFigure {
+  value: Money;
+  lines: TraceLine[];
+  packs: PackRef[];
+}
+
+export interface FigureTrace {
+  period: string;
+  asOf: IsoDate;
+  basis: "estimate_ims" | "final_2b";
+  taxCollected: TraceFigure;
+  creditConfirmed: TraceFigure;
+  stuck: TraceFigure;
+  toPay: TraceFigure;
+  toPayIfFixed: TraceFigure;
+  creditIfFixed: TraceFigure;
+}
 
 export interface Prefs {
   lang: Lang;
@@ -82,6 +114,19 @@ export function fetchMe(personId: string): Promise<Me> {
 export function fetchSnapshot(businessId: string, personId: string, asOf?: IsoDate): Promise<StorySnapshot> {
   const query = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
   return storyFetchJson<StorySnapshot>(`/api/businesses/${encodeURIComponent(businessId)}/snapshot${query}`, personId);
+}
+
+export function fetchFigureTrace(
+  businessId: string,
+  personId: string,
+  period: string,
+  asOf?: IsoDate
+): Promise<FigureTrace> {
+  const query = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
+  return storyFetchJson<FigureTrace>(
+    `/api/businesses/${encodeURIComponent(businessId)}/figures/${encodeURIComponent(period)}/trace${query}`,
+    personId
+  );
 }
 
 export async function fetchDeepHealth(): Promise<DeepHealth> {

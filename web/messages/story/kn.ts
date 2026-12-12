@@ -113,8 +113,10 @@ const kn: DeepStrings<typeof en> = {
     creditConfirmed: "ಖಚಿತ ಕ್ರೆಡಿಟ್",
     stuck: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ",
     toPay: "ಪಾವತಿಸಬೇಕಾದದ್ದು",
-    basisEstimate: "ಅಂದಾಜು · {date} ರಂದು ಖಚಿತ",
+    // NEEDS NATIVE REVIEW
+    basisEstimate: "14ನೇ ತಾರೀಖಿನವರೆಗೆ ಅಂದಾಜು",
     basisFinal: "ಖಚಿತ · {date} ಸರ್ಕಾರಿ ಪಟ್ಟಿ",
+    emptyBills: "ನಿಮ್ಮ ಮೊದಲ ಬಿಲ್‌ನ ಫೋಟೋ ತೆಗೆಯಿರಿ",
     paid: "ಪಾವತಿಸಲಾಗಿದೆ {date}, {time}",
     closedStamp: "ಲೆಕ್ಕ ಮುಗಿಯಿತು ✓",
     minutes: "ಈ ತಿಂಗಳು ನಿಮ್ಮ ಸಮಯ {minutes} ನಿಮಿಷ",
@@ -148,6 +150,21 @@ const kn: DeepStrings<typeof en> = {
       photo: "ಫೋಟೋ ಬೇಕು",
       held: "{printed} vs {rule}, ತಡೆಹಿಡಿಯಲಾಗಿದೆ",
       asked: "ಸರಿಯಾದ ಬಿಲ್ ಕೇಳಲಾಗಿದೆ",
+    },
+  },
+  // NEEDS NATIVE REVIEW: F-02 trace labels
+  trace: {
+    total: "ಒಟ್ಟು",
+    empty: "ಈ ಸಂಖ್ಯೆಯ ಹಿಂದೆ ಇನ್ನೂ ದಾಖಲೆಗಳಿಲ್ಲ.",
+    included: "ಸೇರಿಸಲಾಗಿದೆ",
+    excluded: "ಹೊರಗಿಡಲಾಗಿದೆ",
+    rulesUsed: "ಬಳಸಿದ ನಿಯಮಗಳು",
+    kinds: {
+      sale: "ಮಾರಾಟ",
+      return_record: "ಸರ್ಕಾರಿ ಪಟ್ಟಿ",
+      bill: "ಖರೀದಿ ಬಿಲ್",
+      setoff_step: "ಸೆಟ್-ಆಫ್",
+      hold: "ತಡೆಹಿಡಿದಿದೆ",
     },
   },
   timeline: {
