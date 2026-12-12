@@ -18,6 +18,10 @@ export type FigureKey = "taxCollected" | "creditConfirmed" | "stuck" | "toPay";
 
 const traceCache = new Map<string, FigureTrace>();
 
+export function clearFigureTraceCache(): void {
+  traceCache.clear();
+}
+
 function nonZeroTaxParts(line: TraceLine): { label: "IGST" | "CGST" | "SGST"; amount: Money }[] {
   const parts: { label: "IGST" | "CGST" | "SGST"; amount: Money }[] = [];
   if (line.igst !== "0.00" && line.igst !== "0") parts.push({ label: "IGST", amount: line.igst });
@@ -91,14 +95,14 @@ export function FigureWhyButton({
 }) {
   const tCommon = useTranslations("story.common");
   const tTrace = useTranslations("story.trace");
-  const { story, businessId, effectivePersonId } = useStory();
+  const { story, businessId, effectivePersonId, resetGeneration } = useStory();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data: FigureTrace } | null>(null);
   const [error, setError] = useState<StoryApiError | Error | null>(null);
 
   const mockActive = isMockActive();
-  const cacheKey = `${businessId}|${effectivePersonId}|${story.month.period}|${story.asOf}`;
+  const cacheKey = `${businessId}|${resetGeneration}|${effectivePersonId}|${story.month.period}|${story.asOf}`;
   const cached = loaded?.key === cacheKey ? loaded.data : traceCache.get(cacheKey) ?? null;
 
   useEffect(() => {

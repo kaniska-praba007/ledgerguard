@@ -2,11 +2,13 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { fetchDeepHealth, fetchMe, fetchSnapshot, postAction, type Me, StoryApiError } from "@/lib/api/story";
-import { useDemo } from "@/lib/demo/demo";
+import { clearDemoBusinessId, setDemoBusinessId, useDemo } from "@/lib/demo/demo";
 import { ENV, isMockActive } from "@/lib/env";
-import { useStoryState } from "@/lib/mock/story/store";
+import { DEFAULT_STORY_DATE, setStoryDate, useStoryState } from "@/lib/mock/story/store";
 import { useSessionState } from "@/lib/session/session";
 import type { Action, IsoDate, StorySnapshot } from "@/lib/story/types";
+import { clearDecisionCache } from "./AgentParts";
+import { clearFigureTraceCache } from "./FigureTraceSheet";
 
 const WAKING_DELAY_MS = 5000;
 
@@ -20,6 +22,8 @@ export interface LiveStoryContextValue {
   activate: () => void;
   businessId: string;
   setBusinessId: (id: string) => void;
+  resetGeneration: number;
+  applyDemoReset: (newBusinessId: string) => void;
   effectivePersonId: string;
   requestedAsOf: IsoDate;
   story: StorySnapshot | null;
@@ -54,7 +58,8 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   const { personId } = useSessionState();
 
   const [activated, setActivated] = useState(false);
-  const [businessId, setBusinessId] = useState<string>(ENV.demoBusinessId);
+  const [businessIdState, setBusinessIdState] = useState<string>(ENV.demoBusinessId);
+  const businessId = demo.businessId ?? businessIdState;
   const [story, setStory] = useState<StorySnapshot | null>(null);
   const [meProfile, setMeProfile] = useState<Me | null>(null);
   const [settledKey, setSettledKey] = useState<string | null>(null);
@@ -65,6 +70,7 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   const [acting, setActing] = useState(false);
   const [actionError, setActionError] = useState<StoryApiError | Error | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [resetGeneration, setResetGeneration] = useState(0);
 
   const healthFetchedRef = useRef(false);
   const actingRef = useRef(false);
@@ -74,12 +80,33 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   const requestedAsOf: IsoDate = demo.on ? mockState.date : todayIso();
   const requestKey = `${businessId}|${effectivePersonId}|${requestedAsOf}|${reloadNonce}`;
 
+  const setBusinessId = useCallback((id: string) => {
+    setDemoBusinessId(id);
+    setBusinessIdState(id);
+  }, []);
+
   const activate = useCallback(() => {
     setActivated(true);
   }, []);
 
   const retry = useCallback(() => {
     setActionError(null);
+    setReloadNonce((n) => n + 1);
+  }, []);
+
+  const applyDemoReset = useCallback((newBusinessId: string) => {
+    clearFigureTraceCache();
+    clearDecisionCache();
+    setDemoBusinessId(newBusinessId);
+    setBusinessIdState(newBusinessId);
+    setStoryDate(DEFAULT_STORY_DATE);
+    setStory(null);
+    setError(null);
+    setActionError(null);
+    setLastLoadedAt(null);
+    setSettledKey(null);
+    setWakingKey(null);
+    setResetGeneration((g) => g + 1);
     setReloadNonce((n) => n + 1);
   }, []);
 
@@ -95,11 +122,16 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       setActionError(null);
       try {
         const result = await postAction(businessId, effectivePersonId, action, requestedAsOf);
+        clearFigureTraceCache();
+        setResetGeneration((g) => g + 1);
         setStory(result.snapshot);
         setLastLoadedAt(new Date());
         setError(null);
         return true;
       } catch (err: unknown) {
+        if (err instanceof StoryApiError && err.status === 410) {
+          clearDemoBusinessId();
+        }
         setActionError(err instanceof Error ? err : new Error(String(err)));
         return false;
       } finally {
@@ -160,6 +192,9 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
+        if (err instanceof StoryApiError && err.status === 410) {
+          clearDemoBusinessId();
+        }
         setError(err instanceof Error ? err : new Error(String(err)));
       })
       .finally(() => {
@@ -184,6 +219,8 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       activate,
       businessId,
       setBusinessId,
+      resetGeneration,
+      applyDemoReset,
       effectivePersonId,
       requestedAsOf,
       story,
@@ -203,6 +240,9 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       activated,
       activate,
       businessId,
+      setBusinessId,
+      resetGeneration,
+      applyDemoReset,
       effectivePersonId,
       requestedAsOf,
       story,

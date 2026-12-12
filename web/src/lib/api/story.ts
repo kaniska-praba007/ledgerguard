@@ -183,6 +183,18 @@ export function fetchSupplierLink(
   );
 }
 
+export interface DemoResetOut {
+  businessId: string;
+}
+
+export function postDemoReset(businessId: string, personId: string): Promise<DemoResetOut> {
+  return storyFetchJson<DemoResetOut>(
+    `/api/businesses/${encodeURIComponent(businessId)}/demo/reset`,
+    personId,
+    { method: "POST" }
+  );
+}
+
 export async function fetchDeepHealth(): Promise<DeepHealth> {
   const res = await fetch(`${ENV.apiUrl}/health/deep`, { cache: "no-store" });
   const contentType = res.headers.get("content-type") ?? "";

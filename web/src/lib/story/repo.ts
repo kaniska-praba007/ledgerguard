@@ -83,6 +83,8 @@ export interface StoryStatusView {
   businessId: string;
   effectivePersonId: string;
   setBusinessId: (id: string) => void;
+  resetGeneration: number;
+  applyDemoReset: (newBusinessId: string) => void;
   retry: () => void;
   act: (action: Action) => Promise<boolean>;
   canWrite: boolean;
@@ -135,6 +137,8 @@ export function useStoryStatus(): StoryStatusView {
       businessId: story.business.id,
       effectivePersonId: personId ?? "ramesh",
       setBusinessId: NOOP,
+      resetGeneration: 0,
+      applyDemoReset: NOOP,
       retry: NOOP,
       act,
       canWrite: true,
@@ -166,6 +170,8 @@ export function useStoryStatus(): StoryStatusView {
     businessId: live.businessId,
     effectivePersonId: live.effectivePersonId,
     setBusinessId: live.setBusinessId,
+    resetGeneration: live.resetGeneration,
+    applyDemoReset: live.applyDemoReset,
     retry: live.retry,
     act: live.performAction,
     canWrite: true,

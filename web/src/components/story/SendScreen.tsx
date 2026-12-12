@@ -56,8 +56,8 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
   const t = useTranslations("story.send");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state, effectivePersonId, acting, act } = useStory();
-  const [supplierPath, setSupplierPath] = useState<string | null>(null);
+  const { story, state, businessId, effectivePersonId, resetGeneration, acting, act } = useStory();
+  const [loadedSupplierPath, setLoadedSupplierPath] = useState<{ key: string; path: string } | null>(null);
 
   const found = caseById(story, caseId);
   const isGstinCase = !found && caseId.startsWith("gstin-");
@@ -74,12 +74,15 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
       : undefined;
   const draft = proposal?.draft;
 
+  const supplierLinkKey = found && found.kind === "supplier_chase" ? `${businessId}|${resetGeneration}|${found.id}|${round}` : null;
+  const supplierPath = supplierLinkKey && loadedSupplierPath?.key === supplierLinkKey ? loadedSupplierPath.path : null;
+
   useEffect(() => {
-    if (!found || found.kind !== "supplier_chase") return;
+    if (!found || found.kind !== "supplier_chase" || !supplierLinkKey) return;
     let cancelled = false;
     fetchSupplierLink(found.id, effectivePersonId, round)
       .then((res) => {
-        if (!cancelled) setSupplierPath(res.path);
+        if (!cancelled) setLoadedSupplierPath({ key: supplierLinkKey, path: res.path });
       })
       .catch(() => {
         // Non-owner callers or unavailable links simply omit the link.
@@ -87,7 +90,7 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
     return () => {
       cancelled = true;
     };
-  }, [found, effectivePersonId, round]);
+  }, [found, effectivePersonId, round, supplierLinkKey]);
 
   if ((!found && !isGstinCase) || !supplier || !bill || found?.kind === "unknown_record" || !draft) {
     return <CaseNotFound />;

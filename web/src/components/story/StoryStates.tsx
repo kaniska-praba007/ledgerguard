@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { AlertCircle, Clock, Inbox, PauseCircle, RefreshCw, ShieldAlert } from "lucide-react";
 import { StoryApiError } from "@/lib/api/story";
+import { clearDemoBusinessId } from "@/lib/demo/demo";
 import { cn } from "cn";
 import { StoryButton } from "./StoryButton";
 
@@ -174,7 +175,12 @@ export function StoryDemoReset({
   className?: string;
 }) {
   const t = useTranslations("story.states");
-  const reload = onReload ?? (() => window.location.reload());
+  const reload =
+    onReload ??
+    (() => {
+      clearDemoBusinessId();
+      window.location.reload();
+    });
   return (
     <div
       role="alert"

@@ -68,6 +68,10 @@ const kn: DeepStrings<typeof en> = {
     phoneFrame: "ಫೋನ್ ಚೌಕಟ್ಟು",
     leave: "ಡೆಮೊದಿಂದ ಹೊರಬನ್ನಿ",
     reset: "ಒತ್ತಿದ್ದನ್ನು ಅಳಿಸಿ",
+    // NEEDS NATIVE REVIEW
+    resetLive: "ಡೆಮೊ ಮರುಹೊಂದಿಸಿ",
+    resetting: "ಮರುಹೊಂದಿಸಲಾಗುತ್ತಿದೆ…",
+    catchingUp: "ಕಾವಲ್ ನವೀಕರಿಸುತ್ತಿದೆ…",
     previous: "ಹಿಂದಿನ ದಿನಾಂಕ",
     next: "ಮುಂದಿನ ದಿನಾಂಕ",
     captions: {
