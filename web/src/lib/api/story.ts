@@ -2,12 +2,15 @@ import type { PackRef } from "@/lib/api/documents";
 import { ENV } from "@/lib/env";
 import type {
   Action,
+  CaFlag,
+  CaseEvent,
   DecisionView,
   IsoDate,
   Lang,
   Money,
   Person,
   PersonId,
+  RateCase,
   StorySnapshot,
   SupplierLinkOut,
 } from "@/lib/story/types";
@@ -182,6 +185,26 @@ export function fetchSupplierLink(
     personId
   );
 }
+
+export interface CaFlagDecision {
+  option: string;
+  note: string;
+  by: PersonId;
+  on: IsoDate;
+  time: string;
+}
+
+export type LiveCaFlag = CaFlag & {
+  decision?: CaFlagDecision | null;
+};
+
+export type LiveCaseEvent = CaseEvent & {
+  decisionId?: string;
+};
+
+export type LiveRateCase = RateCase & {
+  events?: LiveCaseEvent[];
+};
 
 export interface DemoResetOut {
   businessId: string;

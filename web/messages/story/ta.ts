@@ -600,6 +600,8 @@ const ta: DeepStrings<typeof en> = {
       portalDone: "போர்ட்டல்ல பண்ணியாச்சு",
       open: "திறந்திருக்கு",
       decided: "முடிவு பண்ணியாச்சு",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "CA முடிவுக்காக நிறுத்தப்பட்டுள்ளது",
     },
     ev: {
       title: "ஆதாரங்கள்",
@@ -622,7 +624,37 @@ const ta: DeepStrings<typeof en> = {
       rate: "விகிதம்",
       taxable: "வரிக்கு முன்",
       tax: "வரி",
+      // NEEDS NATIVE REVIEW
+      packStatus: "விதித் தொகுப்பு",
+      citation: "ஆதாரம் / அறிவிப்பு",
+      effective: "நடைமுறைத் தேதி",
+      rateComparison: "விகித ஒப்பீடு",
+      chargedRate: "பில்லில் உள்ள விகிதம்: {rate} ({tax})",
+      ruleRate: "விதி விகிதம்: {rate} ({tax})",
+      taxAtIssue: "குறிப்பிட்ட வரி: {amount}",
+      billBreakdown: "பில் விவரம்: வரிக்கு முன் {taxable} · CGST {cgst} · SGST {sgst} · மொத்தம் {total}",
+      sourceLine: "ஆதாரம்: {source}",
+      chargedOnTaxable: "வரிக்கு முன் {taxable} மீது {rate}: {tax}",
+      atRateList: "விதி விகிதம் {rate} படி: {tax}",
+      rateRuleLine: "TAX_RATE · HSN {hsn} விகிதம் {rate}",
+      rateClosedDefault: "CA முடித்தார்; இந்த மாதக் கணக்கில் சேர்க்கப்பட்டது.",
+      rateHeldDefault: "பில் விகிதம் சரிபார்க்கப்பட்டது. CA முடிவெடுக்கும் வரை கணக்கிற்கு வெளியே வைக்கப்பட்டுள்ளது.",
     },
+    // NEEDS NATIVE REVIEW
+    release: {
+      title: "விகித வழக்கை முடி",
+      note: "காரணம் (கட்டாயம்)",
+      notePlaceholder: "இந்த விகித வழக்கை முடிப்பதற்கான காரணத்தை எழுதுங்கள்",
+      noteRequired: "இந்த வழக்கை முடிக்கும் முன் காரணம் எழுதுங்கள்.",
+      submit: "வழக்கை முடி",
+      closed: "{name} முடித்தாங்க, {date} {time}",
+    },
+    // NEEDS NATIVE REVIEW
+    traceSection: {
+      title: "கணக்கு விவரம்",
+      empty: "இன்னும் வரிகள் இல்லை.",
+    },
+    empty: "முடிவுக்காக எதுவும் காத்திருக்கவில்லை",
     decision: {
       title: "ஆடிட்டர் முடிவு",
       note: "குறிப்பு (விருப்பம்)",

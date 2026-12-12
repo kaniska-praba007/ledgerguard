@@ -72,5 +72,10 @@ export function applyAction(action: Action, ctx: { by: PersonId; on: string }) {
     case "step_undone":
       updateStoryState((s) => ({ undone: { ...s.undone, [action.feedId]: stamp } }));
       return;
+    case "case_closed":
+      updateStoryState((s) => ({
+        caseClosed: { ...s.caseClosed, [action.caseId]: { ...stamp, note: action.note } },
+      }));
+      return;
   }
 }
