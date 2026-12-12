@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useHydrated } from "@/lib/browser-store";
 import { useDemo } from "@/lib/demo/demo";
-import { personByRole, useStory } from "@/lib/story/repo";
+import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import type { Role } from "@/lib/story/types";
 import { HOME_BY_ROLE, langFor, signInAs, useLangPrefs } from "@/lib/session/session";
 
@@ -18,7 +18,7 @@ import { HOME_BY_ROLE, langFor, signInAs, useLangPrefs } from "@/lib/session/ses
  */
 export function useRoleGuard(roles: Role[]) {
   const hydrated = useHydrated();
-  const { story, me } = useStory();
+  const { story, me, loading } = useStoryStatus();
   const demo = useDemo();
   const prefs = useLangPrefs();
   const locale = useLocale();
@@ -27,7 +27,7 @@ export function useRoleGuard(roles: Role[]) {
   const roleKey = roles.join(",");
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !story || loading) return;
     if (!me) {
       if (demo.on) {
         const fallback = personByRole(story, roles[0]) ?? personByRole(story, "owner");
@@ -45,7 +45,7 @@ export function useRoleGuard(roles: Role[]) {
     if (want !== locale) router.replace(`${pathname}${window.location.search}`, { locale: want });
     // roles is compared through roleKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, me, demo.on, prefs, locale, pathname, router, roleKey, story]);
+  }, [hydrated, me, loading, demo.on, prefs, locale, pathname, router, roleKey, story]);
 
-  return { me, ready: hydrated && !!me && roles.includes(me.role) };
+  return { me, ready: hydrated && !!story && !!me && roles.includes(me.role) };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useStory } from "@/lib/story/repo";
+import { useStoryStatus } from "@/lib/story/repo";
 import { formatStoryDate } from "@/lib/story/format";
 import { cn } from "cn";
 
@@ -14,15 +14,17 @@ export function ComplianceLine({ className }: { className?: string }) {
   const t = useTranslations("story.shell");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, outsideWindow } = useStory();
-  const after = story.asOf === story.dataWindow.to;
+  const { story, outsideWindow } = useStoryStatus();
+  const after = story ? story.asOf === story.dataWindow.to : false;
 
   return (
     <div className={cn("no-print bg-bahi-deep px-3 py-1 text-[0.7rem] leading-5 text-paper", className)}>
       <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2">
         <span className="font-medium" lang="en">{tApp("complianceBadge")}</span>
-        <span className="rounded-sm border border-dashed border-paper/60 px-1">{tCommon("sampleData")}</span>
-        {outsideWindow && (
+        {story?.business.sample && (
+          <span className="rounded-sm border border-dashed border-paper/60 px-1">{tCommon("sampleData")}</span>
+        )}
+        {story && outsideWindow && (
           <span className="font-medium">
             {after
               ? t("outsideAfter", { date: formatStoryDate(story.dataWindow.to, locale, "full") })

@@ -8,7 +8,8 @@ import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { ShopIcon } from "@/components/icons/vocab";
 import { LampGlyph } from "@/components/story/LampGlyph";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
-import { personByRole, useStory } from "@/lib/story/repo";
+import { StoryLoading, StoryStatusBanner } from "@/components/story/StoryStates";
+import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import type { Role } from "@/lib/story/types";
 import {
   HOME_BY_ROLE,
@@ -35,7 +36,7 @@ export function StartScreen() {
   const t = useTranslations("story.start");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
-  const { story } = useStory();
+  const { story, waking, error, retry } = useStoryStatus();
   const prefs = useLangPrefs();
 
   const pickLang = (lang: AppLocale) => {
@@ -44,6 +45,7 @@ export function StartScreen() {
   };
 
   const pickRole = (role: Role) => {
+    if (!story) return;
     const person = personByRole(story, role);
     if (!person) return;
     signInAs(person.id);
@@ -89,33 +91,41 @@ export function StartScreen() {
 
         <section aria-labelledby="role-title" className="mt-8">
           <h2 id="role-title" className="text-sm font-medium text-ink-soft">{t("roleTitle")}</h2>
-          <ul className="mt-2 space-y-2">
-            {ROLES.map(({ role, Icon }) => {
-              const person = personByRole(story, role);
-              return (
-                <li key={role}>
-                  <button
-                    type="button"
-                    onClick={() => pickRole(role)}
-                    className="flex w-full items-start gap-4 rounded-lg border border-ink/20 bg-white px-4 py-4 text-left outline-none hover:border-ink/50 focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
-                  >
-                    <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-paper-edge text-ink">
-                      <Icon className="size-6" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-lg font-semibold">{t(`roles.${role}`)}</span>
-                      <span className="block text-[0.95rem] text-ink-soft">{t(`roleBody.${role}`)}</span>
-                      {person && (
-                        <span className="mt-1 inline-block rounded-sm border border-dashed border-ink/40 px-1 text-xs text-ink-soft">
-                          {t("sample", { name: role === "owner" ? `${person.name} · ${story.business.name}` : person.name })}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {!story ? (
+            error ? (
+              <StoryStatusBanner error={error} onRetry={retry} compact className="mt-2" />
+            ) : (
+              <StoryLoading waking={waking} className="px-0 py-4" />
+            )
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {ROLES.map(({ role, Icon }) => {
+                const person = personByRole(story, role);
+                return (
+                  <li key={role}>
+                    <button
+                      type="button"
+                      onClick={() => pickRole(role)}
+                      className="flex w-full items-start gap-4 rounded-lg border border-ink/20 bg-white px-4 py-4 text-left outline-none hover:border-ink/50 focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
+                    >
+                      <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-paper-edge text-ink">
+                        <Icon className="size-6" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-lg font-semibold">{t(`roles.${role}`)}</span>
+                        <span className="block text-[0.95rem] text-ink-soft">{t(`roleBody.${role}`)}</span>
+                        {person && (
+                          <span className="mt-1 inline-block rounded-sm border border-dashed border-ink/40 px-1 text-xs text-ink-soft">
+                            {t("sample", { name: role === "owner" ? `${person.name} · ${story.business.name}` : person.name })}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <p className="mt-4 text-sm text-ink-soft">{t("simulated")}</p>
         </section>
       </main>

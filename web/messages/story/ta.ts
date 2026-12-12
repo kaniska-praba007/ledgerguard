@@ -39,6 +39,23 @@ const ta: DeepStrings<typeof en> = {
     mockOnlyTitle: "இந்தத் திரை இப்போதைக்கு மாதிரி தரவுல மட்டும் ஓடுது",
     mockOnlyBody: "பார்க்க, NEXT_PUBLIC_USE_MOCK=true வெச்சு ஆப்பை தொடங்குங்க. API இணைச்ச பிறகு அதுல இருந்து படிக்கும்.",
   },
+  // NEEDS NATIVE REVIEW: F-01 shared state strings
+  states: {
+    loading: "ஏற்றுகிறது…",
+    waking: "சர்வர் எழுந்திருக்கிறது, ஒரு நிமிடம் ஆகும்",
+    errorTitle: "ஏற்ற முடியவில்லை",
+    staleAt: "{time} நேரத் தரவைக் காட்டுகிறது",
+    retry: "மீண்டும் முயற்சி",
+    refusedTitle: "இதைச் செய்ய அனுமதி இல்லை",
+    refused403: "இதற்கு உங்களுக்கு அனுமதி இல்லை.",
+    refused409: "இப்போது இந்தப் படியைச் செய்ய முடியாது.",
+    rateLimitedTitle: "அதிகக் கோரிக்கைகள்",
+    rateLimitedBody: "{minutes} நிமிடத்தில் மீண்டும் முயற்சிக்கவும்",
+    demoResetTitle: "டெமோ மீட்டமைக்கப்பட்டது",
+    reload: "மீண்டும் ஏற்று",
+    killSwitchBanner: "காவல் நிறுத்தப்பட்டுள்ளது. புதிய வரைவுகள் எதுவும் உருவாகாது.",
+    emptyDefault: "இன்னும் எதுவும் இல்லை",
+  },
   demo: {
     toggle: "டெமோ",
     title: "டெமோ",

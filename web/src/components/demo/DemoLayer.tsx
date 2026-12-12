@@ -8,7 +8,7 @@ import { isMockActive } from "@/lib/env";
 import { useHydrated } from "@/lib/browser-store";
 import { applyDemoParams, setDemo, setPhoneFrame, toggleDemoMenu, useDemo } from "@/lib/demo/demo";
 import { STORY_DATES, resetStory, setStoryDate, useStoryState } from "@/lib/mock/story/store";
-import { personByRole, useStory } from "@/lib/story/repo";
+import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import { formatStoryDate } from "@/lib/story/format";
 import type { Role } from "@/lib/story/types";
 import { HOME_BY_ROLE, signInAs } from "@/lib/session/session";
@@ -54,7 +54,7 @@ function DemoBar() {
   const router = useRouter();
   const demo = useDemo();
   const state = useStoryState();
-  const { story, me } = useStory();
+  const { story, me } = useStoryStatus();
   const index = STORY_DATES.indexOf(state.date);
 
   useEffect(() => {
@@ -72,6 +72,7 @@ function DemoBar() {
   };
 
   const viewAs = (role: Role) => {
+    if (!story) return;
     const person = personByRole(story, role);
     if (!person) return;
     signInAs(person.id);
@@ -143,7 +144,7 @@ function DemoBar() {
                 <h2 className="text-sm font-semibold">{t("viewAs")}</h2>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {VIEW_AS.map((role) => {
-                    const person = personByRole(story, role);
+                    const person = story ? personByRole(story, role) : undefined;
                     const active = me?.role === role;
                     return (
                       <button

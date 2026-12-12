@@ -11,6 +11,7 @@ import {
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { DemoLayer } from "@/components/demo/DemoLayer";
+import { StoryProvider } from "@/components/story/StoryProvider";
 import "../globals.css";
 
 const notoSans = Noto_Sans({
@@ -76,7 +77,9 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>
-          <DemoLayer>{children}</DemoLayer>
+          <StoryProvider>
+            <DemoLayer>{children}</DemoLayer>
+          </StoryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

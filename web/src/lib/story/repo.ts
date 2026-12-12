@@ -11,12 +11,15 @@
  * `useStory()` fetches the same `StorySnapshot` (and gains a loading state) and `act()` posts
  * the same `Action` (see docs/plans/S1-mock-v3.md, "Data contract").
  */
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { useLiveStoryContext } from "@/components/story/StoryProvider";
+import type { Me, StoryApiError } from "@/lib/api/story";
 import { useDemo, demoStore } from "@/lib/demo/demo";
+import { isMockActive } from "@/lib/env";
 import { DECISIONS } from "@/lib/mock/sample/sri-murugan-agent";
 import { applyAction } from "@/lib/mock/story/actions";
 import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
-import { messageKey, storyStore, useStoryState, type Stamp, type StoryState } from "@/lib/mock/story/store";
+import { messageKey, storyStore, useStoryState, type Stamp, type StoryDate, type StoryState } from "@/lib/mock/story/store";
 import { sessionStore, useSessionState } from "@/lib/session/session";
 import type {
   Action,
@@ -45,27 +48,126 @@ function requestedDate(demoOn: boolean, state: StoryState): IsoDate {
   return demoOn ? state.date : todayIso();
 }
 
-export interface StoryView {
-  story: StorySnapshot;
+function emptyStoryState(date: StoryDate): StoryState {
+  return {
+    date,
+    opened: {},
+    sent: {},
+    caDecisions: {},
+    proposals: {},
+    rules: {},
+    corrections: {},
+    undone: {},
+  };
+}
+
+export interface StoryStatusView {
+  story: StorySnapshot | null;
   state: StoryState;
   /** The signed-in person, or null before sign-in. */
   me: Person | null;
+  /** Full profile from GET /api/me in live mode, or null in mock / before load. */
+  meProfile: Me | null;
   /** The real date fell outside the sample's dates, so the nearest end is shown. */
   outsideWindow: boolean;
+  loading: boolean;
+  waking: boolean;
+  error: StoryApiError | Error | null;
+  lastLoadedAt: Date | null;
+  killSwitch: boolean;
+  businessId: string;
+  setBusinessId: (id: string) => void;
+  retry: () => void;
+  canWrite: boolean;
 }
 
-export function useStory(): StoryView {
+export interface StoryView extends StoryStatusView {
+  story: StorySnapshot;
+}
+
+const NOOP = () => {};
+
+/** Safe status hook for shells, routers, and gates where `story` may still be loading. */
+export function useStoryStatus(): StoryStatusView {
+  const mockActive = isMockActive();
   const state = useStoryState();
   const demo = useDemo();
   const { personId } = useSessionState();
+  const live = useLiveStoryContext();
+
+  useEffect(() => {
+    if (!mockActive && !live.activated) {
+      live.activate();
+    }
+  }, [mockActive, live]);
+
   const requested = requestedDate(demo.on, state);
-  const story = useMemo(() => buildSnapshot(state, requested), [state, requested]);
-  const me = story.people.find((p) => p.id === personId) ?? null;
-  return { story, state, me, outsideWindow: clampToWindow(requested) !== requested };
+  const mockStory = useMemo(
+    () => (mockActive ? buildSnapshot(state, requested) : null),
+    [mockActive, state, requested]
+  );
+  const emptyState = useMemo(() => emptyStoryState(state.date), [state.date]);
+
+  if (mockActive) {
+    const story = mockStory!;
+    const me = story.people.find((p) => p.id === personId) ?? null;
+    return {
+      story,
+      state,
+      me,
+      meProfile: null,
+      outsideWindow: clampToWindow(requested) !== requested,
+      loading: false,
+      waking: false,
+      error: null,
+      lastLoadedAt: null,
+      killSwitch: false,
+      businessId: story.business.id,
+      setBusinessId: NOOP,
+      retry: NOOP,
+      canWrite: true,
+    };
+  }
+
+  const liveStory = live.story;
+  const me =
+    live.meProfile?.person ??
+    (liveStory ? liveStory.people.find((p) => p.id === live.effectivePersonId) ?? null : null);
+  const outsideWindow = liveStory
+    ? live.requestedAsOf < liveStory.dataWindow.from || live.requestedAsOf > liveStory.dataWindow.to
+    : false;
+
+  return {
+    story: liveStory,
+    state: emptyState,
+    me,
+    meProfile: live.meProfile,
+    outsideWindow,
+    loading: live.loading,
+    waking: live.waking,
+    error: live.error,
+    lastLoadedAt: live.lastLoadedAt,
+    killSwitch: live.killSwitch,
+    businessId: live.businessId,
+    setBusinessId: live.setBusinessId,
+    retry: live.retry,
+    canWrite: false,
+  };
+}
+
+export function useStory(): StoryView {
+  const status = useStoryStatus();
+  if (!status.story) {
+    throw new Error("useStory() called before story snapshot finished loading; render inside MockGate or use useStoryStatus().");
+  }
+  return status as StoryView;
 }
 
 /** Records an action by the signed-in person, on today's (or the demo's) date. */
 export function act(action: Action) {
+  if (!isMockActive()) {
+    throw new Error("Writes are disabled in live mode until F-04.");
+  }
   const state = storyStore.get();
   const on = clampToWindow(requestedDate(demoStore.get().on, state));
   const by = sessionStore.get().personId ?? "unknown";
