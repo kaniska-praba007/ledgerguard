@@ -76,6 +76,7 @@ export interface StoryStatusView {
   lastLoadedAt: Date | null;
   killSwitch: boolean;
   businessId: string;
+  effectivePersonId: string;
   setBusinessId: (id: string) => void;
   retry: () => void;
   canWrite: boolean;
@@ -123,6 +124,7 @@ export function useStoryStatus(): StoryStatusView {
       lastLoadedAt: null,
       killSwitch: false,
       businessId: story.business.id,
+      effectivePersonId: personId ?? "ramesh",
       setBusinessId: NOOP,
       retry: NOOP,
       canWrite: true,
@@ -149,6 +151,7 @@ export function useStoryStatus(): StoryStatusView {
     lastLoadedAt: live.lastLoadedAt,
     killSwitch: live.killSwitch,
     businessId: live.businessId,
+    effectivePersonId: live.effectivePersonId,
     setBusinessId: live.setBusinessId,
     retry: live.retry,
     canWrite: false,

@@ -23,10 +23,11 @@ import { cn } from "cn";
 import { ActivityEntry, ActivityPanel } from "./ActivityScreen";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
+import { FigureWhyButton } from "./FigureTraceSheet";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryLink } from "./StoryButton";
-import { WhyButton } from "./WhyDrawer";
+import { StoryEmpty } from "./StoryStates";
 
 interface Chip {
   id: string;
@@ -47,14 +48,14 @@ export function KhataScreen() {
   const locale = useLocale();
   const { story, state } = useStory();
   const { month, close } = story;
-  const chase = stuckCase(story)!;
+  const chase = stuckCase(story) ?? null;
   const unknown = unknownCases(story)[0] ?? null;
   const rate = rateCases(story)[0] ?? null;
-  const supplier = supplierById(story, chase.supplierId);
-  const bill = billById(story, chase.billId);
+  const supplier = chase ? supplierById(story, chase.supplierId) : null;
+  const bill = chase ? billById(story, chase.billId) : null;
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
-  const closed = chase.stage === "closed";
+  const closed = chase?.stage === "closed";
   const animateStamp = !!close && !state.stampSeen;
   const animateSettle = closed && !state.settleSeen;
 
@@ -68,6 +69,14 @@ export function KhataScreen() {
     return () => window.clearTimeout(id);
   }, [animateStamp, animateSettle, state.stampSeen, state.settleSeen]);
 
+  if (story.bills.length === 0 && !chase) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-8">
+        <StoryEmpty message={t("emptyBills")} />
+      </div>
+    );
+  }
+
   const chips = buildChips();
 
   return (
@@ -76,7 +85,7 @@ export function KhataScreen() {
 
       <div className="space-y-3 @3xl/app:col-start-2 @3xl/app:row-span-2 @3xl/app:row-start-1">
         {/* After 14 Jan the new month has begun: its first line is the credit that came back. */}
-        {closed && (
+        {closed && chase && bill && (
           <article className="khata-paper relative pr-4 pb-[var(--rule-pitch)] pl-14 leading-[var(--rule-pitch)] @3xl/app:rounded-sm @3xl/app:shadow-[0_1px_0_var(--paper-edge),0_10px_30px_-20px_rgb(31_42_68/0.5)]">
             <h2 className="hand text-xl leading-[var(--rule-pitch)] text-ink">
               {t("decTitle", { month: formatStoryDate(`${nextPeriod(month.period)}-01`, locale, "month") })}
@@ -102,13 +111,27 @@ export function KhataScreen() {
             <h1 className="hand text-2xl leading-[var(--rule-pitch)] text-ink">
               {t("title", { month: formatStoryDate(`${month.period}-01`, locale, "month") })}
             </h1>
-            <SampleMark className="mt-2.5 shrink-0" />
+            {story.business.sample && <SampleMark className="mt-2.5 shrink-0" />}
           </header>
 
-          <LedgerRow label={t("taxCollected")}>
+          <LedgerRow
+            label={
+              <span className="flex items-center gap-1">
+                {t("taxCollected")}
+                <FigureWhyButton figureKey="taxCollected" title={t("taxCollected")} />
+              </span>
+            }
+          >
             <Figure id="khata-tax" value={month.taxCollected} />
           </LedgerRow>
-          <LedgerRow label={t("creditConfirmed")}>
+          <LedgerRow
+            label={
+              <span className="flex items-center gap-1">
+                {t("creditConfirmed")}
+                <FigureWhyButton figureKey="creditConfirmed" title={t("creditConfirmed")} />
+              </span>
+            }
+          >
             <Figure id="khata-credit" value={month.creditConfirmed} />
           </LedgerRow>
 
@@ -118,7 +141,12 @@ export function KhataScreen() {
             label={
               <span className="flex items-center gap-1">
                 {t("stuck")}
-                <WhyButton caseId={chase.id} className="text-current" />
+                <FigureWhyButton figureKey="stuck" title={t("stuck")} chaseCaseId={chase?.id} className="text-current" />
+                {!closed && chase && (
+                  <Link href={caseHref.open(chase.id)} className="text-xs underline decoration-current/40 underline-offset-4">
+                    {t("status.back", { date: d(chase.checkOn, "day") })}
+                  </Link>
+                )}
               </span>
             }
           >
@@ -129,7 +157,12 @@ export function KhataScreen() {
           <LedgerRow
             strong
             className="before:absolute before:inset-x-0 before:-top-[3px] before:h-[5px] before:border-y before:border-ink/70"
-            label={t("toPay")}
+            label={
+              <span className="flex items-center gap-1">
+                {t("toPay")}
+                <FigureWhyButton figureKey="toPay" title={t("toPay")} />
+              </span>
+            }
           >
             <Figure id="khata-topay" value={month.toPay} />
           </LedgerRow>
@@ -150,7 +183,7 @@ export function KhataScreen() {
             <StatusIcon state={month.basis === "final_2b" ? "done" : "waiting"} className="size-4" />
             {month.basis === "final_2b"
               ? t("basisFinal", { date: d(calendarDate(story, "gov_list"), "day") })
-              : t("basisEstimate", { date: d(calendarDate(story, "gov_list"), "day") })}
+              : t("basisEstimate")}
           </p>
         )}
         {state.depositConfirmed && (
@@ -241,7 +274,7 @@ export function KhataScreen() {
         alert: status.alert,
       });
     }
-    if (!closed) {
+    if (!closed && chase && bill && supplier) {
       list.push({
         id: chase.id,
         href: caseHref.open(chase.id),
@@ -269,8 +302,8 @@ export function KhataScreen() {
 
   /** Kaaval's one line for today, and the one action it needs. */
   function kaavalLine() {
-    const amount = rupees(chase.amountAtStake);
-    if (closed) {
+    const amount = rupees(chase?.amountAtStake ?? month.stuck);
+    if (closed && chase && supplier) {
       return (
         <KaavalSays tone="good" actions={<StoryLink href={caseHref.closed(chase.id)} variant="secondary">{t("act.seeHow")}</StoryLink>}>
           {t("say.back", { amount, supplier: supplier.name })}
@@ -281,7 +314,7 @@ export function KhataScreen() {
       return (
         <KaavalSays tone="good">
           {t("say.closed", { minutes: close.ownerMinutes.value })}{" "}
-          {close.ownerMinutes.illustrative && <SampleMark kind="illustrative" />}
+          {close.ownerMinutes.illustrative && story.business.sample && <SampleMark kind="illustrative" />}
         </KaavalSays>
       );
     }
@@ -292,7 +325,7 @@ export function KhataScreen() {
         </KaavalSays>
       );
     }
-    if (chase.stage === "chase_now") {
+    if (chase && supplier && chase.stage === "chase_now") {
       return (
         <KaavalSays tone="alert" actions={<StoryLink href={caseHref.open(chase.id)}>{t("act.remind")}</StoryLink>}>
           {t("say.chase", { amount, supplier: supplier.name })}
@@ -302,11 +335,14 @@ export function KhataScreen() {
     if (month.basis === "final_2b") {
       return <KaavalSays>{t("say.khata", { toPay: rupees(month.toPay), date: d(month.payBy), amount })}</KaavalSays>;
     }
-    return (
-      <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{t("act.look")}</StoryLink>}>
-        {t("say.missed", { supplier: supplier.name, amount })}
-      </KaavalSays>
-    );
+    if (chase && supplier) {
+      return (
+        <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{t("act.look")}</StoryLink>}>
+          {t("say.missed", { supplier: supplier.name, amount })}
+        </KaavalSays>
+      );
+    }
+    return <KaavalSays>{t("say.khata", { toPay: rupees(month.toPay), date: d(month.payBy), amount })}</KaavalSays>;
   }
 }
 

@@ -115,8 +115,10 @@ const hi: DeepStrings<typeof en> = {
     creditConfirmed: "पक्का क्रेडिट",
     stuck: "अटका हुआ",
     toPay: "भरना है",
-    basisEstimate: "अनुमान · {date} को पक्का",
+    // NEEDS NATIVE REVIEW
+    basisEstimate: "14 तारीख तक अनुमान",
     basisFinal: "पक्का · {date} की सरकारी सूची",
+    emptyBills: "अपने पहले बिल की फ़ोटो खींचें",
     paid: "भर दिया {date}, {time}",
     closedStamp: "हिसाब बंद ✓",
     minutes: "इस महीने आपका समय {minutes} मिनट",
@@ -150,6 +152,21 @@ const hi: DeepStrings<typeof en> = {
       photo: "फ़ोटो चाहिए",
       held: "{printed} बनाम {rule}, रोका गया",
       asked: "सही बिल माँगा",
+    },
+  },
+  // NEEDS NATIVE REVIEW: F-02 trace labels
+  trace: {
+    total: "कुल",
+    empty: "इस आँकड़े के पीछे अभी कोई रिकॉर्ड नहीं है।",
+    included: "शामिल",
+    excluded: "रोका गया",
+    rulesUsed: "लागू नियम",
+    kinds: {
+      sale: "बिक्री",
+      return_record: "सरकारी सूची",
+      bill: "खरीद बिल",
+      setoff_step: "समायोजन",
+      hold: "रोक",
     },
   },
   timeline: {
