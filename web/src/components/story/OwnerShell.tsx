@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { BookOpen, Camera } from "lucide-react";
+import { Bell, BookOpen, Camera } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
@@ -30,6 +30,11 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
     { href: "/khata", label: t("navKhata"), icon: BookOpen, active: pathname.startsWith("/khata") || pathname.startsWith("/case") },
     { href: "/capture", label: t("navCapture"), icon: Camera, active: pathname.startsWith("/capture") },
   ];
+  const desktopNav = [
+    nav[0],
+    { href: "/needs", label: t("navNeeds"), icon: Bell, active: pathname.startsWith("/needs") },
+    nav[1],
+  ];
 
   return (
     <div className="@container/app flex min-h-dvh flex-1 flex-col bg-paper text-ink">
@@ -48,7 +53,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <nav className="no-print hidden items-center gap-1 @3xl/app:flex" aria-label={t("kaavalName")}>
-            {nav.map((n) => (
+            {desktopNav.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}

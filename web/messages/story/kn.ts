@@ -25,6 +25,8 @@ const kn: DeepStrings<typeof en> = {
     roles: { owner: "ಮಾಲೀಕರು", bookkeeper: "ಲೆಕ್ಕಿಗ", ca: "CA", family: "ಕುಟುಂಬ" },
     nameWithRole: "{name}, {role}",
     navKhata: "ಲೆಕ್ಕ",
+    // NEEDS NATIVE REVIEW
+    navNeeds: "ನಿಮಗಾಗಿ",
     navCapture: "ಬಿಲ್ ಸೇರಿಸಿ",
     navSpeak: "ಮಾತನಾಡಿ",
     navUploads: "ಅಪ್‌ಲೋಡ್‌ಗಳು",
@@ -387,11 +389,21 @@ const kn: DeepStrings<typeof en> = {
       remember: "ಹೌದು, ನೆನಪಿಟ್ಟುಕೊ",
       dontRemember: "ಬೇಡ",
       question: "ಬಿಲ್ {billNo}, ನೆಲದ ಟೈಲ್ಸ್: ಮಾರಾಟಕ್ಕೋ, ಅಂಗಡಿ ನೆಲಕ್ಕೋ?",
+      // NEEDS NATIVE REVIEW
+      confirmMatch: "ಈ ಸರ್ಕಾರಿ ದಾಖಲೆ ಬಿಲ್ {billNo} ಹೌದೇ?",
+      // NEEDS NATIVE REVIEW
+      matchYes: "ಹೌದು, ಅದೇ ಬಿಲ್",
+      // NEEDS NATIVE REVIEW
+      matchNo: "ಇಲ್ಲ, ಬೇರೆ",
       whyChase: "ಇನ್ನೂ {supplier} ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
       whyIms: "ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಬಿಲ್ ಇಲ್ಲ",
       whyRule: "ಮುಂದಿನ ಸಲ ಕೇಳದೆ {name} ಪಟ್ಟಿಗೆ ಸೇರಿಸುತ್ತೇನೆ",
       whyRuleDraft: "ಮುಂದಿನ ಸಲ ಕರಡು ಮಾತ್ರ; ಪ್ರತಿ ಕಳುಹಿಸುವಿಕೆಗೆ ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು",
       whyQuestion: "ಬಿಲ್‌ನಲ್ಲಿ ಹೇಳಿಲ್ಲ",
+      // NEEDS NATIVE REVIEW
+      whyMatch: "ಬಿಲ್ ಸಂಖ್ಯೆ ಹತ್ತಿರದಲ್ಲಿದೆ, ಆದರೆ ನಿಖರವಾಗಿ ಹೊಂದುತ್ತಿಲ್ಲ",
+      // NEEDS NATIVE REVIEW
+      comingSoonWrite: "ವೆಬ್‌ನಲ್ಲಿ ಅನುಮೋದನೆ ಮುಂದೆ ಬರುತ್ತದೆ (F-04)",
     },
     rules: {
       toCa: "ಅಂಗಡಿ ನೆಲದ ಟೈಲ್ಸ್ ಬಿಲ್‌ಗಳು {name} ಪರಿಶೀಲನಾ ಪಟ್ಟಿಗೆ",
@@ -400,6 +412,14 @@ const kn: DeepStrings<typeof en> = {
       proposed: "ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿದೆ",
       declined: "ನೆನಪಿಟ್ಟುಕೊಂಡಿಲ್ಲ",
     },
+  },
+  // NEEDS NATIVE REVIEW: F-03 What needs me
+  needs: {
+    title: "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿರುವುವು",
+    subtitle: "ತುರ್ತು ಮೊದಲು.",
+    empty: "ನಿಮಗಾಗಿ ಏನೂ ಇಲ್ಲ",
+    nextCheck: "ಮುಂದಿನ ಪರಿಶೀಲನೆ {date}",
+    viewAll: "ಎಲ್ಲ ನೋಡಿ ({count})",
   },
   mic: {
     speak: "ಮಾತನಾಡಿ",

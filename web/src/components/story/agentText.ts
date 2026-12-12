@@ -112,8 +112,10 @@ export function useAgentText(story: StorySnapshot) {
         return t("proposal.rememberRule", { rule: ruleTitle(ruleOf(p.ruleId)) });
       case "confirm_reading":
         return t("proposal.question", { billNo: bill(p.question?.billId)?.invoiceNumber ?? "" });
+      case "confirm_match":
+        return t("proposal.confirmMatch", { billNo: bill(p.question?.billId)?.invoiceNumber ?? "" });
       default:
-        return "";
+        return p.why;
     }
   }
 
@@ -124,7 +126,8 @@ export function useAgentText(story: StorySnapshot) {
     if (p.kind === "remember_rule")
       return ruleOf(p.ruleId)?.effect === "route_to_ca" ? t("proposal.whyRule", { name: caName }) : t("proposal.whyRuleDraft");
     if (p.kind === "confirm_reading") return t("proposal.whyQuestion");
-    return "";
+    if (p.kind === "confirm_match") return t("proposal.whyMatch");
+    return p.why;
   }
 
   /** A record a step read, named for the owner. */

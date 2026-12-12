@@ -25,6 +25,8 @@ const ta: DeepStrings<typeof en> = {
     roles: { owner: "முதலாளி", bookkeeper: "கணக்கர்", ca: "ஆடிட்டர் (CA)", family: "குடும்பம்" },
     nameWithRole: "{name}, {role}",
     navKhata: "கணக்கு",
+    // NEEDS NATIVE REVIEW
+    navNeeds: "உங்களுக்காக",
     navCapture: "பில் சேர்க்க",
     navSpeak: "பேசுங்க",
     navUploads: "ஏற்றியவை",
@@ -387,11 +389,21 @@ const ta: DeepStrings<typeof en> = {
       remember: "ஆமா, நினைவு வெச்சுக்கோ",
       dontRemember: "வேண்டாம்",
       question: "பில் {billNo}, தரை டைல்ஸ்: விற்பனைக்கா, கடைத் தரைக்கா?",
+      // NEEDS NATIVE REVIEW
+      confirmMatch: "இந்த அரசுப் பதிவு பில் {billNo} தானா?",
+      // NEEDS NATIVE REVIEW
+      matchYes: "ஆமாம், அதே பில்",
+      // NEEDS NATIVE REVIEW
+      matchNo: "இல்லை, வேறு",
       whyChase: "இன்னும் {supplier} ரிட்டர்ன்ல இல்ல",
       whyIms: "உங்க கணக்குல பில் இல்ல",
       whyRule: "அடுத்த தடவை கேட்காமலே {name} பட்டியல்ல வைப்பேன்",
       whyRuleDraft: "அடுத்த தடவை வரைவு மட்டும்; ஒவ்வொரு அனுப்பலுக்கும் உங்க சரி வேணும்",
       whyQuestion: "பில்லுல சொல்லல",
+      // NEEDS NATIVE REVIEW
+      whyMatch: "பில் எண் நெருக்கமாக உள்ளது, ஆனால் சரியாகப் பொருந்தவில்லை",
+      // NEEDS NATIVE REVIEW
+      comingSoonWrite: "இணையத்தில் ஒப்புதல் அடுத்து வரும் (F-04)",
     },
     rules: {
       toCa: "கடைத் தரை டைல்ஸ் பில்கள் {name} சரிபார்க்கும் பட்டியல்ல",
@@ -400,6 +412,14 @@ const ta: DeepStrings<typeof en> = {
       proposed: "உங்க சரிக்கு காத்திருக்கு",
       declined: "நினைவு வெக்கல",
     },
+  },
+  // NEEDS NATIVE REVIEW: F-03 What needs me
+  needs: {
+    title: "உங்களுக்காக காத்திருப்பவை",
+    subtitle: "அவசரமானவை முதலில்.",
+    empty: "உங்களுக்காக எதுவும் இல்லை",
+    nextCheck: "அடுத்த சோதனை {date}",
+    viewAll: "அனைத்தையும் பார் ({count})",
   },
   mic: {
     speak: "பேசுங்க",
