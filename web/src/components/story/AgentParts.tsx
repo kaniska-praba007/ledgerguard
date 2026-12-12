@@ -2,22 +2,59 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { FileText, Sparkles } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { StatusIcon } from "@/components/icons/vocab";
 import { fetchDecision, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
+import { rupees } from "@/lib/story/format";
+import {
+  act,
+  caseById,
+  caseHref,
+  caseRefOfProposal,
+  decisionById,
+  ruleById,
+  useStoryStatus,
+} from "@/lib/story/repo";
 import type { DecisionView, FeedItem, PlanItem, Proposal, StorySnapshot } from "@/lib/story/types";
-import { act, caseHref, caseRefOfProposal, decisionById, ruleById, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { FEED_ICONS, useAgentText } from "./agentText";
+import { AiWrittenBlock } from "./AiWrittenBlock";
 import { Sheet } from "./Sheet";
 import { StoryButton, StoryLink } from "./StoryButton";
 import { StoryLoading, StoryStatusBanner } from "./StoryStates";
 
-
 // ---------- "Why did you do this?" ----------
 
 const decisionCache = new Map<string, DecisionView>();
+
+const PACK_ID_PAREN = /\(((?:gst|ops)\.[a-z0-9_]+(?:\s+v\d+)?[^)]*)\)/i;
+const BARE_PACK_ID = /^(?:(?:gst|ops)\.[a-z0-9_]+|rule-[a-z0-9-]+)$/i;
+
+function splitRuleRef(ruleRef: string | undefined): { readable: string | null; packId: string | null } {
+  if (!ruleRef) return { readable: null, packId: null };
+  const trimmed = ruleRef.trim();
+  if (BARE_PACK_ID.test(trimmed)) {
+    return { readable: null, packId: trimmed };
+  }
+  const paren = trimmed.match(PACK_ID_PAREN);
+  if (paren) {
+    const cleaned = trimmed.replace(paren[0], "").replace(/\s{2,}/g, " ").trim();
+    return { readable: cleaned || null, packId: paren[1] };
+  }
+  return { readable: trimmed, packId: null };
+}
+
+function canUndoFeedItem(story: StorySnapshot, item: FeedItem): boolean {
+  if (item.actor.type === "person" || item.undone || item.level !== "L1") return false;
+  if (item.kind === "rule_applied") return true;
+  if (item.kind === "case_verified" && item.caseId) {
+    const c = caseById(story, item.caseId);
+    return c?.kind === "supplier_chase" && !("passportClosed" in c && c.passportClosed);
+  }
+  return false;
+}
 
 /** Opens the Decision Card behind a step: what it read, how sure, the check, and whose OK. */
 export function WhyStep({
@@ -38,6 +75,7 @@ export function WhyStep({
 }) {
   const x = useAgentText(story);
   const tCommon = useTranslations("story.common");
+  const tSend = useTranslations("story.send");
   const { effectivePersonId } = useStoryStatus();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -88,6 +126,11 @@ export function WhyStep({
       <dd>{value}</dd>
     </div>
   );
+
+  const resolvedApproval = approval ?? d?.approval;
+  const { readable: readableRule, packId } = splitRuleRef(d?.ruleRef);
+  const isFallbackWording = d ? (d.explanation?.aiWritten?.fallback ?? d.explanation?.fallback ?? d.model?.fallback ?? null) : null;
+
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={cn("text-sm text-ink-soft underline decoration-ink/30 underline-offset-4", className)}>
@@ -102,9 +145,43 @@ export function WhyStep({
           </div>
         )}
         {d && (
-          <>
-            {d.explanation?.text && <p className="mb-3 text-sm leading-relaxed text-ink">{d.explanation.text}</p>}
+          <div className="space-y-3">
+            {d.explanation?.text && (
+              <div className="space-y-2 rounded-lg border border-ink/10 bg-white/70 p-3">
+                <p className="text-sm leading-relaxed text-ink" lang={d.explanation.lang}>
+                  {d.explanation.text}
+                </p>
+                {d.explanation.aiWritten ? (
+                  <AiWrittenBlock aiWritten={d.explanation.aiWritten} />
+                ) : (
+                  isFallbackWording !== null && (
+                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-soft">
+                      {isFallbackWording ? (
+                        <FileText className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <Sparkles className="size-3.5 text-brass" aria-hidden="true" />
+                      )}
+                      <span>{isFallbackWording ? tSend("standardWording") : tSend("aiWritten")}</span>
+                    </p>
+                  )
+                )}
+              </div>
+            )}
+
+            {!d.explanation?.text && isFallbackWording !== null && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-soft">
+                {isFallbackWording ? (
+                  <FileText className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="size-3.5 text-brass" aria-hidden="true" />
+                )}
+                <span>{isFallbackWording ? tSend("standardWording") : tSend("aiWritten")}</span>
+              </p>
+            )}
+
             <dl>
+              {d.amount && row(x.t("decision.amount"), <span className="figures tabular-nums font-medium">{rupees(d.amount)}</span>)}
+              {readableRule && row(x.t("decision.rule"), <span lang="en">{readableRule}</span>)}
               {row(
                 x.t("decision.looked"),
                 <ul className="space-y-0.5">
@@ -125,19 +202,52 @@ export function WhyStep({
                 x.t("decision.ok"),
                 d.autonomyLevel !== "L2"
                   ? x.t("decision.okNotNeeded")
-                  : approval
-                    ? x.t("decision.okGiven", { name: x.name(approval.by), date: x.day(approval.on), time: approval.time })
+                  : resolvedApproval
+                    ? resolvedApproval.time
+                      ? x.t("decision.okGiven", {
+                          name: x.name(resolvedApproval.by),
+                          date: x.day(resolvedApproval.on),
+                          time: resolvedApproval.time,
+                        })
+                      : x.t("decision.okGivenNoTime", {
+                          name: x.name(resolvedApproval.by),
+                          date: x.day(resolvedApproval.on),
+                        })
                     : x.t("decision.okWaiting")
               )}
             </dl>
-            {d.ruleRef && (
-              <details className="mt-3 text-sm text-ink-soft">
-                <summary className="cursor-pointer">{x.t("decision.rule")}</summary>
-                {/* English rule reference, for the CA. */}
-                <p className="mt-1 font-mono text-xs">{d.ruleRef}</p>
+
+            {d.message && (
+              <div className="space-y-2 rounded-lg border border-ink/10 bg-[#ece5dd]/60 p-3">
+                <p className="text-xs font-medium text-ink-soft">{x.t("decision.message")}</p>
+                <div className="rounded-lg bg-[#d9fdd3] px-3 py-2 text-sm text-[#111b21]" lang={d.message.lang}>
+                  <p className="whitespace-pre-wrap">{d.message.text}</p>
+                  {d.message.factLine && (
+                    <p className="mt-1.5 border-t border-black/10 pt-1.5 text-xs text-black/60" lang="en">
+                      {d.message.factLine}
+                    </p>
+                  )}
+                </div>
+                {d.message.aiWritten && <AiWrittenBlock aiWritten={d.message.aiWritten} />}
+              </div>
+            )}
+
+            {(packId || d.model) && (
+              <details className="mt-2 border-t border-ink/10 pt-2 text-sm text-ink-soft">
+                <summary className="cursor-pointer">{x.t("decision.details")}</summary>
+                <div className="mt-1.5 space-y-1 font-mono text-xs" lang="en">
+                  {packId && <p>{packId}</p>}
+                  {d.model && (
+                    <p>
+                      {d.model.name} · {d.model.promptId}
+                      {d.model.promptVersion !== undefined ? ` v${d.model.promptVersion}` : ""}
+                      {d.model.runtime ? ` · ${d.model.runtime}` : ""}
+                    </p>
+                  )}
+                </div>
               </details>
             )}
-          </>
+          </div>
         )}
       </Sheet>
     </>
@@ -150,7 +260,7 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
   const x = useAgentText(story);
   const { acting } = useStoryStatus();
   const Icon = FEED_ICONS[x.feedIcon(item)];
-  const undoable = item.kind === "rule_applied" && !item.undone;
+  const undoable = canUndoFeedItem(story, item);
   const badge =
     item.undone
       ? x.t("badge.undone", { name: x.name(item.undone.by) })
@@ -302,7 +412,11 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
             className="min-h-14 text-base"
             onClick={() => void act({ type: "capture_corrected", billId: q.billId, field: q.field, value: o })}
           >
-            {x.t(`use.${o as "for_sale" | "shop_floor"}`)}
+            {o === "for_sale" || o === "shop_floor"
+              ? x.t(`use.${o}`)
+              : o === "printed_wrong" || o === "read_wrong"
+                ? x.t(`gstin.${o}`)
+                : o}
           </StoryButton>
         ))}
       </div>
@@ -339,7 +453,9 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
         <WhyStep story={story} decisionId={p.decisionId} fallbackWhy={whyText} ask="proposed" />
       </p>
       {p.draft && (
-        <p className="mt-2 line-clamp-2 rounded-lg rounded-tl-none bg-[#d9fdd3] px-3 py-2 text-sm">{p.draft.text}</p>
+        <p className="mt-2 line-clamp-2 rounded-lg rounded-tl-none bg-[#d9fdd3] px-3 py-2 text-sm" lang={p.draft.lang}>
+          {p.draft.text}
+        </p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">{actions}</div>
       {!canWrite && hasWriteButton && (
@@ -353,7 +469,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
 
 export function PlanList({ story, plan }: { story: StorySnapshot; plan: PlanItem[] }) {
   const x = useAgentText(story);
-  const next = plan.find((p) => p.status !== "done");
+  const next = plan.find((p) => p.status !== "done" && p.status !== "skipped");
   return (
     <ol className="space-y-1.5">
       <li className="flex items-center gap-2.5 text-ink-soft">
@@ -362,9 +478,10 @@ export function PlanList({ story, plan }: { story: StorySnapshot; plan: PlanItem
       </li>
       {plan.map((p) => (
         <li key={p.id} className={cn("flex items-center gap-2.5", p === next && "font-medium")}>
-          <StatusIcon state={p.status === "done" ? "done" : "waiting"} className="size-5" />
+          <StatusIcon state={p.status === "done" ? "done" : p.status === "skipped" ? "failed" : "waiting"} className="size-5" />
           <span className="figures w-20 shrink-0 tabular-nums text-ink-soft">{x.day(p.dueOn)}</span>
-          <span>{x.t(`run.${p.runKind}`)}</span>
+          <span className="flex-1">{x.t(`run.${p.runKind}`)}</span>
+          {p.decisionIds[0] && <WhyStep story={story} decisionId={p.decisionIds[0]} ask="proposed" />}
         </li>
       ))}
     </ol>
@@ -387,7 +504,9 @@ export function RuleList({ story }: { story: StorySnapshot }) {
               ? x.t("rules.on", { name: x.name(r.acceptedBy.by), date: x.day(r.acceptedBy.on) })
               : r.status === "declined"
                 ? x.t("rules.declined")
-                : x.t("rules.proposed")}
+                : r.status === "awaiting_ca"
+                  ? x.t("rules.awaitingCa")
+                  : x.t("rules.proposed")}
           </p>
         </li>
       ))}
