@@ -600,6 +600,8 @@ const kn: DeepStrings<typeof en> = {
       portalDone: "ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಮಾಡಲಾಗಿದೆ",
       open: "ತೆರೆದಿದೆ",
       decided: "ನಿರ್ಧರಿಸಲಾಗಿದೆ",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "CA ನಿರ್ಧಾರಕ್ಕಾಗಿ ಇರಿಸಲಾಗಿದೆ",
     },
     ev: {
       title: "ಪುರಾವೆ",
@@ -622,7 +624,37 @@ const kn: DeepStrings<typeof en> = {
       rate: "ದರ",
       taxable: "ತೆರಿಗೆಗೆ ಮುನ್ನ",
       tax: "ತೆರಿಗೆ",
+      // NEEDS NATIVE REVIEW
+      packStatus: "ನಿಯಮ ಸಂಗ್ರಹ",
+      citation: "ಉಲ್ಲೇಖ",
+      effective: "ಜಾರಿ ದಿನಾಂಕ",
+      rateComparison: "ದರ ಹೋಲಿಕೆ",
+      chargedRate: "ಬಿಲ್‌ನಲ್ಲಿನ ದರ: {rate} ({tax})",
+      ruleRate: "ನಿಯಮ ಪಟ್ಟಿ ದರ: {rate} ({tax})",
+      taxAtIssue: "ವಿಷಯದ ತೆರಿಗೆ: {amount}",
+      billBreakdown: "ಬಿಲ್ ವಿವರ: ತೆರಿಗೆಗೆ ಮುನ್ನ {taxable} · CGST {cgst} · SGST {sgst} · ಒಟ್ಟು {total}",
+      sourceLine: "ಮೂಲ: {source}",
+      chargedOnTaxable: "ತೆರಿಗೆಗೆ ಮುನ್ನ {taxable} ಮೇಲೆ {rate}: {tax}",
+      atRateList: "ನಿಯಮ ಪಟ್ಟಿ {rate} ರಂತೆ: {tax}",
+      rateRuleLine: "TAX_RATE · HSN {hsn} ದರ {rate}",
+      rateClosedDefault: "CA ಮುಚ್ಚಿದ್ದಾರೆ; ತಿಂಗಳ ಲೆಕ್ಕದಲ್ಲಿ ಸೇರಿಸಲಾಗಿದೆ.",
+      rateHeldDefault: "ಬಿಲ್ ದರ ಪರಿಶೀಲನೆ ನಡೆದಿದೆ. CA ನಿರ್ಧರಿಸುವವರೆಗೆ ತಿಂಗಳ ಲೆಕ್ಕದಿಂದ ಹೊರಗಿಡಲಾಗಿದೆ.",
     },
+    // NEEDS NATIVE REVIEW
+    release: {
+      title: "ದರ ಪ್ರಕರಣ ಮುಚ್ಚಿ",
+      note: "ಕಾರಣ (ಅಗತ್ಯ)",
+      notePlaceholder: "ಈ ದರ ಪ್ರಕರಣವನ್ನು ಮುಚ್ಚಲು ಕಾರಣ ಬರೆಯಿರಿ",
+      noteRequired: "ಪ್ರಕರಣ ಮುಚ್ಚುವ ಮೊದಲು ಕಾರಣ ಬರೆಯಿರಿ.",
+      submit: "ಪ್ರಕರಣ ಮುಚ್ಚಿ",
+      closed: "{name} ಮುಚ್ಚಿದರು, {date} {time}",
+    },
+    // NEEDS NATIVE REVIEW
+    traceSection: {
+      title: "ಲೆಕ್ಕದ ಸಾಲುಗಳು",
+      empty: "ಇನ್ನೂ ಸಾಲುಗಳಿಲ್ಲ.",
+    },
+    empty: "ಯಾವುದೇ ನಿರ್ಧಾರ ಬಾಕಿ ಇಲ್ಲ",
     decision: {
       title: "CA ನಿರ್ಧಾರ",
       note: "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
