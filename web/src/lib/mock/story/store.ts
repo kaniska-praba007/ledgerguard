@@ -50,6 +50,8 @@ export interface StoryState {
   corrections: Record<string, Stamp & { value: string }>;
   /** P3: reversible steps a person undid, keyed by feed item id. */
   undone: Record<string, Stamp>;
+  /** F-10: cases closed by the CA in mock mode, keyed by caseId. */
+  caseClosed?: Record<string, Stamp & { note: string }>;
   signedOff?: Stamp & { note: string };
   /** The closed stamp has landed once; later views show it still. */
   stampSeen?: boolean;
@@ -66,6 +68,7 @@ const INITIAL: StoryState = {
   rules: {},
   corrections: {},
   undone: {},
+  caseClosed: {},
 };
 
 /** One supplier message: a case and its reminder round. */
@@ -85,6 +88,7 @@ export const storyStore = createBrowserStore<StoryState>("lg.story.v3", INITIAL,
     rules: raw.rules ?? {},
     corrections: raw.corrections ?? {},
     undone: raw.undone ?? {},
+    caseClosed: raw.caseClosed ?? {},
   }),
 });
 

@@ -602,6 +602,8 @@ const hi: DeepStrings<typeof en> = {
       portalDone: "पोर्टल पर हो गया",
       open: "खुला",
       decided: "फ़ैसला हो गया",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "CA के फ़ैसले के लिए रखा गया",
     },
     ev: {
       title: "सबूत",
@@ -624,7 +626,37 @@ const hi: DeepStrings<typeof en> = {
       rate: "रेट",
       taxable: "टैक्स से पहले",
       tax: "टैक्स",
+      // NEEDS NATIVE REVIEW
+      packStatus: "नियम पैक",
+      citation: "हवाला",
+      effective: "लागू तारीख़",
+      rateComparison: "दर तुलना",
+      chargedRate: "बिल पर दर: {rate} ({tax})",
+      ruleRate: "नियम सूची दर: {rate} ({tax})",
+      taxAtIssue: "इस मुद्दे पर टैक्स: {amount}",
+      billBreakdown: "बिल ब्योरा: टैक्स से पहले {taxable} · CGST {cgst} · SGST {sgst} · कुल {total}",
+      sourceLine: "स्रोत: {source}",
+      chargedOnTaxable: "टैक्स से पहले {taxable} पर {rate}: {tax}",
+      atRateList: "नियम सूची {rate} के अनुसार: {tax}",
+      rateRuleLine: "TAX_RATE · HSN {hsn} दर {rate}",
+      rateClosedDefault: "CA ने बंद किया; महीने के आँकड़ों में शामिल।",
+      rateHeldDefault: "बिल की दर की जाँच हुई। CA के फ़ैसले तक महीने के आँकड़ों से बाहर रखा गया है।",
     },
+    // NEEDS NATIVE REVIEW
+    release: {
+      title: "दर केस बंद करें",
+      note: "कारण (ज़रूरी)",
+      notePlaceholder: "इस दर केस को बंद करने का कारण लिखें",
+      noteRequired: "केस बंद करने से पहले कारण लिखें।",
+      submit: "केस बंद करें",
+      closed: "{name} ने बंद किया, {date} {time}",
+    },
+    // NEEDS NATIVE REVIEW
+    traceSection: {
+      title: "आँकड़ों का ब्योरा",
+      empty: "अभी कोई पंक्ति नहीं है।",
+    },
+    empty: "कोई फ़ैसला बाकी नहीं है",
     decision: {
       title: "CA का फ़ैसला",
       note: "नोट (वैकल्पिक)",
