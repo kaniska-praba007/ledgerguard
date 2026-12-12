@@ -632,6 +632,7 @@ const en = {
     thankYouTitle: "Thank you — your reply is recorded",
     thankYouAdded: "You marked this bill as added ({date}).",
     thankYouWrong: "You reported a problem with this bill ({date}).",
+    thankYouAlready: "A reply has already been recorded for this bill.",
     thankYouNote: "Your reply is saved as evidence. No account is needed, and the buyer's records update only when the government list shows the bill.",
     badLinkTitle: "This link no longer works",
     badLinkBody: "The link may have expired, been reset, or is incorrect.",

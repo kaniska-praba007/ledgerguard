@@ -34,6 +34,11 @@ const notoKannada = Noto_Sans_Kannada({
 export const metadata: Metadata = {
   title: "LedgerGuard",
   description: "Supplier bill confirmation page (Simulated). Synthetic data only.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  referrer: "no-referrer",
 };
 
 export default function SupplierLayout({ children }: { children: React.ReactNode }) {

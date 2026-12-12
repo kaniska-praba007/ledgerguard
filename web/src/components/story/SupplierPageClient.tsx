@@ -25,10 +25,9 @@ const STORY_MESSAGES: Record<Lang, DeepStrings<typeof en>> = {
 const NOTE_MAX_LENGTH = 500;
 const WAKING_DELAY_MS = 5000;
 
-interface StoredReply {
-  choice: SupplierChoice;
-  recordedOn: IsoDate;
-}
+type StoredReply =
+  | { kind: "recorded"; choice: SupplierChoice; recordedOn: IsoDate }
+  | { kind: "already_answered" };
 
 function replyStorageKey(token: string): string {
   return `lg:supplier-reply:${token}`;
@@ -38,12 +37,15 @@ function readStoredReply(token: string): StoredReply | null {
   try {
     const raw = window.sessionStorage.getItem(replyStorageKey(token));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredReply>;
+    const parsed = JSON.parse(raw) as Partial<StoredReply> & { choice?: unknown; recordedOn?: unknown };
+    if (parsed.kind === "already_answered") {
+      return { kind: "already_answered" };
+    }
     if (
       (parsed.choice === "added" || parsed.choice === "something_wrong") &&
       typeof parsed.recordedOn === "string"
     ) {
-      return { choice: parsed.choice, recordedOn: parsed.recordedOn };
+      return { kind: "recorded", choice: parsed.choice, recordedOn: parsed.recordedOn };
     }
   } catch {
     // Ignore storage errors on restricted browsers.
@@ -241,11 +243,17 @@ function SupplierCard({
     setSubmitError(null);
     try {
       const res = await submitSupplierResponse(token, { choice, note });
-      const recorded: StoredReply = { choice, recordedOn: res.recordedOn };
+      const recorded: StoredReply = { kind: "recorded", choice, recordedOn: res.recordedOn };
       setReply(recorded);
       onReplyRecorded(recorded);
     } catch (err: unknown) {
-      setSubmitError(err instanceof Error ? err : new Error("Submit failed"));
+      if (err instanceof StoryApiError && err.status === 409) {
+        const already: StoredReply = { kind: "already_answered" };
+        setReply(already);
+        onReplyRecorded(already);
+      } else {
+        setSubmitError(err instanceof Error ? err : new Error("Submit failed"));
+      }
     } finally {
       setSubmitting(null);
     }
@@ -286,9 +294,11 @@ function SupplierCard({
               <div className="space-y-1">
                 <p className="text-base font-semibold text-settled">{t("thankYouTitle")}</p>
                 <p className="text-sm font-medium text-ink">
-                  {reply.choice === "added"
-                    ? t("thankYouAdded", { date: formatStoryDate(reply.recordedOn, lang, "full") })
-                    : t("thankYouWrong", { date: formatStoryDate(reply.recordedOn, lang, "full") })}
+                  {reply.kind === "already_answered"
+                    ? t("thankYouAlready")
+                    : reply.choice === "added"
+                      ? t("thankYouAdded", { date: formatStoryDate(reply.recordedOn, lang, "full") })
+                      : t("thankYouWrong", { date: formatStoryDate(reply.recordedOn, lang, "full") })}
                 </p>
                 <p className="text-xs leading-relaxed text-ink-soft">{t("thankYouNote")}</p>
               </div>
