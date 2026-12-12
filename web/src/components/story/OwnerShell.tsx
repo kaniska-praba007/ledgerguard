@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Bell, BookOpen, Camera } from "lucide-react";
+import { Bell, BookOpen, Camera, Send } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
@@ -34,6 +34,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
     nav[0],
     { href: "/needs", label: t("navNeeds"), icon: Bell, active: pathname.startsWith("/needs") },
     nav[1],
+    { href: "/connections", label: t("navConnections"), icon: Send, active: pathname.startsWith("/connections") },
   ];
 
   return (
@@ -69,6 +70,14 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
             ))}
             {isMockActive() && <MicButton variant="inline" />}
           </nav>
+          <Link
+            href="/connections"
+            aria-label={t("navConnections")}
+            title={t("navConnections")}
+            className="no-print inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none @3xl/app:hidden"
+          >
+            <Send className="size-4" aria-hidden="true" />
+          </Link>
           <HeaderDate responsive className="shrink-0 text-sm text-ink-soft" />
           <LanguageSwitcher className="no-print shrink-0" />
         </div>

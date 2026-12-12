@@ -33,6 +33,8 @@ const kn: DeepStrings<typeof en> = {
     navPassport: "Exception Passport",
     navClients: "ಗ್ರಾಹಕರು",
     navBills: "ಬಿಲ್‌ಗಳು",
+    // NEEDS NATIVE REVIEW
+    navConnections: "ಸಂಪರ್ಕಗಳು",
     language: "ಭಾಷೆ",
     outsideAfter: "ಮಾದರಿ ವ್ಯಾಪಾರ: {date} ರವರೆಗಿನ ಡೇಟಾ",
     outsideBefore: "ಮಾದರಿ ವ್ಯಾಪಾರ: {date} ರಿಂದ ಡೇಟಾ",
@@ -702,6 +704,28 @@ const kn: DeepStrings<typeof en> = {
     badLinkBody: "ಈ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿರಬಹುದು, ಮರುಹೊಂದಿಸಿರಬಹುದು ಅಥವಾ ತಪ್ಪಾಗಿರಬಹುದು.",
     notConfigured: "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಪೂರೈಕೆದಾರರ ಲಿಂಕ್‌ಗಳು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ.",
     privacyNotice: "ಖಾತೆ ಬೇಕಿಲ್ಲ. {business} ದಾಖಲೆಗಳಿಗಾಗಿ ಈ ಬಿಲ್ ಮತ್ತು ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಮಾತ್ರ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.",
+  },
+  // NEEDS NATIVE REVIEW
+  connections: {
+    title: "ಸಂಪರ್ಕಗಳು",
+    subtitle: "ಲೆಕ್ಕ, ಅನುಮೋದನೆಗಳು ಮತ್ತು ಪ್ರಶ್ನೆಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ಚಾಟ್ ಆಪ್ ಜೋಡಿಸಿ.",
+    sampleOnly: "ಮಾದರಿ ಡೇಟಾ: Telegram ಚಾಟ್ {business} ಮಾಹಿತಿಯನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ.",
+    telegramTitle: "Telegram",
+    telegramBody: "ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳು, ನಿಮಗಾಗಿ ಬಾಕಿ ಕೆಲಸಗಳು ಮತ್ತು ಬಿಲ್ ಪರಿಶೀಲನೆಗಳನ್ನು Telegram ನಲ್ಲಿಯೇ ನೋಡಿ.",
+    connectButton: "Telegram ಜೋಡಿಸಿ",
+    creatingLink: "ಲಿಂಕ್ ರಚಿಸಲಾಗುತ್ತಿದೆ…",
+    openTelegram: "Telegram ತೆರೆಯಿರಿ",
+    linkHint: "10 ನಿಮಿಷ ಮಾನ್ಯ, ಒಂದು ಬಾರಿ ಬಳಕೆ. Telegram ತೆರೆಯಿರಿ ಒತ್ತಿ, ಚಾಟ್‌ನಲ್ಲಿ Start ಒತ್ತಿರಿ.",
+    refreshStatus: "ಸ್ಥಿತಿ ನವೀಕರಿಸಿ",
+    refreshing: "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+    connectedBadge: "ಸಂಪರ್ಕವಾಗಿದೆ",
+    linkedSince: "{date} ರಂದು ಜೋಡಿಸಲಾಗಿದೆ",
+    commandsHint: "ಚಾಟ್‌ನಲ್ಲಿ /numbers, /needs, /why 0457, ಅಥವಾ /ask ಕಳುಹಿಸಿ ನೋಡಿ.",
+    disconnectButton: "ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸಿ",
+    disconnecting: "ಕಡಿತಗೊಳಿಸಲಾಗುತ್ತಿದೆ…",
+    unavailable: "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಚಾಟ್ ಸಂಪರ್ಕಗಳು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ.",
+    mockNote: "ಮಾದರಿ ಕ್ರಮದಲ್ಲಿ ಮುನ್ನೋಟ ಮಾತ್ರ. Telegram ಜೋಡಿಸಲು ಲೈವ್ API ಗೆ ಬದಲಾಯಿಸಿ.",
+    backHome: "ಹಿಂದೆ",
   },
 };
 
