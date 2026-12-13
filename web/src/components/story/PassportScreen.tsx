@@ -12,7 +12,8 @@ import {
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, Printer } from "lucide-react";
+import { Download, FileText, Printer } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import type { PackRef } from "@/lib/api/documents";
 import {
   fetchDecision,
@@ -27,6 +28,7 @@ import {
 import { isMockActive } from "@/lib/env";
 import { buildPassport, type PassportFlag } from "@/lib/mock/story/passport";
 import { calendarDate } from "@/lib/story/calendar";
+import { buildCaCaseLog, downloadCaPackJson, resolveCaSignOff } from "@/lib/story/ca-pack";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { billById, personById, rateCases, useStory } from "@/lib/story/repo";
 import type { Bill, Decided, DecisionView, Money, PersonId } from "@/lib/story/types";
@@ -189,16 +191,10 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const selected = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
   const mockPassport = useMemo(() => (mockActive ? buildPassport(story, state) : null), [mockActive, story, state]);
 
-  const log = useMemo(() => {
-    if (mockActive && mockPassport) return mockPassport.log;
-    const entries = (story.feed ?? []).map((item) => ({
-      at: item.at,
-      time: item.time,
-      by: item.actor.type === "person" ? item.actor.id : undefined,
-      text: item.summary,
-    }));
-    return entries.sort((a, b) => (a.at + (a.time ?? "")).localeCompare(b.at + (b.time ?? "")));
-  }, [mockActive, mockPassport, story.feed]);
+  const log = useMemo(
+    () => buildCaCaseLog(story, state, mockActive),
+    [story, state, mockActive]
+  );
 
   if (passportId !== undefined && passportId !== story.passportId) return <CaseNotFound />;
 
@@ -211,16 +207,8 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const flagItems = items.filter((i): i is Extract<CaWorkspaceItem, { kind: "decision" }> => i.kind === "decision");
   const allDecided = flagItems.every((f) => f.decision !== null);
 
-  const realFeedSignOff = !mockActive
-    ? story.feed?.find((f) => f.kind === "person_acted" && f.evidenceRefs.includes("signed_off"))
-    : undefined;
-  const realSignOff: Decided | null = mockActive
-    ? state.signedOff ?? null
-    : realFeedSignOff
-      ? { by: realFeedSignOff.actor.id, on: realFeedSignOff.at, time: realFeedSignOff.time ?? "" }
-      : null;
-  const storySignOff = !realSignOff ? story.close?.caSignedOff ?? null : null;
-  const signed = Boolean(realSignOff || storySignOff);
+  const { realSignOff, storySignOff, activeSignOff } = resolveCaSignOff(story, state, mockActive);
+  const signed = Boolean(activeSignOff);
 
   const openExceptionsCount = items.filter((i) => i.status === "held" || i.status === "heldForCa").length;
   const closedDecisionsCount = items.length - openExceptionsCount;
@@ -228,27 +216,12 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const pendingChasesCount = chaseItem && chaseItem.kind === "supplier_chase" && chaseItem.stage !== "closed" ? 1 : 0;
 
   const exportJson = () => {
-    const pack = {
-      sample: true,
-      synthetic: true,
-      notice: "Synthetic data · simulated filing · not advice",
-      passportId: story.passportId,
-      asOf: story.asOf,
-      business: story.business,
-      period: month.period,
-      figures: month,
+    downloadCaPackJson({
+      story,
       trace,
-      caFlags: story.caFlags,
-      rateCases: rateCases(story),
       caseLog: log,
-      signedOff: realSignOff ?? storySignOff ?? null,
-    };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `exception-passport-${story.passportId}.sample.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+      signedOff: activeSignOff,
+    });
   };
 
   const openRateItem = items.find((i) => i.kind === "rate" && i.status === "held");
@@ -448,6 +421,15 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
             </section>
 
             <div className="no-print flex flex-col gap-2">
+              {signed && (
+                <Link
+                  href="/pack"
+                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded bg-navy px-3 py-1.5 font-medium text-paper hover:bg-navy/90"
+                >
+                  <FileText className="size-4" aria-hidden="true" />
+                  {t("export.openPack", { month: monthLabel })}
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={exportJson}
