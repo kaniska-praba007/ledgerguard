@@ -60,7 +60,7 @@ function DemoBar() {
   const locale = useLocale();
   const router = useRouter();
   const demo = useDemo();
-  const { mode, setDemoDate } = useSession();
+  const { mode, session, setDemoDate } = useSession();
   const state = useStoryState();
   const { story, me, loading, businessId, effectivePersonId, applyDemoReset } = useStoryStatus();
   const [resetting, setResetting] = useState(false);
@@ -68,7 +68,8 @@ function DemoBar() {
 
   const mockActive = mode === "mock";
   const busy = !mockActive && (loading || resetting);
-  const index = STORY_DATES.indexOf(state.date);
+  const activeDate = mockActive || demo.on ? state.date : (session.demoDate ?? state.date);
+  const index = STORY_DATES.indexOf(activeDate);
 
   useEffect(() => {
     if (!demo.menuOpen) return;
@@ -123,7 +124,7 @@ function DemoBar() {
           className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/25 px-3 font-medium hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
         >
           {t("toggle")}
-          <span className="opacity-80">· {formatStoryDate(state.date, locale, "weekday")}</span>
+          <span className="opacity-80">· {formatStoryDate(activeDate, locale, "weekday")}</span>
           {me && <span className="opacity-80">· {tShell(`roles.${me.role}`)}</span>}
           <ChevronDown className={cn("size-3.5 transition-transform", demo.menuOpen && "rotate-180")} />
         </button>
@@ -163,7 +164,7 @@ function DemoBar() {
               <p className="text-xs text-ink-soft">{t("hint")}</p>
               <ol className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-3">
                 {STORY_DATES.map((d, i) => {
-                  const active = d === state.date;
+                  const active = d === activeDate;
                   return (
                     <li key={d}>
                       <button

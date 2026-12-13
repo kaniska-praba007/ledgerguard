@@ -26,6 +26,7 @@ import {
   caseHref,
   findSendProposal,
   isChaseClosed,
+  liveDepositConfirmed,
   liveMessageStatus,
   needsForRole,
   nextCheckDate,
@@ -112,6 +113,7 @@ export function KhataScreen() {
   const nextCheck = nextCheckDate(story);
   const ownerApprovalsCount = (story.proposals ?? []).filter((p) => p.status === "approved").length;
   const caSigner = close?.caSignedOff ? personById(story, close.caSignedOff.by)?.name : undefined;
+  const depositConfirmed = liveDepositConfirmed(story, state);
 
   // Bar segment widths strictly for proportional bar illustration (values remain exact API strings).
   const totalOut = Math.max(Number(month.taxCollected) || 1, 1);
@@ -239,10 +241,10 @@ export function KhataScreen() {
               </div>
             </div>
 
-            {state.depositConfirmed && (
+            {depositConfirmed && (
               <p className="flex items-center gap-2 rounded-lg bg-settled/10 px-3 py-2 text-sm text-settled">
                 <StatusIcon state="done" className="size-4" />
-                {t("paid", { date: d(state.depositConfirmed.on, "day"), time: state.depositConfirmed.time })}
+                {t("paid", { date: d(depositConfirmed.on, "day"), time: depositConfirmed.time })}
               </p>
             )}
 

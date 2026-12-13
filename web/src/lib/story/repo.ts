@@ -20,7 +20,7 @@ import { isMockActive } from "@/lib/env";
 import { DECISIONS } from "@/lib/mock/sample/sri-murugan-agent";
 import { applyAction } from "@/lib/mock/story/actions";
 import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
-import { messageKey, storyStore, useStoryState, type Stamp, type StoryDate, type StoryState } from "@/lib/mock/story/store";
+import { DEFAULT_STORY_DATE, messageKey, storyStore, useStoryState, type Stamp, type StoryDate, type StoryState } from "@/lib/mock/story/store";
 import { sessionStore } from "@/lib/session/session";
 import type {
   Action,
@@ -47,10 +47,15 @@ export function todayIso(): IsoDate {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function requestedDate(demoOn: boolean, state: StoryState, sessionDemoDate: StoryDate | null): IsoDate {
+function requestedDate(
+  demoOn: boolean,
+  state: StoryState,
+  sessionDemoDate: StoryDate | null,
+  mode: "mock" | "sample" | "own"
+): IsoDate {
   if (demoOn) return state.date;
   if (sessionDemoDate) return sessionDemoDate;
-  return todayIso();
+  return mode === "own" ? todayIso() : DEFAULT_STORY_DATE;
 }
 
 function emptyStoryState(date: StoryDate): StoryState {
@@ -116,7 +121,7 @@ export function useStoryStatus(): StoryStatusView {
 
   const requested = mockActive
     ? (demo.on ? state.date : (session.demoDate ?? state.date))
-    : requestedDate(demo.on, state, session.demoDate);
+    : requestedDate(demo.on, state, session.demoDate, mode);
   const mockStory = useMemo(
     () => (mockActive ? buildSnapshot(state, requested) : null),
     [mockActive, state, requested]
@@ -199,7 +204,7 @@ export function act(action: Action): Promise<boolean> {
   }
   const state = storyStore.get();
   const s = sessionStore.get();
-  const on = clampToWindow(requestedDate(demoStore.get().on, state, s.demoDate));
+  const on = clampToWindow(requestedDate(demoStore.get().on, state, s.demoDate, s.mode ?? "sample"));
   const by = s.personId ?? "unknown";
   applyAction(action, { by, on });
   return Promise.resolve(true);
@@ -340,6 +345,14 @@ export function liveCaptureSaved(story: StorySnapshot, state: StoryState): Stamp
   const ev = [...(story.feed ?? [])]
     .reverse()
     .find((f) => f.kind === "person_acted" && f.evidenceRefs[0] === "capture_confirmed");
+  return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
+}
+
+export function liveDepositConfirmed(story: StorySnapshot, state: StoryState): Stamp | undefined {
+  if (isMockActive()) return state.depositConfirmed;
+  const ev = [...(story.feed ?? [])]
+    .reverse()
+    .find((f) => f.kind === "person_acted" && f.evidenceRefs[0] === "deposit_confirmed");
   return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
 }
 
