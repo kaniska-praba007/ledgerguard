@@ -53,6 +53,19 @@
   },
   "billDetail": {
     "backToBills": "सभी बिल पर वापस जाएँ",
+    "lineage": {
+      "label": "दस्तावेज़ श्रृंखला",
+      "uploaded": "1. मूल सहेजा गया",
+      "extracted": "2. विवरण पढ़ा गया",
+      "checked": "3. नियम जाँच",
+      "caReview": "4. CA समीक्षा"
+    },
+    "views": {
+      "label": "दस्तावेज़ दृश्य",
+      "split": "आमने-सामने",
+      "original": "मूल दस्तावेज़",
+      "processed": "पढ़ा गया विवरण"
+    },
     "originalTitle": "मूल बिल",
     "downloadOriginal": "मूल फ़ाइल डाउनलोड करें",
     "previewUnsupported": "इस फ़ाइल का प्रीव्यू उपलब्ध नहीं है। डाउनलोड करके देखें।",

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { KaavalIcon } from "@/components/icons/vocab";
+import { KaavalIcon, StatusIcon } from "@/components/icons/vocab";
 import type { ChaseCase, FeedItem, StorySnapshot } from "@/lib/story/types";
 import { ACTIVITY_HREF, caseById, feedNewestFirst, needsForRole, pendingProposals, useStory } from "@/lib/story/repo";
 import { cn } from "cn";
@@ -45,15 +45,48 @@ export function ActivityScreen() {
   const done = feed.filter((f) => f.actor.type === "agent" && !f.undone).length;
 
   return (
-    <div className="space-y-6 py-4 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @3xl/app:gap-x-10 @3xl/app:space-y-0">
-      <div className="space-y-6">
-        <KaavalSays tone={pending.length ? "alert" : "good"}>
-          {pending.length ? t("say", { done, need: pending.length }) : t("sayNone", { done })}
-        </KaavalSays>
+    <div className="mx-auto max-w-6xl space-y-5 px-3 py-4 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @3xl/app:gap-x-8 @3xl/app:space-y-0 @3xl/app:px-0">
+      <div className="space-y-5">
+        {/* Operational Agent Header */}
+        <section className="overflow-hidden rounded-2xl border border-paper-edge bg-surface shadow-sm">
+          <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-paper">
+            <div className="flex items-center gap-2">
+              <KaavalIcon className="size-5 shrink-0" />
+              <span className="font-semibold">{t("title")}</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-paper/10 px-2.5 py-0.5 text-xs font-medium text-[#f6ead2]">
+              <StatusIcon state={pending.length ? "approval" : "done"} className="size-4" />
+              {pending.length ? t("openCount", { need: pending.length }) : t("allDoneBadge")}
+            </span>
+          </div>
+          <div className="space-y-3 p-4">
+            <KaavalSays tone={pending.length ? "alert" : "good"} className="mx-0 border-0 bg-transparent p-0 shadow-none">
+              {pending.length ? t("say", { done, need: pending.length }) : t("sayNone", { done })}
+            </KaavalSays>
+            <div className="flex flex-wrap gap-1.5 border-t border-paper-edge pt-2.5 text-[0.68rem] text-ink-soft">
+              <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-0.5">
+                <StatusIcon state="done" className="size-3.5" />
+                {t("states.done")}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-0.5">
+                <StatusIcon state="approval" className="size-3.5" />
+                {t("states.approval")}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-0.5">
+                <StatusIcon state="escalated" className="size-3.5" />
+                {t("states.escalated")}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-0.5">
+                <StatusIcon state="queued" className="size-3.5" />
+                {t("states.queued")}
+              </span>
+            </div>
+          </div>
+        </section>
 
         {pending.length > 0 && (
-          <section className="space-y-3 px-4 @3xl/app:px-0">
-            <h2 className="text-lg font-semibold">{t("needsYou")}</h2>
+          <section className="space-y-2.5">
+            <h2 className="text-sm font-semibold tracking-wide text-ink-soft uppercase">{t("needsYou")}</h2>
             {pending.map((p) => (
               <ProposalCard key={p.id} story={story} p={p} />
             ))}
@@ -61,28 +94,31 @@ export function ActivityScreen() {
         )}
 
         {story.plan && (
-          <section className="px-4 @3xl/app:px-0">
-            <h2 className="mb-2 text-lg font-semibold">{t("plan")}</h2>
+          <section className="rounded-2xl border border-paper-edge bg-surface p-4">
+            <h2 className="mb-3 text-sm font-semibold tracking-wide text-ink-soft uppercase">{t("plan")}</h2>
             <PlanList story={story} plan={story.plan} />
           </section>
         )}
 
         {(story.learnedRules?.length ?? 0) > 0 && (
-          <section className="px-4 @3xl/app:px-0">
-            <h2 className="mb-1 text-lg font-semibold">{t("remember")}</h2>
+          <section className="rounded-2xl border border-paper-edge bg-surface p-4">
+            <h2 className="mb-1 text-sm font-semibold tracking-wide text-ink-soft uppercase">{t("remember")}</h2>
             <RuleList story={story} />
           </section>
         )}
       </div>
 
-      <div className="space-y-4 px-4 @3xl/app:px-0">
-        <h2 className="text-lg font-semibold">{t("did")}</h2>
+      <div className="space-y-4 rounded-2xl border border-paper-edge bg-surface p-4 self-start">
+        <div className="flex items-center justify-between gap-2 border-b border-paper-edge pb-2.5">
+          <h2 className="text-base font-semibold text-ink">{t("did")}</h2>
+          <span className="text-xs text-ink-soft tabular-nums">{t("stepCount", { count: feed.length })}</span>
+        </div>
         {feed.length === 0 ? (
           <StoryEmpty message={t("emptyFeed")} />
         ) : (
           <FeedList story={story} items={feed} approvalFor={approvalFinder(story)} />
         )}
-        <p className="border-t border-ink/15 pt-3 text-sm text-ink-soft">{t("never")}</p>
+        <p className="border-t border-paper-edge pt-3 text-xs text-ink-soft">{t("never")}</p>
         <StoryLink variant="secondary" href="/khata">
           {tCommon("backHome")}
         </StoryLink>

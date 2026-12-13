@@ -33,17 +33,17 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
       : [{ href: "/ca", label: t("navPassport") }];
 
   return (
-    <div className="flex min-h-dvh flex-1 flex-col bg-[#fbfcfa] text-ink">
+    <div className="desk-paper flex min-h-dvh flex-1 flex-col text-ink">
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
-      <header className="border-b border-ink/10 bg-white">
+      <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
             <LampGlyph className="size-5 shrink-0" />
-            <span className="font-semibold">{tApp("name")}</span>
+            <span className="font-display text-lg font-semibold tracking-tight text-navy">{tApp("name")}</span>
             {story && (
               <span className="hidden truncate text-sm text-ink-soft sm:inline">
-                {story.business.name} · <span className="tabular-nums">{story.business.gstin}</span>
+                {story.business.name} · <span className="font-mono text-xs tabular-nums">{story.business.gstin}</span>
               </span>
             )}
           </div>
@@ -56,8 +56,8 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-9 items-center rounded px-2.5 whitespace-nowrap",
-                    active ? "bg-ink/8 font-medium text-ink" : "text-ink-soft hover:text-ink"
+                    "inline-flex min-h-9 items-center rounded-md px-3 whitespace-nowrap",
+                    active ? "bg-navy font-medium text-paper" : "text-ink-soft hover:bg-slate-100 hover:text-ink"
                   )}
                 >
                   {l.label}

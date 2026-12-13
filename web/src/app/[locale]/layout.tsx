@@ -3,16 +3,37 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import {
+  JetBrains_Mono,
   Kalam,
+  Newsreader,
   Noto_Sans,
   Noto_Sans_Devanagari,
   Noto_Sans_Kannada,
   Noto_Sans_Tamil,
+  Plus_Jakarta_Sans,
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { DemoLayer } from "@/components/demo/DemoLayer";
 import { StoryProvider } from "@/components/story/StoryProvider";
 import "../globals.css";
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-newsreader",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
+});
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -73,7 +94,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${notoSans.variable} ${notoTamil.variable} ${notoDevanagari.variable} ${notoKannada.variable} ${kalam.variable} h-full antialiased`}
+      className={`${newsreader.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${notoSans.variable} ${notoTamil.variable} ${notoDevanagari.variable} ${notoKannada.variable} ${kalam.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>

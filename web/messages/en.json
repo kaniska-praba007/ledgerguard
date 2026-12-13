@@ -52,6 +52,19 @@
   },
   "billDetail": {
     "backToBills": "Back to bills",
+    "lineage": {
+      "label": "Document lineage",
+      "uploaded": "1. Original saved",
+      "extracted": "2. Fields read",
+      "checked": "3. Rule checks",
+      "caReview": "4. CA review"
+    },
+    "views": {
+      "label": "Document inspection view",
+      "split": "Side by side",
+      "original": "Original document",
+      "processed": "Processed details"
+    },
     "originalTitle": "Original bill",
     "downloadOriginal": "Download original",
     "previewUnsupported": "Preview is not available for this file type. Use download instead.",

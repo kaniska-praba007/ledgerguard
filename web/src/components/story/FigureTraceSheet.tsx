@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { HelpCircle } from "lucide-react";
+import { ChevronRight, HelpCircle } from "lucide-react";
 import { fetchFigureTrace, type FigureTrace, StoryApiError, type TraceFigure, type TraceLine } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
 import { rupees } from "@/lib/story/format";
@@ -86,15 +86,18 @@ export function FigureWhyButton({
   figureKey,
   title,
   chaseCaseId,
+  label,
   className,
 }: {
   figureKey: FigureKey;
   title: string;
   chaseCaseId?: string;
+  label?: string;
   className?: string;
 }) {
   const tCommon = useTranslations("story.common");
   const tTrace = useTranslations("story.trace");
+  const tKhata = useTranslations("story.khata");
   const { story, businessId, effectivePersonId, resetGeneration } = useStory();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -147,12 +150,21 @@ export function FigureWhyButton({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         className={cn(
-          "inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-sm underline decoration-current/40 underline-offset-4 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-brass",
+          "inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-sm font-medium text-bahi underline decoration-bahi/35 underline-offset-4 outline-none hover:bg-bahi/5 hover:decoration-bahi focus-visible:ring-2 focus-visible:ring-brass",
           className
         )}
       >
-        <HelpCircle className="size-3.5" aria-hidden="true" />
-        {tCommon("why")}
+        {label ? (
+          <>
+            <span>{label}</span>
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </>
+        ) : (
+          <>
+            <HelpCircle className="size-3.5" aria-hidden="true" />
+            <span>{tCommon("why")}</span>
+          </>
+        )}
       </button>
 
       <Sheet
@@ -170,10 +182,42 @@ export function FigureWhyButton({
 
         {figure && (
           <div className="space-y-4">
-            <div className="flex items-baseline justify-between border-b border-ink/15 pb-2">
+            <div className="flex items-baseline justify-between border-b border-paper-edge pb-2">
               <span className="text-sm text-ink-soft">{tTrace("total")}</span>
               <span className="figures text-xl font-bold tabular-nums">{rupees(figure.value)}</span>
             </div>
+
+            {figureKey === "toPay" && (
+              <div className="space-y-2 rounded-lg border border-paper-edge bg-surface p-3 text-sm">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-ink-soft">{tKhata("taxCollected")}</span>
+                  <span className="figures font-medium tabular-nums">{rupees(story.month.taxCollected)}</span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 text-settled">
+                  <span>{tKhata("matchedIn2b")}</span>
+                  <span className="figures font-medium tabular-nums">− {rupees(story.month.creditConfirmed)}</span>
+                </div>
+                {story.month.stuck !== "0.00" && story.month.stuck !== "0" && (
+                  <div className="flex items-baseline justify-between gap-2 text-amber">
+                    <span>{tKhata("missingFrom2b")}</span>
+                    <span className="figures font-medium tabular-nums">{rupees(story.month.stuck)}</span>
+                  </div>
+                )}
+                <div className="flex items-baseline justify-between gap-2 border-t border-paper-edge pt-2 font-semibold text-ink">
+                  <span>{tKhata("estGstPayable")}</span>
+                  <span className="figures tabular-nums">{rupees(story.month.toPay)}</span>
+                </div>
+                {story.month.toPayIfFixed && story.month.toPayIfFixed !== story.month.toPay && (
+                  <div className="flex items-baseline justify-between gap-2 text-xs text-ink-soft">
+                    <span>{tKhata("ifFixedLabel")}</span>
+                    <span className="figures tabular-nums">{rupees(story.month.toPayIfFixed)}</span>
+                  </div>
+                )}
+                <p className="border-t border-paper-edge/60 pt-2 text-xs leading-snug text-ink-soft">
+                  {tKhata("matchingNotEligibility")}
+                </p>
+              </div>
+            )}
 
             {figure.lines.length === 0 ? (
               <StoryEmpty message={tTrace("empty")} />
@@ -191,7 +235,7 @@ export function FigureWhyButton({
                             <span>·</span>
                             <span className="font-mono" lang="en">{line.ref}</span>
                             <span>·</span>
-                            <span className={cn(line.included ? "text-settled" : "text-red-ink")}>
+                            <span className={cn(line.included ? "text-settled" : "text-amber")}>
                               {line.included ? tTrace("included") : tTrace("excluded")}
                             </span>
                           </p>

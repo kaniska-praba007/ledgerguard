@@ -15,11 +15,24 @@ import { StoryButton } from "./StoryButton";
 
 type Phase = "listening" | "heard" | "done";
 
+const LOCALE_SHORT: Record<Lang, string> = {
+  ta: "தமிழ்",
+  kn: "ಕನ್ನಡ",
+  hi: "हिन्दी",
+  en: "EN",
+};
+
 /**
  * Simulated voice input. Shows a transcript, then reads back what it understood, with any
  * amount as digits, and acts only after the owner taps "Yes" (R9 §2 rule 7).
  */
-export function MicButton({ variant = "fab" }: { variant?: "fab" | "inline" }) {
+export function MicButton({
+  variant = "inline",
+  className,
+}: {
+  variant?: "fab" | "inline" | "bar";
+  className?: string;
+}) {
   const t = useTranslations("story.mic");
   const tCommon = useTranslations("story.common");
   const locale = useLocale() as Lang;
@@ -70,29 +83,58 @@ export function MicButton({ variant = "fab" }: { variant?: "fab" | "inline" }) {
 
   const values = { qty: script?.digits ?? "", amount: script?.digits ? rupees(script.digits) : "" };
 
+  const tShell = useTranslations("story.shell");
+
   return (
     <>
-      {variant === "fab" ? (
+      {variant === "bar" ? (
         <button
           type="button"
           onClick={start}
           aria-haspopup="dialog"
-          className="group -mt-7 flex flex-col items-center gap-0.5 text-xs font-medium text-ink outline-none"
+          className={cn(
+            "flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-brass/35 bg-navy px-4 py-2.5 text-left text-paper shadow-sm outline-none transition-colors hover:bg-navy/95 focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px",
+            className
+          )}
         >
-          <span className="flex size-14 items-center justify-center rounded-full bg-brass text-white shadow-[0_3px_0_var(--bahi-deep)] transition-transform group-active:translate-y-0.5 group-active:shadow-none group-focus-visible:ring-2 group-focus-visible:ring-ink group-focus-visible:ring-offset-2">
-            <Mic className="size-6" />
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brass text-navy">
+              <Mic className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-snug">{t("speak")}</span>
+              <span className="block text-xs leading-snug text-paper/75">{tShell("talkHint")}</span>
+            </span>
           </span>
-          {t("speak")}
+          <span className="shrink-0 rounded-full border border-paper/20 px-2.5 py-0.5 text-[0.7rem] font-medium text-[#f6ead2]">
+            {LOCALE_SHORT[locale]}
+          </span>
+        </button>
+      ) : variant === "fab" ? (
+        <button
+          type="button"
+          onClick={start}
+          aria-haspopup="dialog"
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 rounded-full bg-navy px-3.5 text-sm font-medium text-paper outline-none focus-visible:ring-2 focus-visible:ring-brass",
+            className
+          )}
+        >
+          <Mic className="size-4 text-brass-soft" aria-hidden="true" />
+          <span>{t("speak")}</span>
         </button>
       ) : (
         <button
           type="button"
           onClick={start}
           aria-haspopup="dialog"
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brass px-4 text-sm font-medium text-white shadow-[0_2px_0_var(--bahi-deep)] outline-none active:translate-y-px active:shadow-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 rounded-full border border-brass/40 bg-navy px-3.5 text-sm font-medium text-paper outline-none hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-brass",
+            className
+          )}
         >
-          <Mic className="size-4" />
-          {t("speak")}
+          <Mic className="size-4 text-brass-soft" aria-hidden="true" />
+          <span>{t("speak")}</span>
         </button>
       )}
 

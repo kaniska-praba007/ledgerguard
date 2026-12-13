@@ -4,7 +4,7 @@
  *   people = your team · lamp = Kaaval · ✓ done · ✗ not done / missing · ⏳ waiting.
  * States always pair shape with colour, never colour alone.
  */
-import { Check, Hourglass, Store, Truck, Users, X } from "lucide-react";
+import { Check, CircleDashed, Clock, Loader2, Scale, Store, Truck, Users, X } from "lucide-react";
 import { cn } from "cn";
 import { LampGlyph } from "@/components/story/LampGlyph";
 
@@ -54,7 +54,7 @@ export function GovListIcon({ className, title }: IconProps) {
       className={cn("size-5", className)}
       {...a11y(title)}
     >
-      <path d="M12 2.5l2 1.6 2.5-.3 1 2.3 2.3 1-.3 2.5 1.6 2-1.6 2 .3 2.5-2.3 1-1 2.3-2.5-.3-2 1.6-2-1.6-2.5.3-1-2.3-2.3-1 .3-2.5L2.5 12l1.6-2-.3-2.5 2.3-1 1-2.3 2.5.3z" />
+      <circle cx="12" cy="12" r="8.75" fill="currentColor" fillOpacity={0.07} />
       <path d="M8.5 9.5h7M8.5 12h7M8.5 14.5h4.5" />
     </svg>
   );
@@ -73,29 +73,51 @@ export function CoinIcon({ className, title }: IconProps) {
       className={cn("size-5", className)}
       {...a11y(title)}
     >
-      <circle cx="12" cy="12" r="9.25" />
+      <circle cx="12" cy="12" r="9.25" fill="currentColor" fillOpacity={0.08} />
       <path d="M8.75 7.5h6.5M8.75 10h6.5M8.75 12.5h1.6c3.4 0 3.4-5 0-5M10.35 12.5l4.4 4.5" />
     </svg>
   );
 }
 
-export type StatusState = "done" | "failed" | "waiting";
+export type StatusState =
+  | "queued"
+  | "working"
+  | "done"
+  | "approval"
+  | "waiting"
+  | "escalated"
+  | "failed";
 
-/** ✓ / ✗ / ⏳, each with its own shape and colour. */
+/** Six-state operational badge icon: shape + calm semantic colour. */
 export function StatusIcon({ state, className, title }: IconProps & { state: StatusState }) {
-  const Icon = state === "done" ? Check : state === "failed" ? X : Hourglass;
+  const Icon =
+    state === "done"
+      ? Check
+      : state === "failed"
+        ? X
+        : state === "working"
+          ? Loader2
+          : state === "queued"
+            ? CircleDashed
+            : state === "escalated"
+              ? Scale
+              : Clock;
+  const resolved = state === "waiting" ? "approval" : state;
   return (
     <span
       className={cn(
         "inline-flex size-5 shrink-0 items-center justify-center rounded-full",
-        state === "done" && "bg-settled text-white",
-        state === "failed" && "bg-red-ink text-white",
-        state === "waiting" && "border border-brass bg-brass-soft text-ink",
+        resolved === "done" && "bg-settled text-white",
+        resolved === "failed" && "bg-red-ink text-white",
+        resolved === "approval" && "border border-amber/45 bg-amber-soft text-amber",
+        resolved === "working" && "border border-working/40 bg-working-soft text-working",
+        resolved === "escalated" && "border border-stamp/40 bg-stamp/10 text-stamp",
+        resolved === "queued" && "border border-ink-soft/30 bg-ink-soft/10 text-ink-soft",
         className
       )}
       {...a11y(title)}
     >
-      <Icon className="size-3.5" strokeWidth={state === "waiting" ? 2 : 3} />
+      <Icon className={cn("size-3.5", resolved === "working" && "animate-spin")} strokeWidth={resolved === "done" || resolved === "failed" ? 2.75 : 2} />
     </span>
   );
 }

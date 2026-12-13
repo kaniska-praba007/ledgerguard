@@ -2,20 +2,21 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "cn";
-import { SampleMark } from "./SampleMark";
 
 /**
- * The month-closed rubber stamp, in violet office-stamp ink (signature moment 4).
- * It lands with motion only the first time it is shown.
+ * The month-closed rubber stamp, in calm violet ink (signature moment 4).
+ * Displays recorded close date, CA sign-off, and L2 approval count (never invented time metrics).
  */
 export function ClosedStamp({
-  minutes,
-  illustrative,
+  closedOnLabel,
+  caSignedLabel,
+  approvalsCount,
   animate,
   className,
 }: {
-  minutes: number;
-  illustrative: boolean;
+  closedOnLabel: string;
+  caSignedLabel?: string;
+  approvalsCount: number;
   animate: boolean;
   className?: string;
 }) {
@@ -30,16 +31,21 @@ export function ClosedStamp({
       </svg>
       <div
         role="img"
-        aria-label={`${t("closedStamp")} ${t("minutes", { minutes })}`}
+        aria-label={`${t("closedStamp")} ${closedOnLabel}`}
         className={cn(
-          "inline-block -rotate-[8deg] rounded-md border-[3px] border-double border-stamp px-4 py-2 text-center text-stamp opacity-90 mix-blend-multiply [filter:url(#stamp-rough)]",
+          "inline-block -rotate-[6deg] rounded-md border-[3px] border-double border-stamp bg-surface/90 px-3.5 py-2 text-center text-stamp opacity-95 [filter:url(#stamp-rough)]",
           animate && "stamp-land"
         )}
       >
-        <p className="text-xl font-bold tracking-wide">{t("closedStamp")}</p>
-        <p className="mt-0.5 text-xs font-medium">
-          {t("minutes", { minutes })}{" "}
-          {illustrative && <SampleMark kind="illustrative" className="text-stamp" />}
+        <p className="text-lg font-bold tracking-wide">{t("closedStamp")}</p>
+        <p className="mt-0.5 text-[0.72rem] font-medium leading-tight">
+          {t("closedDateLine", { date: closedOnLabel })}
+        </p>
+        {caSignedLabel && (
+          <p className="text-[0.68rem] leading-tight opacity-85">{caSignedLabel}</p>
+        )}
+        <p className="text-[0.68rem] leading-tight opacity-85">
+          {t("approvalsRecorded", { count: approvalsCount })}
         </p>
       </div>
     </div>

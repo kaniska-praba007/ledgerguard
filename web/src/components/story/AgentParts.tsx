@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FileText, Sparkles } from "lucide-react";
+import { ChevronDown, FileText, Sparkles, Wrench } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
-import { StatusIcon } from "@/components/icons/vocab";
+import { StatusIcon, type StatusState } from "@/components/icons/vocab";
 import { fetchDecision, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
 import { rupees } from "@/lib/story/format";
@@ -258,6 +258,62 @@ export function WhyStep({
   );
 }
 
+// ---------- Tool indicator & state helpers ----------
+
+type ToolKey = "extraction" | "matcher" | "ruleRef" | "composer" | "calculator" | "scheduler" | "human";
+
+function feedToolKey(f: FeedItem): ToolKey {
+  switch (f.kind) {
+    case "bill_read":
+      return "extraction";
+    case "returns_matched":
+    case "case_verified":
+      return "matcher";
+    case "mismatch_found":
+    case "rule_applied":
+    case "rule_learned":
+      return f.id.includes("candidate-") ? "matcher" : "ruleRef";
+    case "message_drafted":
+      return "composer";
+    case "figures_updated":
+      return "calculator";
+    case "reminder":
+      return "scheduler";
+    case "person_acted":
+      return "human";
+    default:
+      return "extraction";
+  }
+}
+
+function feedVisualState(f: FeedItem, approval?: FeedItem["undone"]): StatusState {
+  if (f.undone) return "failed";
+  if (f.id.includes("canote-") || (f.kind === "mismatch_found" && f.id.includes("rate-"))) return "escalated";
+  if (f.level === "L2" && !approval && f.actor.type !== "person") return "approval";
+  return "done";
+}
+
+function proposalCauseKey(p: Proposal): string {
+  switch (p.kind) {
+    case "send_chase":
+      return "missing2b";
+    case "ims_action":
+      return "unexpectedIms";
+    case "confirm_reading":
+      return "verifyField";
+    case "confirm_match":
+      return "verifyMatch";
+    case "remember_rule":
+      return "learnedRule";
+    case "close_case":
+      return "readyToClose";
+    case "upload_needed":
+      return "uploadNeeded";
+    default:
+      return "reviewNeeded";
+  }
+}
+
 // ---------- Feed ----------
 
 export function FeedRow({ story, item, approval, compact = false }: { story: StorySnapshot; item: FeedItem; approval?: FeedItem["undone"]; compact?: boolean }) {
@@ -265,6 +321,9 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
   const { acting } = useStoryStatus();
   const Icon = FEED_ICONS[x.feedIcon(item)];
   const undoable = canUndoFeedItem(story, item);
+  const visualState = feedVisualState(item, approval);
+  const toolKey = feedToolKey(item);
+  const uniqueEvidence = [...new Set(item.evidenceRefs.map((ref) => x.evidenceLabel(ref)).filter(Boolean))];
   const badge =
     item.undone
       ? x.t("badge.undone", { name: x.name(item.undone.by) })
@@ -277,20 +336,41 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
               : x.t("badge.approvedNoTime", { name: x.name(approval.by), date: x.day(approval.on) })
             : x.t("badge.waiting")
           : x.t("badge.auto");
+
+  const stateChipClass =
+    visualState === "done"
+      ? "bg-settled/10 text-settled border-settled/25"
+      : visualState === "escalated"
+        ? "bg-stamp/10 text-stamp border-stamp/25"
+        : visualState === "approval"
+          ? "bg-amber-soft text-amber border-amber/30"
+          : "bg-red-ink/10 text-red-ink border-red-ink/25";
+
   return (
     <li className={cn("grid grid-cols-[2.5rem_1fr] gap-3 py-3", item.undone && "opacity-60")}>
       <span
         className={cn(
-          "flex size-10 items-center justify-center rounded-full",
-          item.actor.type === "person" ? "bg-ink/5 text-ink" : "bg-brass/15 text-ink"
+          "relative flex size-10 items-center justify-center rounded-full border",
+          item.actor.type === "person"
+            ? "border-paper-edge bg-paper text-ink"
+            : visualState === "escalated"
+              ? "border-stamp/30 bg-stamp/10 text-stamp"
+              : "border-brass/40 bg-brass-soft/60 text-navy"
         )}
       >
         <Icon className="size-5" />
+        <StatusIcon state={visualState} className="absolute -right-1 -bottom-1 size-4 ring-2 ring-surface" />
       </span>
       <div className="min-w-0">
-        <p className={cn("leading-snug", item.undone && "line-through")}>{x.feedLine(item)}</p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
-          {item.time && <span className="figures tabular-nums">{item.time}</span>}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.68rem] font-medium", stateChipClass)}>
+            <Wrench className="size-3" aria-hidden="true" />
+            {x.t(`tools.${toolKey}`)}
+          </span>
+          {item.time && <span className="figures text-xs text-ink-soft tabular-nums">{item.time}</span>}
+        </div>
+        <p className={cn("mt-1 leading-snug text-ink", item.undone && "line-through")}>{x.feedLine(item)}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
           {badge && <span>{badge}</span>}
           {!compact && <WhyStep story={story} decisionId={item.decisionId} approval={approval} />}
           {undoable && (
@@ -303,7 +383,20 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
               {x.t("undo")}
             </button>
           )}
-        </p>
+        </div>
+        {!compact && uniqueEvidence.length > 0 && (
+          <details className="group mt-1.5 rounded-lg border border-paper-edge bg-paper/55 px-2.5 py-1.5 text-xs">
+            <summary className="flex cursor-pointer list-none items-center gap-1 font-medium text-ink-soft hover:text-ink">
+              <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
+              <span>{x.t("inspectInputs", { count: uniqueEvidence.length })}</span>
+            </summary>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-ink-soft">
+              {uniqueEvidence.map((ev) => (
+                <li key={ev}>{ev}</li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </li>
   );
@@ -449,15 +542,31 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     );
   }
   const whyText = x.proposalWhy(p);
+  const causeKey = proposalCauseKey(p);
+  const escalated = p.kind === "remember_rule";
   return (
-    <article className="pop-in rounded-xl border border-ink/15 bg-white px-4 py-3 shadow-[0_1px_0_rgb(0_0_0/0.04)]">
-      <p className="font-medium leading-snug">{x.proposalTitle(p)}</p>
+    <article className="pop-in rounded-xl border border-paper-edge bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgb(15_30_54/0.05)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold",
+            escalated
+              ? "border-stamp/30 bg-stamp/10 text-stamp"
+              : "border-amber/35 bg-amber-soft text-amber"
+          )}
+        >
+          <StatusIcon state={escalated ? "escalated" : "approval"} className="size-3.5 border-0 bg-transparent p-0" />
+          {x.t(`causes.${causeKey}`)}
+        </span>
+        <span className="text-xs text-ink-soft tabular-nums">{x.day(p.at)}</span>
+      </div>
+      <p className="mt-2 font-medium leading-snug text-ink">{x.proposalTitle(p)}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
         <span>{whyText}</span>
         <WhyStep story={story} decisionId={p.decisionId} fallbackWhy={whyText} ask="proposed" />
       </p>
       {p.draft && (
-        <p className="mt-2 line-clamp-2 rounded-lg rounded-tl-none bg-[#d9fdd3] px-3 py-2 text-sm" lang={p.draft.lang}>
+        <p className="mt-2 line-clamp-2 rounded-lg border border-settled/25 bg-[#f0f9f4] px-3 py-2 text-sm text-ink" lang={p.draft.lang}>
           {p.draft.text}
         </p>
       )}
@@ -475,19 +584,29 @@ export function PlanList({ story, plan }: { story: StorySnapshot; plan: PlanItem
   const x = useAgentText(story);
   const next = plan.find((p) => p.status !== "done" && p.status !== "skipped");
   return (
-    <ol className="space-y-1.5">
-      <li className="flex items-center gap-2.5 text-ink-soft">
+    <ol className="space-y-2">
+      <li className="flex items-center gap-2.5 text-sm text-ink-soft">
         <StatusIcon state="done" className="size-5" />
-        {x.t("planAlways")}
+        <span>{x.t("planAlways")}</span>
       </li>
-      {plan.map((p) => (
-        <li key={p.id} className={cn("flex items-center gap-2.5", p === next && "font-medium")}>
-          <StatusIcon state={p.status === "done" ? "done" : p.status === "skipped" ? "failed" : "waiting"} className="size-5" />
-          <span className="figures w-20 shrink-0 tabular-nums text-ink-soft">{x.day(p.dueOn)}</span>
-          <span className="flex-1">{x.t(`run.${p.runKind}`)}</span>
-          {p.decisionIds[0] && <WhyStep story={story} decisionId={p.decisionIds[0]} ask="proposed" />}
-        </li>
-      ))}
+      {plan.map((p) => {
+        const iconState: StatusState =
+          p.status === "done"
+            ? "done"
+            : p.status === "skipped"
+              ? "failed"
+              : p === next
+                ? "approval"
+                : "queued";
+        return (
+          <li key={p.id} className={cn("flex items-center gap-2.5 text-sm", p === next && "font-medium text-ink")}>
+            <StatusIcon state={iconState} className="size-5" />
+            <span className="figures w-20 shrink-0 tabular-nums text-ink-soft">{x.day(p.dueOn)}</span>
+            <span className="flex-1">{x.t(`run.${p.runKind}`)}</span>
+            {p.decisionIds[0] && <WhyStep story={story} decisionId={p.decisionIds[0]} ask="proposed" />}
+          </li>
+        );
+      })}
     </ol>
   );
 }

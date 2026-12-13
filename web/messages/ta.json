@@ -53,6 +53,19 @@
   },
   "billDetail": {
     "backToBills": "பில்களுக்கு திரும்ப",
+    "lineage": {
+      "label": "ஆவணப் பாதை",
+      "uploaded": "1. அசல் சேமிப்பு",
+      "extracted": "2. விவரம் பிரிப்பு",
+      "checked": "3. விதி சரிபார்ப்பு",
+      "caReview": "4. CA ஆய்வு"
+    },
+    "views": {
+      "label": "ஆவணப் பார்வை",
+      "split": "இரண்டும் ஒன்றாக",
+      "original": "அசல் ஆவணம்",
+      "processed": "பிரித்த விவரம்"
+    },
     "originalTitle": "அசல் பில்",
     "downloadOriginal": "அசல் பில்லை பதிவிறக்குங்க",
     "previewUnsupported": "இந்த கோப்பு வகைக்கு முன்னோட்டம் இல்ல. பதிவிறக்கிப் பாருங்க.",

@@ -53,6 +53,19 @@
   },
   "billDetail": {
     "backToBills": "ಬಿಲ್‌ಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+    "lineage": {
+      "label": "ದಾಖಲೆಯ ಹಾದಿ",
+      "uploaded": "1. ಮೂಲ ಉಳಿತಾಯ",
+      "extracted": "2. ವಿವರ ಓದುವಿಕೆ",
+      "checked": "3. ನಿಯಮ ಪರಿಶೀಲನೆ",
+      "caReview": "4. CA ಪರಿಶೀಲನೆ"
+    },
+    "views": {
+      "label": "ದಾಖಲೆ ನೋಟ",
+      "split": "ಅಕ್ಕಪಕ್ಕ",
+      "original": "ಮೂಲ ದಾಖಲೆ",
+      "processed": "ಓದಿದ ವಿವರ"
+    },
     "originalTitle": "ಮೂಲ ಬಿಲ್",
     "downloadOriginal": "ಮೂಲ ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
     "previewUnsupported": "ಈ ಫೈಲ್ ಪ್ರಕಾರಕ್ಕೆ ಪೂರ್ವವೀಕ್ಷಣೆ ಲಭ್ಯವಿಲ್ಲ. ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ನೋಡಿ.",
