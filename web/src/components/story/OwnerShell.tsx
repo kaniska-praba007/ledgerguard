@@ -14,6 +14,7 @@ import { needsForRole, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
+import { AskKaavalDock } from "./KaavalAssistant";
 import { KaavalMascot } from "./KaavalMascot";
 import { MicButton } from "./MicButton";
 import { MockGate } from "./MockGate";
@@ -192,6 +193,8 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 pb-24 @3xl/app:px-6 @3xl/app:pb-16">
         <MockGate>{children}</MockGate>
       </main>
+
+      <AskKaavalDock />
 
       <nav
         aria-label={t("kaavalName")}
