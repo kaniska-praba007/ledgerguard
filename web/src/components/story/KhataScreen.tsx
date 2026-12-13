@@ -577,6 +577,18 @@ export function KhataScreen() {
           </span>
           <ChevronRight className="size-4 text-ink-soft" aria-hidden="true" />
         </Link>
+
+        {/* Link to printable CA pack */}
+        <Link
+          href="/pack"
+          className="flex min-h-12 items-center justify-between rounded-2xl border border-paper-edge bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-ink/30"
+        >
+          <span className="flex items-center gap-2.5">
+            <FileText className="size-4 text-bahi" aria-hidden="true" />
+            <span>{t("yourMonthPack", { month: formatStoryDate(`${month.period}-01`, locale, "month") })}</span>
+          </span>
+          <ChevronRight className="size-4 text-ink-soft" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

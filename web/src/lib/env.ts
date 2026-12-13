@@ -21,6 +21,9 @@ export const ENV = {
   voiceEnabled:
     process.env.NEXT_PUBLIC_VOICE === "true" ||
     process.env.NEXT_PUBLIC_VOICE === "1",
+  telegramBotUsername: (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "")
+    .replace(/^@/, "")
+    .trim(),
 } as const;
 
 export function readStoredSessionMode(): SessionMode | null {

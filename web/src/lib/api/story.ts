@@ -245,3 +245,24 @@ export async function fetchDeepHealth(): Promise<DeepHealth> {
   }
   throw new StoryApiError(res.status, res.statusText || `HTTP ${res.status}`);
 }
+
+export interface AuditBreakOut {
+  seq: number;
+  eventType: string;
+  reason: "hash_mismatch" | "previous_hash_mismatch" | "missing_event";
+}
+
+export interface AuditVerifyOut {
+  chain: string;
+  ok: boolean;
+  events: number;
+  firstBreak?: AuditBreakOut | null;
+}
+
+export function auditVerifyUrl(chain: string): string {
+  return `${ENV.apiUrl}/api/audit/verify?chain=${encodeURIComponent(chain)}`;
+}
+
+export function fetchAuditVerify(chain: string): Promise<AuditVerifyOut> {
+  return storyFetchJson<AuditVerifyOut>(`/api/audit/verify?chain=${encodeURIComponent(chain)}`);
+}
