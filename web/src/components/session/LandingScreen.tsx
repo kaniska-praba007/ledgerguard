@@ -77,16 +77,19 @@ export function LandingScreen() {
           </div>
         )}
 
-        <section aria-labelledby="landing-title" className="max-w-3xl space-y-3">
-          <p className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
-            {t("trustLine")}
-          </p>
-          <h1 id="landing-title" className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
-            {tApp("name")}
-          </h1>
-          <p className="text-lg leading-relaxed text-ink-soft sm:text-xl">
-            {t("promise")}
-          </p>
+        <section aria-labelledby="landing-title" className="flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="max-w-2xl space-y-3">
+            <p className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
+              {t("trustLine")}
+            </p>
+            <h1 id="landing-title" className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
+              {tApp("name")}
+            </h1>
+            <p className="text-lg leading-relaxed text-ink-soft sm:text-xl">
+              {t("promise")}
+            </p>
+          </div>
+          <KaavalMascot variant="wave" size="xl" className="self-center sm:self-auto" />
         </section>
 
         <section aria-labelledby="doors-heading" className="mt-8">

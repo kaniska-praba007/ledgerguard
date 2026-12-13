@@ -167,6 +167,8 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifFixedLabel: "छूटा बिल जुड़ने पर अनुमानित देय राशि",
     // NEEDS NATIVE REVIEW
+    payBarSummary: "अभी भरने योग्य {toPay} · बिल {billNo} आने पर {ifFixed}",
+    // NEEDS NATIVE REVIEW
     monthFinalNote: "मासिक सारांश पूरा हुआ",
     // NEEDS NATIVE REVIEW
     closedDateLine: "बंद {date}",
@@ -195,7 +197,11 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} संदेश तैयार · आपकी मंज़ूरी की प्रतीक्षा",
     // NEEDS NATIVE REVIEW
-    draftPreviewLabel: "तैयार संदेश ({lang})",
+    draftPreviewLabel: "{supplier} को संदेश ({lang})",
+    // NEEDS NATIVE REVIEW
+    showFullMessage: "पूरा संदेश दिखाएँ",
+    // NEEDS NATIVE REVIEW
+    hideFullMessage: "कम दिखाएँ",
     // NEEDS NATIVE REVIEW
     translationLabel: "आपकी भाषा में",
     // NEEDS NATIVE REVIEW
@@ -227,6 +233,8 @@ const hi: DeepStrings<typeof en> = {
       khata: "{toPay} भरिए, आख़िरी तारीख {date}। {amount} जनवरी में वापस आएगा।",
       closed: "हिसाब बंद। इस महीने आपका समय {minutes} मिनट।",
       back: "{amount} का क्रेडिट वापस आ गया। {supplier} ने ठीक कर दिया।",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "मुझे इस पर पक्का भरोसा नहीं था, इसलिए {name} से पूछा है।",
     },
     act: {
       remind: "याद दिलाइए",
@@ -235,7 +243,8 @@ const hi: DeepStrings<typeof en> = {
     },
     chips: {
       bill: "बिल {billNo} · {supplier}",
-      tiles: "आपके GST नंबर पर टाइल्स का बिल",
+      // NEEDS NATIVE REVIEW
+      tiles: "अनमेल्ड IMS सिरेमिक टाइल्स रिकॉर्ड",
       cement: "सीमेंट का बिल · {supplier}",
     },
     status: {
@@ -353,7 +362,8 @@ const hi: DeepStrings<typeof en> = {
     caIntro: "नियमों के हवाले, आपके CA के लिए अंग्रेज़ी में।",
   },
   unknown: {
-    item: "सिरेमिक टाइल्स",
+    // NEEDS NATIVE REVIEW
+    item: "सिरेमिक टाइल्स (केवल IMS रिकॉर्ड)",
     seller: "टाइल्स की दुकान, {town}",
     onList: "आपकी सरकारी सूची में",
     tax: "टैक्स {amount}",
@@ -379,7 +389,8 @@ const hi: DeepStrings<typeof en> = {
       rejected: "ठीक है। {name} GST पोर्टल पर अस्वीकार करेंगे।",
       offList: "टाइल्स का बिल आपके GST नंबर से हट गया।",
       mine: "तो बिल की फ़ोटो भेजिए।",
-      pending: "मैंने {name} से रिटर्न से पहले देखने को कहा है।",
+      // NEEDS NATIVE REVIEW
+      pending: "मुझे इस पर पक्का भरोसा नहीं था, इसलिए {name} से पूछा है।",
     },
   },
   capture: {
@@ -436,6 +447,10 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepCount: "{count} कदम",
     // NEEDS NATIVE REVIEW
+    seeActivityLink: "गतिविधि में देखें",
+    // NEEDS NATIVE REVIEW
+    practiceFeedLine: "अभ्यास बिल अपलोड ({fileName}): नमूना आँकड़े नहीं बदले",
+    // NEEDS NATIVE REVIEW
     inspectInputs: "{count} जुड़े रिकॉर्ड देखें",
     // NEEDS NATIVE REVIEW
     states: {
@@ -469,12 +484,14 @@ const hi: DeepStrings<typeof en> = {
     never: "कावल रिटर्न नहीं भरता, पैसे नहीं भरता, बिल नहीं बदलता।",
     lines: {
       returnsMatched: "आपके बिल सप्लायरों के भरे से मिलाए",
-      missing: "बिल {billNo} {supplier} के रिटर्न में नहीं",
+      // NEEDS NATIVE REVIEW
+      missing: "बिल {billNo}: {supplier} — अभी आपके GSTR-2B में नहीं आया",
       gstin: "बिल {billNo}: सप्लायर का GSTIN जाँच में फ़ेल",
       // NEEDS NATIVE REVIEW
       candidate: "{supplier} के बिल {billNo} से मिलता-जुलता एक सरकारी रिकॉर्ड है",
       rate: "{supplier} बिल {billNo}: बिल पर {printed}, रेट सूची में {rule}",
-      unknown: "आपके GST नंबर पर एक टाइल्स बिल, आपके खाते में नहीं",
+      // NEEDS NATIVE REVIEW
+      unknown: "आपके GST नंबर पर एक अनमेल्ड IMS सिरेमिक टाइल्स रिकॉर्ड",
       drafted: "याद-दहानी का मसौदा: {supplier}",
       drafted2: "दूसरी याद-दहानी का मसौदा: {supplier}",
       // NEEDS NATIVE REVIEW
@@ -574,7 +591,8 @@ const hi: DeepStrings<typeof en> = {
       rememberRule: "यह याद रखूँ? {rule}",
       remember: "हाँ, याद रखो",
       dontRemember: "नहीं",
-      question: "बिल {billNo}, फ़र्श की टाइल्स: बेचने के लिए या दुकान के फ़र्श के लिए?",
+      // NEEDS NATIVE REVIEW
+      question: "दुकान के फ़र्श की टाइल्स बिल {billNo}: बेचने के लिए या दुकान के फ़र्श के लिए?",
       // NEEDS NATIVE REVIEW
       questionGstin: "बिल {billNo}: GST नंबर गलत छपा है या गलत पढ़ा गया?",
       confirmMatch: "क्या यह सरकारी रिकॉर्ड बिल {billNo} है?",
@@ -583,7 +601,8 @@ const hi: DeepStrings<typeof en> = {
       // NEEDS NATIVE REVIEW
       uploadNeeded: "अगली सरकारी सूची अपलोड करें",
       closeCase: "बिल {billNo} का मामला बंद करें?",
-      whyChase: "अभी {supplier} के रिटर्न में नहीं",
+      // NEEDS NATIVE REVIEW
+      whyChase: "अभी आपके GSTR-2B में नहीं आया",
       whyIms: "आपके खाते में बिल नहीं",
       whyRule: "अगली बार बिना पूछे {name} की सूची में रखूँगा",
       // NEEDS NATIVE REVIEW
@@ -811,6 +830,8 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     matchingNoteShort: "मिलान ≠ ITC पात्रता",
     // NEEDS NATIVE REVIEW
+    tilesBillTitle: "दुकान के फ़र्श की टाइल्स बिल",
+    // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA कार्यक्षेत्र दृश्य",
       exceptions: "अपवाद",
@@ -899,6 +920,7 @@ const hi: DeepStrings<typeof en> = {
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {
+    complianceStrip: "नमूना डेटा · नकली फ़ाइलिंग · सलाह नहीं",
     simulatedLabel: "नकली चलन",
     heading: "आपका बिल अभी आपके रिटर्न में नहीं आया है।",
     fromBusiness: "पूछने वाले",
@@ -974,6 +996,28 @@ const hi: DeepStrings<typeof en> = {
       badge: "जल्द आ रहा है",
       body: "OTP से साइन इन करें और अपने GST बिल निजी खाते में अपलोड करें।",
     },
+  },
+  // NEEDS NATIVE REVIEW: S3-mascot toasts and tour
+  toasts: {
+    approved: "हो गया। {name} ने {date} को मंज़ूरी दी। मैं {supplier} के जवाब का ध्यान रखूँगा।",
+    supplierAdded: "{supplier} कहते हैं कि जोड़ दिया है। पक्का करने के लिए अगली GSTR-2B देखूँगा।",
+    caDecided: "{caName} ने फ़ैसला कर दिया। आपके आँकड़े अपडेट हो गए हैं।",
+    learnedMatch: "जैसा आपने सिखाया था, मैंने {billNo} को ख़ुद मिला दिया।",
+    monthClosed: "{month} बंद हो गया। {caName} ने साइन-ऑफ़ किया।",
+    practiceUpload: "समझ गया। यह अभ्यास बिल है, इसलिए आपके नमूना आँकड़े वही रहेंगे।",
+  },
+  tour: {
+    step1Title: "कावल से मिलिए",
+    step1Body: "मैं आपके मासिक GST क्रेडिट पर नज़र रखता हूँ और केवल उन्हीं बिलों को दिखाता हूँ जिन पर आपका ध्यान चाहिए।",
+    step2Title: "आपकी हाँ के बिना कुछ नहीं जाता",
+    step2Body: "जब सप्लायर को याद दिलाना हो या कोई अनजान रिकॉर्ड दिखे, मैं मसौदा तैयार रखकर आपकी मंज़ूरी का इंतज़ार करता हूँ।",
+    step3Title: "हर जाँच साफ़ है",
+    step3Body: "गतिविधि खोलें या क्यों? दबाकर मूल रिकॉर्ड और मंज़ूरी देखें, और स्वचालित कदम वापस लें।",
+    stepCounter: "{total} में से {current}",
+    skip: "छोड़ें",
+    back: "वापस",
+    next: "आगे",
+    done: "समझ गया",
   },
 };
 

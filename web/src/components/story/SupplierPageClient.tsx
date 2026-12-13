@@ -123,6 +123,7 @@ export function SupplierPageClient({ token }: { token: string }) {
   return (
     <MascotSurface mode="head-only">
       <NextIntlClientProvider locale={lang} messages={{ story: STORY_MESSAGES[lang] }}>
+        <SupplierComplianceStrip lang={lang} />
         <main lang={lang} className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-6 sm:py-10">
           {loading ? (
             <SupplierLoading waking={waking} />
@@ -143,6 +144,20 @@ export function SupplierPageClient({ token }: { token: string }) {
         </main>
       </NextIntlClientProvider>
     </MascotSurface>
+  );
+}
+
+function SupplierComplianceStrip({ lang }: { lang: Lang }) {
+  const t = useTranslations("story.supplierPage");
+  return (
+    <div className="no-print border-b border-brass/35 bg-navy px-3 py-1 text-[0.7rem] leading-5 text-paper">
+      <p className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2" lang={lang}>
+        <span className="font-medium">{t("complianceStrip")}</span>
+        <span className="rounded-sm border border-dashed border-brass/70 px-1.5 text-[#f6ead2]">
+          {t("simulatedLabel")}
+        </span>
+      </p>
+    </div>
   );
 }
 

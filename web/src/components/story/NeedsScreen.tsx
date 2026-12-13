@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { formatStoryDate } from "@/lib/story/format";
 import { needsForRole, nextCheckDate, useStory } from "@/lib/story/repo";
 import { cn } from "cn";
+import { KaavalMascot } from "./KaavalMascot";
 import { ProposalCard } from "./AgentParts";
 import { StoryEmpty, StoryLoading } from "./StoryStates";
 
@@ -74,11 +75,16 @@ export function NeedsBlock({
 /** O-2: everything waiting for this person, most urgent first. */
 export function NeedsScreen() {
   const t = useTranslations("story.needs");
+  const { story, me } = useStory();
+  const pendingCount = needsForRole(story, me?.role).length;
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 pt-4 pb-8 @3xl/app:px-0 @3xl/app:pt-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-ink">{t("title")}</h1>
-        <p className="mt-0.5 text-sm text-ink-soft">{t("subtitle")}</p>
+      <header className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-ink">{t("title")}</h1>
+          <p className="mt-0.5 text-sm text-ink-soft">{t("subtitle")}</p>
+        </div>
+        {pendingCount > 0 && <KaavalMascot variant="needs-you" size="md" />}
       </header>
       <NeedsBlock showHeading={false} />
     </div>

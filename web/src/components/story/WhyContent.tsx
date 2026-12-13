@@ -11,7 +11,7 @@ import type { Money } from "@/lib/story/types";
 import { cn } from "cn";
 import { BillImage } from "./BillImage";
 import { CaseNotFound } from "./CaseNotFound";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot } from "./KaavalMascot";
 
 /**
  * O5: why ₹9,000 is stuck, as a chain the owner can follow by its icons: the supplier → the
@@ -118,7 +118,7 @@ export function WhyContent({ caseId, headingId, showTitle = true }: { caseId: st
 
       {!closed && (
         <p className="mt-5 flex items-start gap-2 border-l-4 border-brass bg-white/55 px-3 py-2">
-          <LampGlyph className="mt-0.5 size-5 shrink-0" />
+          <KaavalMascot variant="audit" size="sm" className="mt-0.5 shrink-0" />
           {t("next", { date: d(chase.checkOn, "weekday") })}
         </p>
       )}

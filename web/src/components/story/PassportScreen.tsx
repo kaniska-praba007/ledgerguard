@@ -142,7 +142,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
       out.push({
         id: flag.id,
         kind: "decision",
-        title: flag.title,
+        title: bill ? `${t("tilesBillTitle")} (${bill.invoiceNumber})` : flag.title,
         amount: flag.amount,
         status: decision ? "decided" : "heldForCa",
         flag,
@@ -184,7 +184,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
       });
     }
     return out;
-  }, [story, state, mockActive]);
+  }, [story, state, mockActive, t]);
 
   const selected = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
   const mockPassport = useMemo(() => (mockActive ? buildPassport(story, state) : null), [mockActive, story, state]);

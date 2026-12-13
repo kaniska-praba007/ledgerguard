@@ -8,6 +8,7 @@ import { act, billById, messageStatus, personById, stuckCase, supplierById, unkn
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
+import { useKaavalFeedback } from "./KaavalFeedbackProvider";
 
 type FindingKey =
   | "billsSet"
@@ -47,6 +48,7 @@ export function UploadsScreen() {
   const tShell = useTranslations("story.shell");
   const locale = useLocale();
   const { story, state } = useStory();
+  const feedback = useKaavalFeedback();
   const [files, setFiles] = useState<LocalFile[]>([]);
   const d = (iso: string, style: "weekday" | "day" = "day") => formatStoryDate(iso, locale, style);
   const month = (period: string) => formatStoryDate(`${period}-01`, locale, "month");
@@ -62,6 +64,7 @@ export function UploadsScreen() {
       Array.from(list).map(async (f) => ({ name: f.name, size: f.size, sha256: await sha256Hex(f) }))
     );
     setFiles((prev) => [...prev, ...added]);
+    if (added[0]) feedback?.notifyPracticeUpload(added[0].name);
   };
 
   return (

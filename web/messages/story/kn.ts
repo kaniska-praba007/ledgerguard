@@ -165,6 +165,8 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifFixedLabel: "ಬಾಕಿ ಬಿಲ್ ಸೇರಿಸಿದರೆ ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
     // NEEDS NATIVE REVIEW
+    payBarSummary: "ಈಗ ಪಾವತಿಸಬೇಕಾದದ್ದು {toPay} · ಬಿಲ್ {billNo} ಬಂದರೆ {ifFixed}",
+    // NEEDS NATIVE REVIEW
     monthFinalNote: "ತಿಂಗಳ ಸಾರಾಂಶ ಪೂರ್ಣಗೊಂಡಿದೆ",
     // NEEDS NATIVE REVIEW
     closedDateLine: "ಮುಕ್ತಾಯ {date}",
@@ -193,7 +195,11 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} ನೆನಪು ಸಿದ್ಧವಾಗಿದೆ · ನಿಮ್ಮ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ",
     // NEEDS NATIVE REVIEW
-    draftPreviewLabel: "ಸಿದ್ಧಪಡಿಸಿದ ಸಂದೇಶ ({lang})",
+    draftPreviewLabel: "{supplier} ಗೆ ಸಂದೇಶ ({lang})",
+    // NEEDS NATIVE REVIEW
+    showFullMessage: "ಪೂರ್ಣ ಸಂದೇಶ ತೋರಿಸಿ",
+    // NEEDS NATIVE REVIEW
+    hideFullMessage: "ಕಡಿಮೆ ತೋರಿಸಿ",
     // NEEDS NATIVE REVIEW
     translationLabel: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ",
     // NEEDS NATIVE REVIEW
@@ -225,6 +231,8 @@ const kn: DeepStrings<typeof en> = {
       khata: "{toPay} ಪಾವತಿಸಿ, ಕೊನೆಯ ದಿನ {date}. {amount} ಜನವರಿಯಲ್ಲಿ ವಾಪಸ್ ಬರುತ್ತದೆ.",
       closed: "ಲೆಕ್ಕ ಮುಗಿಯಿತು. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಸಮಯ {minutes} ನಿಮಿಷ.",
       back: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು. {supplier} ಸರಿಪಡಿಸಿದರು.",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "ಈ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ {name} ಅವರನ್ನು ಕೇಳಿದ್ದೇನೆ.",
     },
     act: {
       remind: "ನೆನಪಿಸಿ",
@@ -233,7 +241,8 @@ const kn: DeepStrings<typeof en> = {
     },
     chips: {
       bill: "ಬಿಲ್ {billNo} · {supplier}",
-      tiles: "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಲ್ಲಿ ಟೈಲ್ಸ್ ಬಿಲ್",
+      // NEEDS NATIVE REVIEW
+      tiles: "ಹೊಂದಾಣಿಕೆಯಾಗದ IMS ಸೆರಾಮಿಕ್ ಟೈಲ್ಸ್ ದಾಖಲೆ",
       cement: "ಸಿಮೆಂಟ್ ಬಿಲ್ · {supplier}",
     },
     status: {
@@ -351,7 +360,8 @@ const kn: DeepStrings<typeof en> = {
     caIntro: "ನಿಯಮದ ವಿವರಗಳು, ನಿಮ್ಮ CA ಗಾಗಿ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ.",
   },
   unknown: {
-    item: "ಸೆರಾಮಿಕ್ ಟೈಲ್ಸ್",
+    // NEEDS NATIVE REVIEW
+    item: "ಸೆರಾಮಿಕ್ ಟೈಲ್ಸ್ (IMS ದಾಖಲೆ ಮಾತ್ರ)",
     seller: "ಟೈಲ್ಸ್ ಅಂಗಡಿ, {town}",
     onList: "ನಿಮ್ಮ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ",
     tax: "ತೆರಿಗೆ {amount}",
@@ -377,7 +387,8 @@ const kn: DeepStrings<typeof en> = {
       rejected: "ಸರಿ. {name} ಅವರು GST ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ತಿರಸ್ಕರಿಸುತ್ತಾರೆ.",
       offList: "ಟೈಲ್ಸ್ ಬಿಲ್ ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಿಂದ ಹೋಯಿತು.",
       mine: "ಹಾಗಾದರೆ ಬಿಲ್‌ನ ಫೋಟೋ ಕಳುಹಿಸಿ.",
-      pending: "ರಿಟರ್ನ್‌ಗೆ ಮೊದಲು ನೋಡಲು {name} ಅವರಿಗೆ ಹೇಳಿದ್ದೇನೆ.",
+      // NEEDS NATIVE REVIEW
+      pending: "ಈ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ {name} ಅವರನ್ನು ಕೇಳಿದ್ದೇನೆ.",
     },
   },
   capture: {
@@ -434,6 +445,10 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepCount: "{count} ಹಂತಗಳು",
     // NEEDS NATIVE REVIEW
+    seeActivityLink: "ಚಟುವಟಿಕೆಯಲ್ಲಿ ನೋಡಿ",
+    // NEEDS NATIVE REVIEW
+    practiceFeedLine: "ಅಭ್ಯಾಸ ಬಿಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ ({fileName}): ಮಾದರಿ ಸಂಖ್ಯೆಗಳು ಬದಲಾಗಿಲ್ಲ",
+    // NEEDS NATIVE REVIEW
     inspectInputs: "{count} ಲಿಂಕ್ ದಾಖಲೆಗಳನ್ನು ನೋಡಿ",
     // NEEDS NATIVE REVIEW
     states: {
@@ -467,12 +482,14 @@ const kn: DeepStrings<typeof en> = {
     never: "ಕಾವಲು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ, ಪಾವತಿಸುವುದಿಲ್ಲ, ಬಿಲ್ ಬದಲಿಸುವುದಿಲ್ಲ.",
     lines: {
       returnsMatched: "ನಿಮ್ಮ ಬಿಲ್‌ಗಳನ್ನು ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದ್ದರೊಂದಿಗೆ ಹೊಂದಿಸಿದೆ",
-      missing: "ಬಿಲ್ {billNo} {supplier} ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
+      // NEEDS NATIVE REVIEW
+      missing: "ಬಿಲ್ {billNo}: {supplier} — ಇನ್ನೂ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ ಬಂದಿಲ್ಲ",
       gstin: "ಬಿಲ್ {billNo}: ಪೂರೈಕೆದಾರರ GSTIN ಪರಿಶೀಲನೆಯಲ್ಲಿ ವಿಫಲ",
       // NEEDS NATIVE REVIEW
       candidate: "{supplier} ಬಿಲ್ {billNo} ಗೆ ಹತ್ತಿರವಿರುವ ಸರ್ಕಾರಿ ದಾಖಲೆ ಇದೆ",
       rate: "{supplier} ಬಿಲ್ {billNo}: ಬಿಲ್‌ನಲ್ಲಿ {printed}, ದರ ಪಟ್ಟಿಯಲ್ಲಿ {rule}",
-      unknown: "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಲ್ಲಿ ಒಂದು ಟೈಲ್ಸ್ ಬಿಲ್, ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಇಲ್ಲ",
+      // NEEDS NATIVE REVIEW
+      unknown: "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಲ್ಲಿ ಹೊಂದಾಣಿಕೆಯಾಗದ IMS ಸೆರಾಮಿಕ್ ಟೈಲ್ಸ್ ದಾಖಲೆ",
       drafted: "ನೆನಪಿನ ಕರಡು: {supplier}",
       drafted2: "ಎರಡನೇ ನೆನಪಿನ ಕರಡು: {supplier}",
       // NEEDS NATIVE REVIEW
@@ -572,7 +589,8 @@ const kn: DeepStrings<typeof en> = {
       rememberRule: "ಇದನ್ನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳಲೇ? {rule}",
       remember: "ಹೌದು, ನೆನಪಿಟ್ಟುಕೊ",
       dontRemember: "ಬೇಡ",
-      question: "ಬಿಲ್ {billNo}, ನೆಲದ ಟೈಲ್ಸ್: ಮಾರಾಟಕ್ಕೋ, ಅಂಗಡಿ ನೆಲಕ್ಕೋ?",
+      // NEEDS NATIVE REVIEW
+      question: "ಅಂಗಡಿ ನೆಲದ ಟೈಲ್ಸ್ ಬಿಲ್ {billNo}: ಮಾರಾಟಕ್ಕೋ, ಅಂಗಡಿ ನೆಲಕ್ಕೋ?",
       // NEEDS NATIVE REVIEW
       questionGstin: "ಬಿಲ್ {billNo}: GST ಸಂಖ್ಯೆ ತಪ್ಪಾಗಿ ಮುದ್ರಿಸಲಾಗಿದೆಯೇ ಅಥವಾ ತಪ್ಪಾಗಿ ಓದಲಾಗಿದೆಯೇ?",
       confirmMatch: "ಈ ಸರ್ಕಾರಿ ದಾಖಲೆ ಬಿಲ್ {billNo} ಹೌದೇ?",
@@ -581,7 +599,8 @@ const kn: DeepStrings<typeof en> = {
       // NEEDS NATIVE REVIEW
       uploadNeeded: "ಮುಂದಿನ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
       closeCase: "ಬಿಲ್ {billNo} ಪ್ರಕರಣ ಮುಚ್ಚಲೇ?",
-      whyChase: "ಇನ್ನೂ {supplier} ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
+      // NEEDS NATIVE REVIEW
+      whyChase: "ಇನ್ನೂ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ ಬಂದಿಲ್ಲ",
       whyIms: "ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಬಿಲ್ ಇಲ್ಲ",
       whyRule: "ಮುಂದಿನ ಸಲ ಕೇಳದೆ {name} ಪಟ್ಟಿಗೆ ಸೇರಿಸುತ್ತೇನೆ",
       // NEEDS NATIVE REVIEW
@@ -809,6 +828,8 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     matchingNoteShort: "ಹೊಂದಾಣಿಕೆ ≠ ITC ಅರ್ಹತೆ",
     // NEEDS NATIVE REVIEW
+    tilesBillTitle: "ಅಂಗಡಿ ನೆಲದ ಟೈಲ್ಸ್ ಬಿಲ್",
+    // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA ಕಾರ್ಯಕ್ಷೇತ್ರದ ನೋಟಗಳು",
       exceptions: "ಅಪವಾದಗಳು",
@@ -897,6 +918,7 @@ const kn: DeepStrings<typeof en> = {
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {
+    complianceStrip: "ಮಾದರಿ ಡೇಟಾ · ಅನುಕರಿಸಿದ ಫೈಲಿಂಗ್ · ಸಲಹೆಯಲ್ಲ",
     simulatedLabel: "ಅನುಕರಣೆ",
     heading: "ನಿಮ್ಮ ಬಿಲ್ ಇನ್ನೂ ನಿಮ್ಮ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಬಂದಿಲ್ಲ.",
     fromBusiness: "ಕೇಳಿದವರು",
@@ -972,6 +994,28 @@ const kn: DeepStrings<typeof en> = {
       badge: "ಮುಂದೆ ಬರಲಿದೆ",
       body: "OTP ಮೂಲಕ ಲಾಗಿನ್ ಆಗಿ ನಿಮ್ಮ ಸ್ವಂತ GST ಬಿಲ್‌ಗಳನ್ನು ಖಾಸಗಿ ಖಾತೆಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
     },
+  },
+  // NEEDS NATIVE REVIEW: S3-mascot toasts and tour
+  toasts: {
+    approved: "ಮುಗಿಯಿತು. {name} {date} ರಂದು ಅನುಮೋದಿಸಿದರು. {supplier} ಉತ್ತರಕ್ಕಾಗಿ ಗಮನಿಸುತ್ತೇನೆ.",
+    supplierAdded: "ಸೇರಿಸಲಾಗಿದೆ ಎಂದು {supplier} ಹೇಳಿದ್ದಾರೆ. ಖಚಿತಪಡಿಸಲು ಮುಂದಿನ GSTR-2B ನೋಡುತ್ತೇನೆ.",
+    caDecided: "{caName} ನಿರ್ಧರಿಸಿದರು. ನಿಮ್ಮ ಸಂಖ್ಯೆಗಳು ನವೀಕರಣಗೊಂಡಿವೆ.",
+    learnedMatch: "ನೀವು ತೋರಿಸಿದಂತೆಯೇ {billNo} ಅನ್ನು ನಾನೇ ಹೊಂದಿಸಿದೆ.",
+    monthClosed: "{month} ಮುಗಿಯಿತು. {caName} ಸಹಿ ಮಾಡಿದರು.",
+    practiceUpload: "ತಿಳಿಯಿತು. ಇದು ಅಭ್ಯಾಸ ಬಿಲ್, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಮಾದರಿ ಸಂಖ್ಯೆಗಳು ಹಾಗೆಯೇ ಇರುತ್ತವೆ.",
+  },
+  tour: {
+    step1Title: "ಕಾವಲನ್ನು ಭೇಟಿಯಾಗಿ",
+    step1Body: "ನಿಮ್ಮ ಮಾಸಿಕ GST ಕ್ರೆಡಿಟ್ ಮೇಲೆ ನಿಗಾ ಇಟ್ಟು, ನಿಮ್ಮ ಗಮನ ಬೇಕಾದ ಬಿಲ್‌ಗಳನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ.",
+    step2Title: "ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಇಲ್ಲದೆ ಏನೂ ನಡೆಯುವುದಿಲ್ಲ",
+    step2Body: "ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸಲು ಅಥವಾ ಹೊಸ ದಾಖಲೆ ಬಂದಾಗ, ಕರಡು ಸಿದ್ಧಪಡಿಸಿ ನಿಮ್ಮ ತಟ್ಟುವಿಕೆಗಾಗಿ ಕಾಯುತ್ತೇನೆ.",
+    step3Title: "ಪ್ರತಿ ಪರಿಶೀಲನೆಯೂ ಪಾರದರ್ಶಕ",
+    step3Body: "ಚಟುವಟಿಕೆ ತೆರೆಯಿರಿ ಅಥವಾ ಏಕೆ? ತಟ್ಟಿ ಮೂಲ ದಾಖಲೆ, ಅನುಮೋದನೆ ನೋಡಿ ಮತ್ತು ಸ್ವಯಂಚಾಲಿತ ಹಂತಗಳನ್ನು ರದ್ದುಮಾಡಿ.",
+    stepCounter: "{total} ರಲ್ಲಿ {current}",
+    skip: "ಬಿಡಿ",
+    back: "ಹಿಂದೆ",
+    next: "ಮುಂದೆ",
+    done: "ತಿಳಿಯಿತು",
   },
 };
 

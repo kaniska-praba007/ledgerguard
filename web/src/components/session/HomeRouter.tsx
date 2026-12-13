@@ -6,6 +6,7 @@ import { useHydrated } from "@/lib/browser-store";
 import { useDemo } from "@/lib/demo/demo";
 import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import { HOME_BY_ROLE, signInAs } from "@/lib/session/session";
+import { ComplianceLine } from "@/components/story/ComplianceLine";
 import { KaavalMascot } from "@/components/story/KaavalMascot";
 import { StoryStatusBanner } from "@/components/story/StoryStates";
 
@@ -30,15 +31,21 @@ export function HomeRouter() {
 
   if (!story && error) {
     return (
-      <div className="flex min-h-dvh flex-1 items-center justify-center bg-paper p-4">
-        <StoryStatusBanner error={error} onRetry={retry} />
+      <div className="flex min-h-dvh flex-1 flex-col bg-paper">
+        <ComplianceLine />
+        <div className="flex flex-1 items-center justify-center p-4">
+          <StoryStatusBanner error={error} onRetry={retry} />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-dvh flex-1 items-center justify-center bg-paper" aria-busy="true">
-      <KaavalMascot variant="analyze" size="lg" className="motion-safe:animate-pulse" />
+    <div className="flex min-h-dvh flex-1 flex-col bg-paper" aria-busy="true">
+      <ComplianceLine />
+      <div className="flex flex-1 items-center justify-center">
+        <KaavalMascot variant="analyze" size="lg" className="motion-safe:animate-pulse" />
+      </div>
     </div>
   );
 }
