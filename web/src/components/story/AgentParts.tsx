@@ -21,6 +21,7 @@ import type { DecisionView, FeedItem, PlanItem, Proposal, StorySnapshot } from "
 import { cn } from "cn";
 import { FEED_ICONS, useAgentText } from "./agentText";
 import { AiWrittenBlock } from "./AiWrittenBlock";
+import { KaavalConfirmSheet } from "./KaavalSheet";
 import { Sheet } from "./Sheet";
 import { StoryButton, StoryLink } from "./StoryButton";
 import { StoryLoading, StoryStatusBanner } from "./StoryStates";
@@ -432,12 +433,29 @@ export function FeedList({ story, items, approvalFor }: { story: StorySnapshot; 
 /** Something Kaaval wants to do that needs a person: what, why, evidence, and the choice. */
 export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }) {
   const x = useAgentText(story);
+  const tCommon = useTranslations("story.common");
+  const tSend = useTranslations("story.send");
   const router = useRouter();
   const { acting, canWrite } = useStoryStatus();
   const mockActive = isMockActive();
+  const [confirmKind, setConfirmKind] = useState<"chase" | "ims" | "rule" | null>(null);
   const skip = () => void act({ type: "proposal_skipped", proposalId: p.id });
   const round: 1 | 2 = p.params?.round === 2 || p.decisionId.endsWith("-2") ? 2 : 1;
   const chaseRef = caseRefOfProposal(p);
+  const supplierName = p.params?.supplierId
+    ? (story.suppliers.find((s) => s.id === p.params?.supplierId)?.name ?? "")
+    : chaseRef
+      ? (() => {
+          const c = caseById(story, chaseRef);
+          if (c && "supplierId" in c) return story.suppliers.find((s) => s.id === c.supplierId)?.name ?? "";
+          if (c && "billId" in c) {
+            const b = story.bills.find((xBill) => xBill.id === c.billId);
+            return b ? (story.suppliers.find((s) => s.id === b.supplierId)?.name ?? "") : "";
+          }
+          return "";
+        })()
+      : "";
+  const bookkeeperName = story.people.find((person) => person.role === "bookkeeper")?.name ?? "";
   let actions: React.ReactNode = null;
   let hasWriteButton = false;
   if (p.kind === "send_chase" && chaseRef) {
@@ -456,10 +474,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
       <>
         <StoryButton
           disabled={!canWrite || acting}
-          onClick={async () => {
-            const ok = await act({ type: "proposal_approved", proposalId: p.id });
-            if (ok) router.push(caseHref.send(chaseRef, round));
-          }}
+          onClick={() => setConfirmKind("chase")}
         >
           {x.t("proposal.approve")}
         </StoryButton>
@@ -472,7 +487,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     hasWriteButton = true;
     actions = (
       <>
-        <StoryButton disabled={!canWrite || acting} onClick={() => void act({ type: "unknown_decided", caseId: p.caseId!, choice: "reject" })}>
+        <StoryButton disabled={!canWrite || acting} onClick={() => setConfirmKind("ims")}>
           {x.t("proposal.approve")}
         </StoryButton>
         <StoryLink variant="secondary" href={caseHref.open(p.caseId)}>
@@ -487,7 +502,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     hasWriteButton = true;
     actions = (
       <>
-        <StoryButton disabled={!canWrite || acting} onClick={() => void act({ type: "rule_accepted", ruleId: p.ruleId! })}>
+        <StoryButton disabled={!canWrite || acting} onClick={() => setConfirmKind("rule")}>
           {x.t("proposal.remember")}
         </StoryButton>
         <StoryButton variant="secondary" disabled={!canWrite || acting} onClick={() => void act({ type: "rule_declined", ruleId: p.ruleId! })}>
@@ -574,6 +589,37 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
       {!canWrite && hasWriteButton && (
         <p className="mt-2 text-xs text-ink-soft">{x.t("proposal.comingSoonWrite")}</p>
       )}
+      <KaavalConfirmSheet
+        open={confirmKind !== null}
+        onClose={() => setConfirmKind(null)}
+        busy={acting}
+        title={tSend("confirmTitle")}
+        description={
+          confirmKind === "chase"
+            ? tSend("confirmWhatsapp", { supplier: supplierName })
+            : confirmKind === "ims"
+              ? x.t("proposal.confirmIms", { name: bookkeeperName })
+              : x.t("proposal.confirmRule")
+        }
+        confirmLabel={confirmKind === "rule" ? x.t("proposal.remember") : tSend("confirmAction")}
+        cancelLabel={tCommon("close")}
+        pose={confirmKind === "rule" ? "audit" : confirmKind === "ims" ? "needs-you" : "watch"}
+        onConfirm={async () => {
+          if (confirmKind === "chase" && chaseRef) {
+            const ok = await act({ type: "proposal_approved", proposalId: p.id });
+            if (ok) {
+              setConfirmKind(null);
+              router.push(caseHref.send(chaseRef, round));
+            }
+          } else if (confirmKind === "ims" && p.caseId) {
+            const ok = await act({ type: "unknown_decided", caseId: p.caseId, choice: "reject" });
+            if (ok) setConfirmKind(null);
+          } else if (confirmKind === "rule" && p.ruleId) {
+            const ok = await act({ type: "rule_accepted", ruleId: p.ruleId });
+            if (ok) setConfirmKind(null);
+          }
+        }}
+      />
     </article>
   );
 }
