@@ -221,6 +221,8 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     yourMonthPack: "आपका {month} पैक",
     // NEEDS NATIVE REVIEW
+    quickPack: "{month} पैक",
+    // NEEDS NATIVE REVIEW
     basisEstimate: "14 तारीख तक अनुमान",
     basisFinal: "पक्का · {date} की सरकारी सूची",
     emptyBills: "अपने पहले बिल की फ़ोटो खींचें",
@@ -1093,6 +1095,36 @@ const hi: DeepStrings<typeof en> = {
     auditLink: "सत्यापन लिंक",
     footer: "LedgerGuard तैयार करता है और जाँचता है। आपके CA GSTR-3B फ़ाइल करते हैं।",
     askTelegram: "Telegram पर कावल से पूछें",
+  },
+  // NEEDS NATIVE REVIEW: S3-kaaval-assistant
+  assistant: {
+    title: "कावल से पूछें",
+    subtitle: "आपका GST सहायक · रिकॉर्ड जाँचता है, फ़ाइल नहीं करता",
+    proactivePending:
+      "बिल {billNo} ({supplier}) पर {stuck} रुके हैं, और {count} काम आपकी हाँ का इंतज़ार कर रहा है। नीचे पूछें या त्वरित जाँच चुनें।",
+    proactiveClosed: "{month} सत्यापित है और साझा करने के लिए तैयार है। किसी भी बिल या आँकड़े के बारे में पूछें।",
+    proactiveDefault: "{month} के लिए {count} बिलों पर नज़र है। किसी भी आँकड़े, सप्लायर या जाँच के बारे में नीचे पूछें।",
+    pausedNote: "कावल अभी रुका हुआ है। दोबारा चालू होने पर आप फिर से सवाल पूछ पाएँगे।",
+    placeholder: "बिल 0457, भरने वाला टैक्स या टाइल्स के बारे में पूछें...",
+    inputLabel: "कावल से सवाल पूछें",
+    send: "पूछें",
+    clear: "साफ़ करें",
+    dockLabel: "कावल से पूछें",
+    boundaryLabel: "दायरा जाँच",
+    chips: {
+      whyPay: "{amount} क्यों भरना है?",
+      stuckBill: "बिल {billNo} क्यों रुका है?",
+      tiles: "टाइल्स रिकॉर्ड क्या है?",
+      heldRate: "बिल {billNo} क्यों रोका गया है?",
+      whatNext: "मेरी हाँ किस पर चाहिए?",
+    },
+    actions: {
+      openChase: "संदेश देखें · बिल {billNo}",
+      openTiles: "टाइल्स रिकॉर्ड का जवाब दें",
+      openRate: "रुका बिल {billNo} देखें",
+      openPack: "{month} पैक खोलें",
+      openActivity: "गतिविधि खोलें",
+    },
   },
 };
 

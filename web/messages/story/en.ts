@@ -165,6 +165,7 @@ const en = {
     caughtUpBody: "Kaaval is monitoring your pending bills and GSTR-2B updates.",
     seeAgentActivity: "Open Kaaval Activity Centre",
     yourMonthPack: "Your {month} pack",
+    quickPack: "{month} pack",
     basisEstimate: "Estimate until the 14th",
     basisFinal: "Final · government list {date}",
     emptyBills: "Photograph your first bill",
@@ -973,6 +974,35 @@ const en = {
     auditLink: "Verify endpoint",
     footer: "LedgerGuard prepares and checks. Your CA files GSTR-3B.",
     askTelegram: "Ask Kaaval on Telegram",
+  },
+  assistant: {
+    title: "Ask Kaaval",
+    subtitle: "Your GST helper · checks records, never files",
+    proactivePending:
+      "I'm watching {stuck} on bill {billNo} ({supplier}), with {count} item waiting for your OK. Ask below or tap a quick check.",
+    proactiveClosed: "{month} is verified and ready to share. Ask about any bill or figure below.",
+    proactiveDefault: "I'm tracking {count} bills for {month}. Ask about any figure, supplier, or check below.",
+    pausedNote: "Kaaval is paused right now. Questions resume when actions are switched back on.",
+    placeholder: "Ask about bill 0457, tax to pay, or tiles...",
+    inputLabel: "Ask Kaaval a question",
+    send: "Ask",
+    clear: "Clear",
+    dockLabel: "Ask Kaaval",
+    boundaryLabel: "Scope guard",
+    chips: {
+      whyPay: "Why {amount} to pay?",
+      stuckBill: "Why is bill {billNo} waiting?",
+      tiles: "What is the tiles entry?",
+      heldRate: "Why is bill {billNo} held?",
+      whatNext: "What needs my tap?",
+    },
+    actions: {
+      openChase: "Review reminder · bill {billNo}",
+      openTiles: "Answer tiles entry",
+      openRate: "Inspect held bill {billNo}",
+      openPack: "Open {month} pack",
+      openActivity: "Open Activity",
+    },
   },
 };
 

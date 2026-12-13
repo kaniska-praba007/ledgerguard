@@ -2,6 +2,8 @@ import type { PackRef } from "@/lib/api/documents";
 import { ENV } from "@/lib/env";
 import type {
   Action,
+  Answer,
+  AskIn,
   CaFlag,
   CaseEvent,
   ChannelLinkCode,
@@ -265,4 +267,18 @@ export function auditVerifyUrl(chain: string): string {
 
 export function fetchAuditVerify(chain: string): Promise<AuditVerifyOut> {
   return storyFetchJson<AuditVerifyOut>(`/api/audit/verify?chain=${encodeURIComponent(chain)}`);
+}
+
+export function postAsk(
+  businessId: string,
+  personId: string,
+  body: AskIn,
+  asOf?: IsoDate
+): Promise<Answer> {
+  const query = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
+  return storyFetchJson<Answer>(
+    `/api/businesses/${encodeURIComponent(businessId)}/ask${query}`,
+    personId,
+    { method: "POST", body: JSON.stringify(body) }
+  );
 }

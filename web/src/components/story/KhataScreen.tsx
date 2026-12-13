@@ -42,6 +42,7 @@ import { cn } from "cn";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { FigureWhyButton } from "./FigureTraceSheet";
+import { KaavalAssistant } from "./KaavalAssistant";
 import { KaavalMascot } from "./KaavalMascot";
 import { KaavalSays } from "./KaavalSays";
 import { MicButton } from "./MicButton";
@@ -289,7 +290,7 @@ export function KhataScreen() {
             </Link>
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Link
               href="/capture"
               className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
@@ -305,6 +306,13 @@ export function KhataScreen() {
               <span>{tShell("navActivity")}</span>
             </Link>
             <Link
+              href="/pack"
+              className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
+            >
+              <FileText className="size-4 text-bahi" aria-hidden="true" />
+              <span>{t("quickPack", { month: formatStoryDate(`${month.period}-01`, locale, "shortMonth") })}</span>
+            </Link>
+            <Link
               href="/connections"
               className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
             >
@@ -313,6 +321,9 @@ export function KhataScreen() {
             </Link>
           </div>
         </section>
+
+        {/* Second-skin Ask Kaaval dashboard assistant */}
+        <KaavalAssistant />
       </div>
 
       {/* Right column: Primary Kaaval Action Card + Remaining Needs + Open Items */}
@@ -565,30 +576,6 @@ export function KhataScreen() {
             </ul>
           </nav>
         )}
-
-        {/* Link to full Agent Activity Stream */}
-        <Link
-          href="/activity"
-          className="flex min-h-12 items-center justify-between rounded-2xl border border-paper-edge bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-ink/30"
-        >
-          <span className="flex items-center gap-2.5">
-            <FileText className="size-4 text-navy" aria-hidden="true" />
-            <span>{t("seeAgentActivity")}</span>
-          </span>
-          <ChevronRight className="size-4 text-ink-soft" aria-hidden="true" />
-        </Link>
-
-        {/* Link to printable CA pack */}
-        <Link
-          href="/pack"
-          className="flex min-h-12 items-center justify-between rounded-2xl border border-paper-edge bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-ink/30"
-        >
-          <span className="flex items-center gap-2.5">
-            <FileText className="size-4 text-bahi" aria-hidden="true" />
-            <span>{t("yourMonthPack", { month: formatStoryDate(`${month.period}-01`, locale, "month") })}</span>
-          </span>
-          <ChevronRight className="size-4 text-ink-soft" aria-hidden="true" />
-        </Link>
       </div>
     </div>
   );

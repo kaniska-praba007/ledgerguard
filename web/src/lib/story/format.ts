@@ -1,6 +1,6 @@
 import { intlLocaleFor } from "@/lib/format";
 
-type DateStyle = "weekday" | "day" | "full" | "month";
+type DateStyle = "weekday" | "day" | "full" | "month" | "shortMonth";
 
 const OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   // "Fri 11 Dec": the owner hears weekdays near the date (R9 voice rule 4).
@@ -8,6 +8,7 @@ const OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   day: { day: "numeric", month: "short" },
   full: { day: "numeric", month: "short", year: "numeric" },
   month: { month: "long", year: "numeric" },
+  shortMonth: { month: "short" },
 };
 
 /** Formats an ISO date (yyyy-mm-dd) in the reader's language. Always UTC, so the day never shifts. */

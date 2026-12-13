@@ -219,6 +219,8 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     yourMonthPack: "உங்கள் {month} தொகுப்பு",
     // NEEDS NATIVE REVIEW
+    quickPack: "{month} தொகுப்பு",
+    // NEEDS NATIVE REVIEW
     basisEstimate: "14-ஆம் தேதி வரை மதிப்பீடு",
     basisFinal: "உறுதி · {date} அரசாங்க லிஸ்ட்",
     emptyBills: "உங்கள் முதல் பில்லைப் படம் எடுங்கள்",
@@ -1091,6 +1093,36 @@ const ta: DeepStrings<typeof en> = {
     auditLink: "சரிபார்ப்பு இணைப்பு",
     footer: "LedgerGuard தயார் செய்து சரிபார்க்கும். உங்கள் CA GSTR-3B தாக்கல் செய்வார்.",
     askTelegram: "Telegram-ல் காவலிடம் கேளுங்கள்",
+  },
+  // NEEDS NATIVE REVIEW: S3-kaaval-assistant
+  assistant: {
+    title: "காவலிடம் கேளுங்கள்",
+    subtitle: "உங்கள் GST உதவியாளர் · பதிவுகளைச் சரிபார்க்கும், தாக்கல் செய்யாது",
+    proactivePending:
+      "பில் {billNo}-இல் ({supplier}) {stuck} காத்திருக்கிறது; {count} செயல் உங்கள் ஒப்புதலுக்காகக் காத்திருக்கிறது. கீழே கேட்கலாம்.",
+    proactiveClosed: "{month} சரிபார்க்கப்பட்டுப் பகிரத் தயாராக உள்ளது. எந்த பில் அல்லது எண்ணையும் கீழே கேட்கலாம்.",
+    proactiveDefault: "{month}-க்கு {count} பில்களைக் கண்காணிக்கிறேன். எதைப் பற்றியும் கீழே கேளுங்கள்.",
+    pausedNote: "காவல் இப்போது இடைநிறுத்தப்பட்டுள்ளது. மீண்டும் இயக்கியதும் கேள்விகள் தொடரும்.",
+    placeholder: "பில் 0457, கட்ட வேண்டிய வரி அல்லது டைல்ஸ் பற்றி கேளுங்கள்...",
+    inputLabel: "காவலிடம் ஒரு கேள்வி கேளுங்கள்",
+    send: "கேள்",
+    clear: "அழி",
+    dockLabel: "காவலிடம் கேள்",
+    boundaryLabel: "எல்லைக் காவல்",
+    chips: {
+      whyPay: "ஏன் {amount} கட்ட வேண்டும்?",
+      stuckBill: "பில் {billNo} ஏன் காத்திருக்கிறது?",
+      tiles: "டைல்ஸ் பதிவு என்ன?",
+      heldRate: "பில் {billNo} ஏன் நிறுத்தப்பட்டுள்ளது?",
+      whatNext: "எனது ஒப்புதல் எதற்கு தேவை?",
+    },
+    actions: {
+      openChase: "நினைவூட்டல் பார் · பில் {billNo}",
+      openTiles: "டைல்ஸ் பதிவுக்கு பதில் சொல்",
+      openRate: "நிறுத்திய பில் {billNo}-ஐப் பார்",
+      openPack: "{month} தொகுப்பைத் திற",
+      openActivity: "செயல்பாட்டைத் திற",
+    },
   },
 };
 
