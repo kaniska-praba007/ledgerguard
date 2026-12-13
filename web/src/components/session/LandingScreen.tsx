@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useSession } from "@/components/session/SessionProvider";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
-import { LampGlyph } from "@/components/story/LampGlyph";
+import { KaavalMascot } from "@/components/story/KaavalMascot";
 import { HOME_BY_ROLE, useSessionState } from "@/lib/session/session";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "cn";
@@ -41,7 +41,7 @@ export function LandingScreen() {
       <header className="border-b border-paper-edge bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <LampGlyph className="size-8 shrink-0" />
+            <KaavalMascot variant="head" className="size-8 shrink-0" />
             <span className="font-display truncate text-lg font-semibold tracking-tight text-navy">
               {tApp("name")}
             </span>

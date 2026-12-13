@@ -11,7 +11,7 @@ import type { Role } from "@/lib/story/types";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot, MascotSurface } from "./KaavalMascot";
 import { MockGate } from "./MockGate";
 import { KillSwitchBanner } from "./StoryStates";
 
@@ -32,13 +32,14 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
       : [{ href: "/ca", label: t("navPassport") }];
 
   return (
+    <MascotSurface mode="head-only">
     <div className="desk-paper flex min-h-dvh flex-1 flex-col text-ink">
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <LampGlyph className="size-5 shrink-0" />
+            <KaavalMascot variant="head" className="size-5 shrink-0" />
             <span className="font-display text-lg font-semibold tracking-tight text-navy">{tApp("name")}</span>
             {story && (
               <span className="hidden truncate text-sm text-ink-soft sm:inline">
@@ -85,5 +86,6 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
         <MockGate>{children}</MockGate>
       </main>
     </div>
+    </MascotSurface>
   );
 }

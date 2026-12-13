@@ -275,6 +275,10 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
   return <LiveStoryContext.Provider value={value}>{children}</LiveStoryContext.Provider>;
 }
 
+export function useOptionalLiveStoryContext(): LiveStoryContextValue | null {
+  return useContext(LiveStoryContext);
+}
+
 export function useLiveStoryContext(): LiveStoryContextValue {
   const ctx = useContext(LiveStoryContext);
   if (!ctx) {

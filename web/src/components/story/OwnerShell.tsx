@@ -13,7 +13,7 @@ import { needsForRole, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot } from "./KaavalMascot";
 import { MicButton } from "./MicButton";
 import { MockGate } from "./MockGate";
 import { MonthStrip } from "./MonthStrip";
@@ -87,7 +87,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 @3xl/app:px-5">
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/khata" className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-brass">
-              <LampGlyph className="size-7 shrink-0" />
+              <KaavalMascot variant="head" className="size-7 shrink-0" />
               <div className="leading-tight">
                 <p className="font-display whitespace-nowrap text-[0.95rem] font-semibold tracking-tight text-navy @3xl/app:text-base">
                   {t("kaavalName")}

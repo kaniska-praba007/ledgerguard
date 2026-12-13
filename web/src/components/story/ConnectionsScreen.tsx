@@ -15,7 +15,7 @@ import { useStory, useStoryStatus } from "@/lib/story/repo";
 import type { ChannelLinkCode, MyChannels } from "@/lib/story/types";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot } from "./KaavalMascot";
 import { MockGate } from "./MockGate";
 import { SampleMark } from "./SampleMark";
 import { StoryButton, storyButtonClass } from "./StoryButton";
@@ -49,7 +49,7 @@ export function ConnectionsScreen() {
             >
               <ArrowLeft className="size-5" aria-hidden="true" />
             </Link>
-            <LampGlyph className="size-7 shrink-0" />
+            <KaavalMascot variant="head" className="size-7 shrink-0" />
             <div className="leading-tight">
               <p className="font-display whitespace-nowrap text-[0.95rem] font-semibold tracking-tight text-navy sm:text-base">
                 {tShell("kaavalName")}

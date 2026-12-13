@@ -60,7 +60,11 @@ export function ActivityScreen() {
             </span>
           </div>
           <div className="space-y-3 p-4">
-            <KaavalSays tone={pending.length ? "alert" : "good"} className="mx-0 border-0 bg-transparent p-0 shadow-none">
+            <KaavalSays
+              tone={pending.length ? "alert" : "calm"}
+              pose={pending.length ? "watch" : "review"}
+              className="mx-0 border-0 bg-transparent p-0 shadow-none"
+            >
               {pending.length ? t("say", { done, need: pending.length }) : t("sayNone", { done })}
             </KaavalSays>
             <div className="flex flex-wrap gap-1.5 border-t border-paper-edge pt-2.5 text-[0.68rem] text-ink-soft">

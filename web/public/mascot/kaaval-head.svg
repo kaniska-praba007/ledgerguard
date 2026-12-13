@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Cape collar wings -->
+  <path
+    d="M31 94c-7 2-12 6-14 8 8 4 19 4 28 2l19 8 19-8c9 2 20 2 28-2-2-2-7-6-14-8H31Z"
+    fill="#8e1b1b"
+    stroke="#4e1118"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+  <!-- Outer hood -->
+  <path
+    d="M64 14 22 44l-8 25c-2 8 3 16 11 21 9 6 23 11 39 11s30-5 39-11c8-5 13-13 11-21l-8-25L64 14Z"
+    fill="#961c25"
+    stroke="#4e1118"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+  <!-- Inner brass hood lining -->
+  <path
+    d="M27 52c-2 11 1 24 10 32 7 6 16 10 27 10s20-4 27-10c9-8 12-21 10-32l-37-11-37 11Z"
+    fill="#c9933b"
+    stroke="#4e1118"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <!-- Cream inner helmet rim -->
+  <ellipse cx="64" cy="68" rx="34" ry="24" fill="#f7f1e6" />
+  <!-- Dark visor -->
+  <rect x="33" y="45" width="62" height="42" rx="18" fill="#231618" stroke="#4e1118" stroke-width="2" />
+  <!-- Origami top brow / wings -->
+  <path
+    d="M64 14 19 38c-2 1-1 4 2 4h19l24-13 24 13h19c3 0 4-3 2-4L64 14Z"
+    fill="#9e1e28"
+    stroke="#4e1118"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M20 40 43 35l21 15-24-4-20-6Zm88 0-23-5-21 15 24-4 20-6Z"
+    fill="#fffefa"
+    stroke="#4e1118"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <!-- Center origami diamond -->
+  <path
+    d="M64 14 57 34l7 16 7-16-7-20Z"
+    fill="#8e1b1b"
+    stroke="#4e1118"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+  />
+  <path d="M64 15v34" stroke="#4e1118" stroke-width="2" stroke-linecap="round" />
+  <!-- Brass trim under white brim -->
+  <path d="M39 45l25 5 25-5" stroke="#c9933b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Happy glowing amber eyes & smile -->
+  <path
+    d="M42 66c1.5-5.5 11.5-5.5 13 0M73 66c1.5-5.5 11.5-5.5 13 0"
+    stroke="#f6c453"
+    stroke-width="5.2"
+    stroke-linecap="round"
+  />
+  <path
+    d="M58.5 75c2.5 3 8.5 3 11 0"
+    stroke="#f6c453"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+  <!-- Checkmark chest shield clasp -->
+  <path
+    d="M64 91l-11 4.2v8.8c0 6.5 4.8 11.8 11 14 6.2-2.2 11-7.5 11-14v-8.8L64 91Z"
+    fill="#d8a24a"
+    stroke="#4e1118"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M59 104.2l3.4 3.4 6.8-6.8"
+    stroke="#fffefa"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

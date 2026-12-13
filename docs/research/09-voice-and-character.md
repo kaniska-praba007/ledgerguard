@@ -27,7 +27,7 @@
 - A **khata page**: ruled paper, ₹ in a handwritten-style numeral face, and one red-ink line for "stuck".
 - A rubber-stamp **"கணக்கு முடிஞ்சது ✓"** ("Accounts closed ✓") when the month closes.
 - A small brass-lamp or lock glyph for "Kaaval".
-- No mascot face, so it never feels childish to a 50-year-old trader.
+- No mascot face, so it never feels childish to a 50-year-old trader. *(Updated in [S3-mascot](../plans/S3-mascot.md): Owner, Landing, Activity, and system states adopt the 2D checkmark-shield emblem and 7 restrained 3D poses; CA/bookkeeper `DeskShell` and `/s/[token]` keep only the small 2D emblem with no poses.)*
 
 ## 2. Voice rules (PROPOSAL)
 

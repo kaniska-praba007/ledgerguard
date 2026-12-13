@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FileText, PlusCircle, ShieldCheck } from "lucide-react";
+import { FileText, PlusCircle } from "lucide-react";
+import { KaavalMascot } from "@/components/story/KaavalMascot";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -48,9 +49,7 @@ export function AppHeader() {
       {/* Main navigation bar */}
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <ShieldCheck className="size-5" />
-          </div>
+          <KaavalMascot variant="head" className="size-8 shrink-0" />
           <div className="leading-tight">
             <div className="text-base font-semibold tracking-tight">
               {t("name")}

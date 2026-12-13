@@ -6,7 +6,7 @@ import { useHydrated } from "@/lib/browser-store";
 import { useDemo } from "@/lib/demo/demo";
 import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import { HOME_BY_ROLE, signInAs } from "@/lib/session/session";
-import { LampGlyph } from "@/components/story/LampGlyph";
+import { KaavalMascot } from "@/components/story/KaavalMascot";
 import { StoryStatusBanner } from "@/components/story/StoryStates";
 
 /** "/" sends each person to their own home; nobody signed in goes to the start screen. */
@@ -38,7 +38,7 @@ export function HomeRouter() {
 
   return (
     <div className="flex min-h-dvh flex-1 items-center justify-center bg-paper" aria-busy="true">
-      <LampGlyph className="size-10 motion-safe:animate-pulse" />
+      <KaavalMascot variant="analyze" size="lg" className="motion-safe:animate-pulse" />
     </div>
   );
 }

@@ -55,21 +55,23 @@ const hi: DeepStrings<typeof en> = {
     mockOnlyTitle: "यह स्क्रीन अभी सिर्फ़ नमूना डेटा पर चलती है",
     mockOnlyBody: "देखने के लिए NEXT_PUBLIC_USE_MOCK=true के साथ ऐप शुरू करें। API जुड़ने के बाद यह उसी से पढ़ेगी।",
   },
-  // NEEDS NATIVE REVIEW: F-01 shared state strings
+  // NEEDS NATIVE REVIEW: F-01 + S3-mascot shared state strings
   states: {
     loading: "लोड हो रहा है…",
     waking: "सर्वर शुरू हो रहा है, लगभग एक मिनट",
     errorTitle: "लोड नहीं हो सका",
+    networkErrorBody: "अभी सर्वर से संपर्क नहीं हो पा रहा है। आपके पिछले आँकड़े यहीं हैं।",
     staleAt: "{time} का डेटा दिखाया जा रहा है",
     retry: "फिर से कोशिश करें",
     refusedTitle: "अनुमति नहीं है",
     refused403: "आपको इसकी अनुमति नहीं है।",
     refused409: "यह कदम अभी नहीं किया जा सकता।",
     rateLimitedTitle: "बहुत अधिक अनुरोध",
-    rateLimitedBody: "{minutes} मिनट में फिर कोशिश करें",
+    rateLimitedCountdown: "एक पल, मुझे {seconds} सेकंड दीजिए।",
+    rateLimitedReady: "अब आप फिर कोशिश कर सकते हैं।",
     demoResetTitle: "डेमो रीसेट हो गया था",
     reload: "रीलोड करें",
-    killSwitchBanner: "कावल रुका हुआ है। कोई नया ड्राफ़्ट नहीं बनेगा।",
+    killSwitchBanner: "मैंने सभी काम रोक दिए हैं। दोबारा चालू करने तक कुछ नहीं भेजा जाएगा।",
     emptyDefault: "अभी दिखाने के लिए कुछ नहीं है",
   },
   demo: {
@@ -611,7 +613,8 @@ const hi: DeepStrings<typeof en> = {
   needs: {
     title: "आपके लिए बाकी काम",
     subtitle: "सबसे ज़रूरी पहले।",
-    empty: "आपके लिए कुछ बाकी नहीं",
+    // NEEDS NATIVE REVIEW
+    empty: "अभी आपके लिए कुछ बाकी नहीं है। बदलाव होने पर मैं बताऊँगा।",
     nextCheck: "अगली जाँच {date}",
     viewAll: "सभी देखें ({count})",
   },
