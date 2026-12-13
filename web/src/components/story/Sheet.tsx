@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { useHydrated } from "@/lib/browser-store";
+import { useKaavalFeedback } from "./KaavalFeedbackProvider";
 
 /**
  * A bottom sheet over the current screen ("Why?", editing a message, the call script).
@@ -24,6 +25,7 @@ export function Sheet({
 }) {
   const t = useTranslations("story.common");
   const hydrated = useHydrated();
+  const feedback = useKaavalFeedback();
   const ref = useRef<HTMLDialogElement>(null);
   const headingId = useId();
 
@@ -33,6 +35,11 @@ export function Sheet({
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !feedback) return;
+    return feedback.registerOpenSheet();
+  }, [open, feedback]);
 
   if (!hydrated) return null;
   return createPortal(

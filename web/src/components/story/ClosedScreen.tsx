@@ -6,6 +6,7 @@ import { billById, caseById, caseHref, isChaseClosed, supplierById, useStory } f
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { CaseNotFound } from "./CaseNotFound";
 import { ChaseTimeline } from "./ChaseTimeline";
+import { KaavalMascot } from "./KaavalMascot";
 import { KaavalSays } from "./KaavalSays";
 import { SampleMark } from "./SampleMark";
 import { StoryLink } from "./StoryButton";
@@ -31,7 +32,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
   if (!isChaseClosed(chase)) {
     return (
       <div className="mx-auto max-w-2xl space-y-5 pt-3 @3xl/app:pt-6">
-        <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{tKhata("chips.bill", { billNo: bill.invoiceNumber, supplier: supplier.name })}</StoryLink>}>
+        <KaavalSays tone="alert" pose="watch" actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{tKhata("chips.bill", { billNo: bill.invoiceNumber, supplier: supplier.name })}</StoryLink>}>
           {t("notYet", { date: d(chase.checkOn, "weekday") })}
         </KaavalSays>
         <ChaseTimeline chase={chase} compact className="mx-4" />
@@ -42,6 +43,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
   return (
     <div className="mx-auto max-w-2xl pt-6 @3xl/app:pt-10">
       <section className="px-5 text-center" aria-labelledby="closed-headline">
+        <KaavalMascot variant="verified" size="lg" className="mx-auto mb-3" />
         {/* The ✓ of the headline draws itself; it is the only tick on the screen. */}
         <h1 id="closed-headline" className="text-[1.75rem] leading-tight font-bold text-balance text-settled">
           {t("headline", { amount })}{" "}

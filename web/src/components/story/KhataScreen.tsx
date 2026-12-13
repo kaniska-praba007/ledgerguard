@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, ViewTransition } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Activity,
@@ -15,7 +15,8 @@ import {
 import { Link } from "@/i18n/navigation";
 import { GovListIcon, StatusIcon, SupplierIcon, type StatusState } from "@/components/icons/vocab";
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
-import { isMockActive } from "@/lib/env";
+import type { LiveCaFlag } from "@/lib/api/story";
+import { ENV, isMockActive } from "@/lib/env";
 import { updateStoryState } from "@/lib/mock/story/store";
 import { messageIdFor, supplierMessage } from "@/lib/mock/story/supplier-messages";
 import { calendarDate } from "@/lib/story/calendar";
@@ -41,7 +42,8 @@ import { cn } from "cn";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { FigureWhyButton } from "./FigureTraceSheet";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot } from "./KaavalMascot";
+import { KaavalSays } from "./KaavalSays";
 import { MicButton } from "./MicButton";
 import { NeedsBlock } from "./NeedsScreen";
 import { SampleMark } from "./SampleMark";
@@ -75,6 +77,8 @@ export function KhataScreen() {
   const rate = rateCases(story)[0] ?? null;
   const supplier = chase ? supplierById(story, chase.supplierId) : null;
   const bill = chase ? billById(story, chase.billId) : null;
+  const caPerson = personByRole(story, "ca");
+  const [draftExpanded, setDraftExpanded] = useState(false);
   const d = (iso: string, style: "weekday" | "day" = "weekday") => formatStoryDate(iso, locale, style);
 
   const closed = !!chase && isChaseClosed(chase);
@@ -212,6 +216,15 @@ export function KhataScreen() {
                     </span>
                   )}
                 </div>
+                {!closed && chase && bill && month.toPayIfFixed && month.toPayIfFixed !== month.toPay && (
+                  <p className="text-xs font-medium text-ink">
+                    {t("payBarSummary", {
+                      toPay: rupees(month.toPay),
+                      ifFixed: rupees(month.toPayIfFixed),
+                      billNo: bill.invoiceNumber,
+                    })}
+                  </p>
+                )}
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-paper-edge pt-2">
@@ -251,7 +264,7 @@ export function KhataScreen() {
         </section>
 
         {/* Talk to Kaaval unified bar */}
-        {isMockActive() && <MicButton variant="bar" />}
+        {ENV.voiceEnabled && isMockActive() && <MicButton variant="bar" />}
 
         {/* Compact Bills Summary & Quick Navigation Tiles (Desktop shows beside; Mobile stacks calmly) */}
         <section className="rounded-2xl border border-paper-edge bg-surface p-4" aria-labelledby="bills-summary-title">
@@ -312,7 +325,7 @@ export function KhataScreen() {
             {/* Kaaval header band */}
             <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-paper">
               <div className="flex items-center gap-2">
-                <LampGlyph className="size-5 shrink-0" />
+                <KaavalMascot variant="head" size="xs" />
                 <span className="text-sm font-semibold">{tShell("kaavalName")}</span>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
@@ -324,18 +337,21 @@ export function KhataScreen() {
             <div className="space-y-2.5 p-3.5 sm:p-4">
               {/* Supplier + Amount + Bill ID */}
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-amber">
-                    {t("billMissingTag", { billNo: bill.invoiceNumber })}
-                  </p>
-                  <h2 id="kaaval-action-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
-                    {supplier.name}
-                  </h2>
-                  {month.toPayIfFixed && (
-                    <p className="mt-0.5 text-xs text-ink-soft">
-                      {t("ifAdded", { amount: rupees(month.toPayIfFixed) })}
+                <div className="flex min-w-0 items-start gap-3">
+                  <KaavalMascot variant="watch" size="md" className="mt-0.5 hidden sm:inline-block" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-amber">
+                      {t("billMissingTag", { billNo: bill.invoiceNumber })}
                     </p>
-                  )}
+                    <h2 id="kaaval-action-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
+                      {supplier.name}
+                    </h2>
+                    {month.toPayIfFixed && (
+                      <p className="mt-0.5 text-xs text-ink-soft">
+                        {t("ifAdded", { amount: rupees(month.toPayIfFixed) })}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="figures text-2xl font-bold text-amber">{rupees(chase.amountAtStake)}</p>
@@ -374,13 +390,23 @@ export function KhataScreen() {
               {/* Pre-approval message preview + translation */}
               {draftText && (
                 <div className="space-y-1.5 rounded-xl border border-settled/30 bg-[#f0f9f4] p-3">
-                  <div className="flex items-center justify-between gap-2 text-[0.72rem] font-medium text-settled">
-                    <span>{t("draftPreviewLabel", { lang: LOCALE_NAMES[draftLang] })}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[0.72rem] font-medium text-settled">
+                    <span>{t("draftPreviewLabel", { supplier: supplier.name, lang: LOCALE_NAMES[draftLang] })}</span>
                     <span>{draftFactLine}</span>
                   </div>
-                  <p lang={draftLang} className="text-sm leading-relaxed text-ink">
+                  <p lang={draftLang} className={cn("text-sm leading-relaxed text-ink", !draftExpanded && "line-clamp-2")}>
                     “{draftText}”
                   </p>
+                  {draftText.length > 80 && (
+                    <button
+                      type="button"
+                      onClick={() => setDraftExpanded((v) => !v)}
+                      aria-expanded={draftExpanded}
+                      className="text-xs font-medium text-settled underline decoration-settled/40 underline-offset-4 hover:decoration-settled"
+                    >
+                      {draftExpanded ? t("hideFullMessage") : t("showFullMessage")}
+                    </button>
+                  )}
                   {draftTranslation && (
                     <p className="border-t border-settled/20 pt-1.5 text-xs leading-snug text-ink-soft">
                       <span className="font-medium text-ink">{t("translationLabel")}: </span>
@@ -414,7 +440,7 @@ export function KhataScreen() {
           >
             <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-paper">
               <div className="flex items-center gap-2">
-                <LampGlyph className="size-5 shrink-0" />
+                <KaavalMascot variant="head" size="xs" />
                 <span className="text-sm font-semibold">{tShell("kaavalName")}</span>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
@@ -424,16 +450,19 @@ export function KhataScreen() {
             </div>
             <div className="space-y-3 p-4">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-amber">
-                    {unknown.seenIn} · {d(unknown.seenOn, "day")}
-                  </p>
-                  <h2 id="kaaval-unknown-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
-                    {t("chips.tiles")}
-                  </h2>
-                  <p className="mt-0.5 text-xs text-ink-soft">
-                    {unknown.supplierLabel} · {unknown.supplierTown}
-                  </p>
+                <div className="flex min-w-0 items-start gap-3">
+                  <KaavalMascot variant="needs-you" size="md" className="mt-0.5 hidden sm:inline-block" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-amber">
+                      {unknown.seenIn} · {d(unknown.seenOn, "day")}
+                    </p>
+                    <h2 id="kaaval-unknown-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
+                      {t("chips.tiles")}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-ink-soft">
+                      {unknown.supplierLabel} · {unknown.supplierTown}
+                    </p>
+                  </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <p className="figures text-2xl font-bold text-amber">{rupees(unknown.tax)}</p>
@@ -457,7 +486,7 @@ export function KhataScreen() {
         ) : closed || remainingNeeds.length === 0 ? (
           <section className="rounded-2xl border border-settled/30 bg-settled/6 p-4">
             <div className="flex items-start gap-3">
-              <StatusIcon state="done" className="mt-0.5 size-6" />
+              <KaavalMascot variant={closed ? "verified" : "review"} size="md" className="mt-0.5 shrink-0" />
               <div className="space-y-1">
                 <h2 className="font-semibold text-settled">{t("caughtUpTitle")}</h2>
                 <p className="text-sm leading-snug text-ink">
@@ -474,6 +503,16 @@ export function KhataScreen() {
             </div>
           </section>
         ) : null}
+
+        {/* Inline KaavalSays when items are held for CA */}
+        {(story.caFlags.some((f) => !(isMockActive() ? state.caDecisions[f.id] : (f as LiveCaFlag).decision)) ||
+          rate?.status === "held" ||
+          unknown?.decision === "pending") &&
+          caPerson && (
+            <KaavalSays tone="alert" pose="watch">
+              {t("say.heldForCa", { name: caPerson.name })}
+            </KaavalSays>
+          )}
 
         {/* Remaining items needing tap */}
         {remainingNeeds.length > 0 && (

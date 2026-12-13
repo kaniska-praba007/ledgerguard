@@ -165,6 +165,8 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifFixedLabel: "விடுபட்ட பில் சேர்ந்தால் செலுத்த வேண்டிய தொகை",
     // NEEDS NATIVE REVIEW
+    payBarSummary: "இப்போது செலுத்த வேண்டியது {toPay} · பில் {billNo} வந்தால் {ifFixed}",
+    // NEEDS NATIVE REVIEW
     monthFinalNote: "மாதக் கணக்கு முடிவுற்றது",
     // NEEDS NATIVE REVIEW
     closedDateLine: "முடிந்த தேதி {date}",
@@ -193,7 +195,11 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} நினைவூட்டல் தயார் · உங்கள் ஒப்புதலுக்கு காத்திருப்பு",
     // NEEDS NATIVE REVIEW
-    draftPreviewLabel: "தயாரான செய்தி ({lang})",
+    draftPreviewLabel: "{supplier}-க்கு செய்தி ({lang})",
+    // NEEDS NATIVE REVIEW
+    showFullMessage: "முழு செய்தியைக் காட்டு",
+    // NEEDS NATIVE REVIEW
+    hideFullMessage: "சுருக்கமாகக் காட்டு",
     // NEEDS NATIVE REVIEW
     translationLabel: "உங்கள் மொழியில்",
     // NEEDS NATIVE REVIEW
@@ -225,6 +231,8 @@ const ta: DeepStrings<typeof en> = {
       khata: "{toPay} கட்டுங்க, கடைசி நாள் {date}. {amount} ஜனவரில திரும்ப வரும்.",
       closed: "கணக்கு முடிஞ்சது. இந்த மாசம் உங்க நேரம் {minutes} நிமிஷம்.",
       back: "{amount} கிரெடிட் திரும்ப வந்தது. {supplier} சரி பண்ணிட்டாங்க.",
+      // NEEDS NATIVE REVIEW
+      heldForCa: "இதைப் பற்றி எனக்கு உறுதி இல்லாததால் {name}-கிட்ட கேட்டேன்.",
     },
     act: {
       remind: "நினைவூட்டுங்க",
@@ -233,7 +241,8 @@ const ta: DeepStrings<typeof en> = {
     },
     chips: {
       bill: "பில் {billNo} · {supplier}",
-      tiles: "உங்க GST நம்பர்ல டைல்ஸ் பில்",
+      // NEEDS NATIVE REVIEW
+      tiles: "பொருந்தாத IMS செராமிக் டைல்ஸ் பதிவு",
       cement: "சிமெண்ட் பில் · {supplier}",
     },
     status: {
@@ -351,7 +360,8 @@ const ta: DeepStrings<typeof en> = {
     caIntro: "விதி விவரங்கள், உங்க ஆடிட்டருக்கு இங்கிலீஷ்ல.",
   },
   unknown: {
-    item: "செராமிக் டைல்ஸ்",
+    // NEEDS NATIVE REVIEW
+    item: "செராமிக் டைல்ஸ் (IMS-ல் மட்டும் உள்ள பதிவு)",
     seller: "டைல்ஸ் கடை, {town}",
     onList: "உங்க அரசாங்க லிஸ்ட்ல",
     tax: "வரி {amount}",
@@ -377,7 +387,8 @@ const ta: DeepStrings<typeof en> = {
       rejected: "சரி. {name} GST போர்ட்டல்ல நிராகரிப்பாங்க.",
       offList: "டைல்ஸ் பில் உங்க GST நம்பர்ல இருந்து போச்சு.",
       mine: "அப்போ பில்லை போட்டோ எடுத்து அனுப்புங்க.",
-      pending: "ரிட்டர்னுக்கு முன்னாடி பார்க்கச் சொல்லி {name}-கிட்ட கேட்டிருக்கேன்.",
+      // NEEDS NATIVE REVIEW
+      pending: "இதைப் பற்றி எனக்கு உறுதி இல்லாததால் {name}-கிட்ட கேட்டேன்.",
     },
   },
   capture: {
@@ -434,6 +445,10 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepCount: "{count} படிகள்",
     // NEEDS NATIVE REVIEW
+    seeActivityLink: "செயல்பாட்டில் பார்",
+    // NEEDS NATIVE REVIEW
+    practiceFeedLine: "பயிற்சி பில் ஏற்றப்பட்டது ({fileName}): மாதிரி எண்கள் மாறவில்லை",
+    // NEEDS NATIVE REVIEW
     inspectInputs: "{count} இணைந்த பதிவுகளைப் பார்",
     // NEEDS NATIVE REVIEW
     states: {
@@ -467,12 +482,14 @@ const ta: DeepStrings<typeof en> = {
     never: "காவல் ரிட்டர்ன் போடாது, பணம் கட்டாது, பில்லை மாத்தாது.",
     lines: {
       returnsMatched: "உங்க பில்களை சப்ளையர்கள் போட்டதோட பொருத்தினேன்",
-      missing: "பில் {billNo} {supplier} ரிட்டர்ன்ல இல்ல",
+      // NEEDS NATIVE REVIEW
+      missing: "பில் {billNo}: {supplier} — இன்னும் உங்கள் GSTR-2B-ல் வரவில்லை",
       gstin: "பில் {billNo}: சப்ளையர் GSTIN சரிபார்ப்புல தோல்வி",
       // NEEDS NATIVE REVIEW
       candidate: "{supplier} பில் {billNo} உடன் நெருக்கமாக ஒரு அரசுப் பதிவு உள்ளது",
       rate: "{supplier} பில் {billNo}: பில்லுல {printed}, ரேட் லிஸ்ட்ல {rule}",
-      unknown: "உங்க GST நம்பர்ல ஒரு டைல்ஸ் பில், உங்க கணக்குல இல்ல",
+      // NEEDS NATIVE REVIEW
+      unknown: "உங்கள் GST எண்ணில் பொருந்தாத IMS செராமிக் டைல்ஸ் பதிவு",
       drafted: "நினைவூட்டல் வரைவு: {supplier}",
       drafted2: "இரண்டாவது நினைவூட்டல் வரைவு: {supplier}",
       // NEEDS NATIVE REVIEW
@@ -572,7 +589,8 @@ const ta: DeepStrings<typeof en> = {
       rememberRule: "இதை நினைவு வெச்சுக்கவா? {rule}",
       remember: "ஆமா, நினைவு வெச்சுக்கோ",
       dontRemember: "வேண்டாம்",
-      question: "பில் {billNo}, தரை டைல்ஸ்: விற்பனைக்கா, கடைத் தரைக்கா?",
+      // NEEDS NATIVE REVIEW
+      question: "கடைத் தரை டைல்ஸ் பில் {billNo}: விற்பனைக்கா, கடைத் தரைக்கா?",
       // NEEDS NATIVE REVIEW
       questionGstin: "பில் {billNo}: GST எண் தவறாக அச்சிடப்பட்டுள்ளதா அல்லது தவறாகப் படிக்கப்பட்டதா?",
       confirmMatch: "இந்த அரசுப் பதிவு பில் {billNo} தானா?",
@@ -581,7 +599,8 @@ const ta: DeepStrings<typeof en> = {
       // NEEDS NATIVE REVIEW
       uploadNeeded: "அடுத்த அரசுப் பட்டியலைப் பதிவேற்றவும்",
       closeCase: "பில் {billNo} வழக்கை முடிக்கவா?",
-      whyChase: "இன்னும் {supplier} ரிட்டர்ன்ல இல்ல",
+      // NEEDS NATIVE REVIEW
+      whyChase: "இன்னும் உங்கள் GSTR-2B-ல் வரவில்லை",
       whyIms: "உங்க கணக்குல பில் இல்ல",
       whyRule: "அடுத்த தடவை கேட்காமலே {name} பட்டியல்ல வைப்பேன்",
       // NEEDS NATIVE REVIEW
@@ -809,6 +828,8 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     matchingNoteShort: "பொருத்தம் ≠ ITC தகுதி",
     // NEEDS NATIVE REVIEW
+    tilesBillTitle: "கடைத் தரை டைல்ஸ் பில்",
+    // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA பணியிடப் பார்வைகள்",
       exceptions: "விதிவிலக்குகள்",
@@ -897,6 +918,7 @@ const ta: DeepStrings<typeof en> = {
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {
+    complianceStrip: "மாதிரி தரவு · மாதிரி தாக்கல் · வரி ஆலோசனை அல்ல",
     simulatedLabel: "மாதிரி ஓட்டம்",
     heading: "உங்கள் பில் இன்னும் உங்கள் கணக்கு தாக்கலில் வரவில்லை.",
     fromBusiness: "கேட்டவர்",
@@ -972,6 +994,28 @@ const ta: DeepStrings<typeof en> = {
       badge: "அடுத்து வருகிறது",
       body: "OTP மூலம் நுழைந்து உங்கள் சொந்த GST பில்களை தனிக் கணக்கில் பதிவேற்றலாம்.",
     },
+  },
+  // NEEDS NATIVE REVIEW: S3-mascot toasts and tour
+  toasts: {
+    approved: "முடிந்தது. {name} {date} அன்று ஒப்புதல் அளித்தார். {supplier} பதிலுக்காக கவனிக்கிறேன்.",
+    supplierAdded: "சேர்த்துவிட்டதாக {supplier} சொன்னார்கள். உறுதி செய்ய அடுத்த GSTR-2B-ல் பார்க்கிறேன்.",
+    caDecided: "{caName} முடிவு செய்துவிட்டார். உங்க கணக்குகள் புதுப்பிக்கப்பட்டன.",
+    learnedMatch: "நீங்க காட்டியபடியே {billNo}-ஐ நானே பொருத்திவிட்டேன்.",
+    monthClosed: "{month} முடிந்தது. {caName} கையெழுத்திட்டார்.",
+    practiceUpload: "புரிந்தது. இது பயிற்சி பில், அதனால் உங்க மாதிரி கணக்குகள் மாறாது.",
+  },
+  tour: {
+    step1Title: "காவலைச் சந்தியுங்கள்",
+    step1Body: "உங்க மாதாந்திர GST கிரெடிட்டைக் கண்காணித்து, உங்க கவனம் தேவைப்படும் பில்களை மட்டும் காட்டுகிறேன்.",
+    step2Title: "உங்க சம்மதம் இல்லாமல் எதுவும் நகராது",
+    step2Body: "சப்ளையருக்கு நினைவூட்டலோ புதுப் பதிவோ வந்தால், வரைவைத் தயார் செய்து உங்க தட்டலுக்காகக் காத்திருப்பேன்.",
+    step3Title: "ஒவ்வொரு சோதனையும் வெளிப்படை",
+    step3Body: "செயல்பாடு அல்லது ஏன்? தட்டி மூலப் பதிவையும் ஒப்புதலையும் பார்க்கலாம்; தானியங்கி படிகளைத் திரும்பப் பெறலாம்.",
+    stepCounter: "{total}-இல் {current}",
+    skip: "தவிர்",
+    back: "பின்னால",
+    next: "அடுத்து",
+    done: "புரிந்தது",
   },
 };
 

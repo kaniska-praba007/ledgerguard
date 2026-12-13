@@ -52,11 +52,16 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
-      <KaavalSays tone={awaiting ? "alert" : record.portalDone ? "good" : "calm"}>{say}</KaavalSays>
+      <KaavalSays
+        tone={awaiting || record.decision === "pending" ? "alert" : record.portalDone ? "good" : "calm"}
+        pose={awaiting || record.decision === "pending" ? "watch" : record.portalDone ? "verified" : "audit"}
+      >
+        {say}
+      </KaavalSays>
 
       {/* The record as it sits on the government's list: someone's bill, on his number. */}
       <ViewTransition name={`case-${record.id}`} share="morph" default="none">
-        <article className={cn("mx-4 border-2 border-dashed bg-white px-4 py-3", settled ? "border-ink/20 text-ink-soft" : "border-red-ink/50")}>
+        <article className={cn("mx-4 border-2 border-dashed bg-white px-4 py-3", settled ? "border-ink/20 text-ink-soft" : "border-amber/45 bg-amber-soft/15")}>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-sm text-ink-soft">
@@ -64,13 +69,13 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
                 {t("onList")}
               </p>
               <h1 className="mt-1 text-xl font-semibold">{t("item")}</h1>
-              <p className={cn("figures text-2xl", settled ? "line-through decoration-2" : "text-red-ink")}>{t("tax", { amount: rupees(record.tax) })}</p>
+              <p className={cn("figures text-2xl", settled ? "line-through decoration-2" : "text-amber")}>{t("tax", { amount: rupees(record.tax) })}</p>
               <p className="mt-1 text-sm text-ink-soft">
                 {t("seller", { town: record.supplierTown })} · <span className="tabular-nums">{record.supplierGstinMasked}</span>{" "}
                 {story.business.sample && <SampleMark />}
               </p>
-              <p className="mt-2 flex items-center gap-1.5 font-medium text-red-ink">
-                <StatusIcon state="failed" className="size-4" />
+              <p className={cn("mt-2 flex items-center gap-1.5 font-medium", settled ? "text-ink-soft" : "text-amber")}>
+                <StatusIcon state={settled ? "done" : "approval"} className="size-4" />
                 {t("noBill")}
               </p>
             </div>

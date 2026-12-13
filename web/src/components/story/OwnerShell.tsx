@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { useSession } from "@/components/session/SessionProvider";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
+import { ENV } from "@/lib/env";
 import { formatStoryDate } from "@/lib/story/format";
 import { needsForRole, useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
@@ -126,7 +127,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
                 )}
               </Link>
             ))}
-            {mockActive && <MicButton variant="inline" className="ml-1" />}
+            {ENV.voiceEnabled && mockActive && <MicButton variant="inline" className="ml-1" />}
           </nav>
 
           <div className="no-print flex shrink-0 items-center gap-1.5">

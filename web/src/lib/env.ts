@@ -18,6 +18,9 @@ export const ENV = {
   // Demo sign-in until real sign-in exists: a person of the demo client (`just seed`).
   demoPersonId: process.env.NEXT_PUBLIC_DEMO_PERSON_ID ?? "demo-owner",
   useMock: parseMockMode(process.env.NEXT_PUBLIC_USE_MOCK),
+  voiceEnabled:
+    process.env.NEXT_PUBLIC_VOICE === "true" ||
+    process.env.NEXT_PUBLIC_VOICE === "1",
 } as const;
 
 export function readStoredSessionMode(): SessionMode | null {

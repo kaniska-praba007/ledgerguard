@@ -5,6 +5,7 @@ import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { clearDecisionCache } from "@/components/story/AgentParts";
 import { clearFigureTraceCache } from "@/components/story/FigureTraceSheet";
+import { clearTourSessionFlag } from "@/components/story/KaavalFeedbackProvider";
 import { useHydrated } from "@/lib/browser-store";
 import { clearDemoBusinessId, setDemo } from "@/lib/demo/demo";
 import { ENV, type SessionMode } from "@/lib/env";
@@ -115,6 +116,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     resetStory();
     setStoryDate(DEFAULT_STORY_DATE);
     clearLangPrefs();
+    clearTourSessionFlag();
     clearSessionStore(currentLocale);
     router.replace("/", { locale: currentLocale });
   }, [currentLocale, pathname, router]);

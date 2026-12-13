@@ -11,6 +11,7 @@ import { billById, caseHref, liveCaptureSaved, liveMessageStatus, personByRole, 
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { cn } from "cn";
 import { BillImage } from "./BillImage";
+import { useKaavalFeedback } from "./KaavalFeedbackProvider";
 import { KaavalSays } from "./KaavalSays";
 import { SentCheck } from "./SentCheck";
 import { StoryButton, StoryLink, stickyActionsClass } from "./StoryButton";
@@ -50,7 +51,7 @@ function ReadBack({ billId }: { billId?: string }) {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
-      <KaavalSays tone={rateCase && !saved ? "alert" : "calm"}>{say}</KaavalSays>
+      <KaavalSays tone={rateCase && !saved ? "alert" : "calm"} pose="audit">{say}</KaavalSays>
 
       <ViewTransition name={`case-${rateCase?.id ?? bill.id}`} share="morph" default="none">
         <section className="mx-4 overflow-hidden border border-ink/15 bg-white" aria-labelledby="readback-title">
@@ -188,10 +189,11 @@ function ReadBack({ billId }: { billId?: string }) {
 function PhotoWanted() {
   const t = useTranslations("story.capture.want");
   const tCommon = useTranslations("story.common");
+  const feedback = useKaavalFeedback();
   const [picked, setPicked] = useState<string | null>(null);
   return (
     <div className="mx-auto max-w-2xl space-y-4 pt-3 @3xl/app:pt-6">
-      <KaavalSays>{picked ? t("got") : t("say")}</KaavalSays>
+      <KaavalSays pose="audit">{picked ? t("got") : t("say")}</KaavalSays>
       <div className="mx-4 space-y-2">
         <label className="inline-flex min-h-14 cursor-pointer items-center gap-2 rounded-full bg-bahi px-6 text-lg font-medium text-white shadow-[0_2px_0_var(--bahi-deep)] focus-within:ring-2 focus-within:ring-brass">
           <Camera className="size-6" />
@@ -201,7 +203,11 @@ function PhotoWanted() {
             accept="image/*"
             capture="environment"
             className="sr-only"
-            onChange={(e) => setPicked(e.target.files?.[0]?.name ?? null)}
+            onChange={(e) => {
+              const name = e.target.files?.[0]?.name ?? null;
+              setPicked(name);
+              if (name) feedback?.notifyPracticeUpload(name);
+            }}
           />
         </label>
         {picked && <p className="pop-in text-sm text-ink-soft">{picked}</p>}

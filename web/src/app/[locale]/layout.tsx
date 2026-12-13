@@ -15,6 +15,7 @@ import {
 import { routing } from "@/i18n/routing";
 import { DemoLayer } from "@/components/demo/DemoLayer";
 import { SessionProvider } from "@/components/session/SessionProvider";
+import { KaavalFeedbackProvider } from "@/components/story/KaavalFeedbackProvider";
 import { StoryProvider } from "@/components/story/StoryProvider";
 import "../globals.css";
 
@@ -101,7 +102,9 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <SessionProvider>
             <StoryProvider>
-              <DemoLayer>{children}</DemoLayer>
+              <KaavalFeedbackProvider>
+                <DemoLayer>{children}</DemoLayer>
+              </KaavalFeedbackProvider>
             </StoryProvider>
           </SessionProvider>
         </NextIntlClientProvider>

@@ -8,6 +8,7 @@ import type { ChaseCase, FeedItem, StorySnapshot } from "@/lib/story/types";
 import { ACTIVITY_HREF, caseById, feedNewestFirst, needsForRole, pendingProposals, useStory } from "@/lib/story/repo";
 import { cn } from "cn";
 import { FeedList, FeedRow, PlanList, ProposalCard, RuleList } from "./AgentParts";
+import { useKaavalFeedback } from "./KaavalFeedbackProvider";
 import { KaavalSays } from "./KaavalSays";
 import { StoryLink } from "./StoryButton";
 import { StoryEmpty } from "./StoryStates";
@@ -40,8 +41,10 @@ export function ActivityScreen() {
   const t = useTranslations("story.agent");
   const tCommon = useTranslations("story.common");
   const { story, me } = useStory();
+  const feedback = useKaavalFeedback();
   const pending = me ? needsForRole(story, me.role) : pendingProposals(story);
   const feed = feedNewestFirst(story);
+  const practiceItems = feedback?.practiceItems ?? [];
   const done = feed.filter((f) => f.actor.type === "agent" && !f.undone).length;
 
   return (
@@ -62,7 +65,7 @@ export function ActivityScreen() {
           <div className="space-y-3 p-4">
             <KaavalSays
               tone={pending.length ? "alert" : "calm"}
-              pose={pending.length ? "watch" : "review"}
+              pose={pending.length ? "needs-you" : "analyze"}
               className="mx-0 border-0 bg-transparent p-0 shadow-none"
             >
               {pending.length ? t("say", { done, need: pending.length }) : t("sayNone", { done })}
@@ -115,9 +118,21 @@ export function ActivityScreen() {
       <div className="space-y-4 rounded-2xl border border-paper-edge bg-surface p-4 self-start">
         <div className="flex items-center justify-between gap-2 border-b border-paper-edge pb-2.5">
           <h2 className="text-base font-semibold text-ink">{t("did")}</h2>
-          <span className="text-xs text-ink-soft tabular-nums">{t("stepCount", { count: feed.length })}</span>
+          <span className="text-xs text-ink-soft tabular-nums">{t("stepCount", { count: feed.length + practiceItems.length })}</span>
         </div>
-        {feed.length === 0 ? (
+        {practiceItems.length > 0 && (
+          <ul className="space-y-2 border-b border-paper-edge pb-3">
+            {practiceItems.map((p) => (
+              <li key={p.id} className="flex items-start justify-between gap-2 rounded-lg bg-paper px-3 py-2 text-xs text-ink">
+                <span>{t("practiceFeedLine", { fileName: p.fileName })}</span>
+                <span className="shrink-0 rounded-sm border border-dashed border-ink/35 px-1 text-[0.65rem] text-ink-soft">
+                  {tCommon("simulated")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {feed.length === 0 && practiceItems.length === 0 ? (
           <StoryEmpty message={t("emptyFeed")} />
         ) : (
           <FeedList story={story} items={feed} approvalFor={approvalFinder(story)} />

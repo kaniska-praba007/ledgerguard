@@ -6,7 +6,7 @@ import { HelpCircle } from "lucide-react";
 import { caseById, useStory } from "@/lib/story/repo";
 import { rupees } from "@/lib/story/format";
 import { cn } from "cn";
-import { Sheet } from "./Sheet";
+import { KaavalSheet } from "./KaavalSheet";
 import { WhyContent } from "./WhyContent";
 
 /** "Why?" on any number: opens the evidence chain as a bottom sheet over the current screen. */
@@ -32,9 +32,9 @@ export function WhyButton({ caseId, className, label }: { caseId: string; classN
         <HelpCircle className="size-3.5" />
         {label ?? t("why")}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={tWhy("title", { amount })}>
+      <KaavalSheet open={open} onClose={() => setOpen(false)} title={tWhy("title", { amount })} pose="audit">
         <WhyContent caseId={caseId} showTitle={false} />
-      </Sheet>
+      </KaavalSheet>
     </>
   );
 }
