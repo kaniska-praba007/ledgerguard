@@ -15,7 +15,7 @@ from app.api.routes import PacksDep, SessionDep
 from app.api.story_routes import LoopRuntimeDep
 from app.channels import links
 from app.channels.bot import handle_update
-from app.channels.deps import TelegramDep, get_reader
+from app.channels.deps import SpeechDep, TelegramDep, get_reader
 from app.channels.telegram import link_ttl
 from app.db.models import Client, User
 from app.passports.people import signed_in
@@ -102,6 +102,7 @@ async def telegram_webhook(
     runtime: LoopRuntimeDep,
     telegram: TelegramDep,
     reader: ReaderDep,
+    speech: SpeechDep,
 ) -> dict[str, bool]:
     """Telegram's updates. The secret is checked before the body is read; the work is done after
     the answer, so that Telegram is not kept waiting and does not send the update again."""
@@ -124,5 +125,6 @@ async def telegram_webhook(
             packs=packs,
             runtime=runtime,
             reader=lambda: reader,
+            speech=speech,
         )
     return {"ok": True}

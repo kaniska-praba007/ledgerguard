@@ -35,10 +35,10 @@ _T: dict[str, tuple[str, str, str, str]] = {
         "अलग कर दिया। अब मैं कुछ नहीं भेजूँगा।",
     ),
     "help": (
-        "/numbers – this month's four numbers\n/needs – what needs you\n/bills – latest bills\n/why 0457 – why, for a bill (or /why 1 after /needs)\n/ask – ask about your records\n/lang – language\n/day 14 Dec – look at another date (this chat only)\n/stop – disconnect\n\nSend a photo or PDF of a bill to add it. Sending it as a file reads better.",
-        "/numbers – இந்த மாதத்தின் நான்கு எண்கள்\n/needs – உங்கள் கவனம் தேவை\n/bills – சமீபத்திய பில்கள்\n/why 0457 – ஒரு பில் பற்றி ஏன் (அல்லது /needs பிறகு /why 1)\n/ask – உங்கள் பதிவுகள் பற்றிக் கேளுங்கள்\n/lang – மொழி\n/day 14 Dec – வேறு தேதியைப் பார்க்க (இந்த உரையாடலில் மட்டும்)\n/stop – துண்டிக்க\n\nபில்லைச் சேர்க்க அதன் புகைப்படம் அல்லது PDF அனுப்பவும். கோப்பாக அனுப்பினால் நன்றாகப் படிக்க முடியும்.",
-        "/numbers – ಈ ತಿಂಗಳ ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳು\n/needs – ನೀವು ನೋಡಬೇಕಾದವು\n/bills – ಇತ್ತೀಚಿನ ಬಿಲ್‌ಗಳು\n/why 0457 – ಒಂದು ಬಿಲ್ ಬಗ್ಗೆ ಏಕೆ (ಅಥವಾ /needs ನಂತರ /why 1)\n/ask – ನಿಮ್ಮ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ\n/lang – ಭಾಷೆ\n/day 14 Dec – ಬೇರೆ ದಿನಾಂಕ ನೋಡಿ (ಈ ಚಾಟ್‌ಗೆ ಮಾತ್ರ)\n/stop – ಸಂಪರ್ಕ ಕಡಿತ\n\nಬಿಲ್ ಸೇರಿಸಲು ಅದರ ಫೋಟೋ ಅಥವಾ PDF ಕಳುಹಿಸಿ. ಫೈಲ್ ಆಗಿ ಕಳುಹಿಸಿದರೆ ಚೆನ್ನಾಗಿ ಓದಬಹುದು.",
-        "/numbers – इस महीने की चार संख्याएँ\n/needs – आपके लिए काम\n/bills – हाल के बिल\n/why 0457 – किसी बिल का कारण (या /needs के बाद /why 1)\n/ask – अपने रिकॉर्ड के बारे में पूछें\n/lang – भाषा\n/day 14 Dec – दूसरी तारीख देखें (सिर्फ़ इस चैट में)\n/stop – अलग करें\n\nबिल जोड़ने के लिए उसकी फ़ोटो या PDF भेजें। फ़ाइल के रूप में भेजें तो बेहतर पढ़ा जाता है।",
+        "/numbers – this month's four numbers\n/needs – what needs you\n/bills – latest bills\n/why 0457 – why, for a bill (or /why 1 after /needs)\n/ask – ask about your records\n/lang – language\n/day 14 Dec – look at another date (this chat only)\n/stop – disconnect\n\nSend a voice note to ask Kaaval, or send a photo or PDF of a bill to add it. Sending it as a file reads better.",
+        "/numbers – இந்த மாதத்தின் நான்கு எண்கள்\n/needs – உங்கள் கவனம் தேவை\n/bills – சமீபத்திய பில்கள்\n/why 0457 – ஒரு பில் பற்றி ஏன் (அல்லது /needs பிறகு /why 1)\n/ask – உங்கள் பதிவுகள் பற்றிக் கேளுங்கள்\n/lang – மொழி\n/day 14 Dec – வேறு தேதியைப் பார்க்க (இந்த உரையாடலில் மட்டும்)\n/stop – துண்டிக்க\n\nகாவலிடம் கேட்க குரல் செய்தி அனுப்பவும், அல்லது பில்லைச் சேர்க்க அதன் புகைப்படம் அல்லது PDF அனுப்பவும். கோப்பாக அனுப்பினால் நன்றாகப் படிக்க முடியும்.",
+        "/numbers – ಈ ತಿಂಗಳ ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳು\n/needs – ನೀವು ನೋಡಬೇಕಾದವು\n/bills – ಇತ್ತೀಚಿನ ಬಿಲ್‌ಗಳು\n/why 0457 – ಒಂದು ಬಿಲ್ ಬಗ್ಗೆ ಏಕೆ (ಅಥವಾ /needs ನಂತರ /why 1)\n/ask – ನಿಮ್ಮ ದಾಖಲೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ\n/lang – ಭಾಷೆ\n/day 14 Dec – ಬೇರೆ ದಿನಾಂಕ ನೋಡಿ (ಈ ಚಾಟ್‌ಗೆ ಮಾತ್ರ)\n/stop – ಸಂಪರ್ಕ ಕಡಿತ\n\nಕಾವಲನ್ನು ಕೇಳಲು ಧ್ವನಿ ಸಂದೇಶ ಕಳುಹಿಸಿ, ಅಥವಾ ಬಿಲ್ ಸೇರಿಸಲು ಅದರ ಫೋಟೋ ಅಥವಾ PDF ಕಳುಹಿಸಿ. ಫೈಲ್ ಆಗಿ ಕಳುಹಿಸಿದರೆ ಚೆನ್ನಾಗಿ ಓದಬಹುದು.",
+        "/numbers – इस महीने की चार संख्याएँ\n/needs – आपके लिए काम\n/bills – हाल के बिल\n/why 0457 – किसी बिल का कारण (या /needs के बाद /why 1)\n/ask – अपने रिकॉर्ड के बारे में पूछें\n/lang – भाषा\n/day 14 Dec – दूसरी तारीख देखें (सिर्फ़ इस चैट में)\n/stop – अलग करें\n\nकावल से पूछने के लिए वॉइस संदेश भेजें, या बिल जोड़ने के लिए उसकी फ़ोटो या PDF भेजें। फ़ाइल के रूप में भेजें तो बेहतर पढ़ा जाता है।",
     ),
     "header": (
         "{business} · as of {date} · sample data",
@@ -400,6 +400,42 @@ _T: dict[str, tuple[str, str, str, str]] = {
         "ஏதோ தவறு ஏற்பட்டது. மீண்டும் முயலவும்.",
         "ಏನೋ ತಪ್ಪಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
         "कुछ गड़बड़ हुई। दोबारा कोशिश करें।",
+    ),
+    "voice_off": (
+        "Voice notes are not set up here yet. Send a question with /ask or type /numbers.",
+        "இங்கே குரல் செய்திகள் இன்னும் அமைக்கப்படவில்லை. /ask அல்லது /numbers எனத் தட்டச்சு செய்யவும்.",
+        "ಇಲ್ಲಿ ಧ್ವನಿ ಸಂದೇಶಗಳು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ. /ask ಅಥವಾ /numbers ಎಂದು ಕಳುಹಿಸಿ.",
+        "यहाँ वॉइस संदेश अभी सेट नहीं हैं। /ask या /numbers लिखकर भेजें।",
+    ),
+    "voice_paused": (
+        "Actions are paused right now. Please try your voice note again once switched back on.",
+        "செயல்கள் இப்போது நிறுத்தப்பட்டுள்ளன. மீண்டும் இயக்கியதும் உங்கள் குரல் செய்தியை முயற்சிக்கவும்.",
+        "ಕ್ರಿಯೆಗಳನ್ನು ಈಗ ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಆನ್ ಮಾಡಿದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
+        "अभी सभी काम रोके गए हैं। दोबारा चालू होने पर वॉइस संदेश भेजें।",
+    ),
+    "voice_too_long": (
+        "Please keep voice notes under 30 seconds and 2 MB.",
+        "குரல் செய்திகளை 30 விநாடிகள் மற்றும் 2 MB-க்குள் அனுப்பவும்.",
+        "ದಯವಿಟ್ಟು ಧ್ವನಿ ಸಂದೇಶಗಳನ್ನು 30 ಸೆಕೆಂಡ್ ಮತ್ತು 2 MB ಒಳಗೆ ಕಳುಹಿಸಿ.",
+        "कृपया वॉइस संदेश 30 सेकंड और 2 MB से छोटा रखें।",
+    ),
+    "voice_unclear": (
+        "I could not make out that voice note. Please try again or type /ask followed by your question.",
+        "அந்தக் குரல் செய்தி தெளிவாகப் புரியவில்லை. மீண்டும் பேசவும் அல்லது /ask எனத் தட்டச்சு செய்யவும்.",
+        "ಆ ಧ್ವನಿ ಸಂದೇಶ ಸ್ಪಷ್ಟವಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ /ask ಎಂದು ಬರೆಯಿರಿ.",
+        "वह वॉइस संदेश साफ़ समझ नहीं आया। दोबारा बोलें या /ask लिखकर भेजें।",
+    ),
+    "voice_heard": (
+        "Heard: “{what}”",
+        "கேட்டது: “{what}”",
+        "ಕೇಳಿಸಿದ್ದು: “{what}”",
+        "सुना: “{what}”",
+    ),
+    "voice_confirm_tap": (
+        "Heard: “{what}”\n\nVoice never changes books or sends messages on its own. Tap a button below to confirm.",
+        "கேட்டது: “{what}”\n\nகுரல் வழியாக எதுவும் தானாக மாறாது. உறுதிப்படுத்த கீழே உள்ள பொத்தானைத் தட்டவும்.",
+        "ಕೇಳಿಸಿದ್ದು: “{what}”\n\nಧ್ವನಿಯಿಂದ ಯಾವುದೂ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಬದಲಾಗುವುದಿಲ್ಲ. ದೃಢಪಡಿಸಲು ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿರಿ.",
+        "सुना: “{what}”\n\nआवाज़ से खाते या संदेश अपने-आप नहीं बदलते। पक्का करने के लिए नीचे बटन दबाएँ।",
     ),
 }  # fmt: skip
 

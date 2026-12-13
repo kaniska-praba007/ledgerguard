@@ -10,6 +10,7 @@ Nothing here logs message text, file contents or tokens.
 """
 
 import logging
+import re
 import secrets
 import time
 from collections.abc import Callable
@@ -42,6 +43,12 @@ from app.channels.port import (
     Unreachable,
 )
 from app.channels.texts import LANGUAGES, say
+from app.channels.voice import (
+    MAX_VOICE_BYTES,
+    MAX_VOICE_SECONDS,
+    SpeechFailed,
+    SpeechProvider,
+)
 from app.dates import day_text as nice
 from app.db.enums import ActorType, ProcessingStatus
 from app.db.models import (
@@ -77,6 +84,16 @@ MAX_BILLS = 10
 MAX_FACTS = 8
 MAX_QUESTION = 500
 PUSH_GAP_SECONDS = 1.0  # Telegram asks for about one message a second to a chat
+
+_VOICE_ACTION_WORDS = re.compile(
+    r"(?:\b(?:approve|send it|skip|reject|didn'?t buy|i paid|mark paid|for sale|shop floor|"
+    r"kalisu|tagondilla|bhej do|pannu|vaangala|katti|bhar diya)\b|அனுப்ப|ஒப்புதல்|வாங்கல|"
+    r"ಕಳುಹಿಸು|ಅನುಮೋದಿಸಿ|ಖರೀದಿಸಿಲ್ಲ|भेज दो|मंज़ूरी|नहीं खरीदा)",
+    re.I,
+)
+_VOICE_WHY_CMD = re.compile(r"^\s*/?why\s+([a-z0-9-]+)\s*$", re.I)
+_VOICE_NUMBERS_CMD = re.compile(r"^(?:show\s+)?(?:my\s+)?numbers\b")
+_VOICE_NEEDS_CMD = re.compile(r"^(?:what\s+needs\s+me|show\s+needs)\b")
 MAGIC = (
     (b"\xff\xd8\xff", "image/jpeg"),
     (b"\x89PNG\r\n\x1a\n", "image/png"),
@@ -119,6 +136,7 @@ class Bot:
     runtime: AgentRuntime  # for "Why?" and the follow-ups an action causes
     reader: Callable[[], AgentRuntime | None]  # reads bills; None: no model is set up
     pause: Callable[[float], None] = time.sleep
+    speech: SpeechProvider | None = None
 
     @property
     def channel(self) -> str:
@@ -150,6 +168,8 @@ class Bot:
             self._press(who, lang, event.button)
         elif event.kind == "file":
             self._file(who, lang, event)
+        elif event.kind == "voice":
+            self._voice(who, lang, event)
         elif event.kind == "command":
             handler = {
                 "numbers": self._numbers,
@@ -421,16 +441,22 @@ class Bot:
 
     def _ask(self, who: links.Identity, lang: str, args: str) -> None:
         """Ask Kaaval, about this person's own business only. The question is not stored."""
+        self._ask_reply(who, lang, args)
+
+    def _ask_reply(
+        self, who: links.Identity, lang: str, args: str, *, charge_limit: bool = True
+    ) -> str | None:
         if not args:
             self.send(who.chat_id, say(lang, "ask_usage"))
-            return
-        try:
-            limiter.acquire(None, ASKS, who.client.id, who=f"user:{who.user.id}")
-        except HTTPException:
-            self.send(who.chat_id, texts()[lang]["too_many"])
-            return
+            return None
+        if charge_limit:
+            try:
+                limiter.acquire(None, ASKS, who.client.id, who=f"user:{who.user.id}")
+            except HTTPException:
+                self.send(who.chat_id, texts()[lang]["too_many"])
+                return None
         if (view := self._view(who, lang)) is None:
-            return
+            return None
         snapshot, heading = view
         reply = answer(
             self.session,
@@ -449,6 +475,79 @@ class Bot:
             lines += ["", say(lang, "from_records")]
             lines += [f"• {f.label}: {f.value}" for f in facts]
         self.send(who.chat_id, "\n".join(lines))
+        return reply.text
+
+    def _speak(self, chat_id: str, text: str, lang: str) -> None:
+        """Send TTS audio if speech and channel support it; never fail after text went out."""
+        send_voice = getattr(self.adapter, "send_voice", None)
+        if self.speech is None or send_voice is None or not text.strip():
+            return
+        if AgentSettings.from_env().kill_switch:
+            return
+        try:
+            audio, mime = self.speech.synthesize(text, lang=lang, codec="opus")
+            send_voice(chat_id, audio, filename="kaaval.ogg", mime=mime)
+        except (SpeechFailed, SendFailed):
+            return
+
+    def _voice(self, who: links.Identity, lang: str, event: InboundEvent) -> None:
+        """Transcribe a voice note, echo what was heard in text, and route safely."""
+        if self.speech is None:
+            self.send(who.chat_id, say(lang, "voice_off"))
+            return
+        if AgentSettings.from_env().kill_switch:
+            self.send(who.chat_id, say(lang, "voice_paused"))
+            return
+        file = event.file
+        if file is None:
+            self.send(who.chat_id, say(lang, "voice_unclear"))
+            return
+        if (file.duration and file.duration > MAX_VOICE_SECONDS) or (
+            file.size and file.size > MAX_VOICE_BYTES
+        ):
+            self.send(who.chat_id, say(lang, "voice_too_long"))
+            return
+        try:
+            limiter.acquire(None, ASKS, who.client.id, who=f"user:{who.user.id}")
+        except HTTPException:
+            self.send(who.chat_id, texts()[lang]["too_many"])
+            return
+        try:
+            raw = self.adapter.download(file.ref, MAX_VOICE_BYTES)
+            transcript = self.speech.transcribe(
+                raw, filename=file.name, mime=file.mime or "audio/ogg", lang=lang
+            )
+        except (FileTooLarge, SpeechFailed, SendFailed):
+            self.send(who.chat_id, say(lang, "voice_unclear"))
+            return
+        if not transcript:
+            self.send(who.chat_id, say(lang, "voice_unclear"))
+            return
+
+        # Spoken actions never execute on voice alone; show read-back + tap cards.
+        if _VOICE_ACTION_WORDS.search(transcript):
+            self.send(who.chat_id, say(lang, "voice_confirm_tap", what=transcript))
+            self._needs(who, lang, "")
+            return
+
+        self.send(who.chat_id, say(lang, "voice_heard", what=transcript))
+        if m_why := _VOICE_WHY_CMD.match(transcript):
+            self._why_command(who, lang, m_why.group(1))
+            return
+        lower = transcript.casefold().strip()
+        if lower in {"numbers", "/numbers", "summary"} or _VOICE_NUMBERS_CMD.match(lower):
+            self._numbers(who, lang, "")
+            return
+        if lower in {"needs", "/needs", "pending"} or _VOICE_NEEDS_CMD.match(lower):
+            self._needs(who, lang, "")
+            return
+        if lower in {"bills", "/bills"}:
+            self._bills(who, lang, "")
+            return
+
+        # Default: treat as a grounded business question via Ask Kaaval + spoken TTS reply.
+        if reply_text := self._ask_reply(who, lang, transcript, charge_limit=False):
+            self._speak(who.chat_id, reply_text, lang)
 
     def _lang(self, who: links.Identity, lang: str, args: str) -> None:
         row = tuple(

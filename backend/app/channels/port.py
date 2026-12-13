@@ -10,13 +10,15 @@ class InboundFile:
     ref: str  # the channel's own id for the file
     size: int | None  # as reported by the channel; checked again on the bytes
     name: str
+    duration: int | None = None
+    mime: str = ""
 
 
 @dataclass(frozen=True)
 class InboundEvent:
     update_id: str
     chat_id: str
-    kind: Literal["command", "text", "file", "button"]
+    kind: Literal["command", "text", "file", "button", "voice"]
     command: str = ""  # without the slash, lower case
     args: str = ""
     file: InboundFile | None = None
