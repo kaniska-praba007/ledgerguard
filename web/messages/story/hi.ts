@@ -1036,7 +1036,7 @@ const hi: DeepStrings<typeof en> = {
     downloadJson: "JSON डाउनलोड करें",
     shareNative: "साझा करें",
     shareWhatsapp: "WhatsApp",
-    shareTelegram: "Telegram",
+    shareTelegram: "Telegram (संपर्क को भेजें)",
     shareEmail: "ईमेल",
     shareBusinessSample: "{business} (नमूना)",
     shareMessage: "{month} पैक · {business} · देय टैक्स {toPay} · बिल {billNo} पर {waiting} क्रेडिट प्रतीक्षारत · {signOff}",

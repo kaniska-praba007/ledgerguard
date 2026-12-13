@@ -1034,7 +1034,7 @@ const ta: DeepStrings<typeof en> = {
     downloadJson: "JSON பதிவிறக்கு",
     shareNative: "பகிர்",
     shareWhatsapp: "WhatsApp",
-    shareTelegram: "Telegram",
+    shareTelegram: "Telegram (தொடர்புக்கு அனுப்பு)",
     shareEmail: "மின்னஞ்சல்",
     shareBusinessSample: "{business} (மாதிரி)",
     shareMessage: "{month} தொகுப்பு · {business} · செலுத்த வேண்டிய வரி {toPay} · பில் {billNo}-இல் {waiting} கிரெடிட் காத்திருக்கிறது · {signOff}",

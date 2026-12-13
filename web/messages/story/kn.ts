@@ -1034,7 +1034,7 @@ const kn: DeepStrings<typeof en> = {
     downloadJson: "JSON ಡೌನ್‌ಲೋಡ್",
     shareNative: "ಹಂಚಿಕೊಳ್ಳಿ",
     shareWhatsapp: "WhatsApp",
-    shareTelegram: "Telegram",
+    shareTelegram: "Telegram (ಸಂಪರ್ಕಕ್ಕೆ ಕಳುಹಿಸಿ)",
     shareEmail: "ಇಮೇಲ್",
     shareBusinessSample: "{business} (ಮಾದರಿ)",
     shareMessage: "{month} ಪ್ಯಾಕ್ · {business} · ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ {toPay} · ಬಿಲ್ {billNo} ನಲ್ಲಿ {waiting} ಕ್ರೆಡಿಟ್ ಕಾಯುತ್ತಿದೆ · {signOff}",

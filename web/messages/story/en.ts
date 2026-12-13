@@ -919,7 +919,7 @@ const en = {
     downloadJson: "Download JSON",
     shareNative: "Share",
     shareWhatsapp: "WhatsApp",
-    shareTelegram: "Telegram",
+    shareTelegram: "Telegram (share to contact)",
     shareEmail: "Email",
     shareBusinessSample: "{business} (sample)",
     shareMessage: "{month} pack · {business} · Tax to pay {toPay} · {waiting} credit waiting on bill {billNo} · {signOff}",

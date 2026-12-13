@@ -20,7 +20,7 @@ import {
   type TraceLine,
 } from "@/lib/api/story";
 import { useHydrated } from "@/lib/browser-store";
-import { ENV, isMockActive } from "@/lib/env";
+import { isMockActive } from "@/lib/env";
 import { HOME_BY_ROLE } from "@/lib/session/session";
 import {
   buildCaCaseLog,
@@ -536,10 +536,6 @@ function CaPackDocument() {
   const canWebShare =
     hydrated && typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  const telegramBotUrl = ENV.telegramBotUsername
-    ? `https://t.me/${encodeURIComponent(ENV.telegramBotUsername)}`
-    : null;
-
   return (
     <div className="space-y-4">
       {/* Action & Share bar (hidden on print) */}
@@ -861,19 +857,8 @@ function CaPackDocument() {
         </section>
 
         {/* Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-edge pt-3 text-xs font-medium text-ink-soft">
-          <span>{t("footer")}</span>
-          {telegramBotUrl && (
-            <a
-              href={telegramBotUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="no-print inline-flex items-center gap-1 font-medium text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy"
-            >
-              <Send className="size-3.5" aria-hidden="true" />
-              {t("askTelegram")}
-            </a>
-          )}
+        <footer className="border-t border-paper-edge pt-3 text-xs font-medium text-ink-soft">
+          {t("footer")}
         </footer>
       </article>
     </div>
