@@ -32,6 +32,7 @@ USERNAME_ENV = "TELEGRAM_BOT_USERNAME"
 TTL_ENV = "CHANNEL_LINK_TTL_MIN"
 SECRET_HEADER = "x-telegram-bot-api-secret-token"
 MAX_TEXT = 4096
+MAX_CAPTION = 1024
 TIMEOUT = 20.0
 
 _TOKEN_IN_URL = re.compile(r"/bot[^/\s\"']+")
@@ -106,6 +107,24 @@ class TelegramAdapter:
             if chat["type"] != "private":
                 return None
             chat_id = str(chat["id"])
+            if voice := message.get("voice"):
+                file = InboundFile(
+                    voice["file_id"],
+                    voice.get("file_size"),
+                    "voice.ogg",
+                    duration=voice.get("duration"),
+                    mime=str(voice.get("mime_type") or "audio/ogg"),
+                )
+                return InboundEvent(update_id, chat_id, "voice", file=file)
+            if audio := message.get("audio"):
+                file = InboundFile(
+                    audio["file_id"],
+                    audio.get("file_size"),
+                    str(audio.get("file_name") or "voice.ogg")[:200],
+                    duration=audio.get("duration"),
+                    mime=str(audio.get("mime_type") or "audio/ogg"),
+                )
+                return InboundEvent(update_id, chat_id, "voice", file=file)
             if photos := message.get("photo"):  # several sizes; the last is the largest
                 best = photos[-1]
                 file = InboundFile(best["file_id"], best.get("file_size"), "photo.jpg")
@@ -130,9 +149,9 @@ class TelegramAdapter:
 
     # ---------- out ----------
 
-    def _call(self, method: str, payload: dict[str, Any]) -> Any:
+    def _post(self, method: str, **kwargs: Any) -> Any:
         try:
-            response = self.http.post(f"{API}/bot{self.config.token}/{method}", json=payload)
+            response = self.http.post(f"{API}/bot{self.config.token}/{method}", **kwargs)
             body = response.json()
         except (httpx.HTTPError, ValueError) as exc:
             raise SendFailed(f"{method}: {type(exc).__name__}") from None
@@ -141,6 +160,9 @@ class TelegramAdapter:
         if response.status_code != 200 or not body.get("ok"):
             raise SendFailed(f"{method}: HTTP {response.status_code}")
         return body.get("result")
+
+    def _call(self, method: str, payload: dict[str, Any]) -> Any:
+        return self._post(method, json=payload)
 
     def send(self, chat_id: str, message: OutboundMessage) -> None:
         payload: dict[str, Any] = {"chat_id": chat_id, "text": message.text[:MAX_TEXT]}
@@ -152,6 +174,23 @@ class TelegramAdapter:
                 ]
             }
         self._call("sendMessage", payload)
+
+    def send_voice(
+        self,
+        chat_id: str,
+        audio: bytes,
+        caption: str = "",
+        filename: str = "kaaval.ogg",
+        mime: str = "audio/ogg",
+    ) -> None:
+        data = {"chat_id": chat_id}
+        if caption:
+            data["caption"] = caption[:MAX_CAPTION]
+        self._post(
+            "sendVoice",
+            data=data,
+            files={"voice": (filename, audio, mime)},
+        )
 
     def acknowledge(self, press_id: str) -> None:
         self._call("answerCallbackQuery", {"callback_query_id": press_id})

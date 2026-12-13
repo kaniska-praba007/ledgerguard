@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 
 from app.channels.bot import push_after_run
 from app.channels.telegram import TelegramAdapter, TelegramConfig
+from app.channels.voice import SarvamSpeech, SpeechConfig, SpeechProvider
 from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime
 
@@ -25,6 +26,20 @@ def get_telegram(request: Request) -> TelegramAdapter | None:
 
 
 TelegramDep = Annotated[TelegramAdapter | None, Depends(get_telegram)]
+
+
+def get_speech(request: Request) -> SpeechProvider | None:
+    """None while SARVAM_API_KEY is unset. Tests override this with a fake."""
+    provider = getattr(request.app.state, "speech", None)
+    if provider is None:
+        config = SpeechConfig.from_env()
+        if config is None:
+            return None
+        provider = request.app.state.speech = SarvamSpeech(config)
+    return provider
+
+
+SpeechDep = Annotated[SpeechProvider | None, Depends(get_speech)]
 
 
 def get_reader(request: Request) -> AgentRuntime | None:
