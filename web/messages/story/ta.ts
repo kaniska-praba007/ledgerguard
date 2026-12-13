@@ -53,21 +53,23 @@ const ta: DeepStrings<typeof en> = {
     mockOnlyTitle: "இந்தத் திரை இப்போதைக்கு மாதிரி தரவுல மட்டும் ஓடுது",
     mockOnlyBody: "பார்க்க, NEXT_PUBLIC_USE_MOCK=true வெச்சு ஆப்பை தொடங்குங்க. API இணைச்ச பிறகு அதுல இருந்து படிக்கும்.",
   },
-  // NEEDS NATIVE REVIEW: F-01 shared state strings
+  // NEEDS NATIVE REVIEW: F-01 + S3-mascot shared state strings
   states: {
     loading: "ஏற்றுகிறது…",
     waking: "சர்வர் எழுந்திருக்கிறது, ஒரு நிமிடம் ஆகும்",
     errorTitle: "ஏற்ற முடியவில்லை",
+    networkErrorBody: "இப்போது சர்வரைத் தொடர்பு கொள்ள முடியவில்லை. உங்க கடைசி கணக்குகள் இங்கேயே உள்ளன.",
     staleAt: "{time} நேரத் தரவைக் காட்டுகிறது",
     retry: "மீண்டும் முயற்சி",
     refusedTitle: "இதைச் செய்ய அனுமதி இல்லை",
     refused403: "இதற்கு உங்களுக்கு அனுமதி இல்லை.",
     refused409: "இப்போது இந்தப் படியைச் செய்ய முடியாது.",
     rateLimitedTitle: "அதிகக் கோரிக்கைகள்",
-    rateLimitedBody: "{minutes} நிமிடத்தில் மீண்டும் முயற்சிக்கவும்",
+    rateLimitedCountdown: "ஒரு நிமிடம், {seconds} வினாடிகள் கொடுங்க.",
+    rateLimitedReady: "இப்போது மீண்டும் முயற்சிக்கலாம்.",
     demoResetTitle: "டெமோ மீட்டமைக்கப்பட்டது",
     reload: "மீண்டும் ஏற்று",
-    killSwitchBanner: "காவல் நிறுத்தப்பட்டுள்ளது. புதிய வரைவுகள் எதுவும் உருவாகாது.",
+    killSwitchBanner: "எல்லா செயல்களையும் நிறுத்திவிட்டேன். மீண்டும் ஆன் செய்யும் வரை எதுவும் அனுப்பப்படாது.",
     emptyDefault: "இன்னும் எதுவும் இல்லை",
   },
   demo: {
@@ -609,7 +611,8 @@ const ta: DeepStrings<typeof en> = {
   needs: {
     title: "உங்களுக்காக காத்திருப்பவை",
     subtitle: "அவசரமானவை முதலில்.",
-    empty: "உங்களுக்காக எதுவும் இல்லை",
+    // NEEDS NATIVE REVIEW
+    empty: "இப்போது உங்க அனுமதிக்கு எதுவும் இல்லை. மாறினால் உடனே சொல்றேன்.",
     nextCheck: "அடுத்த சோதனை {date}",
     viewAll: "அனைத்தையும் பார் ({count})",
   },

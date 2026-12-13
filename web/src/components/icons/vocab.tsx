@@ -6,7 +6,7 @@
  */
 import { Check, CircleDashed, Clock, Loader2, Scale, Store, Truck, Users, X } from "lucide-react";
 import { cn } from "cn";
-import { LampGlyph } from "@/components/story/LampGlyph";
+import { KaavalMascot } from "@/components/story/KaavalMascot";
 
 type IconProps = { className?: string; title?: string };
 
@@ -29,13 +29,9 @@ export function TeamIcon({ className, title }: IconProps) {
   return <Users className={cn("size-5", className)} strokeWidth={1.75} {...a11y(title)} />;
 }
 
-/** Kanakku Kaaval, the assistant. */
+/** Kanakku Kaaval, the assistant (2D checkmark-shield emblem). */
 export function KaavalIcon({ className, title }: IconProps) {
-  return (
-    <span className={cn("inline-flex", className)} {...a11y(title)}>
-      <LampGlyph className="size-full" />
-    </span>
-  );
+  return <KaavalMascot variant="head" size="xs" label={title} className={cn("size-full", className)} />;
 }
 
 /**

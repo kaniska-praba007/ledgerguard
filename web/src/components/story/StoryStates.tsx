@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AlertCircle, Clock, Inbox, PauseCircle, RefreshCw, ShieldAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { StoryApiError } from "@/lib/api/story";
 import { clearDemoBusinessId } from "@/lib/demo/demo";
 import { cn } from "cn";
+import { KaavalMascot } from "./KaavalMascot";
 import { StoryButton } from "./StoryButton";
 
 export function StoryLoading({ waking = false, className }: { waking?: boolean; className?: string }) {
@@ -22,14 +24,17 @@ export function StoryLoading({ waking = false, className }: { waking?: boolean; 
         <div className="h-24 animate-pulse rounded-xl bg-ink/10 motion-reduce:animate-none" />
       </div>
       <div className="h-32 animate-pulse rounded-xl bg-ink/10 motion-reduce:animate-none" />
-      <p className="text-sm text-ink-soft">{waking ? t("waking") : t("loading")}</p>
+      <div className="flex items-center gap-3">
+        <KaavalMascot variant="analyze" size="md" className="motion-safe:animate-pulse" />
+        <p className="text-sm text-ink-soft">{waking ? t("waking") : t("loading")}</p>
+      </div>
     </div>
   );
 }
 
 export function StoryEmpty({
   message,
-  icon: Icon = Inbox,
+  icon: Icon,
   className,
 }: {
   message?: string;
@@ -44,7 +49,11 @@ export function StoryEmpty({
         className
       )}
     >
-      <Icon className="size-7 text-ink-soft/80" aria-hidden="true" />
+      {Icon ? (
+        <Icon className="size-7 text-ink-soft/80" aria-hidden="true" />
+      ) : (
+        <KaavalMascot variant="review" size="md" />
+      )}
       <p className="text-sm font-medium text-ink">{message ?? t("emptyDefault")}</p>
     </div>
   );
@@ -76,11 +85,12 @@ export function StoryError({
         className
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <AlertCircle className="mt-0.5 size-5 shrink-0 text-bahi" aria-hidden="true" />
+      <div className="flex items-center gap-3">
+        <KaavalMascot variant="alert" size={compact ? "sm" : "md"} />
         <div>
           <p className="text-sm font-semibold">{t("errorTitle")}</p>
-          {timeText && <p className="text-xs text-ink-soft">{t("staleAt", { time: timeText })}</p>}
+          <p className="text-xs text-ink-soft">{t("networkErrorBody")}</p>
+          {timeText && <p className="mt-0.5 text-xs text-ink-soft">{t("staleAt", { time: timeText })}</p>}
         </div>
       </div>
       {onRetry && (
@@ -112,12 +122,12 @@ export function StoryRefused({
     <div
       role="alert"
       className={cn(
-        "flex items-start gap-2.5 rounded-xl border border-bahi/30 bg-bahi/5 px-4 py-3 text-ink",
+        "flex items-center gap-3 rounded-xl border border-bahi/30 bg-bahi/5 px-4 py-3 text-ink",
         !compact && "mx-auto my-6 max-w-xl",
         className
       )}
     >
-      <ShieldAlert className="mt-0.5 size-5 shrink-0 text-bahi" aria-hidden="true" />
+      <KaavalMascot variant="alert" size={compact ? "sm" : "md"} />
       <div>
         <p className="text-sm font-semibold">{t("refusedTitle")}</p>
         <p className="text-sm text-ink-soft">{message}</p>
@@ -137,8 +147,40 @@ export function StoryRateLimited({
   compact?: boolean;
   className?: string;
 }) {
+  const initial = Math.max(1, Math.ceil(retryAfterSeconds));
+  return (
+    <RateLimitedCountdown
+      key={initial}
+      initialSeconds={initial}
+      onRetry={onRetry}
+      compact={compact}
+      className={className}
+    />
+  );
+}
+
+function RateLimitedCountdown({
+  initialSeconds,
+  onRetry,
+  compact,
+  className,
+}: {
+  initialSeconds: number;
+  onRetry?: () => void;
+  compact: boolean;
+  className?: string;
+}) {
   const t = useTranslations("story.states");
-  const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+  const [remaining, setRemaining] = useState(initialSeconds);
+
+  useEffect(() => {
+    if (remaining <= 0) return;
+    const id = window.setInterval(() => {
+      setRemaining((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [remaining]);
+
   return (
     <div
       role="alert"
@@ -148,11 +190,13 @@ export function StoryRateLimited({
         className
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <Clock className="mt-0.5 size-5 shrink-0 text-amber-800" aria-hidden="true" />
+      <div className="flex items-center gap-3">
+        <KaavalMascot variant="watch" size={compact ? "sm" : "md"} />
         <div>
           <p className="text-sm font-semibold">{t("rateLimitedTitle")}</p>
-          <p className="text-sm text-ink-soft">{t("rateLimitedBody", { minutes })}</p>
+          <p className="text-sm text-ink-soft tabular-nums">
+            {remaining > 0 ? t("rateLimitedCountdown", { seconds: remaining }) : t("rateLimitedReady")}
+          </p>
         </div>
       </div>
       {onRetry && (
@@ -190,7 +234,10 @@ export function StoryDemoReset({
         className
       )}
     >
-      <p className="text-sm font-semibold">{t("demoResetTitle")}</p>
+      <div className="flex items-center gap-2.5">
+        <KaavalMascot variant="head" size="xs" />
+        <p className="text-sm font-semibold">{t("demoResetTitle")}</p>
+      </div>
       <StoryButton variant="primary" onClick={reload} className="min-h-11 shrink-0">
         <RefreshCw className="size-4" aria-hidden="true" />
         {t("reload")}
@@ -209,7 +256,7 @@ export function KillSwitchBanner({ className }: { className?: string }) {
         className
       )}
     >
-      <PauseCircle className="size-4 shrink-0" aria-hidden="true" />
+      <KaavalMascot variant="head" size="xs" paused />
       <span>{t("killSwitchBanner")}</span>
     </div>
   );

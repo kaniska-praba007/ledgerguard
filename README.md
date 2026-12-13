@@ -153,3 +153,7 @@ Names only. Put values in `.env` locally and in the host's dashboard when deploy
 - **QRMP quarterly scheme support:** extend period scheduling, PMT-06 challan reminders, and IFF/quarterly GSTR-2B reconciliation for businesses below ₹5 crore turnover opting into QRMP alongside monthly filers.
 - **Encrypted Document Vault & WhatsApp Cloud delivery:** move invoice/GSTN files into tenant-isolated private object storage with short-lived signed download URLs, and upgrade WhatsApp click-to-chat hand-off to approved WhatsApp Business templates with opt-in checks and delivery/read receipts.
 - **Vernacular voice pipeline:** wire the existing Kaaval voice bar from simulated transcripts to live Sarvam STT/TTS endpoints while retaining mandatory confirmation read-backs before any L2 action.
+
+## Credits
+
+Kaaval mascot generated with Google Gemini and edited by the team.

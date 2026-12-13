@@ -7,7 +7,7 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { LanguageSwitcher, LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { ShopIcon } from "@/components/icons/vocab";
-import { LampGlyph } from "@/components/story/LampGlyph";
+import { KaavalMascot } from "@/components/story/KaavalMascot";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
 import { StoryLoading, StoryStatusBanner } from "@/components/story/StoryStates";
 import { personByRole, useStoryStatus } from "@/lib/story/repo";
@@ -62,7 +62,7 @@ export function StartScreen() {
       <header className="border-b border-paper-edge bg-white/75">
         <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-5 py-2.5">
           <div className="flex items-center gap-2">
-            <LampGlyph className="size-6 shrink-0" />
+            <KaavalMascot variant="head" className="size-6 shrink-0" />
             <SessionHeaderControls />
           </div>
           <LanguageSwitcher />

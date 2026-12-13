@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
-import { AlertTriangle, CheckCircle2, FileText, Link2Off, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Link2Off, ShieldCheck } from "lucide-react";
 import { StoryApiError } from "@/lib/api/story";
 import { fetchSupplierPage, submitSupplierResponse, type SupplierChoice } from "@/lib/api/supplier";
 import { formatStoryDate, rupees } from "@/lib/story/format";
@@ -12,6 +12,7 @@ import hi from "../../../messages/story/hi";
 import kn from "../../../messages/story/kn";
 import ta from "../../../messages/story/ta";
 import type { DeepStrings } from "../../../messages/story/types";
+import { KaavalMascot, MascotSurface } from "./KaavalMascot";
 import { StoryButton } from "./StoryButton";
 import { StoryError, StoryLoading, StoryRateLimited } from "./StoryStates";
 
@@ -120,26 +121,28 @@ export function SupplierPageClient({ token }: { token: string }) {
   }, [lang]);
 
   return (
-    <NextIntlClientProvider locale={lang} messages={{ story: STORY_MESSAGES[lang] }}>
-      <main lang={lang} className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-6 sm:py-10">
-        {loading ? (
-          <SupplierLoading waking={waking} />
-        ) : loadError ? (
-          <SupplierLoadError error={loadError} onRetry={retry} />
-        ) : data ? (
-          <SupplierCard
-            token={token}
-            data={data}
-            lang={lang}
-            initialReply={storedReply}
-            onReplyRecorded={(reply) => {
-              writeStoredReply(token, reply);
-              setStoredReply(reply);
-            }}
-          />
-        ) : null}
-      </main>
-    </NextIntlClientProvider>
+    <MascotSurface mode="head-only">
+      <NextIntlClientProvider locale={lang} messages={{ story: STORY_MESSAGES[lang] }}>
+        <main lang={lang} className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-4 py-6 sm:py-10">
+          {loading ? (
+            <SupplierLoading waking={waking} />
+          ) : loadError ? (
+            <SupplierLoadError error={loadError} onRetry={retry} />
+          ) : data ? (
+            <SupplierCard
+              token={token}
+              data={data}
+              lang={lang}
+              initialReply={storedReply}
+              onReplyRecorded={(reply) => {
+                writeStoredReply(token, reply);
+                setStoredReply(reply);
+              }}
+            />
+          ) : null}
+        </main>
+      </NextIntlClientProvider>
+    </MascotSurface>
   );
 }
 
@@ -266,7 +269,7 @@ function SupplierCard({
     <section className="overflow-hidden rounded-2xl border border-ink/15 bg-white shadow-sm" aria-labelledby="supplier-heading">
       <header className="flex items-center justify-between gap-3 border-b border-ink/10 bg-paper/60 px-5 py-3.5">
         <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <FileText className="size-4 shrink-0 text-bahi" aria-hidden="true" />
+          <KaavalMascot variant="head" className="size-5 shrink-0" />
           <span className="truncate">{data.businessName}</span>
         </div>
         <span className="shrink-0 rounded-sm border border-dashed border-ink/40 bg-white px-1.5 py-0.5 text-[0.7rem] font-medium text-ink-soft">

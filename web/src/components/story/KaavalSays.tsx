@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { LampGlyph } from "./LampGlyph";
+import { KaavalMascot, type KaavalVariant } from "./KaavalMascot";
 
 /**
  * Kanakku Kaaval speaks: money first, then the reason, in one line; then at most three
@@ -9,13 +9,18 @@ export function KaavalSays({
   children,
   actions,
   tone = "calm",
+  pose,
   className,
 }: {
   children: React.ReactNode;
   actions?: React.ReactNode;
   tone?: "calm" | "alert" | "good";
+  pose?: KaavalVariant;
   className?: string;
 }) {
+  const resolvedPose: KaavalVariant =
+    pose ?? (tone === "alert" ? "watch" : tone === "good" ? "verified" : "head");
+
   return (
     <section
       aria-live="polite"
@@ -27,8 +32,12 @@ export function KaavalSays({
         className
       )}
     >
-      <div className="flex gap-3">
-        <LampGlyph className="mt-0.5 size-6 shrink-0" />
+      <div className="flex items-start gap-3">
+        <KaavalMascot
+          variant={resolvedPose}
+          size={resolvedPose === "head" ? "sm" : "md"}
+          className="mt-0.5 shrink-0"
+        />
         <p className="text-[1.05rem] leading-relaxed text-ink">{children}</p>
       </div>
       {actions && <div className="mt-3 flex flex-wrap gap-2 pl-9">{actions}</div>}
