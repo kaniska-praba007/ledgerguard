@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, Download, ExternalLink, Printer } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, Mail, MessageCircle, Printer, Send, Share2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { KaavalIcon } from "@/components/icons/vocab";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -17,10 +17,10 @@ import {
   type LiveCaFlag,
   type LiveRateCase,
   StoryApiError,
-  type TraceFigure,
   type TraceLine,
 } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
+import { useHydrated } from "@/lib/browser-store";
+import { ENV, isMockActive } from "@/lib/env";
 import { HOME_BY_ROLE } from "@/lib/session/session";
 import {
   buildCaCaseLog,
@@ -32,6 +32,7 @@ import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
   isChaseClosed,
+  liveMessageStatus,
   personById,
   rateCases,
   stuckCase,
@@ -39,15 +40,19 @@ import {
   supplierSaidEvent,
   unknownCases,
   useStory,
+  useStoryStatus,
 } from "@/lib/story/repo";
-import type { Money } from "@/lib/story/types";
+import type { Money, StorySnapshot } from "@/lib/story/types";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
 import { MockGate } from "./MockGate";
 import { SampleMark } from "./SampleMark";
 import { KillSwitchBanner, StoryLoading, StoryStatusBanner } from "./StoryStates";
-import { useStoryStatus } from "@/lib/story/repo";
+
+function stripInternalCodes(text: string): string {
+  return text.replace(/\s*\(P\d+\)\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+}
 
 function nonZeroTaxParts(line: TraceLine): { label: "IGST" | "CGST" | "SGST"; amount: Money }[] {
   const parts: { label: "IGST" | "CGST" | "SGST"; amount: Money }[] = [];
@@ -55,6 +60,139 @@ function nonZeroTaxParts(line: TraceLine): { label: "IGST" | "CGST" | "SGST"; am
   if (line.cgst !== "0.00" && line.cgst !== "0") parts.push({ label: "CGST", amount: line.cgst });
   if (line.sgst !== "0.00" && line.sgst !== "0") parts.push({ label: "SGST", amount: line.sgst });
   return parts;
+}
+
+function buildMockTrace(story: StorySnapshot): FigureTrace {
+  const { month, bills } = story;
+  const chase = stuckCase(story);
+  const rate = rateCases(story)[0];
+  const gstinBill = bills.find((b) => b.id === "hosur-007" || b.invoiceNumber === "A-117");
+  const unknown = unknownCases(story)[0];
+  const matchedBills = bills.filter(
+    (b) => b.id !== chase?.billId && b.id !== rate?.billId && b.id !== gstinBill?.id
+  );
+
+  const creditLines: TraceLine[] = matchedBills.map((b) => {
+    const sup = supplierById(story, b.supplierId);
+    return {
+      ref: b.id,
+      kind: "bill",
+      label: `${b.invoiceNumber} · ${sup.name}`,
+      igst: b.igst,
+      cgst: b.cgst,
+      sgst: b.sgst,
+      included: true,
+      reason: b.source,
+    };
+  });
+
+  if (rate) {
+    const bill = billById(story, rate.billId);
+    const sup = supplierById(story, bill.supplierId);
+    creditLines.push({
+      ref: bill.id,
+      kind: "hold",
+      label: `${bill.invoiceNumber} · ${sup.name}`,
+      igst: rate.printedTax,
+      cgst: "0.00",
+      sgst: "0.00",
+      included: false,
+      reason: `${pct(rate.printedRate)} vs ${pct(rate.ruleRate)}`,
+    });
+  }
+
+  if (gstinBill) {
+    const sup = supplierById(story, gstinBill.supplierId);
+    creditLines.push({
+      ref: gstinBill.id,
+      kind: "hold",
+      label: `${gstinBill.invoiceNumber} · ${sup.name}`,
+      igst: gstinBill.igst,
+      cgst: gstinBill.cgst,
+      sgst: gstinBill.sgst,
+      included: false,
+      reason: "GSTIN check",
+    });
+  }
+
+  if (unknown && !(unknown.portalDone && unknown.decision === "reject")) {
+    creditLines.push({
+      ref: unknown.id,
+      kind: "return_record",
+      label: `${unknown.supplierLabel} (${unknown.seenIn})`,
+      igst: unknown.tax,
+      cgst: "0.00",
+      sgst: "0.00",
+      included: false,
+      reason: unknown.seenIn,
+    });
+  }
+
+  const stuckLines: TraceLine[] = [];
+  if (chase) {
+    const bill = billById(story, chase.billId);
+    const sup = supplierById(story, chase.supplierId);
+    stuckLines.push({
+      ref: bill.id,
+      kind: "bill",
+      label: `${bill.invoiceNumber} · ${sup.name}`,
+      igst: chase.amountAtStake,
+      cgst: "0.00",
+      sgst: "0.00",
+      included: true,
+      reason: chase.stage,
+    });
+  }
+
+  return {
+    period: month.period,
+    asOf: story.asOf,
+    basis: month.basis,
+    taxCollected: {
+      value: month.taxCollected,
+      lines: [
+        {
+          ref: `sales:${month.period}`,
+          kind: "sale",
+          label: month.period,
+          igst: month.taxCollected,
+          cgst: "0.00",
+          sgst: "0.00",
+          included: true,
+          reason: month.source,
+        },
+      ],
+      packs: [],
+    },
+    creditConfirmed: {
+      value: month.creditConfirmed,
+      lines: creditLines,
+      packs: [],
+    },
+    stuck: {
+      value: month.stuck,
+      lines: stuckLines,
+      packs: [],
+    },
+    toPay: {
+      value: month.toPay,
+      lines: [
+        {
+          ref: `setoff:${month.period}`,
+          kind: "setoff_step",
+          label: month.period,
+          igst: month.toPay,
+          cgst: "0.00",
+          sgst: "0.00",
+          included: true,
+          reason: month.source,
+        },
+      ],
+      packs: [],
+    },
+    toPayIfFixed: { value: month.toPayIfFixed, lines: [], packs: [] },
+    creditIfFixed: { value: month.creditIfFixed, lines: [], packs: [] },
+  };
 }
 
 /**
@@ -112,6 +250,7 @@ function CaPackDocument() {
   const tApp = useTranslations("app");
   const tPassport = useTranslations("story.passport");
   const locale = useLocale();
+  const hydrated = useHydrated();
   const { story, state, businessId, effectivePersonId, resetGeneration } = useStory();
   const mockActive = isMockActive();
 
@@ -177,9 +316,10 @@ function CaPackDocument() {
     };
   }, [mockActive, auditChainId]);
 
-  const trace = !mockActive && loadedTrace?.key === traceKey ? loadedTrace.data : null;
+  const liveTrace = !mockActive && loadedTrace?.key === traceKey ? loadedTrace.data : null;
   const activeTraceError = !mockActive && traceError?.key === traceKey ? traceError.err : null;
-  const traceLoading = !mockActive && !trace && !activeTraceError;
+  const traceLoading = !mockActive && !liveTrace && !activeTraceError;
+  const effectiveTrace = mockActive ? buildMockTrace(story) : liveTrace;
 
   const auditResult = auditChainId && loadedAudit?.chain === auditChainId ? loadedAudit.data : null;
   const activeAuditError = auditChainId && auditError?.chain === auditChainId ? auditError.message : null;
@@ -214,7 +354,7 @@ function CaPackDocument() {
       story.bills.find((b) => b.id === "sms-007") ??
       story.bills.find((b) => b.id.startsWith("sms-") && b.tax === flag.amount) ??
       null;
-    const title = bill ? `${tPassport("tilesBillTitle")} (${bill.invoiceNumber})` : flag.title;
+    const title = bill ? `${tPassport("tilesBillTitle")} (${bill.invoiceNumber})` : stripInternalCodes(flag.title);
     if (decision) {
       caDecisions.push({
         id: flag.id,
@@ -267,6 +407,37 @@ function CaPackDocument() {
     }
   }
 
+  // Add A-117 (GSTIN check) to Held items still open
+  const gstinProposal = (story.proposals ?? []).find(
+    (p) => p.kind === "confirm_reading" && p.question?.field === "supplier_gstin"
+  );
+  const gstinBill =
+    story.bills.find((b) => b.id === (gstinProposal?.question?.billId ?? "hosur-007")) ??
+    story.bills.find((b) => b.invoiceNumber === "A-117") ??
+    null;
+  const correctedChase = gstinBill
+    ? (story.proposals ?? []).find((p) => p.kind === "send_chase" && p.params?.billId === gstinBill.id)
+    : undefined;
+  const correctedSent = gstinBill
+    ? Boolean(liveMessageStatus(story, state, `gstin-${gstinBill.id}`, 1).sent)
+    : false;
+  if (gstinBill && !correctedSent) {
+    const sup = supplierById(story, gstinBill.supplierId);
+    openHeldItems.push({
+      id: `gstin-${gstinBill.id}`,
+      title: `${gstinBill.invoiceNumber} · ${sup.name}`,
+      amount: gstinBill.tax,
+      status:
+        gstinProposal?.status === "pending"
+          ? t("statusBookkeeperGstin")
+          : correctedChase?.status === "pending"
+            ? t("statusOwnerCorrectedBill")
+            : gstinProposal
+              ? t("statusCorrectedBillSent")
+              : t("statusBookkeeperGstin"),
+    });
+  }
+
   if (unknown && !(unknown.portalDone && unknown.decision === "reject")) {
     openHeldItems.push({
       id: unknown.id,
@@ -281,70 +452,171 @@ function CaPackDocument() {
     });
   }
 
+  // Group FigureTrace lines by figure (included lines per figure, and excluded lines in Kept out)
+  const keptOutLines: TraceLine[] = [];
+  if (effectiveTrace) {
+    const seenKeptOut = new Set<string>();
+    for (const line of [
+      ...effectiveTrace.creditConfirmed.lines,
+      ...effectiveTrace.stuck.lines,
+    ]) {
+      if (line.included) continue;
+      const key = `${line.ref}:${line.label}:${line.reason}`;
+      if (seenKeptOut.has(key)) continue;
+      seenKeptOut.add(key);
+      keptOutLines.push(line);
+    }
+  }
+
   const figureRows: {
     key: "taxCollected" | "creditConfirmed" | "stuck" | "toPay";
     label: string;
     value: Money;
-    traceFigure: TraceFigure | null;
+    lines: TraceLine[];
     toneClass: string;
   }[] = [
     {
       key: "taxCollected",
       label: t("figures.taxCollected"),
-      value: trace ? trace.taxCollected.value : month.taxCollected,
-      traceFigure: trace ? trace.taxCollected : null,
+      value: effectiveTrace ? effectiveTrace.taxCollected.value : month.taxCollected,
+      lines: effectiveTrace ? effectiveTrace.taxCollected.lines.filter((l) => l.included) : [],
       toneClass: "text-ink",
     },
     {
       key: "creditConfirmed",
       label: t("figures.creditConfirmed"),
-      value: trace ? trace.creditConfirmed.value : month.creditConfirmed,
-      traceFigure: trace ? trace.creditConfirmed : null,
+      value: effectiveTrace ? effectiveTrace.creditConfirmed.value : month.creditConfirmed,
+      lines: effectiveTrace ? effectiveTrace.creditConfirmed.lines.filter((l) => l.included) : [],
       toneClass: "text-settled",
     },
     {
       key: "stuck",
       label: t("figures.stuck"),
-      value: trace ? trace.stuck.value : month.stuck,
-      traceFigure: trace ? trace.stuck : null,
+      value: effectiveTrace ? effectiveTrace.stuck.value : month.stuck,
+      lines: effectiveTrace ? effectiveTrace.stuck.lines.filter((l) => l.included) : [],
       toneClass: "text-amber",
     },
     {
       key: "toPay",
       label: t("figures.toPay"),
-      value: trace ? trace.toPay.value : month.toPay,
-      traceFigure: trace ? trace.toPay : null,
+      value: effectiveTrace ? effectiveTrace.toPay.value : month.toPay,
+      lines: effectiveTrace ? effectiveTrace.toPay.lines.filter((l) => l.included) : [],
       toneClass: "text-navy",
     },
   ];
 
+  // Build localized share payload
+  const pageUrl = hydrated && typeof window !== "undefined" ? window.location.href : "";
+  const signOffText = activeSignOff
+    ? t("signedOffLine", {
+        name: personName(activeSignOff.by),
+        date: d(activeSignOff.on),
+        time: activeSignOff.time || "—",
+      })
+    : t("notSignedOff");
+  const businessWithTag = story.business.sample
+    ? t("shareBusinessSample", { business: story.business.name })
+    : story.business.name;
+  const shareSummary = chase && chaseBill
+    ? t("shareMessage", {
+        month: monthLabel,
+        business: businessWithTag,
+        toPay: rupees(month.toPay),
+        waiting: rupees(chase.amountAtStake),
+        billNo: chaseBill.invoiceNumber,
+        signOff: signOffText,
+      })
+    : t("shareMessageNoChase", {
+        month: monthLabel,
+        business: businessWithTag,
+        toPay: rupees(month.toPay),
+        signOff: signOffText,
+      });
+  const shareFull = pageUrl ? `${shareSummary} · ${pageUrl}` : shareSummary;
+  const canWebShare =
+    hydrated && typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  const telegramBotUrl = ENV.telegramBotUsername
+    ? `https://t.me/${encodeURIComponent(ENV.telegramBotUsername)}`
+    : null;
+
   return (
     <div className="space-y-4">
-      {/* Action bar (hidden on print) */}
-      <div className="no-print flex flex-wrap items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={() =>
-            downloadCaPackJson({
-              story,
-              trace,
-              caseLog: log,
-              signedOff: activeSignOff,
-            })
-          }
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3.5 text-sm font-medium text-ink hover:bg-ink/5"
-        >
-          <Download className="size-4" aria-hidden="true" />
-          {t("downloadJson")}
-        </button>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy px-4 text-sm font-medium text-paper hover:bg-navy/90"
-        >
-          <Printer className="size-4" aria-hidden="true" />
-          {t("print")}
-        </button>
+      {/* Action & Share bar (hidden on print) */}
+      <div className="no-print space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Share row */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {canWebShare && (
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.share({
+                    title: t("title", { month: monthLabel }),
+                    text: shareSummary,
+                    url: pageUrl,
+                  }).catch(() => {});
+                }}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3 text-sm font-medium text-ink hover:bg-ink/5"
+              >
+                <Share2 className="size-4" aria-hidden="true" />
+                {t("shareNative")}
+              </button>
+            )}
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareFull)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3 text-sm font-medium text-ink hover:bg-ink/5"
+            >
+              <MessageCircle className="size-4 text-settled" aria-hidden="true" />
+              {t("shareWhatsapp")}
+            </a>
+            <a
+              href={`https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareSummary)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3 text-sm font-medium text-ink hover:bg-ink/5"
+            >
+              <Send className="size-4 text-navy" aria-hidden="true" />
+              {t("shareTelegram")}
+            </a>
+            <a
+              href={`mailto:?subject=${encodeURIComponent(t("title", { month: monthLabel }))}&body=${encodeURIComponent(shareFull)}`}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3 text-sm font-medium text-ink hover:bg-ink/5"
+            >
+              <Mail className="size-4 text-ink-soft" aria-hidden="true" />
+              {t("shareEmail")}
+            </a>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadCaPackJson({
+                  story,
+                  trace: liveTrace,
+                  caseLog: log,
+                  signedOff: activeSignOff,
+                })
+              }
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ink/25 bg-surface px-3.5 text-sm font-medium text-ink hover:bg-ink/5"
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t("downloadJson")}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-navy px-4 text-sm font-medium text-paper hover:bg-navy/90"
+            >
+              <Printer className="size-4" aria-hidden="true" />
+              {t("print")}
+            </button>
+          </div>
+        </div>
+        <p className="text-right text-xs text-ink-soft">{t("printTip")}</p>
       </div>
 
       {/* Single printable A4 / 390px document */}
@@ -372,7 +644,7 @@ function CaPackDocument() {
           </p>
         </header>
 
-        {/* 1. The Four Numbers + Trace Lines */}
+        {/* 1. FigureTrace grouped by figure */}
         <section aria-labelledby="pack-figures-heading" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="pack-figures-heading" className="text-sm font-semibold tracking-wide text-ink-soft uppercase">
@@ -395,15 +667,17 @@ function CaPackDocument() {
                   <span className="text-sm font-semibold text-ink">{row.label}</span>
                   <span className={cn("figures text-lg font-bold", row.toneClass)}>{rupees(row.value)}</span>
                 </div>
-                {row.traceFigure && row.traceFigure.lines.length > 0 && (
+                {row.lines.length > 0 && (
                   <ul className="mt-2 divide-y divide-ink/10 border-t border-ink/10 text-xs">
-                    {row.traceFigure.lines.map((line, idx) => {
+                    {row.lines.map((line, idx) => {
                       const taxes = nonZeroTaxParts(line);
                       return (
                         <li key={`${line.ref}-${idx}`} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
                           <div className="min-w-0 flex-1">
-                            <span className="font-medium text-ink">{line.label}</span>
-                            {line.reason && <span className="ml-1.5 text-ink-soft">· {line.reason}</span>}
+                            <span className="font-medium text-ink">{stripInternalCodes(line.label)}</span>
+                            {line.reason && (
+                              <span className="ml-1.5 text-ink-soft">· {stripInternalCodes(line.reason)}</span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2">
                             {taxes.map((part) => (
@@ -411,9 +685,6 @@ function CaPackDocument() {
                                 {part.label} {rupees(part.amount)}
                               </span>
                             ))}
-                            <span className={cn("rounded px-1.5 py-0.5 text-[0.68rem] font-medium", line.included ? "bg-settled/12 text-settled" : "bg-amber-soft text-amber")}>
-                              {line.included ? t("lineIncluded") : t("lineExcluded")}
-                            </span>
                           </div>
                         </li>
                       );
@@ -424,16 +695,30 @@ function CaPackDocument() {
             ))}
           </div>
 
-          {mockActive && (
-            <div className="rounded-xl border border-dashed border-ink/20 bg-paper/40 p-3 text-xs text-ink-soft">
-              <p className="font-medium text-ink">{t("mockBillsSummary", { count: story.bills.length })}</p>
-              <ul className="mt-1.5 space-y-1">
-                {story.bills.map((b) => {
-                  const sup = supplierById(story, b.supplierId);
+          {/* Kept out of the numbers */}
+          {keptOutLines.length > 0 && (
+            <div className="rounded-xl border border-amber/35 bg-amber-soft/20 p-3 print:break-inside-avoid print:bg-white">
+              <h3 className="text-xs font-semibold tracking-wide text-amber uppercase">
+                {t("keptOutHeading")}
+              </h3>
+              <ul className="mt-2 divide-y divide-amber/20 text-xs">
+                {keptOutLines.map((line, idx) => {
+                  const taxes = nonZeroTaxParts(line);
                   return (
-                    <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span>{b.invoiceNumber} · {sup.name}</span>
-                      <span className="figures text-ink">{rupees(b.tax)}</span>
+                    <li key={`${line.ref}-kept-${idx}`} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
+                      <div className="min-w-0 flex-1">
+                        <span className="font-semibold text-ink">{stripInternalCodes(line.label)}</span>
+                        {line.reason && (
+                          <span className="ml-1.5 text-ink-soft">· {stripInternalCodes(line.reason)}</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {taxes.map((part) => (
+                          <span key={part.label} className="figures text-ink">
+                            {part.label} {rupees(part.amount)}
+                          </span>
+                        ))}
+                      </div>
                     </li>
                   );
                 })}
@@ -483,7 +768,7 @@ function CaPackDocument() {
                 {caDecisions.map((dec) => (
                   <li key={dec.id} className="rounded-xl border border-paper-edge bg-paper/45 p-3 text-xs print:bg-white">
                     <p className="font-semibold text-ink">{dec.title}</p>
-                    <p className="mt-0.5 text-settled font-medium">
+                    <p className="mt-0.5 font-medium text-settled">
                       {t("decisionMeta", {
                         option: dec.option,
                         name: dec.by,
@@ -527,13 +812,7 @@ function CaPackDocument() {
               {t("signOffHeading")}
             </h2>
             <p className={cn("mt-1 text-sm font-semibold", activeSignOff ? "text-settled" : "text-ink-soft")}>
-              {activeSignOff
-                ? t("signedOffLine", {
-                    name: personName(activeSignOff.by),
-                    date: d(activeSignOff.on),
-                    time: activeSignOff.time || "—",
-                  })
-                : t("notSignedOff")}
+              {signOffText}
             </p>
           </div>
           <div>
@@ -582,8 +861,19 @@ function CaPackDocument() {
         </section>
 
         {/* Footer */}
-        <footer className="border-t border-paper-edge pt-3 text-xs font-medium text-ink-soft">
-          {t("footer")}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-edge pt-3 text-xs font-medium text-ink-soft">
+          <span>{t("footer")}</span>
+          {telegramBotUrl && (
+            <a
+              href={telegramBotUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="no-print inline-flex items-center gap-1 font-medium text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy"
+            >
+              <Send className="size-3.5" aria-hidden="true" />
+              {t("askTelegram")}
+            </a>
+          )}
         </footer>
       </article>
     </div>

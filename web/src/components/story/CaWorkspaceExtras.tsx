@@ -153,7 +153,7 @@ export function CaControlRoomHeader({
                 {(showRate && rateAmt) || (showDecision && decisionAmt) ? (
                   <>
                     {showRate && rateAmt && <span className="block figures">{`A-045: ${rupees(rateAmt)}`}</span>}
-                    {showDecision && decisionAmt && <span className="block figures">{`P5: ${rupees(decisionAmt)}`}</span>}
+                    {showDecision && decisionAmt && <span className="block figures">{`${t("kpi.tilesShort")}: ${rupees(decisionAmt)}`}</span>}
                   </>
                 ) : (
                   <span className="text-settled">{rupees("0.00")}</span>

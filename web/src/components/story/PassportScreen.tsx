@@ -144,7 +144,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
       out.push({
         id: flag.id,
         kind: "decision",
-        title: bill ? `${t("tilesBillTitle")} (${bill.invoiceNumber})` : flag.title,
+        title: bill ? `${t("tilesBillTitle")} (${bill.invoiceNumber})` : flag.title.replace(/\s*\(P\d+\)\s*/g, " ").trim(),
         amount: flag.amount,
         status: decision ? "decided" : "heldForCa",
         flag,
