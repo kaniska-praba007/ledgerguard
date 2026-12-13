@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ExternalLink, RefreshCw, Send } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
 import { createTelegramLink, disconnectChannel, fetchMyChannels, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
@@ -38,26 +39,43 @@ export function ConnectionsScreen() {
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
 
-      <header className="border-b border-paper-edge bg-paper">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
-          <Link
-            href={backHref}
-            aria-label={t("backHome")}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-ink-soft hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
-          >
-            <ArrowLeft className="size-5" aria-hidden="true" />
-          </Link>
-          <LampGlyph className="size-7 shrink-0" />
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-base font-semibold">{tShell("kaavalName")}</p>
-            {story && (
-              <p className="truncate text-xs text-ink-soft">
-                {story.business.name}, {story.business.town}
+      <header className="border-b border-paper-edge bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link
+              href={backHref}
+              aria-label={t("backHome")}
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-navy/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            </Link>
+            <LampGlyph className="size-7 shrink-0" />
+            <div className="leading-tight">
+              <p className="font-display whitespace-nowrap text-[0.95rem] font-semibold tracking-tight text-navy sm:text-base">
+                {tShell("kaavalName")}
               </p>
-            )}
+              {story && (
+                <p className="hidden whitespace-nowrap text-xs text-ink-soft @3xl/app:block">
+                  {story.business.name}, {story.business.town}
+                </p>
+              )}
+            </div>
           </div>
-          <HeaderDate responsive className="shrink-0 text-sm text-ink-soft" />
-          <LanguageSwitcher className="no-print shrink-0" />
+          <div className="no-print flex shrink-0 items-center gap-2">
+            <HeaderDate responsive className="text-xs font-medium text-ink-soft sm:text-sm" />
+            <SessionHeaderControls compact className="hidden sm:flex" />
+            <LanguageSwitcher className="shrink-0" />
+          </div>
+        </div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-paper-edge/60 px-3 py-1.5 text-xs text-ink-soft @3xl/app:hidden">
+          {story ? (
+            <p className="font-medium leading-snug text-ink">
+              {story.business.name}, {story.business.town}
+            </p>
+          ) : (
+            <span />
+          )}
+          <SessionHeaderControls className="sm:hidden" />
         </div>
       </header>
 

@@ -36,6 +36,7 @@ import {
 import { deriveBillStatus } from "@/lib/bill-status";
 import { useResultsPolling } from "@/lib/use-results-polling";
 import { formatDateTime, formatFileSize } from "@/lib/format";
+import { cn } from "cn";
 
 export function BillDetailClient({ documentId }: { documentId: number }) {
   const t = useTranslations("billDetail");
@@ -50,6 +51,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
   const [alreadyRunning, setAlreadyRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [processError, setProcessError] = useState<string | null>(null);
+  const [docView, setDocView] = useState<"split" | "original" | "processed">("split");
 
   useEffect(() => {
     let active = true;
@@ -259,9 +261,84 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
             </Alert>
           )}
 
-          {/* Side-by-side: original bill (left) + extracted fields (right) */}
-          <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-            <Card>
+          {/* Document Lineage Strip */}
+          <nav aria-label={t("lineage.label")} className="rounded-xl border border-paper-edge bg-surface px-4 py-3">
+            <p className="text-[0.7rem] font-semibold tracking-wide text-ink-soft uppercase">{t("lineage.label")}</p>
+            <ol className="mt-2 grid gap-2 text-xs sm:grid-cols-4">
+              <li className="flex items-center gap-2 rounded-lg border border-settled/30 bg-settled/8 px-2.5 py-2 font-medium text-settled">
+                <span className="size-2 shrink-0 rounded-full bg-settled" aria-hidden="true" />
+                <span>{t("lineage.uploaded")}</span>
+              </li>
+              <li
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border px-2.5 py-2 font-medium",
+                  shown
+                    ? "border-settled/30 bg-settled/8 text-settled"
+                    : processing
+                      ? "border-working/35 bg-working-soft text-working"
+                      : "border-paper-edge bg-paper text-ink-soft"
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 shrink-0 rounded-full",
+                    shown ? "bg-settled" : processing ? "bg-working" : "bg-ink-soft"
+                  )}
+                  aria-hidden="true"
+                />
+                <span>{t("lineage.extracted")}</span>
+              </li>
+              <li
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border px-2.5 py-2 font-medium",
+                  flaggedLines.size > 0
+                    ? "border-amber/35 bg-amber-soft text-amber"
+                    : shown
+                      ? "border-settled/30 bg-settled/8 text-settled"
+                      : "border-paper-edge bg-paper text-ink-soft"
+                )}
+              >
+                <span
+                  className={cn(
+                    "size-2 shrink-0 rounded-full",
+                    flaggedLines.size > 0 ? "bg-amber" : shown ? "bg-settled" : "bg-ink-soft"
+                  )}
+                  aria-hidden="true"
+                />
+                <span>{t("lineage.checked")}</span>
+              </li>
+              <li className="flex items-center gap-2 rounded-lg border border-stamp/25 bg-stamp/5 px-2.5 py-2 font-medium text-stamp">
+                <span className="size-2 shrink-0 rounded-full bg-stamp" aria-hidden="true" />
+                <span>{t("lineage.caReview")}</span>
+              </li>
+            </ol>
+          </nav>
+
+          {/* Two-view switcher: Original Document View vs Processed Extraction & Rules */}
+          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label={t("views.label")}>
+            {(["split", "original", "processed"] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={docView === mode}
+                onClick={() => setDocView(mode)}
+                className={cn(
+                  "min-h-9 rounded-lg border px-3 text-xs font-medium transition-colors",
+                  docView === mode
+                    ? "border-navy bg-navy text-paper"
+                    : "border-paper-edge bg-surface text-ink-soft hover:text-ink",
+                  mode === "split" && "hidden lg:inline-flex lg:items-center"
+                )}
+              >
+                {t(`views.${mode}`)}
+              </button>
+            ))}
+          </div>
+
+          {/* Original bill and processed extracted fields */}
+          <div className={cn("grid gap-6 lg:items-start", docView === "split" ? "lg:grid-cols-2" : "grid-cols-1")}>
+            <Card className={cn(docView === "processed" && "hidden")}>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle>{t("originalTitle")}</CardTitle>
                 <button
@@ -305,7 +382,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
               </CardContent>
             </Card>
 
-            <div className="space-y-4">
+            <div className={cn("space-y-4", docView === "original" && "hidden")}>
               {shown ? (
                 <ExtractedFieldsCard fields={shown.fields} />
               ) : results || processing ? null : (
@@ -334,7 +411,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
           </div>
 
           {/* Line items table + rule results */}
-          {shown && (
+          {shown && docView !== "original" && (
             <>
               <LineItemsTable
                 lineItemsField={shown.fields.line_items}

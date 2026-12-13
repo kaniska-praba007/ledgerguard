@@ -7,18 +7,22 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-devanagari), var(--font-noto-kannada), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-devanagari), var(--font-noto-kannada), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), Georgia, serif;
   /*
    * Figures (every ₹ amount, date and count) use a clear printed face: the handwritten Kalam
    * numerals read "9" as "q" and "1" as "/" (mock-v3 review, 10 Dec 2026). Kalam is kept for
-   * the khata page's month heading only (.hand).
+   * optional editorial marks only (.hand).
    */
-  --font-figures: var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), ui-sans-serif, sans-serif;
+  --font-figures: var(--font-jakarta), var(--font-noto-sans), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), ui-sans-serif, sans-serif;
   --font-hand: var(--font-kalam), var(--font-noto-tamil), var(--font-noto-kannada), var(--font-noto-devanagari), cursive;
-  /* Story palette: bahi-khata cloth, ledger paper, ruling, pen ink, brass lamp, rubber-stamp violet. */
+  /* Heritage Ledger & CA Desk semantic tokens */
   --color-bahi: var(--bahi);
   --color-bahi-deep: var(--bahi-deep);
+  --color-navy: var(--navy);
   --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-desk: var(--desk);
   --color-paper-edge: var(--paper-edge);
   --color-rule: var(--rule);
   --color-ink: var(--ink);
@@ -28,8 +32,12 @@
   --color-brass-soft: var(--brass-soft);
   --color-stamp: var(--stamp);
   --color-settled: var(--settled);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-heading: var(--font-sans);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-working: var(--working);
+  --color-working-soft: var(--working-soft);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -102,20 +110,26 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* Story palette (owner, bookkeeper, CA screens) */
+  /* Heritage Ledger & CA Desk palette */
   --bahi: #8e1b1b;
   --bahi-deep: #5e1010;
-  --paper: #eef2ea;
-  --paper-edge: #dfe6da;
-  --rule: #8fb0cc;
-  --ink: #1f2a44;
-  --ink-soft: #4a5672;
+  --navy: #0f1e36;
+  --paper: #f7f4ee;
+  --surface: #fffefa;
+  --desk: #f8fafc;
+  --paper-edge: #ddd6c8;
+  --rule: #c5ced9;
+  --ink: #0f1e36;
+  --ink-soft: #475569;
   --red-ink: #b3261e;
   --brass: #b8862b;
-  --brass-soft: #f1e3c2;
+  --brass-soft: #f6ead2;
   --stamp: #5b3f8c;
   --settled: #2f6b4f;
-  /* One ruled line of the khata page; ledger rows snap to multiples of it. */
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --working: #1d4ed8;
+  --working-soft: #dbeafe;
   --rule-pitch: 2.25rem;
 }
 
@@ -131,15 +145,18 @@
   }
 }
 
-/* ---------- Khata page ---------- */
+/* ---------- Khata cotton-rag surface (clean, zero horizontal lines slicing Indic scripts) ---------- */
 
-/* Ruled ledger paper: blue rules on the pitch, a double red margin on the left. */
 .khata-paper {
   background-color: var(--paper);
-  background-image:
-    linear-gradient(to right, transparent 2.35rem, color-mix(in oklab, var(--red-ink) 55%, transparent) 2.35rem, color-mix(in oklab, var(--red-ink) 55%, transparent) calc(2.35rem + 1px), transparent calc(2.35rem + 1px), transparent 2.6rem, color-mix(in oklab, var(--red-ink) 55%, transparent) 2.6rem, color-mix(in oklab, var(--red-ink) 55%, transparent) calc(2.6rem + 1px), transparent calc(2.6rem + 1px)),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule-pitch) - 1px), color-mix(in oklab, var(--rule) 70%, transparent) calc(var(--rule-pitch) - 1px), color-mix(in oklab, var(--rule) 70%, transparent) var(--rule-pitch));
-  background-attachment: local;
+}
+
+.desk-paper {
+  background-color: var(--desk);
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 /* Bahi-khata cloth, seen around the page on wide screens. */

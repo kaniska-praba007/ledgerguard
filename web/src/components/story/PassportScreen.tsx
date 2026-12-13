@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  CaAuditAndCommsPanel,
+  CaControlRoomHeader,
+  CaDocumentsPanel,
+  CaReconciliationPanel,
+  CaseLineageStrip,
+  PlainAssessmentSummary,
+  type CaWorkspaceView,
+} from "./CaWorkspaceExtras";
+
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Printer } from "lucide-react";
@@ -84,6 +94,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const mockActive = isMockActive();
 
   const [selectedId, setSelectedId] = useState<string>("");
+  const [workspaceView, setWorkspaceView] = useState<CaWorkspaceView>("exceptions");
   const [traceNonce, setTraceNonce] = useState(0);
   const [loadedTrace, setLoadedTrace] = useState<{ key: string; data: FigureTrace } | null>(null);
   const [traceError, setTraceError] = useState<{ key: string; err: StoryApiError | Error } | null>(null);
@@ -211,8 +222,10 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const storySignOff = !realSignOff ? story.close?.caSignedOff ?? null : null;
   const signed = Boolean(realSignOff || storySignOff);
 
-  const openHeldRate = items.find((i) => i.kind === "rate" && i.status === "held");
-  const heldTotal = openHeldRate?.amount ?? "0.00";
+  const openExceptionsCount = items.filter((i) => i.status === "held" || i.status === "heldForCa").length;
+  const closedDecisionsCount = items.length - openExceptionsCount;
+  const chaseItem = story.cases.find((c) => c.kind === "supplier_chase");
+  const pendingChasesCount = chaseItem && chaseItem.kind === "supplier_chase" && chaseItem.stage !== "closed" ? 1 : 0;
 
   const exportJson = () => {
     const pack = {
@@ -238,30 +251,33 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
     URL.revokeObjectURL(url);
   };
 
+  const openRateItem = items.find((i) => i.kind === "rate" && i.status === "held");
+  const openDecisionItem = items.find((i) => i.kind === "decision" && i.status === "heldForCa");
+
   return (
-    <div className="text-sm">
+    <div className="space-y-4 text-sm">
       <p className="mb-3 hidden border border-ink px-2 py-1 font-semibold print:block">
         {tCommon("sampleData")} · {tApp("complianceBadge")}
       </p>
 
       {/* Header: whose month, and where it stands. */}
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-ink/15 pb-3">
+      <header className="flex flex-wrap items-end justify-between gap-3 pb-1">
         <div>
-          <h1 className="text-xl font-semibold">
+          <h1 className="font-display text-2xl font-semibold text-navy">
             {t("title")} · {story.business.name}
           </h1>
-          <p className="text-ink-soft">
+          <p className="text-xs text-ink-soft">
             <span className="font-mono">{story.business.gstin}</span> · {t("period", { month: monthLabel })} · {t("profile")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {story.business.sample && (
-            <span className="rounded-sm border border-brass px-1.5 text-xs font-semibold text-brass">{tCommon("sample")}</span>
+            <span className="rounded-sm border border-brass px-1.5 py-0.5 text-xs font-semibold text-brass">{tCommon("sample")}</span>
           )}
           <span
             className={cn(
-              "rounded-sm px-2 py-0.5 text-xs font-semibold",
-              signed ? "bg-settled text-white" : "bg-ink/8 text-ink"
+              "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              signed ? "bg-settled text-white" : "border border-slate-300 bg-white text-ink"
             )}
           >
             {signed ? t("statusSigned") : t("statusOpen")}
@@ -269,70 +285,88 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
         </div>
       </header>
 
-      {/* The month in figures, as the CA reads them. */}
-      <dl className="grid grid-cols-2 gap-px border-b border-ink/15 bg-ink/10 sm:grid-cols-5">
-        {[
-          { label: t("sum.output"), value: month.taxCollected },
-          { label: t("sum.itc"), value: month.creditConfirmed },
-          { label: t("sum.carried"), value: month.stuck, red: true },
-          { label: t("sum.cash"), value: month.toPay, strong: true },
-          { label: t("sum.held"), value: heldTotal },
-        ].map((s) => (
-          <div key={s.label} className="bg-[#fbfcfa] px-3 py-2">
-            <dt className="text-xs text-ink-soft">{s.label}</dt>
-            <dd className={cn("figures text-lg tabular-nums", s.strong && "font-semibold", s.red && "text-red-ink")}>
-              {rupees(s.value)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="py-1.5 text-xs text-ink-soft">
+      <CaControlRoomHeader
+        story={story}
+        activeView={workspaceView}
+        onSelectView={setWorkspaceView}
+        openExceptionsCount={openExceptionsCount}
+        pendingChasesCount={pendingChasesCount}
+        closedDecisionsCount={closedDecisionsCount}
+        hasOpenRate={!!openRateItem}
+        openRateAmount={openRateItem?.amount}
+        hasOpenDecision={!!openDecisionItem}
+        openDecisionAmount={openDecisionItem?.amount}
+      />
+
+      <p className="text-xs text-ink-soft">
         {after2b
           ? t("sum.final", { date: d(calendarDate(story, "gov_list")) })
           : t("sum.provisional", { date: d(calendarDate(story, "kaaval_check")) })}{" "}
         · {t("sum.ifFixed", { amount: rupees(month.toPayIfFixed) })} · {t("sum.source")}: {month.source}
       </p>
 
-      {items.length === 0 ? (
+      {workspaceView === "documents" ? (
+        <CaDocumentsPanel story={story} />
+      ) : workspaceView === "reconciliation" ? (
+        <CaReconciliationPanel story={story} />
+      ) : workspaceView === "audit" ? (
+        <CaAuditAndCommsPanel story={story} log={log} />
+      ) : items.length === 0 ? (
         <div className="mt-4">
           <StoryEmpty message={t("empty")} />
         </div>
       ) : (
-        <div className="mt-3 grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_19rem]">
-          {/* Flags in scope */}
-          <nav aria-labelledby="flags-title" className="no-print self-start border border-ink/15 bg-white">
-            <h2 id="flags-title" className="border-b border-ink/10 px-3 py-2 font-semibold">
+        <div className="mt-3 grid gap-4 lg:grid-cols-[17.5rem_minmax(0,1fr)_19.5rem]">
+          {/* Exceptions awaiting review queue */}
+          <nav aria-labelledby="flags-title" className="no-print self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <h2 id="flags-title" className="border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-ink">
               {t("flagsTitle", { count: items.length })}
             </h2>
-            <ul>
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                    aria-current={item.id === selected?.id ? "true" : undefined}
-                    className={cn(
-                      "w-full border-l-[3px] px-3 py-2 text-left hover:bg-ink/4",
-                      item.id === selected?.id ? "border-ink bg-ink/5" : "border-transparent"
-                    )}
-                  >
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-xs text-ink-soft">{t(`kinds.${item.kind}`)}</span>
-                      <span className="figures tabular-nums">{rupees(item.amount)}</span>
-                    </span>
-                    <span className="block leading-snug">{item.title}</span>
-                    <StatusChip status={item.status} label={t(`status.${item.status}`)} />
-                  </button>
-                </li>
-              ))}
+            <ul className="divide-y divide-slate-100">
+              {items.map((item) => {
+                const isSelected = item.id === selected?.id;
+                const isUnverifiedRate = item.kind === "rate" && item.rateCase.rulePack.status !== "VERIFIED";
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(item.id)}
+                      aria-current={isSelected ? "true" : undefined}
+                      className={cn(
+                        "w-full border-l-[3px] px-3.5 py-2.5 text-left transition-colors hover:bg-slate-50",
+                        isSelected ? "border-navy bg-slate-50/90" : "border-transparent"
+                      )}
+                    >
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-[0.7rem] font-medium text-ink-soft uppercase">{t(`kinds.${item.kind}`)}</span>
+                        <span className="figures font-semibold tabular-nums text-ink">{rupees(item.amount)}</span>
+                      </span>
+                      <span className="mt-0.5 block font-medium leading-snug text-ink">{item.title}</span>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <StatusChip status={item.status} label={t(`status.${item.status}`)} />
+                        {isUnverifiedRate && (
+                          <span className="inline-block rounded-sm border border-amber/40 bg-amber-soft/60 px-1.5 py-0.5 text-[0.68rem] font-medium text-amber">
+                            {tCommon("unverified")}
+                          </span>
+                        )}
+                        {item.bill && (
+                          <span className="text-[0.68rem] text-ink-soft tabular-nums">
+                            {`#${item.bill.invoiceNumber} · ${d(item.bill.invoiceDate)}`}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
-          {/* Evidence for the selected flag */}
+          {/* 01-03 Evidence-first review panel */}
           {selected && (
-            <section aria-labelledby="evidence-title" className="min-w-0 border border-ink/15 bg-white">
-              <h2 id="evidence-title" className="flex items-baseline justify-between gap-2 border-b border-ink/10 px-4 py-2">
-                <span className="font-semibold">{t("ev.title")}</span>
+            <section aria-labelledby="evidence-title" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+              <h2 id="evidence-title" className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+                <span className="font-semibold text-ink">{t("ev.title")}</span>
                 <span className="truncate text-xs text-ink-soft">{selected.title}</span>
               </h2>
               <Evidence
@@ -346,11 +380,11 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
             </section>
           )}
 
-          {/* Decisions, sign-off, log, export */}
+          {/* 04 · Decisions, sign-off, log, export */}
           <aside className="space-y-4 self-start">
             {selected && (
-              <section className="border border-ink/15 bg-white" aria-labelledby="decision-title">
-                <h2 id="decision-title" className="border-b border-ink/10 px-3 py-2 font-semibold">
+              <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs" aria-labelledby="decision-title">
+                <h2 id="decision-title" className="border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-ink">
                   {selected.kind === "rate" ? t("release.title") : t("decision.title")}
                 </h2>
                 {selected.kind === "decision" ? (
@@ -375,8 +409,8 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
               </section>
             )}
 
-            <section className="border border-ink/15 bg-white" aria-labelledby="signoff-title">
-              <h2 id="signoff-title" className="border-b border-ink/10 px-3 py-2 font-semibold">
+            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs" aria-labelledby="signoff-title">
+              <h2 id="signoff-title" className="border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-ink">
                 {t("signoff.title")}
               </h2>
               <SignOff
@@ -393,8 +427,8 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
               />
             </section>
 
-            <section className="border border-ink/15 bg-white" aria-labelledby="log-title">
-              <h2 id="log-title" className="border-b border-ink/10 px-3 py-2 font-semibold">
+            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs" aria-labelledby="log-title">
+              <h2 id="log-title" className="border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-ink">
                 {t("log.title")}
               </h2>
               <ol className="max-h-80 divide-y divide-ink/8 overflow-y-auto">
@@ -634,19 +668,33 @@ function Evidence({
     });
     rows.push({
       label: t("ev.card"),
-      body: decisionView ? (
-        <DecisionViewRows view={decisionView} />
-      ) : (
-        <dl className="grid grid-cols-[7rem_1fr] gap-x-2 text-xs">
-          <dt className="text-ink-soft">{t("ev.agent")}</dt>
-          <dd className="font-mono">{"EXCEPTION"}</dd>
-          <dt className="text-ink-soft">{t("ev.autonomy")}</dt>
-          <dd className="font-mono">{"L1"}</dd>
-          <dt className="text-ink-soft">{t("ev.action")}</dt>
-          <dd className="font-mono">{"ROUTE_TO_ACCOUNTANT"}</dd>
-          <dt className="text-ink-soft">{t("ev.approval")}</dt>
-          <dd>{item.decision ? `${item.decision.by}, ${item.decision.on} ${item.decision.time}` : t("ev.noApproval")}</dd>
-        </dl>
+      body: (
+        <PlainAssessmentSummary
+          extracted={!!bill}
+          matched={true}
+          ruleVerified={packs.length > 0 && packs.every((p) => p.status === "VERIFIED")}
+          approvalText={
+            item.decision
+              ? `${item.decision.by}, ${item.decision.on} ${item.decision.time}`
+              : t("ev.noApproval")
+          }
+          technicalCard={
+            decisionView ? (
+              <DecisionViewRows view={decisionView} />
+            ) : (
+              <dl className="grid grid-cols-[7rem_1fr] gap-x-2 text-xs">
+                <dt className="text-ink-soft">{t("ev.agent")}</dt>
+                <dd className="font-mono">{"EXCEPTION"}</dd>
+                <dt className="text-ink-soft">{t("ev.autonomy")}</dt>
+                <dd className="font-mono">{"L1"}</dd>
+                <dt className="text-ink-soft">{t("ev.action")}</dt>
+                <dd className="font-mono">{"ROUTE_TO_ACCOUNTANT"}</dd>
+                <dt className="text-ink-soft">{t("ev.approval")}</dt>
+                <dd>{item.decision ? `${item.decision.by}, ${item.decision.on} ${item.decision.time}` : t("ev.noApproval")}</dd>
+              </dl>
+            )
+          }
+        />
       ),
     });
     rows.push({
@@ -715,19 +763,33 @@ function Evidence({
     });
     rows.push({
       label: t("ev.card"),
-      body: decisionView ? (
-        <DecisionViewRows view={decisionView} />
-      ) : (
-        <dl className="grid grid-cols-[7rem_1fr] gap-x-2 text-xs">
-          <dt className="text-ink-soft">{t("ev.agent")}</dt>
-          <dd className="font-mono">{"EXCEPTION"}</dd>
-          <dt className="text-ink-soft">{t("ev.autonomy")}</dt>
-          <dd className="font-mono">{"L1"}</dd>
-          <dt className="text-ink-soft">{t("ev.action")}</dt>
-          <dd className="font-mono">{"ROUTE_TO_ACCOUNTANT"}</dd>
-          <dt className="text-ink-soft">{t("ev.approval")}</dt>
-          <dd>{item.closed ? `${item.closed.by}, ${item.closed.on} ${item.closed.time}` : t("ev.noApproval")}</dd>
-        </dl>
+      body: (
+        <PlainAssessmentSummary
+          extracted={!!bill}
+          matched={true}
+          ruleVerified={rc.rulePack.status === "VERIFIED"}
+          approvalText={
+            item.closed
+              ? `${item.closed.by}, ${item.closed.on} ${item.closed.time}`
+              : t("ev.noApproval")
+          }
+          technicalCard={
+            decisionView ? (
+              <DecisionViewRows view={decisionView} />
+            ) : (
+              <dl className="grid grid-cols-[7rem_1fr] gap-x-2 text-xs">
+                <dt className="text-ink-soft">{t("ev.agent")}</dt>
+                <dd className="font-mono">{"EXCEPTION"}</dd>
+                <dt className="text-ink-soft">{t("ev.autonomy")}</dt>
+                <dd className="font-mono">{"L1"}</dd>
+                <dt className="text-ink-soft">{t("ev.action")}</dt>
+                <dd className="font-mono">{"ROUTE_TO_ACCOUNTANT"}</dd>
+                <dt className="text-ink-soft">{t("ev.approval")}</dt>
+                <dd>{item.closed ? `${item.closed.by}, ${item.closed.on} ${item.closed.time}` : t("ev.noApproval")}</dd>
+              </dl>
+            )
+          }
+        />
       ),
     });
     rows.push({
@@ -742,15 +804,28 @@ function Evidence({
     });
   }
 
+  const lineageResolved = item.kind === "decision" ? !!item.decision : !!item.closed;
+  const lineageRuleUnverified =
+    item.kind === "rate"
+      ? item.rateCase.rulePack.status !== "VERIFIED"
+      : (trace?.creditConfirmed.packs ?? []).some((p) => p.status !== "VERIFIED") || (trace?.creditConfirmed.packs ?? []).length === 0;
+
   return (
-    <dl lang="en" className="divide-y divide-ink/8">
-      {rows.map((r) => (
-        <div key={r.label} className="grid gap-1 px-4 py-2.5 md:grid-cols-[8rem_minmax(0,1fr)]">
-          <dt className="text-xs font-medium text-ink-soft">{r.label}</dt>
-          <dd className="min-w-0">{r.body}</dd>
-        </div>
-      ))}
-    </dl>
+    <div>
+      <CaseLineageStrip
+        hasBill={!!bill}
+        isResolved={lineageResolved}
+        ruleUnverified={lineageRuleUnverified}
+      />
+      <dl lang="en" className="divide-y divide-slate-200">
+        {rows.map((r) => (
+          <div key={r.label} className="grid gap-1 px-4 py-3 md:grid-cols-[8.5rem_minmax(0,1fr)]">
+            <dt className="text-xs font-medium text-ink-soft">{r.label}</dt>
+            <dd className="min-w-0">{r.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 
@@ -759,8 +834,8 @@ function PackStatusBadge({ status, unverifiedLabel }: { status: PackRef["status"
   return (
     <span
       className={cn(
-        "rounded-sm border px-1 text-[0.7rem] font-medium",
-        verified ? "border-settled/50 text-settled" : "border-red-ink/40 text-red-ink"
+        "rounded-sm border px-1.5 py-0.5 text-[0.7rem] font-medium",
+        verified ? "border-settled/40 bg-settled/8 text-settled" : "border-amber/40 bg-amber-soft/70 text-amber"
       )}
     >
       {verified ? status : `${status} (${unverifiedLabel})`}
@@ -1035,7 +1110,7 @@ function TraceBreakdown({ trace }: { trace: FigureTrace }) {
                     <div className="min-w-0">
                       <span className="font-medium text-ink">{line.label}</span>{" "}
                       <span className="font-mono text-ink-soft">({line.ref})</span>{" "}
-                      <span className={line.included ? "text-settled" : "text-red-ink"}>
+                      <span className={line.included ? "text-settled" : "text-amber"}>
                         {`· ${line.included ? tTrace("included") : tTrace("excluded")}`}
                       </span>
                       {line.reason && <p className="text-ink-soft">{line.reason}</p>}
@@ -1071,9 +1146,9 @@ function TraceBreakdown({ trace }: { trace: FigureTrace }) {
 function StatusChip({ status, label }: { status: string; label: string }) {
   const tone =
     status === "closed" || status === "decided"
-      ? "border-settled/50 text-settled"
+      ? "border-settled/40 bg-settled/10 text-settled"
       : status === "held" || status === "heldForCa"
-        ? "border-red-ink/50 text-red-ink"
-        : "border-ink/25 text-ink-soft";
-  return <span className={cn("mt-1 inline-block rounded-sm border px-1 text-xs", tone)}>{label}</span>;
+        ? "border-amber/40 bg-amber-soft/70 text-amber"
+        : "border-slate-300 bg-slate-50 text-ink-soft";
+  return <span className={cn("inline-block rounded-sm border px-1.5 py-0.5 text-[0.7rem] font-medium", tone)}>{label}</span>;
 }

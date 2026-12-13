@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpenCheck, BriefcaseBusiness, Check } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { LanguageSwitcher, LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { ShopIcon } from "@/components/icons/vocab";
 import { LampGlyph } from "@/components/story/LampGlyph";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
@@ -58,11 +59,17 @@ export function StartScreen() {
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-paper text-ink">
       <ComplianceLine />
-      <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-8 pb-12">
-        <div className="flex items-center gap-3">
-          <LampGlyph className="size-10" />
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <header className="border-b border-paper-edge bg-white/75">
+        <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-5 py-2.5">
+          <div className="flex items-center gap-2">
+            <LampGlyph className="size-6 shrink-0" />
+            <SessionHeaderControls />
+          </div>
+          <LanguageSwitcher />
         </div>
+      </header>
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-6 pb-12">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
 
         <section aria-labelledby="lang-title" className="mt-8">
           <h2 id="lang-title" className="text-sm font-medium text-ink-soft">{t("languageTitle")}</h2>
@@ -77,8 +84,8 @@ export function StartScreen() {
                   aria-pressed={active}
                   onClick={() => pickLang(loc)}
                   className={cn(
-                    "flex min-h-14 items-center justify-between rounded-lg border px-4 text-lg outline-none focus-visible:ring-2 focus-visible:ring-brass",
-                    active ? "border-ink bg-ink text-paper" : "border-ink/20 bg-white hover:border-ink/50"
+                    "flex min-h-14 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-base leading-snug outline-none sm:px-4 sm:text-lg focus-visible:ring-2 focus-visible:ring-brass",
+                    active ? "border-navy bg-navy text-paper" : "border-paper-edge bg-surface hover:border-ink/50"
                   )}
                 >
                   {LOCALE_NAMES[loc]}
@@ -106,14 +113,14 @@ export function StartScreen() {
                     <button
                       type="button"
                       onClick={() => pickRole(role)}
-                      className="flex w-full items-start gap-4 rounded-lg border border-ink/20 bg-white px-4 py-4 text-left outline-none hover:border-ink/50 focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
+                      className="flex w-full items-start gap-3.5 rounded-lg border border-paper-edge bg-surface px-4 py-4 text-left outline-none hover:border-ink/50 focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
                     >
-                      <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-paper-edge text-ink">
+                      <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-paper text-ink">
                         <Icon className="size-6" />
                       </span>
-                      <span className="min-w-0">
-                        <span className="block text-lg font-semibold">{t(`roles.${role}`)}</span>
-                        <span className="block text-[0.95rem] text-ink-soft">{t(`roleBody.${role}`)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-lg font-semibold leading-snug">{t(`roles.${role}`)}</span>
+                        <span className="block text-[0.95rem] leading-snug text-ink-soft">{t(`roleBody.${role}`)}</span>
                         {person && (
                           <span className="mt-1 inline-block rounded-sm border border-dashed border-ink/40 px-1 text-xs text-ink-soft">
                             {t("sample", { name: role === "owner" ? `${person.name} · ${story.business.name}` : person.name })}

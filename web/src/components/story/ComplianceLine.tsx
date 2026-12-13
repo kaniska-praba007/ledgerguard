@@ -18,11 +18,11 @@ export function ComplianceLine({ className }: { className?: string }) {
   const after = story ? story.asOf === story.dataWindow.to : false;
 
   return (
-    <div className={cn("no-print bg-bahi-deep px-3 py-1 text-[0.7rem] leading-5 text-paper", className)}>
-      <p className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2">
+    <div className={cn("no-print border-b border-brass/35 bg-navy px-3 py-1 text-[0.7rem] leading-5 text-paper", className)}>
+      <p className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2">
         <span className="font-medium" lang="en">{tApp("complianceBadge")}</span>
         {story?.business.sample && (
-          <span className="rounded-sm border border-dashed border-paper/60 px-1">{tCommon("sampleData")}</span>
+          <span className="rounded-sm border border-dashed border-brass/70 px-1.5 text-[#f6ead2]">{tCommon("sampleData")}</span>
         )}
         {story && outsideWindow && (
           <span className="font-medium">

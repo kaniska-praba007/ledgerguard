@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, ChevronLeft, ChevronRight, Loader2, LogOut, RotateCcw, Smartphone } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
+import { useSession } from "@/components/session/SessionProvider";
 import { useLiveStoryContext } from "@/components/story/StoryProvider";
 import { StoryStatusBanner } from "@/components/story/StoryStates";
 import { postDemoReset, StoryApiError } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import { useHydrated } from "@/lib/browser-store";
 import { applyDemoParams, setDemo, setPhoneFrame, toggleDemoMenu, useDemo } from "@/lib/demo/demo";
-import { STORY_DATES, resetStory, setStoryDate, useStoryState } from "@/lib/mock/story/store";
+import { STORY_DATES, resetStory, useStoryState } from "@/lib/mock/story/store";
 import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import { formatStoryDate } from "@/lib/story/format";
 import type { Role } from "@/lib/story/types";
@@ -26,6 +26,7 @@ const VIEW_AS: Exclude<Role, "family">[] = ["owner", "bookkeeper", "ca"];
  */
 export function DemoLayer({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
+  const { mode } = useSession();
   const demo = useDemo();
   const live = useLiveStoryContext();
 
@@ -33,7 +34,7 @@ export function DemoLayer({ children }: { children: React.ReactNode }) {
     applyDemoParams();
   }, []);
 
-  const mockActive = isMockActive();
+  const mockActive = mode === "mock";
   const liveAllowed = Boolean(live.meProfile?.demo) && Boolean(live.story?.business.sample);
   if (!hydrated || !demo.on || (!mockActive && !liveAllowed)) return <>{children}</>;
 
@@ -59,12 +60,13 @@ function DemoBar() {
   const locale = useLocale();
   const router = useRouter();
   const demo = useDemo();
+  const { mode, setDemoDate } = useSession();
   const state = useStoryState();
   const { story, me, loading, businessId, effectivePersonId, applyDemoReset } = useStoryStatus();
   const [resetting, setResetting] = useState(false);
   const [resetError, setResetError] = useState<StoryApiError | Error | null>(null);
 
-  const mockActive = isMockActive();
+  const mockActive = mode === "mock";
   const busy = !mockActive && (loading || resetting);
   const index = STORY_DATES.indexOf(state.date);
 
@@ -80,7 +82,7 @@ function DemoBar() {
   const step = (delta: number) => {
     if (busy) return;
     const next = STORY_DATES[index + delta];
-    if (next) setStoryDate(next);
+    if (next) setDemoDate(next);
   };
 
   const handleReset = async () => {
@@ -167,7 +169,7 @@ function DemoBar() {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => setStoryDate(d)}
+                        onClick={() => setDemoDate(d)}
                         aria-current={active ? "step" : undefined}
                         className={cn(
                           "flex w-full flex-col items-start rounded-md border px-2 py-1.5 text-left text-sm disabled:opacity-50",

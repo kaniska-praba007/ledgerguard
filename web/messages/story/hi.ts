@@ -28,7 +28,11 @@ const hi: DeepStrings<typeof en> = {
     nameWithRole: "{name}, {role}",
     navKhata: "खाता",
     // NEEDS NATIVE REVIEW
+    navHome: "होम",
+    // NEEDS NATIVE REVIEW
     navNeeds: "आपके लिए",
+    // NEEDS NATIVE REVIEW
+    navActivity: "गतिविधि",
     navCapture: "बिल जोड़ें",
     navSpeak: "बोलिए",
     navUploads: "अपलोड",
@@ -37,6 +41,12 @@ const hi: DeepStrings<typeof en> = {
     navBills: "बिल",
     // NEEDS NATIVE REVIEW
     navConnections: "कनेक्शन",
+    // NEEDS NATIVE REVIEW
+    menu: "मेनू",
+    // NEEDS NATIVE REVIEW
+    switchRole: "भूमिका बदलें",
+    // NEEDS NATIVE REVIEW
+    talkHint: "तमिल, कन्नड़, हिंदी या अंग्रेज़ी में पूछें",
     language: "भाषा",
     outsideAfter: "नमूना कारोबार: {date} तक का डेटा",
     outsideBefore: "नमूना कारोबार: {date} से डेटा",
@@ -117,12 +127,89 @@ const hi: DeepStrings<typeof en> = {
   },
   khata: {
     title: "{month} का खाता",
+    // NEEDS NATIVE REVIEW
+    greeting: "नमस्ते, {name}",
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "मासिक फ़ाइलिंग",
     decTitle: "{month}, अब तक",
     decLine: "बिल {billNo} का क्रेडिट",
-    taxCollected: "आपने जो टैक्स वसूला",
+    // NEEDS NATIVE REVIEW
+    taxCollected: "आउटपुट GST टैक्स",
     creditConfirmed: "पक्का क्रेडिट",
+    // NEEDS NATIVE REVIEW
+    matchedIn2b: "GSTR-2B में मिलान",
     stuck: "अटका हुआ",
+    // NEEDS NATIVE REVIEW
+    missingFrom2b: "GSTR-2B में नहीं मिला",
     toPay: "भरना है",
+    // NEEDS NATIVE REVIEW
+    estGstPayable: "अनुमानित देय GST",
+    // NEEDS NATIVE REVIEW
+    gstPayableFinal: "देय GST",
+    // NEEDS NATIVE REVIEW
+    dueBy: "अंतिम तारीख़ {date}",
+    // NEEDS NATIVE REVIEW
+    estimateShort: "अनुमानित",
+    // NEEDS NATIVE REVIEW
+    basisFinalShort: "GSTR-2B के अनुसार ({date})",
+    // NEEDS NATIVE REVIEW
+    settledLine: "कोई छूटा 2B बिल नहीं",
+    // NEEDS NATIVE REVIEW
+    matchingNotEligibility: "मिलान केवल GSTR-2B में प्रविष्टि की पुष्टि करता है; अंतिम ITC पात्रता आपके CA तय करते हैं।",
+    // NEEDS NATIVE REVIEW
+    howCalculated: "यह कैसे जुड़ा?",
+    // NEEDS NATIVE REVIEW
+    howCalculatedTitle: "मासिक टैक्स विवरण",
+    // NEEDS NATIVE REVIEW
+    ifAdded: "बिल 0457 जुड़ने पर {amount} भरना होगा",
+    // NEEDS NATIVE REVIEW
+    ifFixedLabel: "छूटा बिल जुड़ने पर अनुमानित देय राशि",
+    // NEEDS NATIVE REVIEW
+    monthFinalNote: "मासिक सारांश पूरा हुआ",
+    // NEEDS NATIVE REVIEW
+    closedDateLine: "बंद {date}",
+    // NEEDS NATIVE REVIEW
+    signedByLabel: "CA: {name}",
+    // NEEDS NATIVE REVIEW
+    approvalsRecorded: "{count} मंज़ूरियाँ दर्ज",
+    // NEEDS NATIVE REVIEW
+    billsSummaryTitle: "ख़रीद बिल और रिकॉर्ड",
+    // NEEDS NATIVE REVIEW
+    billsSummaryLine: "{count} ख़रीद बिल सहेजे गए · {heldCount} जाँच के लिए",
+    // NEEDS NATIVE REVIEW
+    viewAllBills: "बिल देखें",
+    // NEEDS NATIVE REVIEW
+    needsApprovalBadge: "आपकी मंज़ूरी चाहिए",
+    // NEEDS NATIVE REVIEW
+    billMissingTag: "बिल {billNo} · GSTR-2B में नहीं",
+    // NEEDS NATIVE REVIEW
+    fixByLabel: "सप्लायर कट-ऑफ़ {date}",
+    // NEEDS NATIVE REVIEW
+    whatIDidTitle: "कावल ने क्या किया",
+    // NEEDS NATIVE REVIEW
+    stepSavedBill: "ख़रीद बिल {billNo} सहेजा ({date})",
+    // NEEDS NATIVE REVIEW
+    stepChecked2b: "GSTR-2B और IMS की जाँच की: रिकॉर्ड नहीं मिला",
+    // NEEDS NATIVE REVIEW
+    stepDraftedWaiting: "{lang} संदेश तैयार · आपकी मंज़ूरी की प्रतीक्षा",
+    // NEEDS NATIVE REVIEW
+    draftPreviewLabel: "तैयार संदेश ({lang})",
+    // NEEDS NATIVE REVIEW
+    translationLabel: "आपकी भाषा में",
+    // NEEDS NATIVE REVIEW
+    gstr2bCutoffNote: "कट-ऑफ़ के बाद सप्लायर के फ़ाइल करने पर GSTN इसे अगले GSTR-2B में दिखाता है।",
+    // NEEDS NATIVE REVIEW
+    reviewAndApprove: "देखें, सुधारें और मंज़ूर करें",
+    // NEEDS NATIVE REVIEW
+    seeDetails: "विवरण देखें",
+    // NEEDS NATIVE REVIEW
+    noMessageWithoutApproval: "आपकी मंज़ूरी के बिना सप्लायर को कोई संदेश नहीं भेजा जाता।",
+    // NEEDS NATIVE REVIEW
+    caughtUpTitle: "सब काम पूरे हैं",
+    // NEEDS NATIVE REVIEW
+    caughtUpBody: "कावल आपके बाकी बिलों और GSTR-2B अपडेट की निगरानी कर रहा है।",
+    // NEEDS NATIVE REVIEW
+    seeAgentActivity: "कावल गतिविधि केंद्र खोलें",
     // NEEDS NATIVE REVIEW
     basisEstimate: "14 तारीख तक अनुमान",
     basisFinal: "पक्का · {date} की सरकारी सूची",
@@ -342,6 +429,40 @@ const hi: DeepStrings<typeof en> = {
     did: "मैंने क्या किया",
     // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
     emptyFeed: "अभी कोई कदम नहीं। पहली जाँच 8 तारीख को है।",
+    // NEEDS NATIVE REVIEW
+    allDoneBadge: "सब पूरा",
+    // NEEDS NATIVE REVIEW
+    stepCount: "{count} कदम",
+    // NEEDS NATIVE REVIEW
+    inspectInputs: "{count} जुड़े रिकॉर्ड देखें",
+    // NEEDS NATIVE REVIEW
+    states: {
+      done: "पूरा हुआ",
+      approval: "मंज़ूरी ज़रूरी",
+      escalated: "CA को भेजा गया",
+      queued: "कतार में",
+    },
+    // NEEDS NATIVE REVIEW
+    tools: {
+      extraction: "दस्तावेज़ पाठन",
+      matcher: "GSTR-2B मिलान",
+      ruleRef: "GST नियम संदर्भ",
+      composer: "संदेश लेखक",
+      calculator: "देयता सारांश",
+      scheduler: "नियत तारीख़ निगरानी",
+      human: "दर्ज मानवीय मंज़ूरी",
+    },
+    // NEEDS NATIVE REVIEW
+    causes: {
+      missing2b: "GSTR-2B में नहीं",
+      unexpectedIms: "अनचाही IMS प्रविष्टि",
+      verifyField: "पाठन की पुष्टि करें",
+      verifyMatch: "मिलान की पुष्टि करें",
+      learnedRule: "CA समीक्षा नियम",
+      readyToClose: "बंद करने को तैयार",
+      uploadNeeded: "फ़ोटो ज़रूरी",
+      reviewNeeded: "आपकी पुष्टि ज़रूरी",
+    },
     remember: "मुझे क्या याद है",
     never: "कावल रिटर्न नहीं भरता, पैसे नहीं भरता, बिल नहीं बदलता।",
     lines: {
@@ -682,6 +803,96 @@ const hi: DeepStrings<typeof en> = {
       json: "सबूत पैक डाउनलोड करें (JSON, नमूना)",
       print: "प्रिंट",
     },
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "मासिक फ़ाइलिंग",
+    // NEEDS NATIVE REVIEW
+    matchingNoteShort: "मिलान ≠ ITC पात्रता",
+    // NEEDS NATIVE REVIEW
+    tabs: {
+      navLabel: "CA कार्यक्षेत्र दृश्य",
+      exceptions: "अपवाद",
+      documents: "दस्तावेज़",
+      reconciliation: "मिलान तालिका",
+      audit: "ऑडिट ट्रेल",
+    },
+    // NEEDS NATIVE REVIEW
+    kpi: {
+      financialTitle: "वित्तीय स्थिति",
+      outputTax: "आउटपुट टैक्स",
+      matched2b: "GSTR-2B में मिलान",
+      estPayable: "अनुमानित देय राशि",
+      excludedReview: "CA समीक्षा में रोकी गई राशि",
+      workflowTitle: "कार्य स्थिति",
+      awaitingCa: "CA प्रतीक्षित",
+      supplierFollowUps: "सप्लायर फ़ॉलो-अप",
+      resolvedChecks: "निपटाई गई जाँचें",
+    },
+    // NEEDS NATIVE REVIEW
+    lineage: {
+      heading: "दस्तावेज़ और निर्णय श्रृंखला",
+      original: "मूल बिल",
+      extracted: "OCR पाठन",
+      gstnCheck: "GSTR-2B / IMS जाँच",
+      kaavalAssessment: "कावल आकलन",
+      caDetermination: "CA निर्णय",
+    },
+    // NEEDS NATIVE REVIEW
+    docs: {
+      billsHeading: "ख़रीद बिल ({count})",
+      statementsHeading: "GSTN विवरण ({count})",
+      originalView: "मूल दस्तावेज़",
+      processedView: "संसाधित विवरण",
+      sourceChannel: "स्रोत माध्यम",
+      immutabilityNote: "अखंडता",
+      immutabilityDetail: "मूल फ़ाइलें अपरिवर्तनीय रहती हैं; सुधार अलग से जोड़े जाते हैं।",
+      invoiceTotal: "कुल राशि",
+    },
+    // NEEDS NATIVE REVIEW
+    recon: {
+      title: "ख़रीद रजिस्टर बनाम GSTR-2B / IMS",
+      subtitle: "अपलोड किए गए बिलों और सरकारी सूचियों की आमने-सामने स्थिति",
+      record: "दस्तावेज़",
+      supplier: "सप्लायर",
+      gstnStatus: "GSTR-2B / IMS स्थिति",
+      taxAmount: "टैक्स / कुल",
+      matchedRecovered: "अगले 2B में प्राप्त",
+      missing2b: "GSTR-2B में नहीं",
+      caClosed: "CA ने बंद किया",
+      heldRate: "{printed} बिल बनाम {rule} दर (रोका गया)",
+      matched2b: "GSTR-2B में मिलान",
+      imsOnlyTitle: "केवल IMS रिकॉर्ड (Tiles)",
+      imsActed: "अस्वीकृत / कार्रवाई की गई",
+      imsReview: "CA / मालिक की समीक्षा में",
+    },
+    // NEEDS NATIVE REVIEW
+    comms: {
+      title: "सप्लायर फ़ॉलो-अप पाइपलाइन",
+      boundaryTag: "मानवीय मंज़ूरी सहित",
+      stepDetected: "1. GSTR-2B में छूटा बिल मिला",
+      stepDrafted: "2. सप्लायर संदेश तैयार",
+      stepApproved: "3. मालिक की समीक्षा और मंज़ूरी",
+      stepDispatched: "4. प्रेषण दर्ज",
+      stepVerified: "5. GSTR-2B में सत्यापित",
+      pendingOwner: "मालिक की मंज़ूरी बाकी",
+      viaClickToChat: "मालिक का WhatsApp / नकली लिंक",
+      awaiting2b: "सप्लायर रिटर्न की प्रतीक्षा",
+      honestNote: "इस संस्करण में मालिक WhatsApp या नकली लिंक खोलते हैं; स्वचालित Cloud डिलीवरी रसीद आगे के चरण में जुड़ेगी।",
+    },
+    // NEEDS NATIVE REVIEW
+    assessment: {
+      extraction: "सबूत पाठन",
+      complete: "पूर्ण",
+      pending: "लंबित",
+      matching: "स्रोत मिलान",
+      confirmed: "पुष्ट",
+      needsReview: "समीक्षा ज़रूरी",
+      ruleStatus: "नियम स्थिति",
+      verified: "सत्यापित",
+      unverified: "असत्यापित",
+      autoDecision: "स्वचालित टैक्स निर्णय",
+      none: "कोई नहीं (CA तय करते हैं)",
+      technicalRecord: "तकनीकी निर्णय रिकॉर्ड देखें",
+    },
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {
@@ -728,6 +939,38 @@ const hi: DeepStrings<typeof en> = {
     unavailable: "इस सर्वर पर चैट चैनल अभी चालू नहीं हैं।",
     mockNote: "मॉक मोड में केवल झलक। Telegram जोड़ने के लिए लाइव API पर जाएँ।",
     backHome: "वापस",
+  },
+  // NEEDS NATIVE REVIEW
+  session: {
+    modePrototype: "प्रोटोटाइप",
+    modeSample: "नमूना दुकान",
+    modeOwn: "मेरी दुकान",
+    leaveSession: "सत्र छोड़ें",
+  },
+  // NEEDS NATIVE REVIEW
+  landing: {
+    promise: "छोटे व्यापारों के बिलों को मुनीम-तैयार रिकॉर्ड में बदलता है और हर GST अंतर को मानवीय मंज़ूरी तक आगे बढ़ाता है।",
+    trustLine: "कभी फ़ाइल नहीं करता · आपकी मंज़ूरी माँगता है · टैक्स-नियम सवाल आपके CA को भेजता है",
+    doorsHeading: "LedgerGuard देखने का तरीक़ा चुनें",
+    activeBanner: "सक्रिय सत्र: {mode}",
+    resumeButton: "वापस जाएँ",
+    doorA: {
+      title: "प्रोटोटाइप देखें",
+      badge: "ब्राउज़र में · कुछ सहेजा नहीं जाएगा",
+      body: "बिना किसी बैकएंड कॉल के मासिक खाता, कावल याद-दहानी और CA पासपोर्ट ऑफ़लाइन देखें।",
+      cta: "प्रोटोटाइप खोलें",
+    },
+    doorB: {
+      title: "नमूना दुकान आज़माएँ",
+      badge: "लाइव API",
+      body: "Sri Murugan Stores के लाइव API से जुड़ें और Ramesh, Lakshmi या Prakash के रूप में प्रवेश करें।",
+      cta: "व्यक्ति चुनें",
+    },
+    doorC: {
+      title: "अपनी दुकान शुरू करें",
+      badge: "जल्द आ रहा है",
+      body: "OTP से साइन इन करें और अपने GST बिल निजी खाते में अपलोड करें।",
+    },
   },
 };
 

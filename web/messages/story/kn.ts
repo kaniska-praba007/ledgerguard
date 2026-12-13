@@ -26,7 +26,11 @@ const kn: DeepStrings<typeof en> = {
     nameWithRole: "{name}, {role}",
     navKhata: "ಲೆಕ್ಕ",
     // NEEDS NATIVE REVIEW
+    navHome: "ಮುಖಪುಟ",
+    // NEEDS NATIVE REVIEW
     navNeeds: "ನಿಮಗಾಗಿ",
+    // NEEDS NATIVE REVIEW
+    navActivity: "ಚಟುವಟಿಕೆ",
     navCapture: "ಬಿಲ್ ಸೇರಿಸಿ",
     navSpeak: "ಮಾತನಾಡಿ",
     navUploads: "ಅಪ್‌ಲೋಡ್‌ಗಳು",
@@ -35,6 +39,12 @@ const kn: DeepStrings<typeof en> = {
     navBills: "ಬಿಲ್‌ಗಳು",
     // NEEDS NATIVE REVIEW
     navConnections: "ಸಂಪರ್ಕಗಳು",
+    // NEEDS NATIVE REVIEW
+    menu: "ಮೆನು",
+    // NEEDS NATIVE REVIEW
+    switchRole: "ಪಾತ್ರ ಬದಲಿಸಿ",
+    // NEEDS NATIVE REVIEW
+    talkHint: "ತಮಿಳು, ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ",
     language: "ಭಾಷೆ",
     outsideAfter: "ಮಾದರಿ ವ್ಯಾಪಾರ: {date} ರವರೆಗಿನ ಡೇಟಾ",
     outsideBefore: "ಮಾದರಿ ವ್ಯಾಪಾರ: {date} ರಿಂದ ಡೇಟಾ",
@@ -115,12 +125,89 @@ const kn: DeepStrings<typeof en> = {
   },
   khata: {
     title: "{month} ಲೆಕ್ಕ",
+    // NEEDS NATIVE REVIEW
+    greeting: "ನಮಸ್ಕಾರ, {name}",
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "ಮಾಸಿಕ ಫೈಲಿಂಗ್",
     decTitle: "{month}, ಇಲ್ಲಿಯವರೆಗೆ",
     decLine: "ಬಿಲ್ {billNo} ಕ್ರೆಡಿಟ್",
-    taxCollected: "ನೀವು ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ",
+    // NEEDS NATIVE REVIEW
+    taxCollected: "ಔಟ್‌ಪುಟ್ GST ತೆರಿಗೆ",
     creditConfirmed: "ಖಚಿತ ಕ್ರೆಡಿಟ್",
+    // NEEDS NATIVE REVIEW
+    matchedIn2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
     stuck: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ",
+    // NEEDS NATIVE REVIEW
+    missingFrom2b: "GSTR-2B ನಲ್ಲಿ ಕಾಣಿಸಿಲ್ಲ",
     toPay: "ಪಾವತಿಸಬೇಕಾದದ್ದು",
+    // NEEDS NATIVE REVIEW
+    estGstPayable: "ಅಂದಾಜು ಪಾವತಿಸಬೇಕಾದ GST",
+    // NEEDS NATIVE REVIEW
+    gstPayableFinal: "ಪಾವತಿಸಬೇಕಾದ GST",
+    // NEEDS NATIVE REVIEW
+    dueBy: "ಕೊನೆಯ ದಿನಾಂಕ {date}",
+    // NEEDS NATIVE REVIEW
+    estimateShort: "ಅಂದಾಜು",
+    // NEEDS NATIVE REVIEW
+    basisFinalShort: "GSTR-2B ಪ್ರಕಾರ ({date})",
+    // NEEDS NATIVE REVIEW
+    settledLine: "ಬಾಕಿ 2B ಬಿಲ್ ಇಲ್ಲ",
+    // NEEDS NATIVE REVIEW
+    matchingNotEligibility: "ಹೊಂದಾಣಿಕೆಯು GSTR-2B ದಾಖಲೆಯನ್ನು ಮಾತ್ರ ಖಚಿತಪಡಿಸುತ್ತದೆ; ಅಂತಿಮ ITC ಅರ್ಹತೆಯನ್ನು ನಿಮ್ಮ CA ಪರಿಶೀಲಿಸುತ್ತಾರೆ.",
+    // NEEDS NATIVE REVIEW
+    howCalculated: "ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕಹಾಕಲಾಗಿದೆ?",
+    // NEEDS NATIVE REVIEW
+    howCalculatedTitle: "ತಿಂಗಳ ತೆರಿಗೆ ವಿವರಣೆ",
+    // NEEDS NATIVE REVIEW
+    ifAdded: "ಬಿಲ್ 0457 ಸೇರಿಸಿದರೆ {amount} ಪಾವತಿಸಬೇಕು",
+    // NEEDS NATIVE REVIEW
+    ifFixedLabel: "ಬಾಕಿ ಬಿಲ್ ಸೇರಿಸಿದರೆ ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
+    // NEEDS NATIVE REVIEW
+    monthFinalNote: "ತಿಂಗಳ ಸಾರಾಂಶ ಪೂರ್ಣಗೊಂಡಿದೆ",
+    // NEEDS NATIVE REVIEW
+    closedDateLine: "ಮುಕ್ತಾಯ {date}",
+    // NEEDS NATIVE REVIEW
+    signedByLabel: "CA: {name}",
+    // NEEDS NATIVE REVIEW
+    approvalsRecorded: "{count} ಅನುಮೋದನೆಗಳು ದಾಖಲಾಗಿವೆ",
+    // NEEDS NATIVE REVIEW
+    billsSummaryTitle: "ಖರೀದಿ ಬಿಲ್‌ಗಳು ಮತ್ತು ದಾಖಲೆಗಳು",
+    // NEEDS NATIVE REVIEW
+    billsSummaryLine: "{count} ಖರೀದಿ ಬಿಲ್‌ಗಳು ಉಳಿದಿವೆ · {heldCount} ಪರಿಶೀಲನೆಗೆ",
+    // NEEDS NATIVE REVIEW
+    viewAllBills: "ಬಿಲ್ ನೋಡಿ",
+    // NEEDS NATIVE REVIEW
+    needsApprovalBadge: "ನಿಮ್ಮ ಅನುಮೋದನೆ ಬೇಕು",
+    // NEEDS NATIVE REVIEW
+    billMissingTag: "ಬಿಲ್ {billNo} · GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+    // NEEDS NATIVE REVIEW
+    fixByLabel: "ಪೂರೈಕೆದಾರರ ಗಡುವು {date}",
+    // NEEDS NATIVE REVIEW
+    whatIDidTitle: "ಕಾವಲು ಮಾಡಿದ ಕೆಲಸ",
+    // NEEDS NATIVE REVIEW
+    stepSavedBill: "ಖರೀದಿ ಬಿಲ್ {billNo} ಉಳಿಸಲಾಗಿದೆ ({date})",
+    // NEEDS NATIVE REVIEW
+    stepChecked2b: "GSTR-2B & IMS ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ದಾಖಲೆ ಕಾಣಿಸಿಲ್ಲ",
+    // NEEDS NATIVE REVIEW
+    stepDraftedWaiting: "{lang} ನೆನಪು ಸಿದ್ಧವಾಗಿದೆ · ನಿಮ್ಮ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ",
+    // NEEDS NATIVE REVIEW
+    draftPreviewLabel: "ಸಿದ್ಧಪಡಿಸಿದ ಸಂದೇಶ ({lang})",
+    // NEEDS NATIVE REVIEW
+    translationLabel: "ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ",
+    // NEEDS NATIVE REVIEW
+    gstr2bCutoffNote: "ಗಡುವಿನ ನಂತರ ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದರೆ, ಮುಂದಿನ GSTR-2B ಪಟ್ಟಿಯಲ್ಲಿ ಬರುತ್ತದೆ.",
+    // NEEDS NATIVE REVIEW
+    reviewAndApprove: "ಪರಿಶೀಲಿಸಿ, ತಿದ್ದಿ ಅನುಮೋದಿಸಿ",
+    // NEEDS NATIVE REVIEW
+    seeDetails: "ವಿವರ ನೋಡಿ",
+    // NEEDS NATIVE REVIEW
+    noMessageWithoutApproval: "ನಿಮ್ಮ ಅನುಮೋದನೆಯಿಲ್ಲದೆ ಪೂರೈಕೆದಾರರಿಗೆ ಯಾವುದೇ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
+    // NEEDS NATIVE REVIEW
+    caughtUpTitle: "ಎಲ್ಲಾ ಕೆಲಸಗಳು ಪೂರ್ಣವಾಗಿವೆ",
+    // NEEDS NATIVE REVIEW
+    caughtUpBody: "ಬಾಕಿ ಇರುವ ಬಿಲ್‌ಗಳು ಮತ್ತು GSTR-2B ನವೀಕರಣಗಳನ್ನು ಕಾವಲು ಗಮನಿಸುತ್ತಿದೆ.",
+    // NEEDS NATIVE REVIEW
+    seeAgentActivity: "ಕಾವಲು ಚಟುವಟಿಕೆ ಕೇಂದ್ರ ತೆರೆಯಿರಿ",
     // NEEDS NATIVE REVIEW
     basisEstimate: "14ನೇ ತಾರೀಖಿನವರೆಗೆ ಅಂದಾಜು",
     basisFinal: "ಖಚಿತ · {date} ಸರ್ಕಾರಿ ಪಟ್ಟಿ",
@@ -340,6 +427,40 @@ const kn: DeepStrings<typeof en> = {
     did: "ನಾನು ಮಾಡಿದ್ದು",
     // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
     emptyFeed: "ಇನ್ನೂ ಹಂತಗಳಿಲ್ಲ. ಮೊದಲ ಪರಿಶೀಲನೆ 8ನೇ ತಾರೀಖು.",
+    // NEEDS NATIVE REVIEW
+    allDoneBadge: "ಎಲ್ಲವೂ ಪೂರ್ಣ",
+    // NEEDS NATIVE REVIEW
+    stepCount: "{count} ಹಂತಗಳು",
+    // NEEDS NATIVE REVIEW
+    inspectInputs: "{count} ಲಿಂಕ್ ದಾಖಲೆಗಳನ್ನು ನೋಡಿ",
+    // NEEDS NATIVE REVIEW
+    states: {
+      done: "ಪೂರ್ಣಗೊಂಡಿದೆ",
+      approval: "ಅನುಮೋದನೆ ಬೇಕು",
+      escalated: "CA ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+      queued: "ಸರದಿಯಲ್ಲಿದೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    tools: {
+      extraction: "ದಾಖಲೆ ಓದುವಿಕೆ",
+      matcher: "GSTR-2B ಹೊಂದಾಣಿಕೆ",
+      ruleRef: "GST ನಿಯಮ ಉಲ್ಲೇಖ",
+      composer: "ಸಂದೇಶ ರಚನೆ",
+      calculator: "ತೆರಿಗೆ ಸಾರಾಂಶ",
+      scheduler: "ವೇಳಾಪಟ್ಟಿ ನಿಗಾ",
+      human: "ಮಾನವ ಅನುಮೋದನೆ ದಾಖಲೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    causes: {
+      missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+      unexpectedIms: "ಅನಿರೀಕ್ಷಿತ IMS ದಾಖಲೆ",
+      verifyField: "ಓದುವಿಕೆ ಖಚಿತಪಡಿಸಿ",
+      verifyMatch: "ಹೊಂದಾಣಿಕೆ ಖಚಿತಪಡಿಸಿ",
+      learnedRule: "CA ನಿಯಮ ಪರಿಶೀಲನೆ",
+      readyToClose: "ಮುಕ್ತಾಯಕ್ಕೆ ಸಿದ್ಧ",
+      uploadNeeded: "ಫೋಟೋ ಬೇಕು",
+      reviewNeeded: "ನಿಮ್ಮ ನಿರ್ಧಾರ ಬೇಕು",
+    },
     remember: "ನಾನು ನೆನಪಿಟ್ಟುಕೊಂಡಿರುವುದು",
     never: "ಕಾವಲು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ, ಪಾವತಿಸುವುದಿಲ್ಲ, ಬಿಲ್ ಬದಲಿಸುವುದಿಲ್ಲ.",
     lines: {
@@ -680,6 +801,96 @@ const kn: DeepStrings<typeof en> = {
       json: "ಪುರಾವೆ ಸಂಗ್ರಹ ಡೌನ್‌ಲೋಡ್ (JSON, ಮಾದರಿ)",
       print: "ಮುದ್ರಿಸಿ",
     },
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "ಮಾಸಿಕ ಫೈಲಿಂಗ್",
+    // NEEDS NATIVE REVIEW
+    matchingNoteShort: "ಹೊಂದಾಣಿಕೆ ≠ ITC ಅರ್ಹತೆ",
+    // NEEDS NATIVE REVIEW
+    tabs: {
+      navLabel: "CA ಕಾರ್ಯಕ್ಷೇತ್ರದ ನೋಟಗಳು",
+      exceptions: "ಅಪವಾದಗಳು",
+      documents: "ದಾಖಲೆಗಳು",
+      reconciliation: "ಹೊಂದಾಣಿಕೆ ಪಟ್ಟಿ",
+      audit: "ಲೆಕ್ಕಪರಿಶೋಧನಾ ದಾಖಲೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    kpi: {
+      financialTitle: "ಆರ್ಥಿಕ ಸ್ಥಿತಿ",
+      outputTax: "ಔಟ್‌ಪುಟ್ ತೆರಿಗೆ",
+      matched2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
+      estPayable: "ಅಂದಾಜು ಪಾವತಿಸಬೇಕಾದದ್ದು",
+      excludedReview: "CA ಪರಿಶೀಲನೆಯಲ್ಲಿ ಬಾಕಿ",
+      workflowTitle: "ಕೆಲಸದ ಸ್ಥಿತಿ",
+      awaitingCa: "CA ಪರಿಶೀಲನೆ",
+      supplierFollowUps: "ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕ",
+      resolvedChecks: "ಮುಗಿದ ಪರಿಶೀಲನೆಗಳು",
+    },
+    // NEEDS NATIVE REVIEW
+    lineage: {
+      heading: "ದಾಖಲೆ ಮತ್ತು ನಿರ್ಧಾರದ ಹಾದಿ",
+      original: "ಮೂಲ ಬಿಲ್",
+      extracted: "OCR ಓದುವಿಕೆ",
+      gstnCheck: "GSTR-2B / IMS ಪರಿಶೀಲನೆ",
+      kaavalAssessment: "ಕಾವಲು ಮೌಲ್ಯಮಾಪನ",
+      caDetermination: "CA ನಿರ್ಧಾರ",
+    },
+    // NEEDS NATIVE REVIEW
+    docs: {
+      billsHeading: "ಖರೀದಿ ಬಿಲ್‌ಗಳು ({count})",
+      statementsHeading: "GSTN ಪಟ್ಟಿಗಳು ({count})",
+      originalView: "ಮೂಲ ದಾಖಲೆ",
+      processedView: "ಓದಿದ ವಿವರಗಳು",
+      sourceChannel: "ಮೂಲ ಮಾರ್ಗ",
+      immutabilityNote: "ದೃಢತೆ",
+      immutabilityDetail: "ಮೂಲ ಬಿಲ್‌ಗಳು ಬದಲಾಗುವುದಿಲ್ಲ; ತಿದ್ದುಪಡಿಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಜೋಡಿಸಲಾಗುತ್ತದೆ.",
+      invoiceTotal: "ಒಟ್ಟು ಮೊತ್ತ",
+    },
+    // NEEDS NATIVE REVIEW
+    recon: {
+      title: "ಖರೀದಿ ದಾಖಲೆ vs GSTR-2B / IMS",
+      subtitle: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಬಿಲ್‌ಗಳು ಮತ್ತು ಸರ್ಕಾರಿ ಪಟ್ಟಿಗಳ ನೇರ ಹೋಲಿಕೆ",
+      record: "ದಾಖಲೆ",
+      supplier: "ಪೂರೈಕೆದಾರರು",
+      gstnStatus: "GSTR-2B / IMS ಸ್ಥಿತಿ",
+      taxAmount: "ತೆರಿಗೆ / ಒಟ್ಟು",
+      matchedRecovered: "ಮುಂದಿನ 2B ಯಲ್ಲಿ ಬಂದಿದೆ",
+      missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+      caClosed: "CA ಮುಕ್ತಾಯಗೊಳಿಸಿದರು",
+      heldRate: "{printed} ಬಿಲ್ vs {rule} ನಿಯಮ (ತಡೆ)",
+      matched2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
+      imsOnlyTitle: "IMS-ನಲ್ಲಿ ಮಾತ್ರ ಇರುವ ದಾಖಲೆ (Tiles)",
+      imsActed: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ / ಕ್ರಮ ಕೈಗೊಂಡಿದೆ",
+      imsReview: "CA / ಮಾಲೀಕರ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    comms: {
+      title: "ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕ ಹಾದಿ",
+      boundaryTag: "ಮಾನವ ಅನುಮೋದನೆಯೊಂದಿಗೆ",
+      stepDetected: "1. GSTR-2B ನಲ್ಲಿ ಇಲ್ಲದ ಬಿಲ್ ಪತ್ತೆ",
+      stepDrafted: "2. ಪೂರೈಕೆದಾರರ ಸಂದೇಶ ಸಿದ್ಧ",
+      stepApproved: "3. ಮಾಲೀಕರ ಅನುಮೋದನೆ",
+      stepDispatched: "4. ಕಳುಹಿಸುವಿಕೆ ದಾಖಲೆ",
+      stepVerified: "5. GSTR-2B ನಲ್ಲಿ ದೃಢೀಕರಣ",
+      pendingOwner: "ಮಾಲೀಕರ ಅನುಮೋದನೆಗೆ ಬಾಕಿ",
+      viaClickToChat: "ಮಾಲೀಕರ WhatsApp / ಮಾದರಿ ಲಿಂಕ್",
+      awaiting2b: "ಪೂರೈಕೆದಾರರ ಸಲ್ಲಿಕೆಗೆ ಕಾಯುತ್ತಿದೆ",
+      honestNote: "ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಮಾಲೀಕರು WhatsApp ಅಥವಾ ಮಾದರಿ ಲಿಂಕ್ ತೆರೆಯುತ್ತಾರೆ; ಸ್ವಯಂಚಾಲಿತ Cloud delivery receipts ಮುಂದಿನ ಹಂತದಲ್ಲಿದೆ.",
+    },
+    // NEEDS NATIVE REVIEW
+    assessment: {
+      extraction: "ಪುರಾವೆ ಓದುವಿಕೆ",
+      complete: "ಪೂರ್ಣ",
+      pending: "ಬಾಕಿ",
+      matching: "ಮೂಲ ಹೊಂದಾಣಿಕೆ",
+      confirmed: "ದೃಢವಾಗಿದೆ",
+      needsReview: "ಪರಿಶೀಲನೆ ಬೇಕು",
+      ruleStatus: "ನಿಯಮ ಸ್ಥಿತಿ",
+      verified: "ಪರಿಶೀಲಿತ",
+      unverified: "ಅಪರಿಶೀಲಿತ",
+      autoDecision: "ಸ್ವಯಂಚಾಲಿತ ತೆರಿಗೆ ನಿರ್ಧಾರ",
+      none: "ಇಲ್ಲ (CA ನಿರ್ಧರಿಸುತ್ತಾರೆ)",
+      technicalRecord: "ತಾಂತ್ರಿಕ ನಿರ್ಧಾರದ ದಾಖಲೆ ನೋಡಿ",
+    },
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {
@@ -726,6 +937,38 @@ const kn: DeepStrings<typeof en> = {
     unavailable: "ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಚಾಟ್ ಸಂಪರ್ಕಗಳು ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ.",
     mockNote: "ಮಾದರಿ ಕ್ರಮದಲ್ಲಿ ಮುನ್ನೋಟ ಮಾತ್ರ. Telegram ಜೋಡಿಸಲು ಲೈವ್ API ಗೆ ಬದಲಾಯಿಸಿ.",
     backHome: "ಹಿಂದೆ",
+  },
+  // NEEDS NATIVE REVIEW
+  session: {
+    modePrototype: "ಮೂಲಮಾದರಿ",
+    modeSample: "ಮಾದರಿ ಅಂಗಡಿ",
+    modeOwn: "ನನ್ನ ಅಂಗಡಿ",
+    leaveSession: "ಹೊರಬನ್ನಿ",
+  },
+  // NEEDS NATIVE REVIEW
+  landing: {
+    promise: "ಸಣ್ಣ ವ್ಯಾಪಾರಗಳ ಬಿಲ್‌ಗಳನ್ನು ಲೆಕ್ಕಿಗರಿಗೆ ಸಿದ್ಧ ದಾಖಲೆಗಳನ್ನಾಗಿ ಮಾಡಿ, ಪ್ರತಿ GST ವ್ಯತ್ಯಾಸವನ್ನೂ ಮಾನವ ಒಪ್ಪಿಗೆಯವರೆಗೆ ಹಿಂಬಾಲಿಸುತ್ತದೆ.",
+    trustLine: "ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಫೈಲ್ ಮಾಡುವುದಿಲ್ಲ · ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಕೇಳುತ್ತದೆ · ತೆರಿಗೆ-ನಿಯಮ ಪ್ರಶ್ನೆಗಳನ್ನು ನಿಮ್ಮ CA ಅವರಿಗೆ ಕಳುಹಿಸುತ್ತದೆ",
+    doorsHeading: "LedgerGuard ನೋಡುವ ದಾರಿಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ",
+    activeBanner: "ಸಕ್ರಿಯ ಅವಧಿ: {mode}",
+    resumeButton: "ಮುಂದುವರಿಸಿ",
+    doorA: {
+      title: "ಮೂಲಮಾದರಿಯನ್ನು ನೋಡಿ",
+      badge: "ಬ್ರೌಸರ್‌ನಲ್ಲಿ · ಉಳಿಸಲಾಗುವುದಿಲ್ಲ",
+      body: "ಯಾವುದೇ ಬ್ಯಾಕ್‌ಎಂಡ್ ಕರೆಗಳಿಲ್ಲದೆ ಮಾಸಿಕ ಲೆಕ್ಕ, ಕಾವಲು ನೆನಪುಗಳು ಮತ್ತು CA ಪಾಸ್‌ಪೋರ್ಟ್ ಅನ್ನು ಪರೀಕ್ಷಿಸಿ.",
+      cta: "ಮೂಲಮಾದರಿ ತೆರೆಯಿರಿ",
+    },
+    doorB: {
+      title: "ಮಾದರಿ ಅಂಗಡಿಯನ್ನು ಪ್ರಯತ್ನಿಸಿ",
+      badge: "ಲೈವ್ API",
+      body: "Sri Murugan Stores ಲೈವ್ API ಗೆ ಸಂಪರ್ಕಿಸಿ Ramesh, Lakshmi ಅಥವಾ Prakash ಆಗಿ ಪ್ರವೇಶಿಸಿ.",
+      cta: "ವ್ಯಕ್ತಿಯನ್ನು ಆರಿಸಿ",
+    },
+    doorC: {
+      title: "ನಿಮ್ಮ ಅಂಗಡಿಯನ್ನು ಪ್ರಾರಂಭಿಸಿ",
+      badge: "ಮುಂದೆ ಬರಲಿದೆ",
+      body: "OTP ಮೂಲಕ ಲಾಗಿನ್ ಆಗಿ ನಿಮ್ಮ ಸ್ವಂತ GST ಬಿಲ್‌ಗಳನ್ನು ಖಾಸಗಿ ಖಾತೆಗೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.",
+    },
   },
 };
 

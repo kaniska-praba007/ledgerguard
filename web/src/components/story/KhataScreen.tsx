@@ -2,15 +2,33 @@
 
 import { useEffect, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronRight } from "lucide-react";
+import {
+  Activity,
+  Camera,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  FileText,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { GovListIcon, StatusIcon, SupplierIcon, type StatusState } from "@/components/icons/vocab";
+import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { isMockActive } from "@/lib/env";
 import { updateStoryState } from "@/lib/mock/story/store";
+import { messageIdFor, supplierMessage } from "@/lib/mock/story/supplier-messages";
+import { calendarDate } from "@/lib/story/calendar";
+import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
   caseHref,
+  findSendProposal,
   isChaseClosed,
   liveMessageStatus,
+  needsForRole,
+  nextCheckDate,
+  personById,
   personByRole,
   rateCases,
   stuckCase,
@@ -18,14 +36,13 @@ import {
   unknownCases,
   useStory,
 } from "@/lib/story/repo";
-import { calendarDate } from "@/lib/story/calendar";
-import { formatStoryDate, pct, rupees } from "@/lib/story/format";
+import type { Lang } from "@/lib/story/types";
 import { cn } from "cn";
-import { ActivityEntry, ActivityPanel } from "./ActivityScreen";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { FigureWhyButton } from "./FigureTraceSheet";
-import { KaavalSays } from "./KaavalSays";
+import { LampGlyph } from "./LampGlyph";
+import { MicButton } from "./MicButton";
 import { NeedsBlock } from "./NeedsScreen";
 import { SampleMark } from "./SampleMark";
 import { StoryLink } from "./StoryButton";
@@ -38,17 +55,20 @@ interface Chip {
   title: string;
   status: string;
   state: StatusState;
-  alert?: boolean;
 }
 
 /**
- * O1: the owner's month as one khata page: four numbers and the cash to pay, nothing else
- * (signature moments 3 and 4). Each open case is a chip below the page that opens its own flow.
+ * O1: Action-first Owner Home.
+ * Leads with the payable anchor, spotlights Kaaval's primary pending approval with
+ * a visible work summary and supplier message preview, and provides one-tap access
+ * to Bills, Agent Activity, Needs, and Channels.
  */
 export function KhataScreen() {
   const t = useTranslations("story.khata");
-  const locale = useLocale();
-  const { story, state } = useStory();
+  const tNeeds = useTranslations("story.needs");
+  const tShell = useTranslations("story.shell");
+  const locale = useLocale() as Lang;
+  const { story, state, me } = useStory();
   const { month, close } = story;
   const chase = stuckCase(story) ?? null;
   const unknown = unknownCases(story)[0] ?? null;
@@ -61,11 +81,14 @@ export function KhataScreen() {
   const animateStamp = !!close && !state.stampSeen;
   const animateSettle = closed && !state.settleSeen;
 
-  // Each landing plays once; afterwards the stamp and the settled line simply sit there.
   useEffect(() => {
     if (!animateStamp && !animateSettle) return;
     const id = window.setTimeout(
-      () => updateStoryState(() => ({ stampSeen: animateStamp ? true : state.stampSeen, settleSeen: animateSettle ? true : state.settleSeen })),
+      () =>
+        updateStoryState(() => ({
+          stampSeen: animateStamp ? true : state.stampSeen,
+          settleSeen: animateSettle ? true : state.settleSeen,
+        })),
       1600
     );
     return () => window.clearTimeout(id);
@@ -80,192 +103,463 @@ export function KhataScreen() {
   }
 
   const chips = buildChips();
+  const pendingNeeds = needsForRole(story, me?.role);
+  const nextCheck = nextCheckDate(story);
+  const ownerApprovalsCount = (story.proposals ?? []).filter((p) => p.status === "approved").length;
+  const caSigner = close?.caSignedOff ? personById(story, close.caSignedOff.by)?.name : undefined;
+
+  // Bar segment widths strictly for proportional bar illustration (values remain exact API strings).
+  const totalOut = Math.max(Number(month.taxCollected) || 1, 1);
+  const confirmedPct = Math.min(100, Math.max(0, Math.round((Number(month.creditConfirmed) / totalOut) * 100)));
+  const stuckPct = !closed ? Math.min(100 - confirmedPct, Math.max(0, Math.round((Number(month.stuck) / totalOut) * 100))) : 0;
+
+  const showChaseSpotlight = !!chase && !!supplier && !!bill && !closed && chase.stage === "chase_now";
+  const showUnknownSpotlight = !showChaseSpotlight && unknown?.status === "awaiting_owner";
+  const remainingNeeds = pendingNeeds.filter((p) => !(showChaseSpotlight && p.kind === "send_chase" && p.caseId === chase?.id));
+
+  const msgId = chase ? messageIdFor(chase, 1) : null;
+  const sendProposal = chase ? findSendProposal(story, chase.id, 1) : undefined;
+  const draftLang: Lang = sendProposal?.draft?.lang ?? supplier?.lang ?? "kn";
+  const draftText =
+    sendProposal?.draft?.text ?? (msgId ? supplierMessage(msgId, draftLang).body : "");
+  const draftTranslation =
+    locale !== draftLang && msgId ? supplierMessage(msgId, locale).body : null;
+  const draftFactLine = sendProposal?.draft?.factLine ?? (msgId ? supplierMessage(msgId, draftLang).factLine : "");
 
   return (
-    <div className="flex flex-col gap-3 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] @6xl/app:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)] @3xl/app:grid-rows-[auto_1fr] @3xl/app:items-start @3xl/app:gap-x-8 @3xl/app:gap-y-4 @3xl/app:pt-6">
-      <div className="@3xl/app:col-start-1 @3xl/app:row-start-1">{kaavalLine()}</div>
-
-      <div className="space-y-3 @3xl/app:col-start-2 @3xl/app:row-span-2 @3xl/app:row-start-1">
-        {/* After 14 Jan the new month has begun: its first line is the credit that came back. */}
+    <div className="mx-auto max-w-6xl space-y-4 px-3 pt-3 pb-4 @3xl/app:grid @3xl/app:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] @3xl/app:items-start @3xl/app:gap-6 @3xl/app:space-y-0 @3xl/app:px-0 @3xl/app:pt-6">
+      {/* Left column on mobile + desktop: Greeting & Payable Anchor + Bills Summary */}
+      <div className="space-y-4">
+        {/* Recovery banner after 14 Jan close */}
         {closed && chase && bill && (
-          <article className="khata-paper relative pr-4 pb-[var(--rule-pitch)] pl-14 leading-[var(--rule-pitch)] @3xl/app:rounded-sm @3xl/app:shadow-[0_1px_0_var(--paper-edge),0_10px_30px_-20px_rgb(31_42_68/0.5)]">
-            <h2 className="hand text-xl leading-[var(--rule-pitch)] text-ink">
-              {t("decTitle", { month: formatStoryDate(`${nextPeriod(month.period)}-01`, locale, "month") })}
-            </h2>
-            <Link href={caseHref.closed(chase.id)} className="flex items-center justify-between gap-3 text-settled">
-              <span className="flex items-center gap-2">
-                <StatusIcon state="done" />
+          <article className="rounded-xl border border-settled/35 bg-settled/8 px-4 py-3 text-settled">
+            <div className="flex items-center justify-between gap-2 text-xs font-medium">
+              <span>{t("decTitle", { month: formatStoryDate(`${nextPeriod(month.period)}-01`, locale, "month") })}</span>
+              <StatusIcon state="done" className="size-4" />
+            </div>
+            <Link href={caseHref.closed(chase.id)} className="mt-1 flex items-center justify-between gap-3">
+              <span className="font-medium underline-offset-4 hover:underline">
                 {t("decLine", { billNo: bill.invoiceNumber })}
               </span>
-              <span className="figures text-2xl leading-[var(--rule-pitch)]">+{rupees(chase.amountAtStake)}</span>
+              <span className="figures text-2xl font-bold leading-none">+{rupees(chase.amountAtStake)}</span>
             </Link>
           </article>
         )}
 
-        <article
-          className={cn(
-            "khata-paper relative pr-4 pl-14 leading-[var(--rule-pitch)] @3xl/app:rounded-sm @3xl/app:shadow-[0_1px_0_var(--paper-edge),0_10px_30px_-20px_rgb(31_42_68/0.5)]",
-            // A closed month keeps three blank lines at the foot of the page for the stamp.
-            close ? "pb-[calc(var(--rule-pitch)*3)]" : "pb-[var(--rule-pitch)]"
-          )}
+        {/* Payable Anchor Card */}
+        <section
+          aria-labelledby="payable-anchor-heading"
+          className="relative overflow-hidden rounded-2xl border border-paper-edge bg-surface shadow-[0_2px_12px_-4px_rgb(15_30_54/0.07)]"
         >
-          <header className="flex items-start justify-between gap-2">
-            <h1 className="hand text-2xl leading-[var(--rule-pitch)] text-ink">
-              {t("title", { month: formatStoryDate(`${month.period}-01`, locale, "month") })}
-            </h1>
-            {story.business.sample && <SampleMark className="mt-2.5 shrink-0" />}
-          </header>
+          <div className="h-1 w-full bg-bahi" aria-hidden="true" />
+          <div className="space-y-3 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-ink-soft">
+                  {me?.name ? t("greeting", { name: me.name }) : formatStoryDate(`${month.period}-01`, locale, "month")}
+                </p>
+                <h1 id="payable-anchor-heading" className="font-display text-lg font-semibold leading-snug text-ink sm:text-xl">
+                  {formatStoryDate(`${month.period}-01`, locale, "month")} · {t("cadenceMonthly")}
+                </h1>
+              </div>
+              {story.business.sample && <SampleMark className="shrink-0" />}
+            </div>
 
-          <LedgerRow
-            label={
-              <span className="flex items-center gap-1">
-                {t("taxCollected")}
-                <FigureWhyButton figureKey="taxCollected" title={t("taxCollected")} />
-              </span>
-            }
-          >
-            <Figure id="khata-tax" value={month.taxCollected} />
-          </LedgerRow>
-          <LedgerRow
-            label={
-              <span className="flex items-center gap-1">
-                {t("creditConfirmed")}
-                <FigureWhyButton figureKey="creditConfirmed" title={t("creditConfirmed")} />
-              </span>
-            }
-          >
-            <Figure id="khata-credit" value={month.creditConfirmed} />
-          </LedgerRow>
+            <div className="rounded-xl border border-paper-edge bg-paper/75 p-3.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
+                  {month.basis === "final_2b" ? t("gstPayableFinal") : t("estGstPayable")}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-paper-edge bg-surface px-2 py-0.5 text-[0.72rem] font-medium text-ink-soft">
+                  <Clock className="size-3" aria-hidden="true" />
+                  {t("dueBy", { date: d(month.payBy, "day") })}
+                </span>
+              </div>
 
-          {/* The one red-ink line: what's stuck. It settles to green when the credit comes back. */}
-          <LedgerRow
-            className={cn(closed ? "text-settled" : "text-red-ink", animateSettle && "ink-settle")}
-            label={
-              <span className="flex items-center gap-1">
-                {t("stuck")}
-                <FigureWhyButton figureKey="stuck" title={t("stuck")} chaseCaseId={chase?.id} className="text-current" />
-                {!closed && chase && (
-                  <Link href={caseHref.open(chase.id)} className="text-xs underline decoration-current/40 underline-offset-4">
-                    {t("status.back", { date: d(chase.checkOn, "day") })}
-                  </Link>
+              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                <Figure id="khata-topay" value={month.toPay} className="text-[2.15rem] leading-tight text-ink sm:text-4xl" />
+                <span className="text-xs text-ink-soft">
+                  {month.basis === "final_2b"
+                    ? t("basisFinalShort", { date: d(calendarDate(story, "gov_list"), "day") })
+                    : t("estimateShort")}
+                </span>
+              </div>
+
+              {/* Output tax visual bar: confirms relationship without adding noise */}
+              <div className="mt-3 space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-ink-soft">
+                  <span>{t("taxCollected")}</span>
+                  <span className="figures font-medium text-ink">{rupees(month.taxCollected)}</span>
+                </div>
+                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-paper-edge" aria-hidden="true">
+                  <div className="bg-settled transition-all" style={{ width: `${confirmedPct}%` }} />
+                  {stuckPct > 0 && <div className="bg-amber transition-all" style={{ width: `${stuckPct}%` }} />}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-settled">
+                    <span className="size-2 rounded-full bg-settled" aria-hidden="true" />
+                    <span id="khata-credit">{t("matchedIn2b")} {rupees(month.creditConfirmed)}</span>
+                  </span>
+                  {!closed && month.stuck !== "0.00" && month.stuck !== "0" ? (
+                    <span className={cn("inline-flex items-center gap-1.5 font-medium text-amber", animateSettle && "ink-settle")}>
+                      <span className="size-2 rounded-full bg-amber" aria-hidden="true" />
+                      <span id="khata-stuck">{t("missingFrom2b")} {rupees(month.stuck)}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-settled">
+                      <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                      <span id="khata-stuck">{t("settledLine")}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-paper-edge pt-2">
+                <p className="text-[0.72rem] leading-snug text-ink-soft">{t("matchingNotEligibility")}</p>
+                <FigureWhyButton
+                  figureKey="toPay"
+                  title={t("howCalculatedTitle")}
+                  chaseCaseId={chase?.id}
+                  label={t("howCalculated")}
+                />
+              </div>
+            </div>
+
+            {state.depositConfirmed && (
+              <p className="flex items-center gap-2 rounded-lg bg-settled/10 px-3 py-2 text-sm text-settled">
+                <StatusIcon state="done" className="size-4" />
+                {t("paid", { date: d(state.depositConfirmed.on, "day"), time: state.depositConfirmed.time })}
+              </p>
+            )}
+
+            {close && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-stamp/25 bg-stamp/5 px-3.5 py-2.5">
+                <div className="min-w-0 space-y-0.5 text-xs text-ink-soft">
+                  <p className="font-medium text-ink">{t("monthFinalNote")}</p>
+                  <p>{t("matchingNotEligibility")}</p>
+                </div>
+                <ClosedStamp
+                  closedOnLabel={d(close.closedOn, "day")}
+                  caSignedLabel={caSigner ? t("signedByLabel", { name: caSigner }) : undefined}
+                  approvalsCount={ownerApprovalsCount}
+                  animate={animateStamp}
+                  className="shrink-0"
+                />
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Talk to Kaaval unified bar */}
+        {isMockActive() && <MicButton variant="bar" />}
+
+        {/* Compact Bills Summary & Quick Navigation Tiles (Desktop shows beside; Mobile stacks calmly) */}
+        <section className="rounded-2xl border border-paper-edge bg-surface p-4" aria-labelledby="bills-summary-title">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="bills-summary-title" className="text-sm font-semibold text-ink">
+                {t("billsSummaryTitle")}
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-soft">
+                {t("billsSummaryLine", {
+                  count: story.bills.length,
+                  heldCount: (unknown && !unknown.portalDone ? 1 : 0) + (chase && !closed ? 1 : 0) + (rate && rate.status === "held" ? 1 : 0),
+                })}
+              </p>
+            </div>
+            <Link
+              href="/capture"
+              className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-paper-edge bg-paper px-3 text-xs font-medium text-ink hover:bg-paper-edge/60"
+            >
+              {t("viewAllBills")}
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <Link
+              href="/capture"
+              className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
+            >
+              <Camera className="size-4 text-bahi" aria-hidden="true" />
+              <span>{tShell("navCapture")}</span>
+            </Link>
+            <Link
+              href="/activity"
+              className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
+            >
+              <Activity className="size-4 text-navy" aria-hidden="true" />
+              <span>{tShell("navActivity")}</span>
+            </Link>
+            <Link
+              href="/connections"
+              className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl border border-paper-edge bg-paper/60 px-2 py-2 text-center text-xs font-medium text-ink hover:border-ink/30"
+            >
+              <Send className="size-4 text-settled" aria-hidden="true" />
+              <span>{tShell("navConnections")}</span>
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      {/* Right column: Primary Kaaval Action Card + Remaining Needs + Open Items */}
+      <div className="space-y-4">
+        {showChaseSpotlight && chase && supplier && bill ? (
+          <section
+            aria-labelledby="kaaval-action-title"
+            className="overflow-hidden rounded-2xl border border-brass/50 bg-surface shadow-[0_2px_14px_-4px_rgb(15_30_54/0.1)]"
+          >
+            {/* Kaaval header band */}
+            <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-paper">
+              <div className="flex items-center gap-2">
+                <LampGlyph className="size-5 shrink-0" />
+                <span className="text-sm font-semibold">{tShell("kaavalName")}</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                <StatusIcon state="approval" className="size-4" />
+                {t("needsApprovalBadge")}
+              </span>
+            </div>
+
+            <div className="space-y-2.5 p-3.5 sm:p-4">
+              {/* Supplier + Amount + Bill ID */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-amber">
+                    {t("billMissingTag", { billNo: bill.invoiceNumber })}
+                  </p>
+                  <h2 id="kaaval-action-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
+                    {supplier.name}
+                  </h2>
+                  {month.toPayIfFixed && (
+                    <p className="mt-0.5 text-xs text-ink-soft">
+                      {t("ifAdded", { amount: rupees(month.toPayIfFixed) })}
+                    </p>
+                  )}
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="figures text-2xl font-bold text-amber">{rupees(chase.amountAtStake)}</p>
+                  <p className="text-[0.7rem] text-ink-soft">{t("fixByLabel", { date: d(chase.fixBy, "day") })}</p>
+                </div>
+              </div>
+
+              {/* Plain-language problem explanation */}
+              <p className="rounded-lg bg-paper px-3 py-2 text-sm leading-snug text-ink">
+                {t("say.chase", { amount: rupees(chase.amountAtStake), supplier: supplier.name })}
+              </p>
+
+              {/* Separated "What I've done" operational summary */}
+              <div className="rounded-xl border border-paper-edge bg-paper/50 p-3">
+                <p className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
+                  {t("whatIDidTitle")}
+                </p>
+                <ol className="mt-2 space-y-1.5 text-xs text-ink">
+                  <li className="flex items-center gap-2">
+                    <StatusIcon state="done" className="size-4" />
+                    <span>
+                      {t("stepSavedBill", { billNo: bill.invoiceNumber, date: d(bill.invoiceDate, "day") })}
+                    </span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <StatusIcon state="done" className="size-4" />
+                    <span>{t("stepChecked2b")}</span>
+                  </li>
+                  <li className="flex items-center gap-2 font-medium text-amber">
+                    <StatusIcon state="approval" className="size-4" />
+                    <span>{t("stepDraftedWaiting", { lang: LOCALE_NAMES[draftLang] })}</span>
+                  </li>
+                </ol>
+              </div>
+
+              {/* Pre-approval message preview + translation */}
+              {draftText && (
+                <div className="space-y-1.5 rounded-xl border border-settled/30 bg-[#f0f9f4] p-3">
+                  <div className="flex items-center justify-between gap-2 text-[0.72rem] font-medium text-settled">
+                    <span>{t("draftPreviewLabel", { lang: LOCALE_NAMES[draftLang] })}</span>
+                    <span>{draftFactLine}</span>
+                  </div>
+                  <p lang={draftLang} className="text-sm leading-relaxed text-ink">
+                    “{draftText}”
+                  </p>
+                  {draftTranslation && (
+                    <p className="border-t border-settled/20 pt-1.5 text-xs leading-snug text-ink-soft">
+                      <span className="font-medium text-ink">{t("translationLabel")}: </span>
+                      {draftTranslation}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <p className="text-[0.72rem] leading-snug text-ink-soft">{t("gstr2bCutoffNote")}</p>
+
+              {/* Explicit Human Approval Actions */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <StoryLink href={caseHref.send(chase.id)} className="min-h-11 flex-1 px-4 text-sm sm:flex-none">
+                  {t("reviewAndApprove")}
+                </StoryLink>
+                <StoryLink variant="secondary" href={caseHref.open(chase.id)} className="min-h-11 px-4 text-sm">
+                  {t("seeDetails")}
+                </StoryLink>
+              </div>
+              <p className="flex items-center gap-1.5 text-xs font-medium text-settled">
+                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                {t("noMessageWithoutApproval")}
+              </p>
+            </div>
+          </section>
+        ) : showUnknownSpotlight && unknown ? (
+          <section
+            aria-labelledby="kaaval-unknown-title"
+            className="overflow-hidden rounded-2xl border border-brass/50 bg-surface shadow-[0_2px_14px_-4px_rgb(15_30_54/0.1)]"
+          >
+            <div className="flex items-center justify-between gap-2 bg-navy px-4 py-2.5 text-paper">
+              <div className="flex items-center gap-2">
+                <LampGlyph className="size-5 shrink-0" />
+                <span className="text-sm font-semibold">{tShell("kaavalName")}</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                <StatusIcon state="approval" className="size-4" />
+                {t("needsApprovalBadge")}
+              </span>
+            </div>
+            <div className="space-y-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-amber">
+                    {unknown.seenIn} · {d(unknown.seenOn, "day")}
+                  </p>
+                  <h2 id="kaaval-unknown-title" className="mt-0.5 text-lg font-semibold leading-snug text-ink">
+                    {t("chips.tiles")}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-soft">
+                    {unknown.supplierLabel} · {unknown.supplierTown}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="figures text-2xl font-bold text-amber">{rupees(unknown.tax)}</p>
+                  <p className="text-[0.7rem] text-ink-soft">{t("status.answerBy", { date: d(unknown.deemedAcceptOn, "day") })}</p>
+                </div>
+              </div>
+              <p className="rounded-lg bg-paper px-3 py-2 text-sm leading-snug text-ink">
+                {t("say.unknown", { amount: rupees(unknown.tax) })}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <StoryLink href={caseHref.open(unknown.id)} className="min-h-11 flex-1 px-4 text-sm sm:flex-none">
+                  {t("act.look")}
+                </StoryLink>
+              </div>
+              <p className="flex items-center gap-1.5 text-xs font-medium text-settled">
+                <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
+                {t("noMessageWithoutApproval")}
+              </p>
+            </div>
+          </section>
+        ) : closed || remainingNeeds.length === 0 ? (
+          <section className="rounded-2xl border border-settled/30 bg-settled/6 p-4">
+            <div className="flex items-start gap-3">
+              <StatusIcon state="done" className="mt-0.5 size-6" />
+              <div className="space-y-1">
+                <h2 className="font-semibold text-settled">{t("caughtUpTitle")}</h2>
+                <p className="text-sm leading-snug text-ink">
+                  {closed
+                    ? t("say.back", { amount: rupees(chase?.amountAtStake ?? month.stuck), supplier: supplier?.name ?? "" })
+                    : t("caughtUpBody")}
+                </p>
+                {nextCheck && !closed && (
+                  <p className="text-xs text-ink-soft">
+                    {tNeeds("nextCheck", { date: d(nextCheck, "day") })}
+                  </p>
                 )}
-              </span>
-            }
-          >
-            <Figure id="khata-stuck" value={month.stuck} className={cn(closed && "line-through decoration-2")} />
-          </LedgerRow>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
-          {/* The total, under a double rule drawn inside the line so the page keeps its pitch. */}
-          <LedgerRow
-            strong
-            className="before:absolute before:inset-x-0 before:-top-[3px] before:h-[5px] before:border-y before:border-ink/70"
-            label={
-              <span className="flex items-center gap-1">
-                {t("toPay")}
-                <FigureWhyButton figureKey="toPay" title={t("toPay")} />
-              </span>
-            }
-          >
-            <Figure id="khata-topay" value={month.toPay} />
-          </LedgerRow>
-
-          {close && (
-            <ClosedStamp
-              minutes={close.ownerMinutes.value}
-              illustrative={!!close.ownerMinutes.illustrative}
-              animate={animateStamp}
-              className="absolute right-4 bottom-3"
-            />
-          )}
-        </article>
-
-        {/* Once the stamp is down it says the month is final; the basis line only matters while it is open. */}
-        {!close && (
-          <p className="flex items-center gap-2 px-4 text-sm text-ink-soft @3xl/app:px-0">
-            <StatusIcon state={month.basis === "final_2b" ? "done" : "waiting"} className="size-4" />
-            {month.basis === "final_2b"
-              ? t("basisFinal", { date: d(calendarDate(story, "gov_list"), "day") })
-              : t("basisEstimate")}
-          </p>
-        )}
-        {state.depositConfirmed && (
-          <p className="flex items-center gap-2 px-4 text-sm text-settled @3xl/app:px-0">
-            <StatusIcon state="done" className="size-4" />
-            {t("paid", { date: d(state.depositConfirmed.on, "day"), time: state.depositConfirmed.time })}
-          </p>
+        {/* Remaining items needing tap */}
+        {remainingNeeds.length > 0 && (
+          <div className="rounded-2xl border border-paper-edge bg-surface p-4">
+            <NeedsBlock limit={3} />
+          </div>
         )}
 
-      </div>
+        {/* Open case navigation chips */}
+        {chips.length > 0 && (
+          <nav aria-label={t("openItems")} className="rounded-2xl border border-paper-edge bg-surface px-4 py-2">
+            <p className="py-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">
+              {t("openItems")}
+            </p>
+            <ul className="divide-y divide-paper-edge">
+              {chips.map((c) => {
+                const Icon = c.icon === "gov" ? GovListIcon : SupplierIcon;
+                return (
+                  <li key={c.id}>
+                    <ViewTransition name={`case-${c.id}`} share="morph" default="none">
+                      <Link
+                        href={c.href}
+                        className="flex min-h-14 items-center gap-3 py-2 outline-none hover:bg-paper/40 focus-visible:ring-2 focus-visible:ring-brass"
+                      >
+                        <span
+                          className={cn(
+                            "flex size-9 shrink-0 items-center justify-center rounded-full",
+                            c.state === "escalated"
+                              ? "bg-stamp/10 text-stamp"
+                              : c.state === "done"
+                                ? "bg-settled/12 text-settled"
+                                : "bg-amber-soft text-amber"
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-ink">{c.title}</span>
+                          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-soft">
+                            <StatusIcon state={c.state} className="size-3.5" />
+                            <span>{c.status}</span>
+                          </span>
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-ink-soft" aria-hidden="true" />
+                      </Link>
+                    </ViewTransition>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
 
-      <div className="@3xl/app:col-start-1 @3xl/app:row-start-2">
-        <NeedsBlock limit={3} className="mb-4 px-4 @3xl/app:px-0" />
-        {chipList()}
-        <ActivityEntry className="@6xl/app:hidden" />
+        {/* Link to full Agent Activity Stream */}
+        <Link
+          href="/activity"
+          className="flex min-h-12 items-center justify-between rounded-2xl border border-paper-edge bg-surface px-4 py-3 text-sm font-medium text-ink hover:border-ink/30"
+        >
+          <span className="flex items-center gap-2.5">
+            <FileText className="size-4 text-navy" aria-hidden="true" />
+            <span>{t("seeAgentActivity")}</span>
+          </span>
+          <ChevronRight className="size-4 text-ink-soft" aria-hidden="true" />
+        </Link>
       </div>
-
-      <ActivityPanel className="hidden @6xl/app:col-start-3 @6xl/app:row-span-2 @6xl/app:row-start-1 @6xl/app:block" />
     </div>
   );
 
-  function chipList() {
-    if (chips.length === 0) return null;
-    return (
-      <nav aria-label={t("openItems")} className="px-4 @3xl/app:px-0">
-        <ul className="divide-y divide-ink/10 border-y border-ink/10">
-          {chips.map((c) => {
-            const Icon = c.icon === "gov" ? GovListIcon : SupplierIcon;
-            return (
-              <li key={c.id}>
-                <ViewTransition name={`case-${c.id}`} share="morph" default="none">
-                  <Link
-                    href={c.href}
-                    className="flex min-h-16 items-center gap-3 py-2.5 outline-none focus-visible:bg-white/60 focus-visible:ring-2 focus-visible:ring-brass active:bg-white/60"
-                  >
-                    <span
-                      className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-full",
-                        c.alert ? "bg-red-ink/10 text-red-ink" : "bg-ink/5 text-ink"
-                      )}
-                    >
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{c.title}</span>
-                      <span className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-soft">
-                        <StatusIcon state={c.state} className="size-4" />
-                        {c.status}
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
-                  </Link>
-                </ViewTransition>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    );
-  }
-
   function buildChips(): Chip[] {
     const list: Chip[] = [];
-    // A record that is off the list stays visible until the month closes, then leaves the page.
     const tilesSettled = !!unknown?.portalDone && unknown.decision === "reject" && !!close;
     if (unknown && !tilesSettled) {
       const bookkeeper = personByRole(story, "bookkeeper");
       const ca = personByRole(story, "ca");
       const status =
         unknown.status === "awaiting_owner"
-          ? { text: t("status.answerBy", { date: d(unknown.deemedAcceptOn) }), state: "waiting" as const, alert: true }
+          ? { text: t("status.answerBy", { date: d(unknown.deemedAcceptOn) }), state: "approval" as const }
           : unknown.decision === "mine"
-            ? { text: t("status.photo"), state: "waiting" as const }
+            ? { text: t("status.photo"), state: "approval" as const }
             : unknown.portalDone
               ? unknown.decision === "pending"
-                ? { text: t("status.pending"), state: "done" as const }
+                ? { text: t("status.pending"), state: "escalated" as const }
                 : { text: t("status.rejected", { date: d(unknown.portalDone.on, "day") }), state: "done" as const }
               : {
                   text: t("status.withName", { name: (unknown.decision === "pending" ? ca : bookkeeper)?.name ?? "" }),
-                  state: "waiting" as const,
+                  state: unknown.decision === "pending" ? ("escalated" as const) : ("working" as const),
                 };
       list.push({
         id: unknown.id,
@@ -274,7 +568,6 @@ export function KhataScreen() {
         title: t("chips.tiles"),
         status: status.text,
         state: status.state,
-        alert: status.alert,
       });
     }
     if (!closed && chase && bill && supplier) {
@@ -284,8 +577,7 @@ export function KhataScreen() {
         icon: "supplier",
         title: t("chips.bill", { billNo: bill.invoiceNumber, supplier: supplier.name }),
         status: chase.stage === "chase_now" ? t("status.by", { date: d(chase.fixBy) }) : t("status.january"),
-        state: "waiting",
-        alert: chase.stage === "chase_now",
+        state: "approval",
       });
     }
     if (rate) {
@@ -297,80 +589,14 @@ export function KhataScreen() {
         icon: "supplier",
         title: t("chips.cement", { supplier: rateSupplier.name }),
         status: asked.sent || asked.opened ? t("status.asked") : t("status.held", { printed: pct(rate.printedRate), rule: pct(rate.ruleRate) }),
-        state: "waiting",
+        state: "escalated",
       });
     }
     return list;
   }
-
-  /** Kaaval's one line for today, and the one action it needs. */
-  function kaavalLine() {
-    const amount = rupees(chase?.amountAtStake ?? month.stuck);
-    if (closed && chase && supplier) {
-      return (
-        <KaavalSays tone="good" actions={<StoryLink href={caseHref.closed(chase.id)} variant="secondary">{t("act.seeHow")}</StoryLink>}>
-          {t("say.back", { amount, supplier: supplier.name })}
-        </KaavalSays>
-      );
-    }
-    if (close) {
-      return (
-        <KaavalSays tone="good">
-          {t("say.closed", { minutes: close.ownerMinutes.value })}{" "}
-          {close.ownerMinutes.illustrative && story.business.sample && <SampleMark kind="illustrative" />}
-        </KaavalSays>
-      );
-    }
-    if (unknown?.status === "awaiting_owner") {
-      return (
-        <KaavalSays tone="alert" actions={<StoryLink href={caseHref.open(unknown.id)}>{t("act.look")}</StoryLink>}>
-          {t("say.unknown", { amount: rupees(unknown.tax) })}
-        </KaavalSays>
-      );
-    }
-    if (chase && supplier && chase.stage === "chase_now") {
-      return (
-        <KaavalSays tone="alert" actions={<StoryLink href={caseHref.open(chase.id)}>{t("act.remind")}</StoryLink>}>
-          {t("say.chase", { amount, supplier: supplier.name })}
-        </KaavalSays>
-      );
-    }
-    if (month.basis === "final_2b") {
-      return <KaavalSays>{t("say.khata", { toPay: rupees(month.toPay), date: d(month.payBy), amount })}</KaavalSays>;
-    }
-    if (chase && supplier) {
-      return (
-        <KaavalSays actions={<StoryLink href={caseHref.open(chase.id)} variant="secondary">{t("act.look")}</StoryLink>}>
-          {t("say.missed", { supplier: supplier.name, amount })}
-        </KaavalSays>
-      );
-    }
-    return <KaavalSays>{t("say.khata", { toPay: rupees(month.toPay), date: d(month.payBy), amount })}</KaavalSays>;
-  }
 }
 
-/** "2026-11" -> "2026-12". */
 function nextPeriod(period: string): string {
   const [y, m] = period.split("-").map(Number);
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-}
-
-/** One line of the khata: label on the left, amount on the right, exactly one rule high. */
-function LedgerRow({
-  label,
-  children,
-  strong,
-  className,
-}: {
-  label: React.ReactNode;
-  children: React.ReactNode;
-  strong?: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={cn("relative flex h-[var(--rule-pitch)] items-end justify-between gap-3 pb-1 text-ink", className)}>
-      <span className={cn("min-w-0 truncate text-[0.98rem]", strong && "font-semibold")}>{label}</span>
-      <span className={cn("shrink-0 leading-none", strong ? "text-[1.85rem] font-bold" : "text-[1.55rem]")}>{children}</span>
-    </div>
-  );
 }

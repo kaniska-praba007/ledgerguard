@@ -5,13 +5,15 @@ import { FileText, PlusCircle, ShieldCheck } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { isMockActive } from "@/lib/env";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
+import { useSession } from "@/components/session/SessionProvider";
 import { cn } from "cn";
 
 export function AppHeader() {
   const t = useTranslations("app");
   const pathname = usePathname();
-  const mockActive = isMockActive();
+  const { mode } = useSession();
+  const mockActive = mode === "mock";
 
   const onBills = pathname.startsWith("/bills");
   const onUpload = pathname.startsWith("/upload");
@@ -86,6 +88,7 @@ export function AppHeader() {
               {t("navUpload")}
             </Link>
           </nav>
+          <SessionHeaderControls compact />
           <LanguageSwitcher />
         </div>
       </div>

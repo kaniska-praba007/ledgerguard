@@ -1,5 +1,5 @@
 import type { components } from "@/lib/api-types";
-import { ENV } from "@/lib/env";
+import { ENV, isMockActive } from "@/lib/env";
 import {
   offlineGetDocument,
   offlineGetResults,
@@ -77,7 +77,7 @@ async function parseErrorDetail(res: Response): Promise<string> {
 }
 
 export async function listDocuments(): Promise<DocumentOut[]> {
-  if (ENV.useMock === "true") {
+  if (isMockActive()) {
     return offlineListDocuments();
   }
   const res = await apiFetch(buildApiUrl("/documents"), {
@@ -90,7 +90,7 @@ export async function listDocuments(): Promise<DocumentOut[]> {
 }
 
 export async function getDocument(documentId: number): Promise<DocumentOut> {
-  if (ENV.useMock === "true") {
+  if (isMockActive()) {
     const doc = offlineGetDocument(documentId);
     if (!doc) throw new ApiError(404, "document not found");
     return doc;
@@ -107,7 +107,7 @@ export async function getDocument(documentId: number): Promise<DocumentOut> {
 export async function uploadDocuments(
   files: File[]
 ): Promise<UploadBatchResponse> {
-  if (ENV.useMock === "true") {
+  if (isMockActive()) {
     return offlineUploadDocuments(files, Number(ENV.demoClientId) || 1);
   }
   const formData = new FormData();
@@ -158,7 +158,7 @@ export async function downloadDocumentFile(
 export async function processDocument(
   documentId: number
 ): Promise<{ alreadyRunning: boolean }> {
-  if (ENV.useMock === "true") {
+  if (isMockActive()) {
     return { alreadyRunning: offlineProcessDocument(documentId) === null };
   }
   const res = await apiFetch(buildApiUrl(`/documents/${documentId}/process`), {
@@ -180,7 +180,7 @@ export async function processDocument(
 export async function getDocumentResults(
   documentId: number
 ): Promise<ResultsOut | null> {
-  if (ENV.useMock === "true") {
+  if (isMockActive()) {
     return offlineGetResults(documentId);
   }
   const res = await apiFetch(buildApiUrl(`/documents/${documentId}/results`), {

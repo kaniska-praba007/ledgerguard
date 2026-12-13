@@ -1,11 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useSession } from "@/components/session/SessionProvider";
 import { fetchDeepHealth, fetchMe, fetchSnapshot, postAction, type Me, StoryApiError } from "@/lib/api/story";
 import { clearDemoBusinessId, setDemoBusinessId, useDemo } from "@/lib/demo/demo";
-import { ENV, isMockActive } from "@/lib/env";
+import { ENV } from "@/lib/env";
 import { DEFAULT_STORY_DATE, setStoryDate, useStoryState } from "@/lib/mock/story/store";
-import { useSessionState } from "@/lib/session/session";
 import type { Action, IsoDate, StorySnapshot } from "@/lib/story/types";
 import { clearDecisionCache } from "./AgentParts";
 import { clearFigureTraceCache } from "./FigureTraceSheet";
@@ -52,14 +52,15 @@ export function dispatchLiveAction(action: Action): Promise<boolean> {
 }
 
 export function StoryProvider({ children }: { children: React.ReactNode }) {
-  const mockActive = isMockActive();
+  const { mode, session, setBusinessId: setSessionBusinessId, setDemoDate } = useSession();
+  const mockActive = mode === "mock";
   const demo = useDemo();
   const mockState = useStoryState();
-  const { personId } = useSessionState();
+  const personId = session.personId;
 
   const [activated, setActivated] = useState(false);
-  const [businessIdState, setBusinessIdState] = useState<string>(ENV.demoBusinessId);
-  const businessId = demo.businessId ?? businessIdState;
+  const [businessIdState, setBusinessIdState] = useState<string>(session.businessId || ENV.demoBusinessId);
+  const businessId = demo.businessId ?? session.businessId ?? businessIdState;
   const [story, setStory] = useState<StorySnapshot | null>(null);
   const [meProfile, setMeProfile] = useState<Me | null>(null);
   const [settledKey, setSettledKey] = useState<string | null>(null);
@@ -77,13 +78,17 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
 
   const fallbackPersonId = ENV.demoPersonId && ENV.demoPersonId !== "demo-owner" ? ENV.demoPersonId : "ramesh";
   const effectivePersonId = personId ?? fallbackPersonId;
-  const requestedAsOf: IsoDate = demo.on ? mockState.date : todayIso();
-  const requestKey = `${businessId}|${effectivePersonId}|${requestedAsOf}|${reloadNonce}`;
+  const requestedAsOf: IsoDate = demo.on ? mockState.date : (session.demoDate ?? todayIso());
+  const requestKey = `${mode}|${businessId}|${effectivePersonId}|${requestedAsOf}|${reloadNonce}`;
 
-  const setBusinessId = useCallback((id: string) => {
-    setDemoBusinessId(id);
-    setBusinessIdState(id);
-  }, []);
+  const setBusinessId = useCallback(
+    (id: string) => {
+      setDemoBusinessId(id);
+      setSessionBusinessId(id);
+      setBusinessIdState(id);
+    },
+    [setSessionBusinessId]
+  );
 
   const activate = useCallback(() => {
     setActivated(true);
@@ -94,21 +99,26 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
     setReloadNonce((n) => n + 1);
   }, []);
 
-  const applyDemoReset = useCallback((newBusinessId: string) => {
-    clearFigureTraceCache();
-    clearDecisionCache();
-    setDemoBusinessId(newBusinessId);
-    setBusinessIdState(newBusinessId);
-    setStoryDate(DEFAULT_STORY_DATE);
-    setStory(null);
-    setError(null);
-    setActionError(null);
-    setLastLoadedAt(null);
-    setSettledKey(null);
-    setWakingKey(null);
-    setResetGeneration((g) => g + 1);
-    setReloadNonce((n) => n + 1);
-  }, []);
+  const applyDemoReset = useCallback(
+    (newBusinessId: string) => {
+      clearFigureTraceCache();
+      clearDecisionCache();
+      setDemoBusinessId(newBusinessId);
+      setSessionBusinessId(newBusinessId);
+      setBusinessIdState(newBusinessId);
+      setStoryDate(DEFAULT_STORY_DATE);
+      setDemoDate(DEFAULT_STORY_DATE);
+      setStory(null);
+      setError(null);
+      setActionError(null);
+      setLastLoadedAt(null);
+      setSettledKey(null);
+      setWakingKey(null);
+      setResetGeneration((g) => g + 1);
+      setReloadNonce((n) => n + 1);
+    },
+    [setDemoDate, setSessionBusinessId]
+  );
 
   const clearActionError = useCallback(() => {
     setActionError(null);
@@ -166,6 +176,7 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       });
     return () => {
       cancelled = true;
+      healthFetchedRef.current = false;
     };
   }, [mockActive, activated]);
 
@@ -223,20 +234,21 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       applyDemoReset,
       effectivePersonId,
       requestedAsOf,
-      story,
-      meProfile,
+      story: mockActive ? null : story,
+      meProfile: mockActive ? null : meProfile,
       loading,
       waking,
-      error,
-      lastLoadedAt,
-      killSwitch,
+      error: mockActive ? null : error,
+      lastLoadedAt: mockActive ? null : lastLoadedAt,
+      killSwitch: mockActive ? false : killSwitch,
       acting,
-      actionError,
+      actionError: mockActive ? null : actionError,
       clearActionError,
       performAction,
       retry,
     }),
     [
+      mockActive,
       activated,
       activate,
       businessId,

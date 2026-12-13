@@ -1,17 +1,18 @@
 "use client";
 
-import { isMockActive } from "@/lib/env";
+import { useSession } from "@/components/session/SessionProvider";
 import { useStoryStatus } from "@/lib/story/repo";
 import { StoryLoading, StoryStatusBanner } from "./StoryStates";
 
 /**
- * Story screens read offline fixtures in mock mode (`NEXT_PUBLIC_USE_MOCK=true`) or the live
- * snapshot in live mode, showing shared loading and error states until the snapshot arrives.
+ * Story screens read offline fixtures when the active session is `"mock"` (or `NEXT_PUBLIC_USE_MOCK=true`
+ * fallback), or read the live snapshot when in `"sample"` / `"own"` mode.
  */
 export function MockGate({ children }: { children: React.ReactNode }) {
+  const { mode } = useSession();
   const { story, waking, error, actionError, clearActionError, lastLoadedAt, retry } = useStoryStatus();
 
-  if (isMockActive()) return <>{children}</>;
+  if (mode === "mock") return <>{children}</>;
 
   if (!story) {
     if (error) {

@@ -1,6 +1,9 @@
 export type MockMode = "true" | "false";
+export type SessionMode = "mock" | "sample" | "own";
 
-// Anything other than "true" means the real backend: a mock is only ever used when asked for.
+export const SESSION_STORAGE_KEY = "lg.session.v2";
+
+// Anything other than "true" means the real backend when no explicit browser session exists.
 function parseMockMode(raw: string | undefined): MockMode {
   return raw === "true" ? "true" : "false";
 }
@@ -17,6 +20,27 @@ export const ENV = {
   useMock: parseMockMode(process.env.NEXT_PUBLIC_USE_MOCK),
 } as const;
 
+export function readStoredSessionMode(): SessionMode | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { mode?: unknown };
+    if (parsed.mode === "mock" || parsed.mode === "sample" || parsed.mode === "own") {
+      return parsed.mode;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function getEffectiveMode(): SessionMode {
+  const stored = readStoredSessionMode();
+  if (stored) return stored;
+  return ENV.useMock === "true" ? "mock" : "sample";
+}
+
 export function isMockActive(): boolean {
-  return ENV.useMock === "true";
+  return getEffectiveMode() === "mock";
 }

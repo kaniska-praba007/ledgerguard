@@ -1,9 +1,9 @@
 import { setRequestLocale } from "next-intl/server";
-import { HomeRouter } from "@/components/session/HomeRouter";
+import { LandingScreen } from "@/components/session/LandingScreen";
 
-/** "/" opens the signed-in person's own home, or the start screen. */
+/** "/[locale]" serves the three-door landing page. */
 export default async function RootPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <HomeRouter />;
+  return <LandingScreen />;
 }

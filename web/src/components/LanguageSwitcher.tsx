@@ -5,7 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Check, Languages } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { chooseLang, useSessionState } from "@/lib/session/session";
+import { useSession } from "@/components/session/SessionProvider";
+import { chooseLang } from "@/lib/session/session";
 import { cn } from "cn";
 
 /** Each language in its own script, so anyone can find theirs. */
@@ -26,7 +27,8 @@ export function LanguageSwitcher({ className, tone = "light" }: { className?: st
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("app");
-  const { personId } = useSessionState();
+  const { session, setLocale } = useSession();
+  const personId = session.personId;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const listId = useId();
@@ -50,6 +52,7 @@ export function LanguageSwitcher({ className, tone = "light" }: { className?: st
   function onSelect(next: AppLocale) {
     setOpen(false);
     chooseLang(personId, next);
+    setLocale(next);
     if (next !== locale) router.replace(`${pathname}${window.location.search}`, { locale: next });
   }
 
