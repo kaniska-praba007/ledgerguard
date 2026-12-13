@@ -26,7 +26,11 @@ const ta: DeepStrings<typeof en> = {
     nameWithRole: "{name}, {role}",
     navKhata: "கணக்கு",
     // NEEDS NATIVE REVIEW
-    navNeeds: "உங்களுக்காக",
+    navHome: "முகப்பு",
+    // NEEDS NATIVE REVIEW
+    navNeeds: "தேவை",
+    // NEEDS NATIVE REVIEW
+    navActivity: "செயல்பாடு",
     navCapture: "பில் சேர்க்க",
     navSpeak: "பேசுங்க",
     navUploads: "ஏற்றியவை",
@@ -35,6 +39,12 @@ const ta: DeepStrings<typeof en> = {
     navBills: "பில்கள்",
     // NEEDS NATIVE REVIEW
     navConnections: "இணைப்புகள்",
+    // NEEDS NATIVE REVIEW
+    menu: "பட்டியல்",
+    // NEEDS NATIVE REVIEW
+    switchRole: "பங்கு மாற்று",
+    // NEEDS NATIVE REVIEW
+    talkHint: "தமிழ், கன்னடம், இந்தி அல்லது ஆங்கிலத்தில் கேளுங்கள்",
     language: "மொழி",
     outsideAfter: "மாதிரி கடை: {date} வரை தரவு",
     outsideBefore: "மாதிரி கடை: {date} முதல் தரவு",
@@ -115,12 +125,89 @@ const ta: DeepStrings<typeof en> = {
   },
   khata: {
     title: "{month} கணக்கு",
+    // NEEDS NATIVE REVIEW
+    greeting: "வணக்கம், {name}",
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "மாதாந்திர தாக்கல்",
     decTitle: "{month}, இதுவரை",
     decLine: "பில் {billNo} கிரெடிட்",
-    taxCollected: "நீங்க வசூலிச்ச வரி",
+    // NEEDS NATIVE REVIEW
+    taxCollected: "விற்பனை GST வரி",
     creditConfirmed: "உறுதியான கிரெடிட்",
+    // NEEDS NATIVE REVIEW
+    matchedIn2b: "GSTR-2B-ல் பொருந்தியது",
     stuck: "மாட்டியது",
+    // NEEDS NATIVE REVIEW
+    missingFrom2b: "GSTR-2B-ல் இல்லை",
     toPay: "கட்ட வேண்டியது",
+    // NEEDS NATIVE REVIEW
+    estGstPayable: "மதிப்பிடப்பட்ட GST செலுத்த வேண்டியது",
+    // NEEDS NATIVE REVIEW
+    gstPayableFinal: "செலுத்த வேண்டிய GST",
+    // NEEDS NATIVE REVIEW
+    dueBy: "கடைசி தேதி {date}",
+    // NEEDS NATIVE REVIEW
+    estimateShort: "மதிப்பீடு",
+    // NEEDS NATIVE REVIEW
+    basisFinalShort: "GSTR-2B படி ({date})",
+    // NEEDS NATIVE REVIEW
+    settledLine: "விடுபட்ட 2B பில் இல்லை",
+    // NEEDS NATIVE REVIEW
+    matchingNotEligibility: "பொருத்தம் GSTR-2B பதிவை மட்டுமே உறுதி செய்கிறது; இறுதி ITC தகுதியை உங்கள் CA முடிவு செய்வார்.",
+    // NEEDS NATIVE REVIEW
+    howCalculated: "இது எப்படி கணக்கிடப்பட்டது?",
+    // NEEDS NATIVE REVIEW
+    howCalculatedTitle: "மாத வரி கணக்கு விவரம்",
+    // NEEDS NATIVE REVIEW
+    ifAdded: "பில் 0457 சேர்ந்தால் {amount} செலுத்த வேண்டும்",
+    // NEEDS NATIVE REVIEW
+    ifFixedLabel: "விடுபட்ட பில் சேர்ந்தால் செலுத்த வேண்டிய தொகை",
+    // NEEDS NATIVE REVIEW
+    monthFinalNote: "மாதக் கணக்கு முடிவுற்றது",
+    // NEEDS NATIVE REVIEW
+    closedDateLine: "முடிந்த தேதி {date}",
+    // NEEDS NATIVE REVIEW
+    signedByLabel: "CA: {name}",
+    // NEEDS NATIVE REVIEW
+    approvalsRecorded: "{count} ஒப்புதல்கள் பதிவாயின",
+    // NEEDS NATIVE REVIEW
+    billsSummaryTitle: "கொள்முதல் பில்கள் & பதிவுகள்",
+    // NEEDS NATIVE REVIEW
+    billsSummaryLine: "{count} கொள்முதல் பில்கள் சேமிக்கப்பட்டன · {heldCount} சோதனைக்கு",
+    // NEEDS NATIVE REVIEW
+    viewAllBills: "பில்கள் பார்",
+    // NEEDS NATIVE REVIEW
+    needsApprovalBadge: "உங்கள் ஒப்புதல் தேவை",
+    // NEEDS NATIVE REVIEW
+    billMissingTag: "பில் {billNo} · GSTR-2B-ல் இல்லை",
+    // NEEDS NATIVE REVIEW
+    fixByLabel: "சப்ளையர் கடைசி நாள் {date}",
+    // NEEDS NATIVE REVIEW
+    whatIDidTitle: "காவல் செய்தது",
+    // NEEDS NATIVE REVIEW
+    stepSavedBill: "பில் {billNo} சேமிக்கப்பட்டது ({date})",
+    // NEEDS NATIVE REVIEW
+    stepChecked2b: "GSTR-2B & IMS சரிபார்க்கப்பட்டது: பதிவு இல்லை",
+    // NEEDS NATIVE REVIEW
+    stepDraftedWaiting: "{lang} நினைவூட்டல் தயார் · உங்கள் ஒப்புதலுக்கு காத்திருப்பு",
+    // NEEDS NATIVE REVIEW
+    draftPreviewLabel: "தயாரான செய்தி ({lang})",
+    // NEEDS NATIVE REVIEW
+    translationLabel: "உங்கள் மொழியில்",
+    // NEEDS NATIVE REVIEW
+    gstr2bCutoffNote: "காலக்கெடுவுக்குப் பிறகு சப்ளையர் தாக்கல் செய்தால், அடுத்த GSTR-2B பட்டியலில் வரும்.",
+    // NEEDS NATIVE REVIEW
+    reviewAndApprove: "சரிபார்த்து, திருத்தி ஒப்புதல் கொடு",
+    // NEEDS NATIVE REVIEW
+    seeDetails: "விவரம் பார்",
+    // NEEDS NATIVE REVIEW
+    noMessageWithoutApproval: "உங்கள் ஒப்புதல் இல்லாமல் எந்த சப்ளையர் செய்தியும் அனுப்பப்படாது.",
+    // NEEDS NATIVE REVIEW
+    caughtUpTitle: "எல்லாம் தயார் நிலையில் உள்ளது",
+    // NEEDS NATIVE REVIEW
+    caughtUpBody: "நிலுவையில் உள்ள பில்களையும் GSTR-2B புதுப்பிப்புகளையும் காவல் கண்காணிக்கிறது.",
+    // NEEDS NATIVE REVIEW
+    seeAgentActivity: "காவல் செயல்பாட்டு மையம் திற",
     // NEEDS NATIVE REVIEW
     basisEstimate: "14-ஆம் தேதி வரை மதிப்பீடு",
     basisFinal: "உறுதி · {date} அரசாங்க லிஸ்ட்",
@@ -340,6 +427,40 @@ const ta: DeepStrings<typeof en> = {
     did: "நான் செஞ்சது",
     // NEEDS NATIVE REVIEW: F-06 live activity & decision keys
     emptyFeed: "இன்னும் படிகள் இல்லை. முதல் சோதனை 8-ஆம் தேதி.",
+    // NEEDS NATIVE REVIEW
+    allDoneBadge: "எல்லாம் முடிந்தது",
+    // NEEDS NATIVE REVIEW
+    stepCount: "{count} படிகள்",
+    // NEEDS NATIVE REVIEW
+    inspectInputs: "{count} இணைந்த பதிவுகளைப் பார்",
+    // NEEDS NATIVE REVIEW
+    states: {
+      done: "முடிந்தது",
+      approval: "ஒப்புதல் தேவை",
+      escalated: "CA ஆய்வுக்கு அனுப்பப்பட்டது",
+      queued: "வரிசையில்",
+    },
+    // NEEDS NATIVE REVIEW
+    tools: {
+      extraction: "ஆவணப் பிரிப்பு",
+      matcher: "GSTR-2B பொருத்தி",
+      ruleRef: "GST விதி குறிப்பு",
+      composer: "செய்தி உருவாக்கி",
+      calculator: "வரி சுருக்கம்",
+      scheduler: "காலக் கண்காணிப்பு",
+      human: "மனித ஒப்புதல் பதிவு",
+    },
+    // NEEDS NATIVE REVIEW
+    causes: {
+      missing2b: "GSTR-2B-ல் இல்லை",
+      unexpectedIms: "எதிர்பாராத IMS பதிவு",
+      verifyField: "படிப்பை உறுதி செய்",
+      verifyMatch: "பொருத்தத்தை உறுதி செய்",
+      learnedRule: "CA விதி ஆய்வு",
+      readyToClose: "முடிக்கத் தயார்",
+      uploadNeeded: "புகைப்படம் தேவை",
+      reviewNeeded: "உங்கள் முடிவு தேவை",
+    },
     remember: "நான் நினைவு வெச்சிருப்பது",
     never: "காவல் ரிட்டர்ன் போடாது, பணம் கட்டாது, பில்லை மாத்தாது.",
     lines: {
@@ -679,6 +800,96 @@ const ta: DeepStrings<typeof en> = {
     export: {
       json: "ஆதாரத் தொகுப்பை பதிவிறக்கு (JSON, மாதிரி)",
       print: "அச்சிடு",
+    },
+    // NEEDS NATIVE REVIEW
+    cadenceMonthly: "மாதாந்திர தாக்கல்",
+    // NEEDS NATIVE REVIEW
+    matchingNoteShort: "பொருத்தம் ≠ ITC தகுதி",
+    // NEEDS NATIVE REVIEW
+    tabs: {
+      navLabel: "CA பணியிடப் பார்வைகள்",
+      exceptions: "விதிவிலக்குகள்",
+      documents: "ஆவணங்கள்",
+      reconciliation: "பொருத்த அட்டவணை",
+      audit: "தணிக்கை பதிவு",
+    },
+    // NEEDS NATIVE REVIEW
+    kpi: {
+      financialTitle: "நிதி நிலை",
+      outputTax: "வெளியீட்டு வரி",
+      matched2b: "GSTR-2B-ல் பொருந்தியது",
+      estPayable: "மதிப்பிடப்பட்ட செலுத்தத் தொகை",
+      excludedReview: "CA ஆய்வில் நிறுத்தப்பட்டது",
+      workflowTitle: "பணி நிலை",
+      awaitingCa: "CA ஆய்வு",
+      supplierFollowUps: "சப்ளையர் பின்தொடர்வு",
+      resolvedChecks: "முடிந்தவை",
+    },
+    // NEEDS NATIVE REVIEW
+    lineage: {
+      heading: "ஆவணம் & முடிவுப் பாதை",
+      original: "அசல் பில்",
+      extracted: "OCR விவரம்",
+      gstnCheck: "GSTR-2B / IMS சோதனை",
+      kaavalAssessment: "காவல் மதிப்பீடு",
+      caDetermination: "CA முடிவு",
+    },
+    // NEEDS NATIVE REVIEW
+    docs: {
+      billsHeading: "கொள்முதல் பில்கள் ({count})",
+      statementsHeading: "GSTN அறிக்கைகள் ({count})",
+      originalView: "அசல் ஆவணம்",
+      processedView: "பிரித்தெடுத்த விவரம்",
+      sourceChannel: "மூல வழி",
+      immutabilityNote: "நம்பகத்தன்மை",
+      immutabilityDetail: "அசல் கோப்புகள் மாற்றப்படாது; திருத்தங்கள் தனியாக இணைக்கப்படும்.",
+      invoiceTotal: "மொத்தத் தொகை",
+    },
+    // NEEDS NATIVE REVIEW
+    recon: {
+      title: "கொள்முதல் பதிவு vs GSTR-2B / IMS",
+      subtitle: "பதிவேற்றிய பில்கள் மற்றும் அரசு பட்டியல்களின் ஒப்பீடு",
+      record: "ஆவணம்",
+      supplier: "சப்ளையர்",
+      gstnStatus: "GSTR-2B / IMS நிலை",
+      taxAmount: "வரி / மொத்தம்",
+      matchedRecovered: "அடுத்த 2B-ல் வந்தது",
+      missing2b: "GSTR-2B-ல் இல்லை",
+      caClosed: "CA முடித்தார்",
+      heldRate: "{printed} பில் vs {rule} விதி (நிறுத்தம்)",
+      matched2b: "GSTR-2B-ல் பொருந்தியது",
+      imsOnlyTitle: "IMS-ல் மட்டும் உள்ள பதிவு (Tiles)",
+      imsActed: "நிராகரிக்கப்பட்டது / செயல்பட்டது",
+      imsReview: "CA / உரிமையாளர் ஆய்வில்",
+    },
+    // NEEDS NATIVE REVIEW
+    comms: {
+      title: "சப்ளையர் தொடர்புப் பாதை",
+      boundaryTag: "மனித ஒப்புதலுடன் அனுப்புதல்",
+      stepDetected: "1. GSTR-2B-ல் இல்லாத பில் கண்டறிதல்",
+      stepDrafted: "2. சப்ளையர் செய்தி தயாரிப்பு",
+      stepApproved: "3. உரிமையாளர் ஒப்புதல்",
+      stepDispatched: "4. அனுப்புதல் பதிவு",
+      stepVerified: "5. GSTR-2B-ல் உறுதிப்படுத்தல்",
+      pendingOwner: "உரிமையாளர் ஒப்புதலுக்கு காத்திருப்பு",
+      viaClickToChat: "உரிமையாளர் WhatsApp / மாதிரி இணைப்பு",
+      awaiting2b: "சப்ளையர் தாக்கலுக்குக் காத்திருப்பு",
+      honestNote: "இந்தப் பதிப்பில் உரிமையாளர் WhatsApp அல்லது மாதிரி இணைப்பைத் திறப்பார்; தானியங்கி Cloud delivery receipts அடுத்த கட்டத்தில் வரும்.",
+    },
+    // NEEDS NATIVE REVIEW
+    assessment: {
+      extraction: "ஆதாரப் பிரிப்பு",
+      complete: "முடிந்தது",
+      pending: "நிலுவையில்",
+      matching: "மூலப் பொருத்தம்",
+      confirmed: "உறுதியானது",
+      needsReview: "ஆய்வு தேவை",
+      ruleStatus: "விதி நிலை",
+      verified: "சரிபார்க்கப்பட்டது",
+      unverified: "சரிபார்க்கப்படாதது",
+      autoDecision: "தானியங்கி வரி முடிவு",
+      none: "இல்லை (CA முடிவு செய்வார்)",
+      technicalRecord: "தொழில்நுட்ப முடிவுப் பதிவைப் பார்",
     },
   },
   // NEEDS NATIVE REVIEW

@@ -56,12 +56,12 @@ function ReadBack({ billId }: { billId?: string }) {
         <section className="mx-4 overflow-hidden border border-ink/15 bg-white" aria-labelledby="readback-title">
           {/* Bill says 28%, the rate list says 18%: the one thing to see first. */}
           {rateCase && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-red-ink/60 bg-red-ink/5 px-4 py-2.5">
-              <p className="figures text-lg font-bold text-red-ink">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-amber/50 bg-amber-soft/55 px-4 py-2.5">
+              <p className="figures text-lg font-bold text-amber">
                 {t("flag", { printed: pct(rateCase.printedRate), rule: pct(rateCase.ruleRate) })}
               </p>
               {rateCase.rulePack.status !== "VERIFIED" && (
-                <span className="rounded-sm border border-dashed border-current px-1 text-xs text-ink-soft">{tCommon("unverified")}</span>
+                <span className="rounded-sm border border-dashed border-amber/60 px-1.5 text-xs font-medium text-amber">{tCommon("unverified")}</span>
               )}
               <p className="w-full text-sm text-ink-soft">{t("heldNote")}</p>
             </div>

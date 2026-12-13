@@ -38,11 +38,11 @@ export function LandingScreen() {
     <div className="flex min-h-dvh flex-1 flex-col bg-paper text-ink">
       <ComplianceLine />
 
-      <header className="border-b border-paper-edge bg-white/75 backdrop-blur">
+      <header className="border-b border-paper-edge bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <LampGlyph className="size-8 shrink-0" />
-            <span className="truncate text-lg font-semibold tracking-tight text-ink">
+            <span className="font-display truncate text-lg font-semibold tracking-tight text-navy">
               {tApp("name")}
             </span>
           </div>
@@ -78,10 +78,10 @@ export function LandingScreen() {
         )}
 
         <section aria-labelledby="landing-title" className="max-w-3xl space-y-3">
-          <p className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-white px-3 py-1 text-xs font-medium text-ink-soft">
+          <p className="inline-flex items-center gap-2 rounded-full border border-paper-edge bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
             {t("trustLine")}
           </p>
-          <h1 id="landing-title" className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <h1 id="landing-title" className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
             {tApp("name")}
           </h1>
           <p className="text-lg leading-relaxed text-ink-soft sm:text-xl">
@@ -99,7 +99,7 @@ export function LandingScreen() {
             <button
               type="button"
               onClick={() => startPrototype(locale)}
-              className="group flex flex-col justify-between rounded-2xl border border-bahi/35 bg-white p-5 text-left shadow-xs outline-none transition hover:border-bahi hover:shadow-md focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
+              className="group flex flex-col justify-between rounded-2xl border border-bahi/35 bg-surface p-5 text-left shadow-xs outline-none transition hover:border-bahi hover:shadow-md focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -123,7 +123,7 @@ export function LandingScreen() {
             <button
               type="button"
               onClick={() => startSampleShop(locale)}
-              className="group flex flex-col justify-between rounded-2xl border border-ink/20 bg-white p-5 text-left shadow-xs outline-none transition hover:border-ink hover:shadow-md focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
+              className="group flex flex-col justify-between rounded-2xl border border-paper-edge bg-surface p-5 text-left shadow-xs outline-none transition hover:border-ink/50 hover:shadow-md focus-visible:ring-2 focus-visible:ring-brass active:translate-y-px"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
