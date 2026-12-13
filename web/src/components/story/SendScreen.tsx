@@ -30,6 +30,7 @@ import type { Lang } from "@/lib/story/types";
 import { cn } from "cn";
 import { AiWrittenBlock } from "./AiWrittenBlock";
 import { CaseNotFound } from "./CaseNotFound";
+import { KaavalConfirmSheet } from "./KaavalSheet";
 import { KaavalSays } from "./KaavalSays";
 import { SentCheck } from "./SentCheck";
 import { Sheet } from "./Sheet";
@@ -58,6 +59,7 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
   const locale = useLocale();
   const { story, state, businessId, effectivePersonId, resetGeneration, acting, act } = useStory();
   const [loadedSupplierPath, setLoadedSupplierPath] = useState<{ key: string; path: string } | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const found = caseById(story, caseId);
   const isGstinCase = !found && caseId.startsWith("gstin-");
@@ -206,7 +208,7 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
           <StoryButton
             disabled={acting}
             className="min-h-12 px-5 text-base"
-            onClick={() => void act({ type: "proposal_approved", proposalId: proposal.id })}
+            onClick={() => setConfirmOpen(true)}
           >
             {t("approve")}
           </StoryButton>
@@ -239,6 +241,27 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
           {tCommon("back")}
         </Link>
       </p>
+
+      {proposal && (
+        <KaavalConfirmSheet
+          open={confirmOpen}
+          onClose={() => setConfirmOpen(false)}
+          busy={acting}
+          title={t("confirmTitle")}
+          description={
+            isGstinCase
+              ? t("confirmCorrected", { supplier: supplier.name })
+              : t("confirmWhatsapp", { supplier: supplier.name })
+          }
+          confirmLabel={t("confirmAction")}
+          cancelLabel={tCommon("close")}
+          pose="watch"
+          onConfirm={async () => {
+            const ok = await act({ type: "proposal_approved", proposalId: proposal.id });
+            if (ok) setConfirmOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -163,7 +163,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   const pathname = usePathname();
   const hydrated = useHydrated();
   const { leaving } = useSession();
-  const { story, state, me, killSwitch, businessId, resetGeneration } = useStoryStatus();
+  const { story, state, me, killSwitch, actionError, businessId, resetGeneration } = useStoryStatus();
   const mockActive = isMockActive();
 
   const [queue, setQueue] = useState<KaavalToastItem[]>([]);
@@ -179,6 +179,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
 
   const baselineRef = useRef<SnapshotBaseline | null>(null);
   const closedPeriodsNotifiedRef = useRef<Set<string>>(new Set());
+  const lastActionErrorRef = useRef<Error | null>(null);
 
   const ownerScreen = isOwnerRoute(pathname);
   const isOwnerRole = me?.role === "owner" || me?.role === "family";
@@ -212,7 +213,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
       setPracticeItems((prev) => [{ id, fileName, at }, ...prev]);
       enqueueToast({
         id,
-        pose: "review",
+        state: "done",
         message: tToasts("practiceUpload"),
         activityHref: "/activity",
       });
@@ -247,7 +248,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
         if (approver && supplier) {
           pendingToasts.push({
             id: `approved:${p.id}`,
-            pose: "verified",
+            state: "done",
             message: tToasts("approved", { name: approver, date, supplier }),
             activityHref: "/activity",
           });
@@ -265,7 +266,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
             if (supplier) {
               pendingToasts.push({
                 id: `supplier_said:${evKey}`,
-                pose: "watch",
+                state: "working",
                 message: tToasts("supplierAdded", { supplier }),
                 activityHref: "/activity",
               });
@@ -287,7 +288,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
         if (caName) {
           pendingToasts.push({
             id: `ca_decided:${flag.id}`,
-            pose: "review",
+            state: "done",
             message: tToasts("caDecided", { caName }),
             activityHref: "/activity",
           });
@@ -305,7 +306,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
         if (caName) {
           pendingToasts.push({
             id: `rate_closed:${c.id}`,
-            pose: "review",
+            state: "done",
             message: tToasts("caDecided", { caName }),
             activityHref: "/activity",
           });
@@ -323,7 +324,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
         if (billNo) {
           pendingToasts.push({
             id: `rule_applied:${item.id}`,
-            pose: "verified",
+            state: "done",
             message: tToasts("learnedMatch", { billNo }),
             activityHref: "/activity",
           });
@@ -343,7 +344,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
       if (month && caName) {
         pendingToasts.push({
           id: `month_closed:${closeKey}`,
-          pose: "verified",
+          state: "done",
           message: tToasts("monthClosed", { month, caName }),
           activityHref: "/activity",
         });
@@ -359,6 +360,32 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
       return () => window.clearTimeout(id);
     }
   }, [story, state, mockActive, businessId, resetGeneration, me?.name, locale, tToasts, enqueueToast]);
+
+  // Surface persistent assertive error toast when act() fails.
+  useEffect(() => {
+    if (!actionError) {
+      if (lastActionErrorRef.current !== null) {
+        lastActionErrorRef.current = null;
+        const id = window.setTimeout(() => {
+          setQueue((prev) => prev.filter((x) => !x.id.startsWith("action-error:")));
+        }, 0);
+        return () => window.clearTimeout(id);
+      }
+      return;
+    }
+    if (lastActionErrorRef.current === actionError) return;
+    lastActionErrorRef.current = actionError;
+    const id = window.setTimeout(() => {
+      enqueueToast({
+        id: `action-error:${Date.now()}`,
+        state: "failed",
+        isError: true,
+        message: tToasts("actionFailed"),
+        activityHref: "/activity",
+      });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [actionError, enqueueToast, tToasts]);
 
   const activeToast = ownerScreen && !showTour && !sheetOpen && !killSwitch ? (queue[0] ?? null) : null;
 
