@@ -692,6 +692,36 @@ const en = {
     mockNote: "Preview only in mock mode. Switch to the live API to link Telegram.",
     backHome: "Back",
   },
+  session: {
+    modePrototype: "Prototype",
+    modeSample: "Sample shop",
+    modeOwn: "My shop",
+    leaveSession: "Leave session",
+  },
+  landing: {
+    promise: "Turns small businesses' bills into accountant-ready records and follows every GST discrepancy through to human sign-off.",
+    trustLine: "Never files · Asks your OK · Sends tax-rule questions to your CA",
+    doorsHeading: "Choose how to explore LedgerGuard",
+    activeBanner: "Active session: {mode}",
+    resumeButton: "Resume session",
+    doorA: {
+      title: "View the prototype",
+      badge: "In-browser · nothing saved",
+      body: "Explore the full monthly khata, Kaaval reminders, and CA Passport offline with zero backend calls.",
+      cta: "Open prototype",
+    },
+    doorB: {
+      title: "Try the sample shop",
+      badge: "Live API",
+      body: "Connect to the live API for Sri Murugan Stores and sign in as Ramesh, Lakshmi, or Prakash.",
+      cta: "Pick a person",
+    },
+    doorC: {
+      title: "Start your own shop",
+      badge: "Coming next",
+      body: "Sign in with OTP and upload your own GST bills into a private shop ledger.",
+    },
+  },
 };
 
 export default en;

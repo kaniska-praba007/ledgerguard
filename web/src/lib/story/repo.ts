@@ -12,6 +12,7 @@
  * the same `Action` (see docs/plans/S1-mock-v3.md, "Data contract").
  */
 import { useEffect, useMemo } from "react";
+import { useSession } from "@/components/session/SessionProvider";
 import { dispatchLiveAction, useLiveStoryContext } from "@/components/story/StoryProvider";
 import type { Me, StoryApiError } from "@/lib/api/story";
 import { useDemo, demoStore } from "@/lib/demo/demo";
@@ -20,7 +21,7 @@ import { DECISIONS } from "@/lib/mock/sample/sri-murugan-agent";
 import { applyAction } from "@/lib/mock/story/actions";
 import { buildSnapshot, clampToWindow } from "@/lib/mock/story/snapshot";
 import { messageKey, storyStore, useStoryState, type Stamp, type StoryDate, type StoryState } from "@/lib/mock/story/store";
-import { sessionStore, useSessionState } from "@/lib/session/session";
+import { sessionStore } from "@/lib/session/session";
 import type {
   Action,
   Bill,
@@ -46,8 +47,10 @@ export function todayIso(): IsoDate {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
-function requestedDate(demoOn: boolean, state: StoryState): IsoDate {
-  return demoOn ? state.date : todayIso();
+function requestedDate(demoOn: boolean, state: StoryState, sessionDemoDate: StoryDate | null): IsoDate {
+  if (demoOn) return state.date;
+  if (sessionDemoDate) return sessionDemoDate;
+  return todayIso();
 }
 
 function emptyStoryState(date: StoryDate): StoryState {
@@ -98,10 +101,11 @@ const NOOP = () => {};
 
 /** Safe status hook for shells, routers, and gates where `story` may still be loading. */
 export function useStoryStatus(): StoryStatusView {
-  const mockActive = isMockActive();
+  const { mode, session } = useSession();
+  const mockActive = mode === "mock";
   const state = useStoryState();
   const demo = useDemo();
-  const { personId } = useSessionState();
+  const personId = session.personId;
   const live = useLiveStoryContext();
 
   useEffect(() => {
@@ -110,7 +114,9 @@ export function useStoryStatus(): StoryStatusView {
     }
   }, [mockActive, live]);
 
-  const requested = requestedDate(demo.on, state);
+  const requested = mockActive
+    ? (demo.on ? state.date : (session.demoDate ?? state.date))
+    : requestedDate(demo.on, state, session.demoDate);
   const mockStory = useMemo(
     () => (mockActive ? buildSnapshot(state, requested) : null),
     [mockActive, state, requested]
@@ -192,8 +198,9 @@ export function act(action: Action): Promise<boolean> {
     return dispatchLiveAction(action);
   }
   const state = storyStore.get();
-  const on = clampToWindow(requestedDate(demoStore.get().on, state));
-  const by = sessionStore.get().personId ?? "unknown";
+  const s = sessionStore.get();
+  const on = clampToWindow(requestedDate(demoStore.get().on, state, s.demoDate));
+  const by = s.personId ?? "unknown";
   applyAction(action, { by, on });
   return Promise.resolve(true);
 }

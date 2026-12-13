@@ -4,8 +4,9 @@ import { useTranslations } from "next-intl";
 import { Bell, BookOpen, Camera, Send } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
+import { useSession } from "@/components/session/SessionProvider";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
-import { isMockActive } from "@/lib/env";
 import { useStoryStatus } from "@/lib/story/repo";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
@@ -23,6 +24,8 @@ import { KillSwitchBanner } from "./StoryStates";
 export function OwnerShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations("story.shell");
   const pathname = usePathname();
+  const { mode } = useSession();
+  const mockActive = mode === "mock";
   const { story, killSwitch } = useStoryStatus();
   useRoleGuard(["owner", "family"]);
 
@@ -68,7 +71,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
                 {n.label}
               </Link>
             ))}
-            {isMockActive() && <MicButton variant="inline" />}
+            {mockActive && <MicButton variant="inline" />}
           </nav>
           <Link
             href="/connections"
@@ -79,7 +82,11 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
             <Send className="size-4" aria-hidden="true" />
           </Link>
           <HeaderDate responsive className="shrink-0 text-sm text-ink-soft" />
+          <SessionHeaderControls compact className="hidden @xl/app:flex" />
           <LanguageSwitcher className="no-print shrink-0" />
+        </div>
+        <div className="no-print mx-auto flex max-w-6xl items-center justify-between gap-2 border-t border-paper-edge/60 px-4 py-1 @xl/app:hidden">
+          <SessionHeaderControls />
         </div>
       </header>
 
@@ -98,7 +105,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
         className="no-print sticky bottom-0 z-30 grid grid-cols-3 items-end border-t border-paper-edge bg-paper/95 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur @3xl/app:hidden"
       >
         <OwnerNavLink {...nav[0]} />
-        <div className="flex justify-center">{isMockActive() && <MicButton variant="fab" />}</div>
+        <div className="flex justify-center">{mockActive && <MicButton variant="fab" />}</div>
         <OwnerNavLink {...nav[1]} />
       </nav>
     </div>

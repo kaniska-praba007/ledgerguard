@@ -11,6 +11,7 @@ import {
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import { DemoLayer } from "@/components/demo/DemoLayer";
+import { SessionProvider } from "@/components/session/SessionProvider";
 import { StoryProvider } from "@/components/story/StoryProvider";
 import "../globals.css";
 
@@ -77,9 +78,11 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <NextIntlClientProvider messages={messages}>
-          <StoryProvider>
-            <DemoLayer>{children}</DemoLayer>
-          </StoryProvider>
+          <SessionProvider>
+            <StoryProvider>
+              <DemoLayer>{children}</DemoLayer>
+            </StoryProvider>
+          </SessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

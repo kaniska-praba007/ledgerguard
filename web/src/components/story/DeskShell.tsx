@@ -1,12 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LogOut } from "lucide-react";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Users } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
 import { useStoryStatus } from "@/lib/story/repo";
-import { signOut } from "@/lib/session/session";
 import type { Role } from "@/lib/story/types";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
@@ -20,7 +20,6 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
   const t = useTranslations("story.shell");
   const tApp = useTranslations("app");
   const pathname = usePathname();
-  const router = useRouter();
   const { story, killSwitch } = useStoryStatus();
   const { me } = useRoleGuard([role]);
 
@@ -65,22 +64,19 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
               );
             })}
           </nav>
-          <div className="no-print ml-auto flex items-center gap-2">
+          <div className="no-print ml-auto flex flex-wrap items-center gap-2">
             <HeaderDate className="text-sm text-ink-soft" />
+            <SessionHeaderControls compact />
             <LanguageSwitcher />
             {me && (
-              <button
-                type="button"
-                onClick={() => {
-                  signOut();
-                  router.replace("/start");
-                }}
-                title={t("signOut")}
+              <Link
+                href="/start"
+                title={t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-sm hover:bg-ink/5"
               >
                 <span className="max-sm:sr-only">{t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}</span>
-                <LogOut className="size-4" aria-label={t("signOut")} />
-              </button>
+                <Users className="size-4" aria-hidden="true" />
+              </Link>
             )}
           </div>
         </div>

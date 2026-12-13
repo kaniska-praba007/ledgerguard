@@ -729,6 +729,38 @@ const hi: DeepStrings<typeof en> = {
     mockNote: "मॉक मोड में केवल झलक। Telegram जोड़ने के लिए लाइव API पर जाएँ।",
     backHome: "वापस",
   },
+  // NEEDS NATIVE REVIEW
+  session: {
+    modePrototype: "प्रोटोटाइप",
+    modeSample: "नमूना दुकान",
+    modeOwn: "मेरी दुकान",
+    leaveSession: "सत्र छोड़ें",
+  },
+  // NEEDS NATIVE REVIEW
+  landing: {
+    promise: "छोटे व्यापारों के बिलों को मुनीम-तैयार रिकॉर्ड में बदलता है और हर GST अंतर को मानवीय मंज़ूरी तक आगे बढ़ाता है।",
+    trustLine: "कभी फ़ाइल नहीं करता · आपकी मंज़ूरी माँगता है · टैक्स-नियम सवाल आपके CA को भेजता है",
+    doorsHeading: "LedgerGuard देखने का तरीक़ा चुनें",
+    activeBanner: "सक्रिय सत्र: {mode}",
+    resumeButton: "वापस जाएँ",
+    doorA: {
+      title: "प्रोटोटाइप देखें",
+      badge: "ब्राउज़र में · कुछ सहेजा नहीं जाएगा",
+      body: "बिना किसी बैकएंड कॉल के मासिक खाता, कावल याद-दहानी और CA पासपोर्ट ऑफ़लाइन देखें।",
+      cta: "प्रोटोटाइप खोलें",
+    },
+    doorB: {
+      title: "नमूना दुकान आज़माएँ",
+      badge: "लाइव API",
+      body: "Sri Murugan Stores के लाइव API से जुड़ें और Ramesh, Lakshmi या Prakash के रूप में प्रवेश करें।",
+      cta: "व्यक्ति चुनें",
+    },
+    doorC: {
+      title: "अपनी दुकान शुरू करें",
+      badge: "जल्द आ रहा है",
+      body: "OTP से साइन इन करें और अपने GST बिल निजी खाते में अपलोड करें।",
+    },
+  },
 };
 
 export default hi;

@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { BookOpenCheck, BriefcaseBusiness, Check } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
-import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { LanguageSwitcher, LOCALE_NAMES } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { ShopIcon } from "@/components/icons/vocab";
 import { LampGlyph } from "@/components/story/LampGlyph";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
@@ -58,11 +59,17 @@ export function StartScreen() {
   return (
     <div className="flex min-h-dvh flex-1 flex-col bg-paper text-ink">
       <ComplianceLine />
-      <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-8 pb-12">
-        <div className="flex items-center gap-3">
-          <LampGlyph className="size-10" />
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <header className="border-b border-paper-edge bg-white/75">
+        <div className="mx-auto flex max-w-xl flex-wrap items-center justify-between gap-2 px-5 py-2.5">
+          <div className="flex items-center gap-2">
+            <LampGlyph className="size-6 shrink-0" />
+            <SessionHeaderControls />
+          </div>
+          <LanguageSwitcher />
         </div>
+      </header>
+      <main className="mx-auto w-full max-w-xl flex-1 px-5 pt-6 pb-12">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
 
         <section aria-labelledby="lang-title" className="mt-8">
           <h2 id="lang-title" className="text-sm font-medium text-ink-soft">{t("languageTitle")}</h2>

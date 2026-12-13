@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, CheckCircle2, ExternalLink, RefreshCw, Send } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
 import { createTelegramLink, disconnectChannel, fetchMyChannels, StoryApiError } from "@/lib/api/story";
 import { isMockActive } from "@/lib/env";
@@ -57,7 +58,11 @@ export function ConnectionsScreen() {
             )}
           </div>
           <HeaderDate responsive className="shrink-0 text-sm text-ink-soft" />
+          <SessionHeaderControls compact className="hidden sm:flex" />
           <LanguageSwitcher className="no-print shrink-0" />
+        </div>
+        <div className="no-print mx-auto flex max-w-6xl items-center justify-between gap-2 border-t border-paper-edge/60 px-4 py-1 sm:hidden">
+          <SessionHeaderControls />
         </div>
       </header>
 
