@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/story/types";
 import { billById, caseHref, liveCaptureSaved, liveMessageStatus, personByRole, rateCases, supplierById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { cn } from "cn";
+import { AgentTraceTrigger } from "./AgentTraceSheet";
 import { BillImage } from "./BillImage";
 import { useKaavalFeedback } from "./KaavalFeedbackProvider";
 import { KaavalSays } from "./KaavalSays";
@@ -158,7 +159,9 @@ function ReadBack({ billId }: { billId?: string }) {
       )}
 
       {rateCase && (
-        <details className="group mx-4 border-t border-ink/15 pt-2">
+        <div className="mx-4 space-y-2 border-t border-ink/15 pt-2">
+          <AgentTraceTrigger target={{ kind: "case", caseId: rateCase.id }} />
+          <details className="group">
           <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm text-ink-soft hover:text-ink">
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
             {tCommon("forYourCa")}
@@ -168,7 +171,8 @@ function ReadBack({ billId }: { billId?: string }) {
               <li key={n}>{n}</li>
             ))}
           </ul>
-        </details>
+          </details>
+        </div>
       )}
 
       {zoom && (
