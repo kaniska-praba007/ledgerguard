@@ -798,6 +798,20 @@ const hi: DeepStrings<typeof en> = {
       rateRuleLine: "TAX_RATE · HSN {hsn} दर {rate}",
       rateClosedDefault: "CA ने बंद किया; महीने के आँकड़ों में शामिल।",
       rateHeldDefault: "बिल की दर की जाँच हुई। CA के फ़ैसले तक महीने के आँकड़ों से बाहर रखा गया है।",
+      // NEEDS NATIVE REVIEW
+      totalBadge: "कुल {amount}",
+      taxBadge: "टैक्स {amount}",
+      invoiceTotal: "बिल कुल राशि",
+      differenceHeading: "समीक्षा के लिए अंतर",
+      gstinDiffDetail: "सप्लायर GSTIN जाँच अक्षर विफल रहा ({gstin})। GSTR-2B में मौजूद है; बुककीपर को सप्लायर विवरण की पुष्टि करनी है।",
+      tilesDiffDetail: "IMS / GSTR-2B में स्वीकृत। टाइल्स बिक्री के लिए हैं या दुकान के फ़र्श के लिए, यह CA के फ़ैसले के लिए रोका गया है।",
+      rateDiffDetail: "बिल दर {printedRate} ({printedTax}) बनाम नियम दर {ruleRate} ({ruleTax})।",
+      gstr2bStatus: "GSTR-2B रिकॉर्ड",
+      gstr2bMatched: "GSTR-2B में मौजूद",
+      zoomImage: "बिल छवि बड़ा करें",
+      openOriginal: "नए टैब में पूरा आकार खोलें",
+      detailsTitle: "विवरण",
+      noBillImage: "ऑफ़लाइन नमूना मोड में मूल छवि उपलब्ध नहीं है; बही विवरण नीचे हैं।",
     },
     // NEEDS NATIVE REVIEW
     release: {
@@ -812,11 +826,21 @@ const hi: DeepStrings<typeof en> = {
     traceSection: {
       title: "आँकड़ों का ब्योरा",
       empty: "अभी कोई पंक्ति नहीं है।",
+      // NEEDS NATIVE REVIEW
+      collapsedHint: "पंक्ति-दर-पंक्ति बिल संदर्भ, टैक्स मद और नियम पैक संस्करण देखने के लिए किसी भी समूह को खोलें।",
     },
     empty: "कोई फ़ैसला बाकी नहीं है",
     decision: {
       title: "CA का फ़ैसला",
       note: "नोट (वैकल्पिक)",
+      // NEEDS NATIVE REVIEW
+      noteRequiredLabel: "नोट (ज़रूरी)",
+      notePlaceholder: "अपने फ़ैसले का कारण लिखें",
+      noteRequiredError: "सहेजने से पहले एक विकल्प चुनें और नोट लिखें।",
+      heldNotCaTitle: "बुककीपर द्वारा पुष्टि लंबित",
+      heldNotCaBody: "GSTIN सत्यापन विफल होने के कारण रोका गया है। बुककीपर सप्लायर विवरण की पुष्टि करेगा; यहाँ CA के फ़ैसले की ज़रूरत नहीं है।",
+      ruleBoxHeading: "नियम व हवाला",
+      selectOptionFirst: "पहले से कुछ चुना हुआ नहीं है — एक विकल्प चुनें और नोट जोड़ें",
       record: "फ़ैसला दर्ज करें",
       recorded: "{name} ने दर्ज किया, {date} {time}",
       none: "इस फ़्लैग पर CA का फ़ैसला नहीं चाहिए।",
@@ -848,10 +872,40 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA कार्यक्षेत्र दृश्य",
+      review: "समीक्षा",
       exceptions: "अपवाद",
       documents: "दस्तावेज़",
       reconciliation: "मिलान तालिका",
-      audit: "ऑडिट ट्रेल",
+      trace: "आँकड़ों का ब्योरा",
+      audit: "ऑडिट",
+    },
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "{date} तक",
+      payable: "देय",
+      matched2b: "GSTR-2B में मिलान",
+      creditWaiting: "प्रतीक्षारत क्रेडिट",
+      held: "रोका गया",
+      awaitingYou: "आपकी प्रतीक्षा में: {count}",
+      caPackLink: "CA पैक",
+      signOff: "{month} साइन-ऑफ़ करें",
+      signedBy: "{name} ने साइन-ऑफ़ किया, {date}",
+      needsCount: "पहले {count} CA मदों पर फ़ैसला करें",
+      before2bShort: "GSTR-2B आने पर ({date}) उपलब्ध",
+      signOffDialogTitle: "{month} साइन-ऑफ़ करें",
+      signOffConfirm: "साइन-ऑफ़ की पुष्टि करें",
+    },
+    // NEEDS NATIVE REVIEW
+    queue: {
+      queueTitle: "कार्य कतार ({count})",
+      awaitingCa: "CA प्रतीक्षित",
+      heldNotCa: "रोका गया · बुककीपर",
+      decided: "निर्णित",
+      noDecidedYet: "इस खंड में कोई मद नहीं है",
+      tilesSupplierFallback: "टाइल्स विक्रेता, होसूर",
+      taxAmount: "टैक्स {amount}",
+      bookkeeperToConfirm: "बुककीपर पुष्टि करेगा",
+      rateMismatchChip: "{printed} बनाम {rule} · रोका गया",
     },
     // NEEDS NATIVE REVIEW
     kpi: {

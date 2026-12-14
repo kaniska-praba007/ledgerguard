@@ -26,8 +26,40 @@ export function initialCaDecisionOption(): string {
   return "";
 }
 
-export function canSubmitCaDecision(option: string, acting: boolean): boolean {
-  return !acting && option.trim().length > 0;
+export function canSubmitCaDecision(option: string, acting: boolean, note?: string): boolean {
+  if (acting || option.trim().length === 0) return false;
+  if (note !== undefined && note.trim().length === 0) return false;
+  return true;
+}
+
+export type CaQueueGroup = "awaitingCa" | "heldNotCa" | "decided";
+
+const QUEUE_GROUP_RANK: Record<CaQueueGroup, number> = {
+  awaitingCa: 0,
+  heldNotCa: 1,
+  decided: 2,
+};
+
+/** Orders CA queue items as awaiting-CA first, then held-not-CA (bookkeeper), then decided. */
+export function orderCaQueue<T extends { id: string; group: CaQueueGroup }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => QUEUE_GROUP_RANK[a.group] - QUEUE_GROUP_RANK[b.group]);
+}
+
+/** Returns true only when every item awaiting the CA has been decided or released. */
+export function allCaHeldItemsDecided<T extends { group: CaQueueGroup }>(items: readonly T[]): boolean {
+  return !items.some((item) => item.group === "awaitingCa");
+}
+
+/** Picks the next awaiting-CA item after deciding/closing `currentId`, falling back cleanly. */
+export function pickNextQueueItemId<T extends { id: string; group: CaQueueGroup }>(
+  items: readonly T[],
+  currentId: string
+): string {
+  const nextAwaiting = items.find((item) => item.group === "awaitingCa" && item.id !== currentId);
+  if (nextAwaiting) return nextAwaiting.id;
+  const nextHeld = items.find((item) => item.group === "heldNotCa" && item.id !== currentId);
+  if (nextHeld) return nextHeld.id;
+  return currentId;
 }
 
 export type ReconBillStatusKind = "chase" | "rate" | "gstin_held" | "matched";
