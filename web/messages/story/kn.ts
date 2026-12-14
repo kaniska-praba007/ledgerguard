@@ -915,6 +915,9 @@ const kn: DeepStrings<typeof en> = {
       pendingOwner: "ಮಾಲೀಕರ ಅನುಮೋದನೆಗೆ ಬಾಕಿ",
       viaClickToChat: "ಮಾಲೀಕರ WhatsApp / ಮಾದರಿ ಲಿಂಕ್",
       awaiting2b: "ಪೂರೈಕೆದಾರರ ಸಲ್ಲಿಕೆಗೆ ಕಾಯುತ್ತಿದೆ",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "ಅವಧಿ ಮುಗಿದಿದೆ · {date}",
+      newerReminder: "ಹೊಸ ನೆನಪು",
       honestNote: "ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಮಾಲೀಕರು WhatsApp ಅಥವಾ ಮಾದರಿ ಲಿಂಕ್ ತೆರೆಯುತ್ತಾರೆ; ಸ್ವಯಂಚಾಲಿತ Cloud delivery receipts ಮುಂದಿನ ಹಂತದಲ್ಲಿದೆ.",
     },
     // NEEDS NATIVE REVIEW

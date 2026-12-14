@@ -917,6 +917,9 @@ const hi: DeepStrings<typeof en> = {
       pendingOwner: "मालिक की मंज़ूरी बाकी",
       viaClickToChat: "मालिक का WhatsApp / नकली लिंक",
       awaiting2b: "सप्लायर रिटर्न की प्रतीक्षा",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "समाप्त · {date}",
+      newerReminder: "नया संदेश",
       honestNote: "इस संस्करण में मालिक WhatsApp या नकली लिंक खोलते हैं; स्वचालित Cloud डिलीवरी रसीद आगे के चरण में जुड़ेगी।",
     },
     // NEEDS NATIVE REVIEW

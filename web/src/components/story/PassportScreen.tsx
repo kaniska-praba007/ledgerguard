@@ -495,10 +495,6 @@ function usePassportHelpers() {
   const { story } = useStory();
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const personName = (id?: string) => personById(story, id)?.name ?? id ?? "";
-  const plainSource = (raw?: string) => {
-    const k = classifySourceLabel(raw);
-    return k ? t(`plain.sourceKind.${k}`) : (raw ?? "");
-  };
   return { t, tCommon, tTrace, d, personName };
 }
 

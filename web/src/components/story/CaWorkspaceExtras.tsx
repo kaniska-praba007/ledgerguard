@@ -20,6 +20,7 @@ import {
   classifySourceLabel,
   formatReconAmounts,
   reconBillKind,
+  resolveSupplierFollowUp,
   uploadKindKey,
 } from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
@@ -528,9 +529,19 @@ export function CaAuditAndCommsPanel({
   const { state } = useStory();
   const chase = stuckCase(story);
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
-  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, 1) : {};
   const chaseSupplier = chase ? supplierById(story, chase.supplierId) : null;
-  const draft = chase ? supplierMessage("chase-1", chaseSupplier?.lang ?? "kn") : null;
+  const followUp =
+    chase && chaseSupplier
+      ? resolveSupplierFollowUp({
+          asOf: story.asOf,
+          chase,
+          proposals: story.proposals,
+          supplierLang: chaseSupplier.lang,
+          fallbackChase1: supplierMessage("chase-1", chaseSupplier.lang),
+          fallbackChase2: supplierMessage("chase-2", chaseSupplier.lang),
+        })
+      : null;
+  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, followUp?.round ?? 1) : {};
   const chaseBill = chase ? billById(story, chase.billId) : null;
 
   const pipelineSteps = chase
@@ -585,10 +596,30 @@ export function CaAuditAndCommsPanel({
                 </li>
               ))}
             </ol>
-            {draft && (
-              <div className="rounded-lg border border-settled/25 bg-[#f0f9f4] p-3 text-xs">
-                <p className="font-medium text-settled">{draft.factLine}</p>
-                <p className="mt-1 text-ink" lang={chaseSupplier.lang}>“{draft.body}”</p>
+            {followUp && (
+              <div
+                className={cn(
+                  "rounded-lg border p-3 text-xs",
+                  followUp.expired
+                    ? "border-amber/40 bg-amber-soft/35"
+                    : "border-settled/25 bg-[#f0f9f4]"
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={cn("font-medium", followUp.expired ? "text-amber" : "text-settled")}>
+                    {followUp.factLine}
+                  </p>
+                  {followUp.expired ? (
+                    <span className="rounded-sm border border-amber/45 bg-amber-soft px-1.5 py-0.5 text-[0.68rem] font-semibold text-amber">
+                      {t("comms.expiredOn", { date: d(followUp.deadline) })}
+                    </span>
+                  ) : followUp.round === 2 ? (
+                    <span className="rounded-sm border border-settled/35 bg-white px-1.5 py-0.5 text-[0.68rem] font-semibold text-settled">
+                      {t("comms.newerReminder")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-ink" lang={followUp.lang}>{`“${followUp.body}”`}</p>
               </div>
             )}
             <p className="flex items-center gap-1.5 text-[0.72rem] text-ink-soft">

@@ -803,6 +803,8 @@ const en = {
       pendingOwner: "Awaiting owner tap",
       viaClickToChat: "Owner WhatsApp / Simulated link",
       awaiting2b: "Pending supplier return",
+      expiredOn: "Expired · {date}",
+      newerReminder: "Newer reminder",
       honestNote: "In this version, owner taps open WhatsApp or the simulated supplier reply link; automated WhatsApp Cloud delivery receipts are on the roadmap.",
     },
     assessment: {

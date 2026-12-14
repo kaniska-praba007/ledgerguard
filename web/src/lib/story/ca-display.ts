@@ -1,4 +1,4 @@
-import type { Bill, Proposal } from "./types";
+import type { Bill, ChaseCase, IsoDate, Lang, Proposal } from "./types";
 
 function isZero(value: string | undefined): boolean {
   if (!value) return true;
@@ -121,4 +121,53 @@ const KNOWN_UPLOADS = new Set<string>([
 
 export function uploadKindKey(kind: string): KnownUploadKind {
   return KNOWN_UPLOADS.has(kind) ? (kind as KnownUploadKind) : "other";
+}
+
+export interface SupplierFollowUpDisplay {
+  round: 1 | 2;
+  lang: Lang;
+  factLine: string;
+  body: string;
+  deadline: IsoDate;
+  expired: boolean;
+}
+
+/**
+ * Resolves the supplier reminder shown on the CA comms tab.
+ * Prefers a newer round-2 reminder when present; otherwise marks a passed deadline as expired.
+ */
+export function resolveSupplierFollowUp(params: {
+  asOf: IsoDate;
+  chase: Pick<ChaseCase, "id" | "fixBy" | "verifiedOn">;
+  proposals?: readonly Proposal[];
+  supplierLang: Lang;
+  fallbackChase1: { factLine: string; body: string };
+  fallbackChase2: { factLine: string; body: string };
+}): SupplierFollowUpDisplay {
+  const { asOf, chase, proposals = [], supplierLang, fallbackChase1, fallbackChase2 } = params;
+  const chaseProposals = proposals.filter((p) => p.kind === "send_chase" && p.caseId === chase.id);
+  const p2 = chaseProposals.find((p) => (p.params?.round ?? 1) === 2);
+  const p1 = chaseProposals.find((p) => (p.params?.round ?? 1) === 1);
+
+  if (p2) {
+    const deadline = p2.params?.date ?? "";
+    return {
+      round: 2,
+      lang: p2.draft?.lang ?? supplierLang,
+      factLine: p2.draft?.factLine || fallbackChase2.factLine,
+      body: p2.draft?.text || fallbackChase2.body,
+      deadline,
+      expired: !chase.verifiedOn && Boolean(deadline) && asOf > deadline,
+    };
+  }
+
+  const deadline = p1?.params?.date ?? chase.fixBy;
+  return {
+    round: 1,
+    lang: p1?.draft?.lang ?? supplierLang,
+    factLine: p1?.draft?.factLine || fallbackChase1.factLine,
+    body: p1?.draft?.text || fallbackChase1.body,
+    deadline,
+    expired: !chase.verifiedOn && Boolean(deadline) && asOf > deadline,
+  };
 }

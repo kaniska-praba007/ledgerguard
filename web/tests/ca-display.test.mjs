@@ -13,6 +13,7 @@ import {
   formatReconAmounts,
   initialCaDecisionOption,
   reconBillKind,
+  resolveSupplierFollowUp,
   uploadKindKey,
 } from "../src/lib/story/ca-display.ts";
 
@@ -104,4 +105,56 @@ test("5. Internal paths, expected rule FAIL, learning pair, and unknown_decided 
 
   assert.equal(uploadKindKey("IMS_2A_VIEW"), "IMS_2A_VIEW");
   assert.equal(uploadKindKey("CUSTOM_TYPE"), "other");
+});
+
+test("6. Passed supplier deadline shows Expired unless a newer reminder exists", () => {
+  const chase = { id: "case-0457", fixBy: "2026-12-11" };
+  const base = {
+    chase,
+    supplierLang: "kn",
+    fallbackChase1: { factLine: "Reply by 11 Dec", body: "Round 1 draft" },
+    fallbackChase2: { factLine: "Reply by 11 Jan", body: "Round 2 draft" },
+  };
+
+  const beforeCutoff = resolveSupplierFollowUp({ ...base, asOf: "2026-12-09", proposals: [] });
+  assert.equal(beforeCutoff.round, 1);
+  assert.equal(beforeCutoff.expired, false);
+  assert.equal(beforeCutoff.deadline, "2026-12-11");
+
+  const pastWithoutNewer = resolveSupplierFollowUp({ ...base, asOf: "2026-12-14", proposals: [] });
+  assert.equal(pastWithoutNewer.round, 1);
+  assert.equal(pastWithoutNewer.expired, true);
+  assert.equal(pastWithoutNewer.deadline, "2026-12-11");
+
+  const pastWithNewer = resolveSupplierFollowUp({
+    ...base,
+    asOf: "2026-12-14",
+    proposals: [
+      {
+        id: "prop-0457-2",
+        at: "2026-12-11",
+        agent: "RESOLUTION",
+        kind: "send_chase",
+        caseId: "case-0457",
+        why: "Missed November cutoff",
+        decisionId: "d-2",
+        draft: { lang: "kn", text: "Newer round 2 body", factLine: "Reply by 11 Jan", templateId: "p-chase-02" },
+        params: { round: 2, date: "2027-01-11" },
+        approverRoles: ["owner"],
+        status: "pending",
+      },
+    ],
+  });
+  assert.equal(pastWithNewer.round, 2);
+  assert.equal(pastWithNewer.expired, false);
+  assert.equal(pastWithNewer.body, "Newer round 2 body");
+  assert.equal(pastWithNewer.deadline, "2027-01-11");
+
+  const closedCase = resolveSupplierFollowUp({
+    ...base,
+    chase: { ...chase, verifiedOn: "2027-01-14" },
+    asOf: "2027-01-14",
+    proposals: [],
+  });
+  assert.equal(closedCase.expired, false);
 });

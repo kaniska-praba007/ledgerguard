@@ -915,6 +915,9 @@ const ta: DeepStrings<typeof en> = {
       pendingOwner: "உரிமையாளர் ஒப்புதலுக்கு காத்திருப்பு",
       viaClickToChat: "உரிமையாளர் WhatsApp / மாதிரி இணைப்பு",
       awaiting2b: "சப்ளையர் தாக்கலுக்குக் காத்திருப்பு",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "காலாவதியானது · {date}",
+      newerReminder: "புதிய நினைவூட்டல்",
       honestNote: "இந்தப் பதிப்பில் உரிமையாளர் WhatsApp அல்லது மாதிரி இணைப்பைத் திறப்பார்; தானியங்கி Cloud delivery receipts அடுத்த கட்டத்தில் வரும்.",
     },
     // NEEDS NATIVE REVIEW
