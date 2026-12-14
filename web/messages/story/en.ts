@@ -786,6 +786,7 @@ const en = {
       missing2b: "Missing from GSTR-2B",
       caClosed: "CA closed",
       heldRate: "{printed} billed vs {rule} rule (held)",
+      in2bHeldGstin: "In GSTR-2B · held: GSTIN check failed",
       matched2b: "Matched in GSTR-2B",
       imsOnlyTitle: "IMS-only record (Tiles)",
       imsActed: "Rejected / Acted",

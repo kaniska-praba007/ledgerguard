@@ -15,7 +15,7 @@ import {
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { StatusIcon } from "@/components/icons/vocab";
 import { supplierMessage } from "@/lib/mock/story/supplier-messages";
-import { formatReconAmounts } from "@/lib/story/ca-display";
+import { formatReconAmounts, reconBillKind } from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
@@ -436,16 +436,25 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
           <tbody className="divide-y divide-slate-100">
             {story.bills.map((b) => {
               const sup = supplierById(story, b.supplierId);
-              const isChase = chase?.billId === b.id;
-              const isRate = rate?.billId === b.id;
+              const kind = reconBillKind(b, {
+                chaseBillId: chase?.billId,
+                rateBillId: rate?.billId,
+                proposals: story.proposals,
+              });
               const { totalText, taxText } = formatReconAmounts(b, rupees);
-              const statusPill = isChase
-                ? closed
-                  ? { label: t("recon.matchedRecovered"), state: "done" as const }
-                  : { label: t("recon.missing2b"), state: "approval" as const }
-                : isRate
-                  ? { label: rate?.status === "closed" ? t("recon.caClosed") : t("recon.heldRate", { printed: pct(rate.printedRate), rule: pct(rate.ruleRate) }), state: "escalated" as const }
-                  : { label: t("recon.matched2b"), state: "done" as const };
+              const statusPill =
+                kind === "chase"
+                  ? closed
+                    ? { label: t("recon.matchedRecovered"), state: "done" as const }
+                    : { label: t("recon.missing2b"), state: "approval" as const }
+                  : kind === "rate"
+                    ? {
+                        label: rate?.status === "closed" ? t("recon.caClosed") : t("recon.heldRate", { printed: pct(rate.printedRate), rule: pct(rate.ruleRate) }),
+                        state: "escalated" as const,
+                      }
+                    : kind === "gstin_held"
+                      ? { label: t("recon.in2bHeldGstin"), state: "escalated" as const }
+                      : { label: t("recon.matched2b"), state: "done" as const };
               return (
                 <tr key={b.id}>
                   <td className="px-4 py-3">

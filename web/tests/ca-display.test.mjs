@@ -10,6 +10,7 @@ import {
   canSubmitCaDecision,
   formatReconAmounts,
   initialCaDecisionOption,
+  reconBillKind,
 } from "../src/lib/story/ca-display.ts";
 
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -61,4 +62,18 @@ test("3. CA decision starts unselected and blocks save until CA picks an option"
   assert.equal(canSubmitCaDecision(initial, false), false);
   assert.equal(canSubmitCaDecision("blocked", true), false);
   assert.equal(canSubmitCaDecision("blocked", false), true);
+});
+
+test("4. A-117 shows GSTIN held + GSTR-2B status instead of plain matched", () => {
+  const kind = reconBillKind(
+    { id: "hosur-007", invoiceNumber: "A-117", source: "data/synthetic/d1-hosur/manifest.json · hosur-007" },
+    { chaseBillId: "hosur-013", rateBillId: "hosur-004", proposals: [] }
+  );
+  assert.equal(kind, "gstin_held");
+
+  const normal = reconBillKind(
+    { id: "sms-001", invoiceNumber: "N-101", source: "data/synthetic/sms-2026-11/manifest.json · sms-001" },
+    { chaseBillId: "hosur-013", rateBillId: "hosur-004", proposals: [] }
+  );
+  assert.equal(normal, "matched");
 });

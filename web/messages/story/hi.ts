@@ -898,6 +898,8 @@ const hi: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B में नहीं",
       caClosed: "CA ने बंद किया",
       heldRate: "{printed} बिल बनाम {rule} दर (रोका गया)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B में है · रोका गया: GSTIN जाँच विफल",
       matched2b: "GSTR-2B में मिलान",
       imsOnlyTitle: "केवल IMS रिकॉर्ड (Tiles)",
       imsActed: "अस्वीकृत / कार्रवाई की गई",

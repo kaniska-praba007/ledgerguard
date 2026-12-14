@@ -896,6 +896,8 @@ const ta: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B-ல் இல்லை",
       caClosed: "CA முடித்தார்",
       heldRate: "{printed} பில் vs {rule} விதி (நிறுத்தம்)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B-ல் உள்ளது · நிறுத்தம்: GSTIN சோதனை தோல்வி",
       matched2b: "GSTR-2B-ல் பொருந்தியது",
       imsOnlyTitle: "IMS-ல் மட்டும் உள்ள பதிவு (Tiles)",
       imsActed: "நிராகரிக்கப்பட்டது / செயல்பட்டது",

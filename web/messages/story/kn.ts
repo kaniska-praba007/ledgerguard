@@ -896,6 +896,8 @@ const kn: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       caClosed: "CA ಮುಕ್ತಾಯಗೊಳಿಸಿದರು",
       heldRate: "{printed} ಬಿಲ್ vs {rule} ನಿಯಮ (ತಡೆ)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B ನಲ್ಲಿದೆ · ತಡೆಹಿಡಿಯಲಾಗಿದೆ: GSTIN ಪರಿಶೀಲನೆ ವಿಫಲ",
       matched2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
       imsOnlyTitle: "IMS-ನಲ್ಲಿ ಮಾತ್ರ ಇರುವ ದಾಖಲೆ (Tiles)",
       imsActed: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ / ಕ್ರಮ ಕೈಗೊಂಡಿದೆ",
