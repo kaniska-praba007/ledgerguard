@@ -230,7 +230,53 @@ export function askMockStory(story: StorySnapshot, rawQuestion: string, lang: La
     return { lang, text, citations: facts.map((f) => f.ref), aiWritten: makeAiWritten(facts) };
   }
 
-  // 4. What needs my attention / action?
+  // 4. Bill A-117 / GSTIN checksum check
+  if (/(a-?117|gstin|checksum|hosur-007|ஜிஎஸ்டிஎன்|ಜಿಎಸ್ಟಿಎನ್|जीएसटीएन)/.test(q)) {
+    const a117 = story.bills.find((b) => b.invoiceNumber === "A-117" || b.id === "hosur-007");
+    if (a117) {
+      const a117Supplier = supplierById(story, a117.supplierId);
+      const facts: AiFact[] = [
+        {
+          ref: `bill:${a117.id}`,
+          label: `Bill ${a117.invoiceNumber}`,
+          value: `${a117Supplier.name} · ${rupees(a117.total)}`,
+        },
+      ];
+      const text =
+        lang === "en"
+          ? `Bill ${a117.invoiceNumber} from ${a117Supplier.name} (${rupees(a117.total)}) is present in GSTR-2B, but held because the supplier GSTIN failed its check character. The bookkeeper confirms supplier GSTIN details before counting it.`
+          : lang === "ta"
+            ? `${a117Supplier.name} பில் ${a117.invoiceNumber} (${rupees(a117.total)}) GSTR-2B-ல் உள்ளது, ஆனால் சப்ளையர் GSTIN சோதனை எழுத்து தவறாக உள்ளதால் நிறுத்தப்பட்டுள்ளது. கணக்கர் சப்ளையரிடம் GSTIN-ஐ உறுதி செய்ய வேண்டும்.`
+            : lang === "kn"
+              ? `${a117Supplier.name} ಬಿಲ್ ${a117.invoiceNumber} (${rupees(a117.total)}) GSTR-2B ನಲ್ಲಿದೆ, ಆದರೆ ಪೂರೈಕೆದಾರರ GSTIN ಪರಿಶೀಲನಾ ಅಕ್ಷರ ವಿಫಲವಾದ ಕಾರಣ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಅಕೌಂಟೆಂಟ್ ಪೂರೈಕೆದಾರರ GSTIN ದೃಢಪಡಿಸಬೇಕು.`
+              : `${a117Supplier.name} का बिल ${a117.invoiceNumber} (${rupees(a117.total)}) GSTR-2B में है, लेकिन सप्लायर GSTIN जाँच अक्षर विफल होने के कारण रोका गया है। बुककीपर सप्लायर से GSTIN की पुष्टि करेगा।`;
+      return { lang, text, citations: facts.map((f) => f.ref), aiWritten: makeAiWritten(facts) };
+    }
+  }
+
+  // 5. December GSTR-2B / next statement date
+  if (/(december|dec\s*2b|next\s*2b|14\s*jan|expected|டிசம்பர்|ಡಿಸೆಂಬರ್|दिसंबर)/.test(q)) {
+    const decUpload = story.uploads.find((u) => u.kind === "GSTR_2B" && u.period === "2026-12");
+    const nextDate = decUpload?.at ? formatStoryDate(decUpload.at, lang, "weekday") : "14 Jan";
+    const facts: AiFact[] = [
+      {
+        ref: `figure:${story.month.period}:stuck`,
+        label: lang === "en" ? "Next GSTR-2B" : lang === "ta" ? "அடுத்த GSTR-2B" : lang === "kn" ? "ಮುಂದಿನ GSTR-2B" : "अगला GSTR-2B",
+        value: nextDate,
+      },
+    ];
+    const text =
+      lang === "en"
+        ? `The December GSTR-2B statement is expected on ${nextDate}. Late November bills such as 0457 (${rupees(story.month.stuck)}) are re-checked automatically when it arrives.`
+        : lang === "ta"
+          ? `டிசம்பர் GSTR-2B பட்டியல் ${nextDate} அன்று எதிர்பார்க்கப்படுகிறது. பில் 0457 போன்ற தாமதமான பில்கள் (${rupees(story.month.stuck)}) அப்போது தானாக சரிபார்க்கப்படும்.`
+          : lang === "kn"
+            ? `ಡಿಸೆಂಬರ್ GSTR-2B ಪಟ್ಟಿ ${nextDate} ರಂದು ನಿರೀಕ್ಷಿಸಲಾಗಿದೆ. ಬಿಲ್ 0457 (${rupees(story.month.stuck)}) ನಂತಹ ತಡವಾದ ಬಿಲ್‌ಗಳನ್ನು ಆಗ ಮರುಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.`
+            : `दिसंबर GSTR-2B सूची ${nextDate} को अपेक्षित है। बिल 0457 (${rupees(story.month.stuck)}) जैसे देरी वाले बिल तब अपने आप फिर से जाँचे जाएँगे।`;
+    return { lang, text, citations: facts.map((f) => f.ref), aiWritten: makeAiWritten(facts) };
+  }
+
+  // 6. What needs my attention / action?
   if (/(need|next|todo|pending|tap|approv|what should i do|செய்ய|ಮಾಡ|क्या कर)/.test(q)) {
     const facts: AiFact[] = [
       ...baseFacts.slice(0, 1),

@@ -682,8 +682,13 @@ const ta: DeepStrings<typeof en> = {
     kinds: {
       IMS_2A_VIEW: "சப்ளையர்கள் போட்டது (IMS / GSTR-2A view)",
       GSTR_2B: "அரசாங்க கிரெடிட் லிஸ்ட் (GSTR-2B)",
+      // NEEDS NATIVE REVIEW
+      GSTR_1: "விற்பனை GSTR-1 கணக்கு",
       BILLS: "வாங்கிய பில்கள்",
       BANK_STATEMENT: "பேங்க் ஸ்டேட்மெண்ட்",
+      // NEEDS NATIVE REVIEW
+      SALES_REGISTER: "விற்பனைப் பதிவேடு",
+      other: "பதிவேற்றிய அறிக்கை",
     },
     forMonth: "{month}-க்கு",
     uploadedBy: "{date} அன்னைக்கு {name} ஏற்றியது",
@@ -719,6 +724,62 @@ const ta: DeepStrings<typeof en> = {
     imsDoneNote: "{name} பண்ணியாச்சுன்னு குறிச்சாங்க, {date} {time}.",
     rateItem: "பில் A-045, Kaveri Agencies: சிமெண்டுக்கு 28%, விதிப்படி 18%. இந்த மாசக் கணக்குல சேர்க்கல.",
     openPassport: "ஆடிட்டரோட Exception Passport திறங்க",
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "தேதி {date} நிலவரம்",
+      statements: "அறிக்கைகள்",
+      statementsCount: "{uploaded} / {expected}",
+      billsChecked: "சரிபார்த்த பில்கள்",
+      held: "நிறுத்தம்",
+      needsYou: "உங்களுக்காக: {count}",
+      viewBills: "பில்கள் பார்",
+      caPack: "CA தொகுப்பு",
+    },
+    // NEEDS NATIVE REVIEW
+    sections: {
+      returnsHeading: "மாதாந்திர அறிக்கைகள் & கோப்புகள்",
+      queueHeading: "கணக்கர் செயல் வரிசை ({count})",
+      needsActionLabel: "கணக்கர் செயல் தேவை",
+      trackingLabel: "கண்காணிப்பு · உரிமையாளர் / CA",
+      allClearDesk: "போர்ட்டல் அல்லது GSTIN சோதனைகள் எதுவும் நிலுவையில் இல்லை.",
+    },
+    // NEEDS NATIVE REVIEW
+    statuses: {
+      uploaded: "ஏற்றப்பட்டது",
+      upcoming: "வரவிருப்பது",
+    },
+    // NEEDS NATIVE REVIEW
+    a117: {
+      title: "பில் {billNo} · {supplier}",
+      gstinFailed: "GSTR-2B-ல் உள்ளது · நிறுத்தம்: GSTIN சோதனை தோல்வி",
+      bookkeeperConfirm: "கணக்கர் உறுதி செய்ய வேண்டும்",
+      hint: "சப்ளையர் GSTIN விவரங்களை முதன்மைப் பதிவோடு சரிபார்க்கவும்.",
+    },
+    // NEEDS NATIVE REVIEW
+    assistant: {
+      title: "காவலிடம் கேளுங்கள் · குரல் & தகவல்கள்",
+      subtitle: "கணக்கர் உதவியாளர் · பதிவுகளைச் சரிபார்க்கும்",
+      insightNeeds: "{count} உருப்படிகளுக்கு உங்கள் சரிபார்ப்பு தேவை: {amount} டைல்ஸ் IMS பதிவைப் போர்ட்டலில் முடித்து, பில் {billNo} சப்ளையர் GSTIN-ஐ உறுதி செய்யவும்.",
+      insightImsOnly: "உரிமையாளர் {amount} டைல்ஸ் IMS பதிவை உறுதி செய்தார்: GST போர்ட்டலில் (IMS) முடிக்கவும்.",
+      insightGstinOnly: "{supplier} சப்ளையருடன் பில் {billNo} GSTIN-ஐ உறுதி செய்யவும்.",
+      insightWatch: "கணக்கர் போர்ட்டல் பணிகள் முடிந்தன. CA ஒப்புதல் வரை பில் {billNo} மற்றும் {rateBill} கண்காணிக்கப்படுகிறது.",
+      insightVerified: "{month} கணக்கர் சோதனைகள் அனைத்தும் முடிந்தன.",
+      insightPaused: "காவல் இப்போது நிறுத்தப்பட்டுள்ளது. மீண்டும் இயக்கும்போது குரல் & தகவல்கள் தொடரும்.",
+      chipIms: "IMS-ல் என்ன நிலுவையில் உள்ளது?",
+      chipA117: "பில் {billNo} ஏன் நிறுத்தப்பட்டது?",
+      chipDec2b: "Dec 2B தேதி?",
+      chipCa: "CA-க்காக என்ன காத்திருக்கிறது?",
+      micStart: "குரலில் கேளுங்கள்",
+      micStop: "கேட்பதை நிறுத்து",
+      listening: "{lang} மொழியில் கேட்கிறது…",
+      voiceUnsupported: "இந்த உலாவியில் நேரடி குரல் உள்ளீடு இல்லை — கீழே தட்டச்சு செய்யலாம்.",
+      readAloudOn: "குரல் வாசிப்பு இயக்கத்தில்",
+      readAloudOff: "குரல் வாசிப்பு நிறுத்தம்",
+      inputPlaceholder: "குரலில் கேட்கவும் அல்லது தட்டச்சு செய்யவும்…",
+      openBillsAction: "பில்கள் பார்",
+      send: "கேள்",
+      clear: "அழி",
+    },
   },
   passport: {
     title: "Exception Passport",
