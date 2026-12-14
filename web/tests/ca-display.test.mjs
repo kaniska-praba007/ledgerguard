@@ -5,6 +5,9 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { formatINR } from "../src/lib/format.ts";
+import { formatReconAmounts } from "../src/lib/story/ca-display.ts";
+
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_DIR = path.resolve(WEB_DIR, "..");
 
@@ -30,4 +33,20 @@ test("1. All 12 synthetic sample bills exist in web/public/sample-bills with mat
       assert.equal(actualSha, bill.files.html_sha256, `Manifest SHA-256 mismatch for ${fileName}`);
     }
   }
+});
+
+test("2. Reconciliation formats bill total separately from IGST and CGST+SGST tax", () => {
+  const bill0457 = formatReconAmounts(
+    { total: "59000.00", igst: "9000.00", cgst: "0.00", sgst: "0.00" },
+    formatINR
+  );
+  assert.equal(bill0457.totalText, "₹59,000");
+  assert.equal(bill0457.taxText, "IGST ₹9,000");
+
+  const intraBill = formatReconAmounts(
+    { total: "11800.00", igst: "0.00", cgst: "900.00", sgst: "900.00" },
+    formatINR
+  );
+  assert.equal(intraBill.totalText, "₹11,800");
+  assert.equal(intraBill.taxText, "CGST ₹900 + SGST ₹900");
 });

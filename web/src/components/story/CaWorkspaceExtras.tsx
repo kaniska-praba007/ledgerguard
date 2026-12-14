@@ -15,6 +15,7 @@ import {
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { StatusIcon } from "@/components/icons/vocab";
 import { supplierMessage } from "@/lib/mock/story/supplier-messages";
+import { formatReconAmounts } from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
@@ -437,7 +438,7 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
               const sup = supplierById(story, b.supplierId);
               const isChase = chase?.billId === b.id;
               const isRate = rate?.billId === b.id;
-              const taxDisplay = b.igst !== "0.00" ? b.igst : `${b.cgst} + ${b.sgst}`;
+              const { totalText, taxText } = formatReconAmounts(b, rupees);
               const statusPill = isChase
                 ? closed
                   ? { label: t("recon.matchedRecovered"), state: "done" as const }
@@ -459,8 +460,8 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
                     </span>
                   </td>
                   <td className="figures px-4 py-3 text-right font-semibold">
-                    {b.igst !== "0.00" ? rupees(b.igst) : rupees(b.total)}
-                    <span className="block text-[0.7rem] font-normal text-ink-soft">{taxDisplay}</span>
+                    {totalText}
+                    <span className="block text-[0.7rem] font-normal text-ink-soft">{taxText}</span>
                   </td>
                 </tr>
               );
