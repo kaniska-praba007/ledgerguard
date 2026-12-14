@@ -682,8 +682,13 @@ const kn: DeepStrings<typeof en> = {
     kinds: {
       IMS_2A_VIEW: "ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದ್ದು (IMS / GSTR-2A view)",
       GSTR_2B: "ಸರ್ಕಾರದ ಕ್ರೆಡಿಟ್ ಪಟ್ಟಿ (GSTR-2B)",
+      // NEEDS NATIVE REVIEW
+      GSTR_1: "ಮಾರಾಟ GSTR-1 ರಿಟರ್ನ್",
       BILLS: "ಖರೀದಿ ಬಿಲ್‌ಗಳು",
       BANK_STATEMENT: "ಬ್ಯಾಂಕ್ ಸ್ಟೇಟ್‌ಮೆಂಟ್",
+      // NEEDS NATIVE REVIEW
+      SALES_REGISTER: "ಮಾರಾಟ ದಾಖಲೆ",
+      other: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ದಾಖಲೆ",
     },
     forMonth: "{month} ಗಾಗಿ",
     uploadedBy: "{date} ರಂದು {name} ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ್ದು",
@@ -719,6 +724,62 @@ const kn: DeepStrings<typeof en> = {
     imsDoneNote: "{name} ಮಾಡಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿದರು, {date} {time}.",
     rateItem: "ಬಿಲ್ A-045, Kaveri Agencies: ಸಿಮೆಂಟ್‌ಗೆ 28%, ನಿಯಮದ ಪ್ರಕಾರ 18%. ಈ ತಿಂಗಳ ಲೆಕ್ಕದಿಂದ ಹೊರಗಿಡಲಾಗಿದೆ.",
     openPassport: "CA ಅವರ Exception Passport ತೆರೆಯಿರಿ",
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "{date} ರಂತೆ",
+      statements: "ಪಟ್ಟಿಗಳು",
+      statementsCount: "{uploaded} / {expected}",
+      billsChecked: "ಪರಿಶೀಲಿಸಿದ ಬಿಲ್‌ಗಳು",
+      held: "ತಡೆಹಿಡಿದದ್ದು",
+      needsYou: "ನಿಮಗಾಗಿ ಬಾಕಿ: {count}",
+      viewBills: "ಬಿಲ್‌ಗಳನ್ನು ನೋಡಿ",
+      caPack: "CA ಪ್ಯಾಕ್",
+    },
+    // NEEDS NATIVE REVIEW
+    sections: {
+      returnsHeading: "ಮಾಸಿಕ ರಿಟರ್ನ್‌ಗಳು ಮತ್ತು ಅಪ್‌ಲೋಡ್‌ಗಳು",
+      queueHeading: "ಅಕೌಂಟೆಂಟ್ ಕೆಲಸದ ಸರತಿ ({count})",
+      needsActionLabel: "ಅಕೌಂಟೆಂಟ್ ಕ್ರಮ ಅಗತ್ಯವಿದೆ",
+      trackingLabel: "ಟ್ರ್ಯಾಕಿಂಗ್ · ಮಾಲೀಕರು ಅಥವಾ CA",
+      allClearDesk: "ಯಾವುದೇ ಪೋರ್ಟಲ್ ಅಥವಾ GSTIN ಪರಿಶೀಲನೆ ಬಾಕಿ ಇಲ್ಲ.",
+    },
+    // NEEDS NATIVE REVIEW
+    statuses: {
+      uploaded: "ಅಪ್‌ಲೋಡ್ ಆಗಿದೆ",
+      upcoming: "ಮುಂಬರುವ",
+    },
+    // NEEDS NATIVE REVIEW
+    a117: {
+      title: "ಬಿಲ್ {billNo} · {supplier}",
+      gstinFailed: "GSTR-2B ನಲ್ಲಿದೆ · ತಡೆ: GSTIN ಪರಿಶೀಲನೆ ವಿಫಲ",
+      bookkeeperConfirm: "ಅಕೌಂಟೆಂಟ್ ದೃಢಪಡಿಸಬೇಕು",
+      hint: "ಪೂರೈಕೆದಾರರ GSTIN ವಿವರಗಳನ್ನು ಮುಖ್ಯ ದಾಖಲೆಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.",
+    },
+    // NEEDS NATIVE REVIEW
+    assistant: {
+      title: "ಕಾವಲು ಕೇಳಿ · ಧ್ವನಿ ಮತ್ತು ಮಾಹಿತಿ",
+      subtitle: "ಅಕೌಂಟೆಂಟ್ ಸಹಾಯಕ · ದಾಖಲೆ ಪರಿಶೀಲನೆ",
+      insightNeeds: "{count} ಅಂಶಗಳಿಗೆ ನಿಮ್ಮ ಪರಿಶೀಲನೆ ಬೇಕು: {amount} ಟೈಲ್ಸ್ IMS ದಾಖಲೆಯನ್ನು ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಮುಗಿಸಿ ಮತ್ತು ಬಿಲ್ {billNo} ರ GSTIN ದೃಢಪಡಿಸಿ.",
+      insightImsOnly: "ಮಾಲೀಕರು {amount} ಟೈಲ್ಸ್ IMS ದಾಖಲೆಯನ್ನು ದೃಢಪಡಿಸಿದ್ದಾರೆ: GST ಪೋರ್ಟಲ್‌ನಲ್ಲಿ (IMS) ಮುಗಿಸಿ.",
+      insightGstinOnly: "CA ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತಿರುವಾಗ {supplier} ಜೊತೆ ಬಿಲ್ {billNo} GSTIN ದೃಢಪಡಿಸಿ.",
+      insightWatch: "ಪೋರ್ಟಲ್ ಕೆಲಸಗಳು ಮುಗಿದಿವೆ. CA ಸಹಿಯವರೆಗೆ ಬಿಲ್ {billNo} ಮತ್ತು {rateBill} ಗಮನಿಸಲಾಗುತ್ತಿದೆ.",
+      insightVerified: "{month} ರ ಎಲ್ಲಾ ಅಕೌಂಟೆಂಟ್ ಪರಿಶೀಲನೆಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ.",
+      insightPaused: "ಕಾವಲು ಈಗ ವಿರಾಮದಲ್ಲಿದೆ. ಮತ್ತೆ ಆನ್ ಆದಾಗ ಧ್ವನಿ ಮತ್ತು ಮಾಹಿತಿ ಲಭ್ಯವಾಗುತ್ತದೆ.",
+      chipIms: "IMS ನಲ್ಲಿ ಏನು ಬಾಕಿ ಇದೆ?",
+      chipA117: "ಬಿಲ್ {billNo} ಏಕೆ ತಡೆಹಿಡಿಯಲಾಗಿದೆ?",
+      chipDec2b: "Dec 2B ದಿನಾಂಕ?",
+      chipCa: "CA ಗಾಗಿ ಏನು ಕಾಯುತ್ತಿದೆ?",
+      micStart: "ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ",
+      micStop: "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
+      listening: "{lang} ನಲ್ಲಿ ಕೇಳುತ್ತಿದೆ…",
+      voiceUnsupported: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನೇರ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಲಭ್ಯವಿಲ್ಲ — ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ.",
+      readAloudOn: "ಧ್ವನಿ ಓದುವಿಕೆ ಆನ್",
+      readAloudOff: "ಧ್ವನಿ ಓದುವಿಕೆ ಆಫ್",
+      inputPlaceholder: "ಧ್ವನಿಯಲ್ಲಿ ಕೇಳಿ ಅಥವಾ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ…",
+      openBillsAction: "ಬಿಲ್‌ಗಳನ್ನು ನೋಡಿ",
+      send: "ಕೇಳಿ",
+      clear: "ಅಳಿಸಿ",
+    },
   },
   passport: {
     title: "Exception Passport",

@@ -684,8 +684,13 @@ const hi: DeepStrings<typeof en> = {
     kinds: {
       IMS_2A_VIEW: "सप्लायरों ने जो भरा (IMS / GSTR-2A view)",
       GSTR_2B: "सरकारी क्रेडिट सूची (GSTR-2B)",
+      // NEEDS NATIVE REVIEW
+      GSTR_1: "बिक्री GSTR-1 रिटर्न",
       BILLS: "ख़रीद के बिल",
       BANK_STATEMENT: "बैंक स्टेटमेंट",
+      // NEEDS NATIVE REVIEW
+      SALES_REGISTER: "बिक्री रजिस्टर",
+      other: "अपलोड किया गया विवरण",
     },
     forMonth: "{month} के लिए",
     uploadedBy: "{date} को {name} ने अपलोड किया",
@@ -721,6 +726,62 @@ const hi: DeepStrings<typeof en> = {
     imsDoneNote: "{name} ने पूरा दर्ज किया, {date} {time}।",
     rateItem: "बिल A-045, Kaveri Agencies: सीमेंट पर 28%, नियम 18% कहता है। इस महीने के हिसाब से बाहर।",
     openPassport: "CA का Exception Passport खोलें",
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "{date} तक",
+      statements: "विवरण",
+      statementsCount: "{uploaded} / {expected}",
+      billsChecked: "जाँचे गए बिल",
+      held: "रोका गया",
+      needsYou: "आपके लिए बाकी: {count}",
+      viewBills: "बिल देखें",
+      caPack: "CA पैक",
+    },
+    // NEEDS NATIVE REVIEW
+    sections: {
+      returnsHeading: "मासिक रिटर्न और अपलोड फ़ाइलें",
+      queueHeading: "बुककीपर कार्य कतार ({count})",
+      needsActionLabel: "बुककीपर की कार्रवाई ज़रूरी",
+      trackingLabel: "निगरानी · मालिक या CA के साथ",
+      allClearDesk: "कोई पोर्टल या GSTIN जाँच लंबित नहीं है।",
+    },
+    // NEEDS NATIVE REVIEW
+    statuses: {
+      uploaded: "अपलोड हो गया",
+      upcoming: "आने वाला",
+    },
+    // NEEDS NATIVE REVIEW
+    a117: {
+      title: "बिल {billNo} · {supplier}",
+      gstinFailed: "GSTR-2B में है · रोका गया: GSTIN जाँच विफल",
+      bookkeeperConfirm: "बुककीपर पुष्टि करेगा",
+      hint: "मास्टर रिकॉर्ड से सप्लायर के GSTIN विवरण की पुष्टि करें।",
+    },
+    // NEEDS NATIVE REVIEW
+    assistant: {
+      title: "कावल से पूछें · आवाज़ और जानकारी",
+      subtitle: "बुककीपर सहायक · रिकॉर्ड जाँचता है",
+      insightNeeds: "{count} मदों पर आपकी जाँच ज़रूरी है: {amount} टाइल्स IMS को पोर्टल पर पूरा करें और बिल {billNo} का सप्लायर GSTIN पुष्टि करें।",
+      insightImsOnly: "मालिक ने {amount} टाइल्स IMS रिकॉर्ड की पुष्टि कर दी है: GST पोर्टल (IMS) पर पूरा करें।",
+      insightGstinOnly: "CA की जाँच चलने के दौरान {supplier} से बिल {billNo} का GSTIN पुष्टि करें।",
+      insightWatch: "पोर्टल के काम पूरे हैं। CA साइन-ऑफ़ तक बिल {billNo} और {rateBill} की निगरानी जारी है।",
+      insightVerified: "{month} के सभी बुककीपर जाँच और मिलान पूरे हो चुके हैं।",
+      insightPaused: "कावल अभी रुका हुआ है। चालू होने पर आवाज़ और जानकारी फिर शुरू होंगी।",
+      chipIms: "IMS में क्या लंबित है?",
+      chipA117: "बिल {billNo} क्यों रोका गया है?",
+      chipDec2b: "Dec 2B की तारीख?",
+      chipCa: "CA के लिए क्या प्रतीक्षित है?",
+      micStart: "बोलकर पूछें",
+      micStop: "सुनना बंद करें",
+      listening: "{lang} में सुन रहा है…",
+      voiceUnsupported: "इस ब्राउज़र में लाइव आवाज़ उपलब्ध नहीं है — चिप चुनें या नीचे लिखें।",
+      readAloudOn: "आवाज़ में उत्तर चालू",
+      readAloudOff: "आवाज़ में उत्तर बंद",
+      inputPlaceholder: "बोलकर पूछें या प्रश्न टाइप करें…",
+      openBillsAction: "बिल देखें",
+      send: "पूछें",
+      clear: "साफ़ करें",
+    },
   },
   passport: {
     title: "Exception Passport",
