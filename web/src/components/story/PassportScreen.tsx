@@ -29,6 +29,7 @@ import { isMockActive } from "@/lib/env";
 import { buildPassport, type PassportFlag } from "@/lib/mock/story/passport";
 import { calendarDate } from "@/lib/story/calendar";
 import { buildCaCaseLog, downloadCaPackJson, resolveCaSignOff } from "@/lib/story/ca-pack";
+import { canSubmitCaDecision, initialCaDecisionOption } from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { billById, personById, rateCases, useStory } from "@/lib/story/repo";
 import type { Bill, Decided, DecisionView, Money, PersonId } from "@/lib/story/types";
@@ -853,7 +854,7 @@ function DecisionPanel({
   onDecide: (option: string, note: string) => Promise<void>;
 }) {
   const { t, d, personName } = usePassportHelpers();
-  const [option, setOption] = useState(item.flag.options[0]?.id ?? "");
+  const [option, setOption] = useState(initialCaDecisionOption);
   const [note, setNote] = useState("");
 
   if (item.decision) {
@@ -880,6 +881,7 @@ function DecisionPanel({
       className="space-y-2 px-3 py-2"
       onSubmit={(e) => {
         e.preventDefault();
+        if (!canSubmitCaDecision(option, acting)) return;
         void onDecide(option, note.trim());
       }}
     >
@@ -910,7 +912,7 @@ function DecisionPanel({
       </label>
       <button
         type="submit"
-        disabled={acting || !option}
+        disabled={!canSubmitCaDecision(option, acting)}
         className="min-h-10 rounded bg-ink px-3 py-1.5 text-white hover:bg-ink/90 disabled:opacity-40"
       >
         {t("decision.record")}

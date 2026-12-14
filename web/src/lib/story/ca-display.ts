@@ -20,3 +20,12 @@ export function formatReconAmounts(
     : `CGST ${formatRupees(bill.cgst)} + SGST ${formatRupees(bill.sgst)}`;
   return { totalText, taxText };
 }
+
+/** CA must explicitly select an option before saving/recording a decision. */
+export function initialCaDecisionOption(): string {
+  return "";
+}
+
+export function canSubmitCaDecision(option: string, acting: boolean): boolean {
+  return !acting && option.trim().length > 0;
+}

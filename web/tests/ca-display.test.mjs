@@ -6,7 +6,11 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { formatINR } from "../src/lib/format.ts";
-import { formatReconAmounts } from "../src/lib/story/ca-display.ts";
+import {
+  canSubmitCaDecision,
+  formatReconAmounts,
+  initialCaDecisionOption,
+} from "../src/lib/story/ca-display.ts";
 
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_DIR = path.resolve(WEB_DIR, "..");
@@ -49,4 +53,12 @@ test("2. Reconciliation formats bill total separately from IGST and CGST+SGST ta
   );
   assert.equal(intraBill.totalText, "₹11,800");
   assert.equal(intraBill.taxText, "CGST ₹900 + SGST ₹900");
+});
+
+test("3. CA decision starts unselected and blocks save until CA picks an option", () => {
+  const initial = initialCaDecisionOption();
+  assert.equal(initial, "");
+  assert.equal(canSubmitCaDecision(initial, false), false);
+  assert.equal(canSubmitCaDecision("blocked", true), false);
+  assert.equal(canSubmitCaDecision("blocked", false), true);
 });
