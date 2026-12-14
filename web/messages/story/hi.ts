@@ -898,6 +898,8 @@ const hi: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B में नहीं",
       caClosed: "CA ने बंद किया",
       heldRate: "{printed} बिल बनाम {rule} दर (रोका गया)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B में है · रोका गया: GSTIN जाँच विफल",
       matched2b: "GSTR-2B में मिलान",
       imsOnlyTitle: "केवल IMS रिकॉर्ड (Tiles)",
       imsActed: "अस्वीकृत / कार्रवाई की गई",
@@ -915,6 +917,9 @@ const hi: DeepStrings<typeof en> = {
       pendingOwner: "मालिक की मंज़ूरी बाकी",
       viaClickToChat: "मालिक का WhatsApp / नकली लिंक",
       awaiting2b: "सप्लायर रिटर्न की प्रतीक्षा",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "समाप्त · {date}",
+      newerReminder: "नया संदेश",
       honestNote: "इस संस्करण में मालिक WhatsApp या नकली लिंक खोलते हैं; स्वचालित Cloud डिलीवरी रसीद आगे के चरण में जुड़ेगी।",
     },
     // NEEDS NATIVE REVIEW
@@ -931,6 +936,30 @@ const hi: DeepStrings<typeof en> = {
       autoDecision: "स्वचालित टैक्स निर्णय",
       none: "कोई नहीं (CA तय करते हैं)",
       technicalRecord: "तकनीकी निर्णय रिकॉर्ड देखें",
+    },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "नमूना दुकान रिकॉर्ड",
+        gstinCheck: "नमूना बिल · GSTIN जाँच",
+        rateCheck: "नमूना बिल · टैक्स दर जाँच",
+        numberMatch: "नमूना बिल · बिल नंबर मिलान",
+        ruleCheck: "नमूना बिल · स्वचालित जाँच",
+      },
+      unknownDecided: {
+        reject: "मालिक ने पुष्टि की: यह नहीं खरीदा गया",
+        mine: "मालिक ने पुष्टि की: व्यापार की ख़रीद",
+        pending: "मालिक ने CA से फ़ैसला करने को कहा",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "सप्लायर IMS / GSTR-2A विवरण",
+        GSTR_2B: "सरकारी GSTR-2B सूची",
+        GSTR_1: "बिक्री GSTR-1 रिटर्न",
+        BILLS: "ख़रीद के बिल",
+        BANK_STATEMENT: "बैंक स्टेटमेंट",
+        SALES_REGISTER: "बिक्री रजिस्टर",
+        other: "अपलोड किया गया विवरण",
+      },
     },
   },
   // NEEDS NATIVE REVIEW

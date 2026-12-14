@@ -896,6 +896,8 @@ const kn: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       caClosed: "CA ಮುಕ್ತಾಯಗೊಳಿಸಿದರು",
       heldRate: "{printed} ಬಿಲ್ vs {rule} ನಿಯಮ (ತಡೆ)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B ನಲ್ಲಿದೆ · ತಡೆಹಿಡಿಯಲಾಗಿದೆ: GSTIN ಪರಿಶೀಲನೆ ವಿಫಲ",
       matched2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
       imsOnlyTitle: "IMS-ನಲ್ಲಿ ಮಾತ್ರ ಇರುವ ದಾಖಲೆ (Tiles)",
       imsActed: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ / ಕ್ರಮ ಕೈಗೊಂಡಿದೆ",
@@ -913,6 +915,9 @@ const kn: DeepStrings<typeof en> = {
       pendingOwner: "ಮಾಲೀಕರ ಅನುಮೋದನೆಗೆ ಬಾಕಿ",
       viaClickToChat: "ಮಾಲೀಕರ WhatsApp / ಮಾದರಿ ಲಿಂಕ್",
       awaiting2b: "ಪೂರೈಕೆದಾರರ ಸಲ್ಲಿಕೆಗೆ ಕಾಯುತ್ತಿದೆ",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "ಅವಧಿ ಮುಗಿದಿದೆ · {date}",
+      newerReminder: "ಹೊಸ ನೆನಪು",
       honestNote: "ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಮಾಲೀಕರು WhatsApp ಅಥವಾ ಮಾದರಿ ಲಿಂಕ್ ತೆರೆಯುತ್ತಾರೆ; ಸ್ವಯಂಚಾಲಿತ Cloud delivery receipts ಮುಂದಿನ ಹಂತದಲ್ಲಿದೆ.",
     },
     // NEEDS NATIVE REVIEW
@@ -929,6 +934,30 @@ const kn: DeepStrings<typeof en> = {
       autoDecision: "ಸ್ವಯಂಚಾಲಿತ ತೆರಿಗೆ ನಿರ್ಧಾರ",
       none: "ಇಲ್ಲ (CA ನಿರ್ಧರಿಸುತ್ತಾರೆ)",
       technicalRecord: "ತಾಂತ್ರಿಕ ನಿರ್ಧಾರದ ದಾಖಲೆ ನೋಡಿ",
+    },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "ಮಾದರಿ ಅಂಗಡಿ ದಾಖಲೆಗಳು",
+        gstinCheck: "ಮಾದರಿ ಬಿಲ್ · GSTIN ಪರಿಶೀಲನೆ",
+        rateCheck: "ಮಾದರಿ ಬಿಲ್ · ತೆರಿಗೆ ದರ ಪರಿಶೀಲನೆ",
+        numberMatch: "ಮಾದರಿ ಬಿಲ್ · ಬಿಲ್ ಸಂಖ್ಯೆ ಹೊಂದಾಣಿಕೆ",
+        ruleCheck: "ಮಾದರಿ ಬಿಲ್ · ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ",
+      },
+      unknownDecided: {
+        reject: "ಮಾಲೀಕರು ದೃಢಪಡಿಸಿದರು: ಇದನ್ನು ಖರೀದಿಸಿಲ್ಲ",
+        mine: "ಮಾಲೀಕರು ದೃಢಪಡಿಸಿದರು: ವ್ಯಾಪಾರ ಖರೀದಿ",
+        pending: "ಮಾಲೀಕರು CA ಅವರನ್ನು ಕೇಳಲು ಸೂಚಿಸಿದರು",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "ಪೂರೈಕೆದಾರರ IMS / GSTR-2A ಪಟ್ಟಿ",
+        GSTR_2B: "ಸರ್ಕಾರಿ GSTR-2B ಪಟ್ಟಿ",
+        GSTR_1: "ಮಾರಾಟ GSTR-1 ರಿಟರ್ನ್",
+        BILLS: "ಖರೀದಿ ಬಿಲ್‌ಗಳು",
+        BANK_STATEMENT: "ಬ್ಯಾಂಕ್ ಸ್ಟೇಟ್‌ಮೆಂಟ್",
+        SALES_REGISTER: "ಮಾರಾಟ ದಾಖಲೆ",
+        other: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ದಾಖಲೆ",
+      },
     },
   },
   // NEEDS NATIVE REVIEW

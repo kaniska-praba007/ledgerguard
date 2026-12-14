@@ -29,6 +29,12 @@ import { isMockActive } from "@/lib/env";
 import { buildPassport, type PassportFlag } from "@/lib/mock/story/passport";
 import { calendarDate } from "@/lib/story/calendar";
 import { buildCaCaseLog, downloadCaPackJson, resolveCaSignOff } from "@/lib/story/ca-pack";
+import {
+  canSubmitCaDecision,
+  classifyCaLogEntry,
+  classifySourceLabel,
+  initialCaDecisionOption,
+} from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import { billById, personById, rateCases, useStory } from "@/lib/story/repo";
 import type { Bill, Decided, DecisionView, Money, PersonId } from "@/lib/story/types";
@@ -201,6 +207,10 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
 
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const personName = (id?: string) => personById(story, id)?.name ?? id ?? "";
+  const plainSource = (raw?: string) => {
+    const k = classifySourceLabel(raw);
+    return k ? t(`plain.sourceKind.${k}`) : (raw ?? "");
+  };
   const { month } = story;
   const after2b = story.asOf >= calendarDate(story, "gov_list");
   const monthLabel = formatStoryDate(`${month.period}-01`, locale, "month");
@@ -276,7 +286,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
         {after2b
           ? t("sum.final", { date: d(calendarDate(story, "gov_list")) })
           : t("sum.provisional", { date: d(calendarDate(story, "kaaval_check")) })}{" "}
-        · {t("sum.ifFixed", { amount: rupees(month.toPayIfFixed) })} · {t("sum.source")}: {month.source}
+        · {t("sum.ifFixed", { amount: rupees(month.toPayIfFixed) })} · {t("sum.source")}: {plainSource(month.source)}
       </p>
 
       {workspaceView === "documents" ? (
@@ -406,18 +416,25 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
                 {t("log.title")}
               </h2>
               <ol className="max-h-80 divide-y divide-ink/8 overflow-y-auto">
-                {log.map((e, i) => (
-                  <li key={`${e.at}-${i}`} className="grid grid-cols-[4.5rem_1fr] gap-2 px-3 py-1.5">
-                    <span className="tabular-nums text-ink-soft">
-                      {d(e.at)}
-                      {e.time && <span className="block text-xs">{e.time}</span>}
-                    </span>
-                    <span lang="en">
-                      {e.text}
-                      {e.by && <span className="text-ink-soft"> · {personName(e.by)}</span>}
-                    </span>
-                  </li>
-                ))}
+                {log.map((e, i) => {
+                  const formatted = classifyCaLogEntry(e.text);
+                  const label =
+                    formatted.kind === "unknownDecided"
+                      ? t(`plain.unknownDecided.${formatted.choice}`)
+                      : formatted.text;
+                  return (
+                    <li key={`${e.at}-${i}`} className="grid grid-cols-[4.5rem_1fr] gap-2 px-3 py-1.5">
+                      <span className="tabular-nums text-ink-soft">
+                        {d(e.at)}
+                        {e.time && <span className="block text-xs">{e.time}</span>}
+                      </span>
+                      <span>
+                        {label}
+                        {e.by && <span className="text-ink-soft"> · {personName(e.by)}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
               </ol>
             </section>
 
@@ -685,7 +702,14 @@ function Evidence({
       body: (
         <ul className="list-disc space-y-0.5 pl-4">
           <li>{item.flag.detail}</li>
-          <li>{t("ev.sourceLine", { source: item.flag.source })}</li>
+          <li>
+            {t("ev.sourceLine", {
+              source: (() => {
+                const k = classifySourceLabel(item.flag.source);
+                return k ? t(`plain.sourceKind.${k}`) : item.flag.source;
+              })(),
+            })}
+          </li>
         </ul>
       ),
     });
@@ -854,7 +878,7 @@ function DecisionPanel({
   onDecide: (option: string, note: string) => Promise<void>;
 }) {
   const { t, d, personName } = usePassportHelpers();
-  const [option, setOption] = useState(item.flag.options[0]?.id ?? "");
+  const [option, setOption] = useState(initialCaDecisionOption);
   const [note, setNote] = useState("");
 
   if (item.decision) {
@@ -881,6 +905,7 @@ function DecisionPanel({
       className="space-y-2 px-3 py-2"
       onSubmit={(e) => {
         e.preventDefault();
+        if (!canSubmitCaDecision(option, acting)) return;
         void onDecide(option, note.trim());
       }}
     >
@@ -911,7 +936,7 @@ function DecisionPanel({
       </label>
       <button
         type="submit"
-        disabled={acting || !option}
+        disabled={!canSubmitCaDecision(option, acting)}
         className="min-h-10 rounded bg-ink px-3 py-1.5 text-white hover:bg-ink/90 disabled:opacity-40"
       >
         {t("decision.record")}

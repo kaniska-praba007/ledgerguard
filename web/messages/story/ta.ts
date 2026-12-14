@@ -896,6 +896,8 @@ const ta: DeepStrings<typeof en> = {
       missing2b: "GSTR-2B-ல் இல்லை",
       caClosed: "CA முடித்தார்",
       heldRate: "{printed} பில் vs {rule} விதி (நிறுத்தம்)",
+      // NEEDS NATIVE REVIEW
+      in2bHeldGstin: "GSTR-2B-ல் உள்ளது · நிறுத்தம்: GSTIN சோதனை தோல்வி",
       matched2b: "GSTR-2B-ல் பொருந்தியது",
       imsOnlyTitle: "IMS-ல் மட்டும் உள்ள பதிவு (Tiles)",
       imsActed: "நிராகரிக்கப்பட்டது / செயல்பட்டது",
@@ -913,6 +915,9 @@ const ta: DeepStrings<typeof en> = {
       pendingOwner: "உரிமையாளர் ஒப்புதலுக்கு காத்திருப்பு",
       viaClickToChat: "உரிமையாளர் WhatsApp / மாதிரி இணைப்பு",
       awaiting2b: "சப்ளையர் தாக்கலுக்குக் காத்திருப்பு",
+      // NEEDS NATIVE REVIEW
+      expiredOn: "காலாவதியானது · {date}",
+      newerReminder: "புதிய நினைவூட்டல்",
       honestNote: "இந்தப் பதிப்பில் உரிமையாளர் WhatsApp அல்லது மாதிரி இணைப்பைத் திறப்பார்; தானியங்கி Cloud delivery receipts அடுத்த கட்டத்தில் வரும்.",
     },
     // NEEDS NATIVE REVIEW
@@ -929,6 +934,30 @@ const ta: DeepStrings<typeof en> = {
       autoDecision: "தானியங்கி வரி முடிவு",
       none: "இல்லை (CA முடிவு செய்வார்)",
       technicalRecord: "தொழில்நுட்ப முடிவுப் பதிவைப் பார்",
+    },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "மாதிரி கடை பதிவுகள்",
+        gstinCheck: "மாதிரி பில் · GSTIN சோதனை",
+        rateCheck: "மாதிரி பில் · வரி விகித சோதனை",
+        numberMatch: "மாதிரி பில் · பில் எண் பொருத்தம்",
+        ruleCheck: "மாதிரி பில் · தானியங்கி சோதனை",
+      },
+      unknownDecided: {
+        reject: "உரிமையாளர் உறுதி: இதை வாங்கவில்லை",
+        mine: "உரிமையாளர் உறுதி: வணிகக் கொள்முதல்",
+        pending: "உரிமையாளர் CA-விடம் கேட்கச் சொன்னார்",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "சப்ளையர் IMS / GSTR-2A பார்வை",
+        GSTR_2B: "அரசு GSTR-2B பட்டியல்",
+        GSTR_1: "விற்பனை GSTR-1 கணக்கு",
+        BILLS: "கொள்முதல் பில்கள்",
+        BANK_STATEMENT: "வங்கி அறிக்கை",
+        SALES_REGISTER: "விற்பனைப் பதிவேடு",
+        other: "பதிவேற்றிய அறிக்கை",
+      },
     },
   },
   // NEEDS NATIVE REVIEW

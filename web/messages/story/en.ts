@@ -786,6 +786,7 @@ const en = {
       missing2b: "Missing from GSTR-2B",
       caClosed: "CA closed",
       heldRate: "{printed} billed vs {rule} rule (held)",
+      in2bHeldGstin: "In GSTR-2B · held: GSTIN check failed",
       matched2b: "Matched in GSTR-2B",
       imsOnlyTitle: "IMS-only record (Tiles)",
       imsActed: "Rejected / Acted",
@@ -802,6 +803,8 @@ const en = {
       pendingOwner: "Awaiting owner tap",
       viaClickToChat: "Owner WhatsApp / Simulated link",
       awaiting2b: "Pending supplier return",
+      expiredOn: "Expired · {date}",
+      newerReminder: "Newer reminder",
       honestNote: "In this version, owner taps open WhatsApp or the simulated supplier reply link; automated WhatsApp Cloud delivery receipts are on the roadmap.",
     },
     assessment: {
@@ -817,6 +820,29 @@ const en = {
       autoDecision: "Automated tax decision",
       none: "None (CA decides)",
       technicalRecord: "Inspect technical decision record",
+    },
+    plain: {
+      sourceKind: {
+        sampleRecord: "Sample shop records",
+        gstinCheck: "Sample bill · GSTIN check",
+        rateCheck: "Sample bill · tax rate check",
+        numberMatch: "Sample bill · invoice number match",
+        ruleCheck: "Sample bill · automated check",
+      },
+      unknownDecided: {
+        reject: "Owner confirmed: Did not buy this item",
+        mine: "Owner confirmed: Business purchase",
+        pending: "Owner asked the CA to decide",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "Supplier IMS / GSTR-2A view",
+        GSTR_2B: "Government GSTR-2B list",
+        GSTR_1: "Sales GSTR-1 return",
+        BILLS: "Purchase bills",
+        BANK_STATEMENT: "Bank statement",
+        SALES_REGISTER: "Sales register",
+        other: "Uploaded statement",
+      },
     },
   },
   supplierPage: {

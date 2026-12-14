@@ -15,6 +15,14 @@ import {
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { StatusIcon } from "@/components/icons/vocab";
 import { supplierMessage } from "@/lib/mock/story/supplier-messages";
+import {
+  classifyCaLogEntry,
+  classifySourceLabel,
+  formatReconAmounts,
+  reconBillKind,
+  resolveSupplierFollowUp,
+  uploadKindKey,
+} from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
@@ -231,10 +239,15 @@ export function CaseLineageStrip({
 /** Tab 2: Secure 2-View Document Vault (Original vs Processed) driven strictly by story.bills & story.uploads. */
 export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
   const t = useTranslations("story.passport");
+  const tCommon = useTranslations("story.common");
   const locale = useLocale();
   const [selectedBillId, setSelectedBillId] = useState(story.bills[0]?.id ?? "");
   const [docMode, setDocMode] = useState<"original" | "processed">("original");
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
+  const plainSource = (raw?: string) => {
+    const k = classifySourceLabel(raw);
+    return k ? t(`plain.sourceKind.${k}`) : (raw ?? "");
+  };
   const selectedBill = story.bills.find((b) => b.id === selectedBillId) ?? story.bills[0];
 
   return (
@@ -265,7 +278,7 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                         {`#${b.invoiceNumber} · ${sup.name}`}
                       </p>
                       <p className={cn("text-xs", active ? "text-paper/75" : "text-ink-soft")}>
-                        {d(b.invoiceDate)} · {b.source}
+                        {d(b.invoiceDate)} · {plainSource(b.source)}
                       </p>
                     </div>
                     <span className="figures shrink-0 text-sm font-semibold">{rupees(b.total)}</span>
@@ -282,7 +295,7 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
             {story.uploads.map((u) => (
               <li key={u.id} className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5">
                 <p className="font-medium text-ink">{u.fileName ?? u.id}</p>
-                <p className="text-ink-soft">{`${u.at ? d(u.at) : "—"} · ${u.kind}`}</p>
+                <p className="text-ink-soft">{`${u.at ? d(u.at) : "—"} · ${t(`plain.uploadKinds.${uploadKindKey(u.kind)}`)}`}</p>
               </li>
             ))}
           </ul>
@@ -297,7 +310,8 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                   {selectedBill.invoiceNumber} · {supplierById(story, selectedBill.supplierId).name}
                 </h2>
                 <p className="text-xs text-ink-soft">
-                  {d(selectedBill.invoiceDate)} · POS {selectedBill.placeOfSupply} · {selectedBill.badge}
+                  {d(selectedBill.invoiceDate)} · {selectedBill.placeOfSupply} ·{" "}
+                  {selectedBill.badge === "SAMPLE" ? tCommon("sample") : tCommon("userUploaded")}
                 </p>
               </div>
               <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" role="tablist">
@@ -335,7 +349,10 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                   <dl className="space-y-2 text-sm">
                     <div>
                       <dt className="text-xs text-ink-soft">{t("docs.sourceChannel")}</dt>
-                      <dd className="font-medium text-ink">{selectedBill.source} · {selectedBill.badge}</dd>
+                      <dd className="font-medium text-ink">
+                        {plainSource(selectedBill.source)} ·{" "}
+                        {selectedBill.badge === "SAMPLE" ? tCommon("sample") : tCommon("userUploaded")}
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-ink-soft">{t("ev.sha")}</dt>
@@ -435,16 +452,25 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
           <tbody className="divide-y divide-slate-100">
             {story.bills.map((b) => {
               const sup = supplierById(story, b.supplierId);
-              const isChase = chase?.billId === b.id;
-              const isRate = rate?.billId === b.id;
-              const taxDisplay = b.igst !== "0.00" ? b.igst : `${b.cgst} + ${b.sgst}`;
-              const statusPill = isChase
-                ? closed
-                  ? { label: t("recon.matchedRecovered"), state: "done" as const }
-                  : { label: t("recon.missing2b"), state: "approval" as const }
-                : isRate
-                  ? { label: rate?.status === "closed" ? t("recon.caClosed") : t("recon.heldRate", { printed: pct(rate.printedRate), rule: pct(rate.ruleRate) }), state: "escalated" as const }
-                  : { label: t("recon.matched2b"), state: "done" as const };
+              const kind = reconBillKind(b, {
+                chaseBillId: chase?.billId,
+                rateBillId: rate?.billId,
+                proposals: story.proposals,
+              });
+              const { totalText, taxText } = formatReconAmounts(b, rupees);
+              const statusPill =
+                kind === "chase"
+                  ? closed
+                    ? { label: t("recon.matchedRecovered"), state: "done" as const }
+                    : { label: t("recon.missing2b"), state: "approval" as const }
+                  : kind === "rate"
+                    ? {
+                        label: rate?.status === "closed" ? t("recon.caClosed") : t("recon.heldRate", { printed: pct(rate.printedRate), rule: pct(rate.ruleRate) }),
+                        state: "escalated" as const,
+                      }
+                    : kind === "gstin_held"
+                      ? { label: t("recon.in2bHeldGstin"), state: "escalated" as const }
+                      : { label: t("recon.matched2b"), state: "done" as const };
               return (
                 <tr key={b.id}>
                   <td className="px-4 py-3">
@@ -459,8 +485,8 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
                     </span>
                   </td>
                   <td className="figures px-4 py-3 text-right font-semibold">
-                    {b.igst !== "0.00" ? rupees(b.igst) : rupees(b.total)}
-                    <span className="block text-[0.7rem] font-normal text-ink-soft">{taxDisplay}</span>
+                    {totalText}
+                    <span className="block text-[0.7rem] font-normal text-ink-soft">{taxText}</span>
                   </td>
                 </tr>
               );
@@ -503,9 +529,19 @@ export function CaAuditAndCommsPanel({
   const { state } = useStory();
   const chase = stuckCase(story);
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
-  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, 1) : {};
   const chaseSupplier = chase ? supplierById(story, chase.supplierId) : null;
-  const draft = chase ? supplierMessage("chase-1", chaseSupplier?.lang ?? "kn") : null;
+  const followUp =
+    chase && chaseSupplier
+      ? resolveSupplierFollowUp({
+          asOf: story.asOf,
+          chase,
+          proposals: story.proposals,
+          supplierLang: chaseSupplier.lang,
+          fallbackChase1: supplierMessage("chase-1", chaseSupplier.lang),
+          fallbackChase2: supplierMessage("chase-2", chaseSupplier.lang),
+        })
+      : null;
+  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, followUp?.round ?? 1) : {};
   const chaseBill = chase ? billById(story, chase.billId) : null;
 
   const pipelineSteps = chase
@@ -560,10 +596,30 @@ export function CaAuditAndCommsPanel({
                 </li>
               ))}
             </ol>
-            {draft && (
-              <div className="rounded-lg border border-settled/25 bg-[#f0f9f4] p-3 text-xs">
-                <p className="font-medium text-settled">{draft.factLine}</p>
-                <p className="mt-1 text-ink" lang={chaseSupplier.lang}>“{draft.body}”</p>
+            {followUp && (
+              <div
+                className={cn(
+                  "rounded-lg border p-3 text-xs",
+                  followUp.expired
+                    ? "border-amber/40 bg-amber-soft/35"
+                    : "border-settled/25 bg-[#f0f9f4]"
+                )}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className={cn("font-medium", followUp.expired ? "text-amber" : "text-settled")}>
+                    {followUp.factLine}
+                  </p>
+                  {followUp.expired ? (
+                    <span className="rounded-sm border border-amber/45 bg-amber-soft px-1.5 py-0.5 text-[0.68rem] font-semibold text-amber">
+                      {t("comms.expiredOn", { date: d(followUp.deadline) })}
+                    </span>
+                  ) : followUp.round === 2 ? (
+                    <span className="rounded-sm border border-settled/35 bg-white px-1.5 py-0.5 text-[0.68rem] font-semibold text-settled">
+                      {t("comms.newerReminder")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-ink" lang={followUp.lang}>{`“${followUp.body}”`}</p>
               </div>
             )}
             <p className="flex items-center gap-1.5 text-[0.72rem] text-ink-soft">
@@ -584,20 +640,27 @@ export function CaAuditAndCommsPanel({
           <span className="text-xs text-ink-soft tabular-nums">{log.length}</span>
         </div>
         <ol className="mt-2 max-h-[26rem] divide-y divide-slate-100 overflow-y-auto text-xs">
-          {log.map((e, i) => (
-            <li key={`${e.at}-${i}`} className="grid grid-cols-[4.75rem_1fr] gap-2 py-2">
-              <span className="tabular-nums text-ink-soft">
-                {d(e.at)}
-                {e.time && <span className="block text-[0.68rem]">{e.time}</span>}
-              </span>
-              <span lang="en" className="text-ink">
-                {e.text}
-                {e.by && (
-                  <span className="text-ink-soft"> · {personById(story, e.by)?.name ?? e.by}</span>
-                )}
-              </span>
-            </li>
-          ))}
+          {log.map((e, i) => {
+            const formatted = classifyCaLogEntry(e.text);
+            const label =
+              formatted.kind === "unknownDecided"
+                ? t(`plain.unknownDecided.${formatted.choice}`)
+                : formatted.text;
+            return (
+              <li key={`${e.at}-${i}`} className="grid grid-cols-[4.75rem_1fr] gap-2 py-2">
+                <span className="tabular-nums text-ink-soft">
+                  {d(e.at)}
+                  {e.time && <span className="block text-[0.68rem]">{e.time}</span>}
+                </span>
+                <span className="text-ink">
+                  {label}
+                  {e.by && (
+                    <span className="text-ink-soft"> · {personById(story, e.by)?.name ?? e.by}</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>
