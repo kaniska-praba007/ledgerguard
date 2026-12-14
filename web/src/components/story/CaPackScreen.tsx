@@ -20,7 +20,6 @@ import {
   type TraceLine,
 } from "@/lib/api/story";
 import { useHydrated } from "@/lib/browser-store";
-import { isMockActive } from "@/lib/env";
 import { HOME_BY_ROLE } from "@/lib/session/session";
 import {
   buildCaCaseLog,
@@ -46,7 +45,7 @@ import type { Money, StorySnapshot } from "@/lib/story/types";
 import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
-import { MockGate } from "./MockGate";
+import { LiveSnapshotBoundary } from "./LiveSnapshotBoundary";
 import { SampleMark } from "./SampleMark";
 import { KillSwitchBanner, StoryLoading, StoryStatusBanner } from "./StoryStates";
 
@@ -237,9 +236,9 @@ export function CaPackScreen() {
       </header>
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-3 pt-4 pb-16 sm:px-5 print:max-w-none print:px-0 print:py-0">
-        <MockGate>
+        <LiveSnapshotBoundary>
           <CaPackDocument />
-        </MockGate>
+        </LiveSnapshotBoundary>
       </main>
     </div>
   );
@@ -251,8 +250,7 @@ function CaPackDocument() {
   const tPassport = useTranslations("story.passport");
   const locale = useLocale();
   const hydrated = useHydrated();
-  const { story, state, businessId, effectivePersonId, resetGeneration } = useStory();
-  const mockActive = isMockActive();
+  const { story, state, businessId, effectivePersonId, resetGeneration, mockActive } = useStory();
 
   const [traceNonce, setTraceNonce] = useState(0);
   const [loadedTrace, setLoadedTrace] = useState<{ key: string; data: FigureTrace } | null>(null);
@@ -419,7 +417,7 @@ function CaPackDocument() {
     ? (story.proposals ?? []).find((p) => p.kind === "send_chase" && p.params?.billId === gstinBill.id)
     : undefined;
   const correctedSent = gstinBill
-    ? Boolean(liveMessageStatus(story, state, `gstin-${gstinBill.id}`, 1).sent)
+    ? Boolean(liveMessageStatus(story, state, `gstin-${gstinBill.id}`, 1, mockActive).sent)
     : false;
   if (gstinBill && !correctedSent) {
     const sup = supplierById(story, gstinBill.supplierId);

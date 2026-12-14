@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/session/SessionProvider";
-import { fetchDeepHealth, fetchMe, fetchSnapshot, postAction, type Me, StoryApiError } from "@/lib/api/story";
+import { setLiveDocumentContext } from "@/lib/api/documents";
+import { clientIdFromSnapshot, fetchDeepHealth, fetchMe, fetchSnapshot, postAction, type Me, StoryApiError } from "@/lib/api/story";
 import { clearDemoBusinessId, setDemoBusinessId, useDemo } from "@/lib/demo/demo";
 import { ENV } from "@/lib/env";
 import { DEFAULT_STORY_DATE, setStoryDate, useStoryState } from "@/lib/mock/story/store";
@@ -109,6 +110,7 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       setBusinessIdState(newBusinessId);
       setStoryDate(DEFAULT_STORY_DATE);
       setDemoDate(DEFAULT_STORY_DATE);
+      setLiveDocumentContext({ clientId: null, personId: effectivePersonId });
       setStory(null);
       setError(null);
       setActionError(null);
@@ -118,7 +120,7 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       setResetGeneration((g) => g + 1);
       setReloadNonce((n) => n + 1);
     },
-    [setDemoDate, setSessionBusinessId]
+    [effectivePersonId, setDemoDate, setSessionBusinessId]
   );
 
   const clearActionError = useCallback(() => {
@@ -134,6 +136,10 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       try {
         const result = await postAction(businessId, effectivePersonId, action, requestedAsOf);
         clearFigureTraceCache();
+        setLiveDocumentContext({
+          clientId: clientIdFromSnapshot(result.snapshot),
+          personId: effectivePersonId,
+        });
         setResetGeneration((g) => g + 1);
         setStory(result.snapshot);
         setLastLoadedAt(new Date());
@@ -197,6 +203,10 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
     ])
       .then(([me, snap]) => {
         if (cancelled) return;
+        setLiveDocumentContext({
+          clientId: clientIdFromSnapshot(snap),
+          personId: effectivePersonId,
+        });
         setMeProfile(me);
         setStory(snap);
         setLastLoadedAt(new Date());
@@ -221,6 +231,14 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(wakingTimer);
     };
   }, [mockActive, activated, requestKey, businessId, effectivePersonId, requestedAsOf]);
+
+  // Keep /documents API helpers synced to the active live business copy and person.
+  useEffect(() => {
+    setLiveDocumentContext({
+      clientId: !mockActive && story ? clientIdFromSnapshot(story) : null,
+      personId: mockActive ? null : effectivePersonId,
+    });
+  }, [mockActive, story, effectivePersonId]);
 
   const loading = !mockActive && activated && settledKey !== requestKey;
   const waking = loading && wakingKey === requestKey;

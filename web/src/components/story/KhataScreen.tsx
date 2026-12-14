@@ -16,7 +16,7 @@ import { Link } from "@/i18n/navigation";
 import { GovListIcon, StatusIcon, SupplierIcon, type StatusState } from "@/components/icons/vocab";
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import type { LiveCaFlag } from "@/lib/api/story";
-import { ENV, isMockActive } from "@/lib/env";
+import { ENV } from "@/lib/env";
 import { updateStoryState } from "@/lib/mock/story/store";
 import { messageIdFor, supplierMessage } from "@/lib/mock/story/supplier-messages";
 import { calendarDate } from "@/lib/story/calendar";
@@ -72,7 +72,7 @@ export function KhataScreen() {
   const tNeeds = useTranslations("story.needs");
   const tShell = useTranslations("story.shell");
   const locale = useLocale() as Lang;
-  const { story, state, me } = useStory();
+  const { story, state, me, mockActive } = useStory();
   const { month, close } = story;
   const chase = stuckCase(story) ?? null;
   const unknown = unknownCases(story)[0] ?? null;
@@ -113,7 +113,7 @@ export function KhataScreen() {
   const nextCheck = nextCheckDate(story);
   const ownerApprovalsCount = (story.proposals ?? []).filter((p) => p.status === "approved").length;
   const caSigner = close?.caSignedOff ? personById(story, close.caSignedOff.by)?.name : undefined;
-  const depositConfirmed = liveDepositConfirmed(story, state);
+  const depositConfirmed = liveDepositConfirmed(story, state, mockActive);
 
   // Bar segment widths strictly for proportional bar illustration (values remain exact API strings).
   const totalOut = Math.max(Number(month.taxCollected) || 1, 1);
@@ -268,7 +268,7 @@ export function KhataScreen() {
         </section>
 
         {/* Talk to Kaaval unified bar */}
-        {ENV.voiceEnabled && isMockActive() && <MicButton variant="bar" />}
+        {ENV.voiceEnabled && mockActive && <MicButton variant="bar" />}
 
         {/* Compact Bills Summary & Quick Navigation Tiles (Desktop shows beside; Mobile stacks calmly) */}
         <section className="rounded-2xl border border-paper-edge bg-surface p-4" aria-labelledby="bills-summary-title">
@@ -519,7 +519,7 @@ export function KhataScreen() {
         ) : null}
 
         {/* Inline KaavalSays when items are held for CA */}
-        {(story.caFlags.some((f) => !(isMockActive() ? state.caDecisions[f.id] : (f as LiveCaFlag).decision)) ||
+        {(story.caFlags.some((f) => !(mockActive ? state.caDecisions[f.id] : (f as LiveCaFlag).decision)) ||
           rate?.status === "held" ||
           unknown?.decision === "pending") &&
           caPerson && (
@@ -623,7 +623,7 @@ export function KhataScreen() {
     }
     if (rate) {
       const rateSupplier = supplierById(story, billById(story, rate.billId).supplierId);
-      const asked = liveMessageStatus(story, state, rate.id, 1);
+      const asked = liveMessageStatus(story, state, rate.id, 1, mockActive);
       list.push({
         id: rate.id,
         href: caseHref.open(rate.id),

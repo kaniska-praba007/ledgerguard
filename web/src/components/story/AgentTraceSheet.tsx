@@ -18,7 +18,7 @@ import {
   StoryApiError,
 } from "@/lib/api/story";
 import type { DocumentOut, ResultsOut } from "@/lib/api/documents";
-import { ENV, isMockActive } from "@/lib/env";
+import { ENV } from "@/lib/env";
 import { deriveAuditChainId } from "@/lib/story/ca-pack";
 import { formatStoryDate } from "@/lib/story/format";
 import { decisionById, useStory, useStoryStatus } from "@/lib/story/repo";
@@ -70,8 +70,7 @@ export function AgentTraceSheet({
   const tCommon = useTranslations("story.common");
   const tAgent = useTranslations("story.agent");
   const locale = useLocale();
-  const { story, businessId, effectivePersonId, resetGeneration } = useStory();
-  const mockActive = isMockActive();
+  const { story, businessId, effectivePersonId, resetGeneration, mockActive } = useStory();
 
   const context = useMemo(() => resolveTraceContext(story, target), [story, target]);
   const targetKey = target.kind === "case" ? `case:${target.caseId}` : `feed:${target.feedId}`;

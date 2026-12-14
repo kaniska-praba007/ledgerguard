@@ -567,7 +567,7 @@ export function CaAuditAndCommsPanel({
 }) {
   const t = useTranslations("story.passport");
   const locale = useLocale();
-  const { state } = useStory();
+  const { state, mockActive } = useStory();
   const chase = stuckCase(story);
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const chaseSupplier = chase ? supplierById(story, chase.supplierId) : null;
@@ -582,7 +582,7 @@ export function CaAuditAndCommsPanel({
           fallbackChase2: supplierMessage("chase-2", chaseSupplier.lang),
         })
       : null;
-  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, followUp?.round ?? 1) : {};
+  const msgStatus = chase ? liveMessageStatus(story, state, chase.id, followUp?.round ?? 1, mockActive) : {};
   const chaseBill = chase ? billById(story, chase.billId) : null;
 
   const pipelineSteps = chase

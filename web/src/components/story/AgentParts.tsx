@@ -6,7 +6,6 @@ import { ChevronDown, FileText, Sparkles, Wrench } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { StatusIcon, type StatusState } from "@/components/icons/vocab";
 import { fetchDecision, StoryApiError } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import { rupees } from "@/lib/story/format";
 import {
   act,
@@ -82,13 +81,12 @@ export function WhyStep({
   const x = useAgentText(story);
   const tCommon = useTranslations("story.common");
   const tSend = useTranslations("story.send");
-  const { businessId, effectivePersonId, resetGeneration } = useStoryStatus();
+  const { businessId, effectivePersonId, resetGeneration, mockActive } = useStoryStatus();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data: DecisionView } | null>(null);
   const [error, setError] = useState<StoryApiError | Error | null>(null);
 
-  const mockActive = isMockActive();
   const mockDecision = mockActive ? decisionById(decisionId) : undefined;
   const cacheKey = decisionId ? `${businessId}|${resetGeneration}|${effectivePersonId}|${decisionId}` : "";
   const liveDecision = !mockActive && cacheKey
@@ -440,8 +438,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
   const tCommon = useTranslations("story.common");
   const tSend = useTranslations("story.send");
   const router = useRouter();
-  const { acting, canWrite } = useStoryStatus();
-  const mockActive = isMockActive();
+  const { acting, canWrite, mockActive } = useStoryStatus();
   const [confirmKind, setConfirmKind] = useState<"chase" | "ims" | "rule" | null>(null);
   const skip = () => void act({ type: "proposal_skipped", proposalId: p.id });
   const round: 1 | 2 = p.params?.round === 2 || p.decisionId.endsWith("-2") ? 2 : 1;

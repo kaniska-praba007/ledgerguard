@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, MessageCircle, RotateCcw, SendHorizontal, ShieldAlert } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { postAsk } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import { askMockStory } from "@/lib/mock/story/ask";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import {
@@ -150,7 +149,7 @@ export function KaavalAssistant({
 }) {
   const t = useTranslations("story.assistant");
   const locale = useLocale() as Lang;
-  const { story, me, businessId, effectivePersonId, killSwitch } = useStoryStatus();
+  const { story, me, businessId, effectivePersonId, killSwitch, mockActive } = useStoryStatus();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
@@ -159,7 +158,6 @@ export function KaavalAssistant({
 
   if (!story) return null;
 
-  const mockActive = isMockActive();
   const pendingCount = needsForRole(story, me?.role).length;
   const chase = stuckCase(story);
   const chaseBill = chase ? billById(story, chase.billId) : undefined;

@@ -6,8 +6,8 @@ import { CheckCircle2, ChevronDown, ExternalLink, Pencil } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { SupplierIcon } from "@/components/icons/vocab";
+import { useIsMock } from "@/components/session/SessionProvider";
 import { fetchSupplierLink } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import {
   messageIdFor,
   supplierMessage,
@@ -46,7 +46,7 @@ const MESSAGE_LANGS: Lang[] = ["kn", "ta", "hi", "en"];
  *   Approve (`proposal_approved`) -> Open WhatsApp (`message_opened`) -> Sent? Yes (`message_sent`).
  */
 export function SendScreen({ caseId, round, startEditing }: { caseId: string; round: ChaseRound; startEditing: boolean }) {
-  const mockActive = isMockActive();
+  const mockActive = useIsMock();
   if (mockActive) {
     return <MockSendScreen caseId={caseId} round={round} startEditing={startEditing} />;
   }
@@ -57,7 +57,7 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
   const t = useTranslations("story.send");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state, businessId, effectivePersonId, resetGeneration, acting, act } = useStory();
+  const { story, state, businessId, effectivePersonId, resetGeneration, acting, act, mockActive } = useStory();
   const [loadedSupplierPath, setLoadedSupplierPath] = useState<{ key: string; path: string } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -98,7 +98,7 @@ function LiveSendScreen({ caseId, round }: { caseId: string; round: ChaseRound }
     return <CaseNotFound />;
   }
 
-  const { approved, opened } = liveMessageStatus(story, state, caseId, round);
+  const { approved, opened } = liveMessageStatus(story, state, caseId, round, mockActive);
   const approvalStamp = approved ?? opened;
   const isApproved = !!approvalStamp || proposal?.status === "approved";
   const d = (iso: string) => formatStoryDate(iso, locale, "weekday");
@@ -270,7 +270,7 @@ function MockSendScreen({ caseId, round, startEditing }: { caseId: string; round
   const t = useTranslations("story.send");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state, act } = useStory();
+  const { story, state, act, mockActive } = useStory();
   const found = caseById(story, caseId);
   const supplier = found ? supplierOfCase(story, found) : undefined;
   const [lang, setLang] = useState<Lang>(supplier?.lang ?? "en");
@@ -283,7 +283,7 @@ function MockSendScreen({ caseId, round, startEditing }: { caseId: string; round
   const bill = billById(story, found.billId);
   const template = supplierMessage(messageId, lang);
   const text = edited ?? supplierMessageText(messageId, lang);
-  const { opened } = liveMessageStatus(story, state, found.id, round);
+  const { opened } = liveMessageStatus(story, state, found.id, round, mockActive);
   const d = (iso: string) => formatStoryDate(iso, locale, "weekday");
 
   const gloss =

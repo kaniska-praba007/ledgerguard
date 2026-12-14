@@ -445,6 +445,8 @@ const hi: DeepStrings<typeof en> = {
     run: {
       ims_check: "सप्लायरों का भरा जाँचना",
       chase: "याद-दहानी का मसौदा",
+      // NEEDS NATIVE REVIEW
+      cutoff_check: "सप्लायर अंतिम तिथि जाँच",
       gov_list: "आपकी सरकारी सूची पढ़ना",
       deposit: "भरने वाला टैक्स तैयार",
       closure_check: "देर वाले बिल जाँचना",

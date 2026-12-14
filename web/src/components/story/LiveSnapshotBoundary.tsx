@@ -5,10 +5,10 @@ import { useStoryStatus } from "@/lib/story/repo";
 import { StoryLoading, StoryStatusBanner } from "./StoryStates";
 
 /**
- * Story screens read offline fixtures when the active session is `"mock"` (or `NEXT_PUBLIC_USE_MOCK=true`
- * fallback), or read the live snapshot when in `"sample"` / `"own"` mode.
+ * Live-mode snapshot boundary: waits cleanly for the active business snapshot, surfaces
+ * waking/network/410 banners, and passes Door A ("mock" prototype / Story mode) straight through.
  */
-export function MockGate({ children }: { children: React.ReactNode }) {
+export function LiveSnapshotBoundary({ children }: { children: React.ReactNode }) {
   const { mode } = useSession();
   const { story, waking, error, actionError, clearActionError, lastLoadedAt, retry } = useStoryStatus();
 
