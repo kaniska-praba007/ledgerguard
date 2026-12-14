@@ -1,4 +1,7 @@
-import type { PackRef } from "@/lib/api/documents";
+import type { DocumentOut, PackRef, ResultsOut } from "@/lib/api/documents";
+import type { components } from "@/lib/api-types";
+
+export type ExtractionOut = components["schemas"]["ExtractionOut"];
 import { ENV } from "@/lib/env";
 import type {
   Action,
@@ -162,8 +165,83 @@ export function fetchFigureTrace(
   );
 }
 
+export type DecisionCardOut = components["schemas"]["DecisionCardOut"];
+
 export function fetchDecision(decisionId: string, personId: string): Promise<DecisionView> {
   return storyFetchJson<DecisionView>(`/api/decisions/${encodeURIComponent(decisionId)}`, personId);
+}
+
+export async function fetchDecisionCard(
+  decisionId: string,
+  personId: string
+): Promise<DecisionCardOut | null> {
+  try {
+    return await storyFetchJson<DecisionCardOut>(
+      `/decision-cards/${encodeURIComponent(decisionId)}`,
+      personId
+    );
+  } catch (err) {
+    if (err instanceof StoryApiError && (err.status === 404 || err.status === 401)) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export function clientIdFromSnapshot(story: StorySnapshot): number | null {
+  const candidates = [
+    ...(story.feed ?? []).map((f) => f.decisionId),
+    ...(story.proposals ?? []).map((p) => p.decisionId),
+  ];
+  for (const id of candidates) {
+    if (!id) continue;
+    const m = id.match(/^dc-(\d+)-/);
+    if (m) {
+      const parsed = Number.parseInt(m[1], 10);
+      if (Number.isInteger(parsed) && parsed > 0) return parsed;
+    }
+  }
+  return null;
+}
+
+export function fetchClientDocuments(clientId: number, personId: string): Promise<DocumentOut[]> {
+  return storyFetchJson<DocumentOut[]>(`/documents?client_id=${clientId}`, personId);
+}
+
+export async function fetchDocumentResultsSafe(
+  documentId: number,
+  clientId: number,
+  personId: string
+): Promise<ResultsOut | null> {
+  try {
+    return await storyFetchJson<ResultsOut>(
+      `/documents/${documentId}/results?client_id=${clientId}`,
+      personId
+    );
+  } catch (err) {
+    if (err instanceof StoryApiError && err.status === 404) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function fetchDocumentExtractionsSafe(
+  documentId: number,
+  clientId: number,
+  personId: string
+): Promise<ExtractionOut[]> {
+  try {
+    return await storyFetchJson<ExtractionOut[]>(
+      `/documents/${documentId}/extractions?client_id=${clientId}`,
+      personId
+    );
+  } catch (err) {
+    if (err instanceof StoryApiError && err.status === 404) {
+      return [];
+    }
+    throw err;
+  }
 }
 
 export function postAction(

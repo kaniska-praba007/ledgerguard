@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { GovListIcon } from "@/components/icons/vocab";
 import { billById, caseById, caseHref, isChaseClosed, supplierById, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
+import { AgentTraceTrigger } from "./AgentTraceSheet";
 import { CaseNotFound } from "./CaseNotFound";
 import { ChaseTimeline } from "./ChaseTimeline";
 import { KaavalMascot } from "./KaavalMascot";
@@ -67,6 +68,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
         {t("proof", { date: d(chase.verifiedOn!) })}
         {story.business.sample && <SampleMark />}
         <WhyButton caseId={chase.id} />
+        <AgentTraceTrigger target={{ kind: "case", caseId: chase.id }} className="text-xs" />
       </p>
 
       <p className="mx-6 mt-6">
