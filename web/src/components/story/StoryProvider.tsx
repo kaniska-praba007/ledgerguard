@@ -78,7 +78,8 @@ export function StoryProvider({ children }: { children: React.ReactNode }) {
 
   const fallbackPersonId = ENV.demoPersonId && ENV.demoPersonId !== "demo-owner" ? ENV.demoPersonId : "ramesh";
   const effectivePersonId = personId ?? fallbackPersonId;
-  const requestedAsOf: IsoDate = demo.on ? mockState.date : (session.demoDate ?? todayIso());
+  const fallbackAsOf: IsoDate = mode === "own" ? todayIso() : DEFAULT_STORY_DATE;
+  const requestedAsOf: IsoDate = demo.on ? mockState.date : (session.demoDate ?? fallbackAsOf);
   const requestKey = `${mode}|${businessId}|${effectivePersonId}|${requestedAsOf}|${reloadNonce}`;
 
   const setBusinessId = useCallback(

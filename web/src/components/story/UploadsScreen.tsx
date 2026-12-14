@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, FileUp } from "lucide-react";
 import type { DataBadge, UploadRecord } from "@/lib/story/types";
-import { act, billById, messageStatus, personById, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
+import { act, billById, liveMessageStatus, personById, stuckCase, supplierById, unknownCases, useStory } from "@/lib/story/repo";
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
@@ -148,7 +148,7 @@ export function UploadsScreen() {
     const rec = unknownCases(story)[0] ?? null;
     const bill = billById(story, chase.billId);
     const supplier = supplierById(story, chase.supplierId);
-    const chaseMsg = messageStatus(state, chase.id, 1);
+    const chaseMsg = liveMessageStatus(story, state, chase.id, 1);
     const chaseStatus =
       chase.stage === "closed"
         ? t("chaseClosed", { date: d(chase.verifiedOn!) })

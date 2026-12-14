@@ -7,7 +7,7 @@ import { fetchFigureTrace, type FigureTrace, StoryApiError, type TraceFigure, ty
 import { isMockActive } from "@/lib/env";
 import { rupees } from "@/lib/story/format";
 import { useStory } from "@/lib/story/repo";
-import type { ChaseCase, Money } from "@/lib/story/types";
+import type { ChaseCase, Money, StorySnapshot } from "@/lib/story/types";
 import { cn } from "cn";
 import { SampleMark } from "./SampleMark";
 import { Sheet } from "./Sheet";
@@ -32,7 +32,7 @@ function nonZeroTaxParts(line: TraceLine): { label: "IGST" | "CGST" | "SGST"; am
 
 function buildMockFigure(
   figureKey: FigureKey,
-  story: ReturnType<typeof useStory>["story"]
+  story: StorySnapshot
 ): TraceFigure {
   const { month, bills, cases } = story;
   if (figureKey === "stuck") {
@@ -79,6 +79,28 @@ function buildMockFigure(
       },
     ],
     packs: [],
+  };
+}
+
+export function buildMockFigureTrace(story: StorySnapshot): FigureTrace {
+  return {
+    period: story.month.period,
+    asOf: story.asOf,
+    basis: story.month.basis,
+    taxCollected: buildMockFigure("taxCollected", story),
+    creditConfirmed: buildMockFigure("creditConfirmed", story),
+    stuck: buildMockFigure("stuck", story),
+    toPay: buildMockFigure("toPay", story),
+    toPayIfFixed: {
+      value: story.month.toPayIfFixed ?? story.month.toPay,
+      lines: [],
+      packs: [],
+    },
+    creditIfFixed: {
+      value: story.month.creditConfirmed,
+      lines: [],
+      packs: [],
+    },
   };
 }
 

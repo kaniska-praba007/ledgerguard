@@ -80,6 +80,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       clearDecisionCache();
       clearDemoBusinessId();
       setDemo(false);
+      setStoryDate(DEFAULT_STORY_DATE);
       clearLangPrefs();
       chooseLang(null, targetLocale);
       enterSampleSession(targetLocale, ENV.demoBusinessId);

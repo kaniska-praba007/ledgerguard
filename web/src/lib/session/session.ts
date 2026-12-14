@@ -81,7 +81,7 @@ export function enterSampleSession(locale: Lang, businessId: string = ENV.demoBu
     personId: null,
     businessId,
     locale,
-    demoDate: null,
+    demoDate: DEFAULT_STORY_DATE,
   });
 }
 

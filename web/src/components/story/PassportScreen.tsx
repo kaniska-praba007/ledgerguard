@@ -35,6 +35,7 @@ import type { Bill, Decided, DecisionView, Money, PersonId } from "@/lib/story/t
 import { cn } from "cn";
 import { BillImage } from "./BillImage";
 import { CaseNotFound } from "./CaseNotFound";
+import { buildMockFigureTrace } from "./FigureTraceSheet";
 import { StoryEmpty, StoryLoading, StoryStatusBanner } from "./StoryStates";
 
 type CaWorkspaceItem =
@@ -451,21 +452,21 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
         </div>
       )}
 
-      {/* Figure trace breakdown from the API */}
-      {!mockActive && (
-        <section aria-labelledby="trace-title" className="mt-6 border border-ink/15 bg-white">
-          <h2 id="trace-title" className="border-b border-ink/10 px-4 py-2 font-semibold">
-            {t("traceSection.title")}
-          </h2>
-          {traceLoading && <StoryLoading className="px-4 py-4" />}
-          {!traceLoading && activeTraceError && (
-            <div className="p-4">
-              <StoryStatusBanner error={activeTraceError} onRetry={() => setTraceNonce((n) => n + 1)} compact />
-            </div>
-          )}
-          {trace && <TraceBreakdown trace={trace} />}
-        </section>
-      )}
+      {/* Figure trace breakdown (live /figures/trace or mock snapshot trace) */}
+      <section aria-labelledby="trace-title" className="mt-6 border border-ink/15 bg-white">
+        <h2 id="trace-title" className="border-b border-ink/10 px-4 py-2 font-semibold">
+          {t("traceSection.title")}
+        </h2>
+        {!mockActive && traceLoading && <StoryLoading className="px-4 py-4" />}
+        {!mockActive && !traceLoading && activeTraceError && (
+          <div className="p-4">
+            <StoryStatusBanner error={activeTraceError} onRetry={() => setTraceNonce((n) => n + 1)} compact />
+          </div>
+        )}
+        {(mockActive ? buildMockFigureTrace(story) : trace) && (
+          <TraceBreakdown trace={mockActive ? buildMockFigureTrace(story) : trace!} />
+        )}
+      </section>
     </div>
   );
 }
