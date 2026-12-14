@@ -819,6 +819,29 @@ const en = {
       none: "None (CA decides)",
       technicalRecord: "Inspect technical decision record",
     },
+    plain: {
+      sourceKind: {
+        sampleRecord: "Sample shop records",
+        gstinCheck: "Sample bill · GSTIN check",
+        rateCheck: "Sample bill · tax rate check",
+        numberMatch: "Sample bill · invoice number match",
+        ruleCheck: "Sample bill · automated check",
+      },
+      unknownDecided: {
+        reject: "Owner confirmed: Did not buy this item",
+        mine: "Owner confirmed: Business purchase",
+        pending: "Owner asked the CA to decide",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "Supplier IMS / GSTR-2A view",
+        GSTR_2B: "Government GSTR-2B list",
+        GSTR_1: "Sales GSTR-1 return",
+        BILLS: "Purchase bills",
+        BANK_STATEMENT: "Bank statement",
+        SALES_REGISTER: "Sales register",
+        other: "Uploaded statement",
+      },
+    },
   },
   supplierPage: {
     complianceStrip: "Synthetic data · simulated filing · not advice",

@@ -934,6 +934,30 @@ const hi: DeepStrings<typeof en> = {
       none: "कोई नहीं (CA तय करते हैं)",
       technicalRecord: "तकनीकी निर्णय रिकॉर्ड देखें",
     },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "नमूना दुकान रिकॉर्ड",
+        gstinCheck: "नमूना बिल · GSTIN जाँच",
+        rateCheck: "नमूना बिल · टैक्स दर जाँच",
+        numberMatch: "नमूना बिल · बिल नंबर मिलान",
+        ruleCheck: "नमूना बिल · स्वचालित जाँच",
+      },
+      unknownDecided: {
+        reject: "मालिक ने पुष्टि की: यह नहीं खरीदा गया",
+        mine: "मालिक ने पुष्टि की: व्यापार की ख़रीद",
+        pending: "मालिक ने CA से फ़ैसला करने को कहा",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "सप्लायर IMS / GSTR-2A विवरण",
+        GSTR_2B: "सरकारी GSTR-2B सूची",
+        GSTR_1: "बिक्री GSTR-1 रिटर्न",
+        BILLS: "ख़रीद के बिल",
+        BANK_STATEMENT: "बैंक स्टेटमेंट",
+        SALES_REGISTER: "बिक्री रजिस्टर",
+        other: "अपलोड किया गया विवरण",
+      },
+    },
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {

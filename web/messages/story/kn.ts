@@ -932,6 +932,30 @@ const kn: DeepStrings<typeof en> = {
       none: "ಇಲ್ಲ (CA ನಿರ್ಧರಿಸುತ್ತಾರೆ)",
       technicalRecord: "ತಾಂತ್ರಿಕ ನಿರ್ಧಾರದ ದಾಖಲೆ ನೋಡಿ",
     },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "ಮಾದರಿ ಅಂಗಡಿ ದಾಖಲೆಗಳು",
+        gstinCheck: "ಮಾದರಿ ಬಿಲ್ · GSTIN ಪರಿಶೀಲನೆ",
+        rateCheck: "ಮಾದರಿ ಬಿಲ್ · ತೆರಿಗೆ ದರ ಪರಿಶೀಲನೆ",
+        numberMatch: "ಮಾದರಿ ಬಿಲ್ · ಬಿಲ್ ಸಂಖ್ಯೆ ಹೊಂದಾಣಿಕೆ",
+        ruleCheck: "ಮಾದರಿ ಬಿಲ್ · ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ",
+      },
+      unknownDecided: {
+        reject: "ಮಾಲೀಕರು ದೃಢಪಡಿಸಿದರು: ಇದನ್ನು ಖರೀದಿಸಿಲ್ಲ",
+        mine: "ಮಾಲೀಕರು ದೃಢಪಡಿಸಿದರು: ವ್ಯಾಪಾರ ಖರೀದಿ",
+        pending: "ಮಾಲೀಕರು CA ಅವರನ್ನು ಕೇಳಲು ಸೂಚಿಸಿದರು",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "ಪೂರೈಕೆದಾರರ IMS / GSTR-2A ಪಟ್ಟಿ",
+        GSTR_2B: "ಸರ್ಕಾರಿ GSTR-2B ಪಟ್ಟಿ",
+        GSTR_1: "ಮಾರಾಟ GSTR-1 ರಿಟರ್ನ್",
+        BILLS: "ಖರೀದಿ ಬಿಲ್‌ಗಳು",
+        BANK_STATEMENT: "ಬ್ಯಾಂಕ್ ಸ್ಟೇಟ್‌ಮೆಂಟ್",
+        SALES_REGISTER: "ಮಾರಾಟ ದಾಖಲೆ",
+        other: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ದಾಖಲೆ",
+      },
+    },
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {

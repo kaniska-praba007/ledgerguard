@@ -932,6 +932,30 @@ const ta: DeepStrings<typeof en> = {
       none: "இல்லை (CA முடிவு செய்வார்)",
       technicalRecord: "தொழில்நுட்ப முடிவுப் பதிவைப் பார்",
     },
+    // NEEDS NATIVE REVIEW
+    plain: {
+      sourceKind: {
+        sampleRecord: "மாதிரி கடை பதிவுகள்",
+        gstinCheck: "மாதிரி பில் · GSTIN சோதனை",
+        rateCheck: "மாதிரி பில் · வரி விகித சோதனை",
+        numberMatch: "மாதிரி பில் · பில் எண் பொருத்தம்",
+        ruleCheck: "மாதிரி பில் · தானியங்கி சோதனை",
+      },
+      unknownDecided: {
+        reject: "உரிமையாளர் உறுதி: இதை வாங்கவில்லை",
+        mine: "உரிமையாளர் உறுதி: வணிகக் கொள்முதல்",
+        pending: "உரிமையாளர் CA-விடம் கேட்கச் சொன்னார்",
+      },
+      uploadKinds: {
+        IMS_2A_VIEW: "சப்ளையர் IMS / GSTR-2A பார்வை",
+        GSTR_2B: "அரசு GSTR-2B பட்டியல்",
+        GSTR_1: "விற்பனை GSTR-1 கணக்கு",
+        BILLS: "கொள்முதல் பில்கள்",
+        BANK_STATEMENT: "வங்கி அறிக்கை",
+        SALES_REGISTER: "விற்பனைப் பதிவேடு",
+        other: "பதிவேற்றிய அறிக்கை",
+      },
+    },
   },
   // NEEDS NATIVE REVIEW
   supplierPage: {

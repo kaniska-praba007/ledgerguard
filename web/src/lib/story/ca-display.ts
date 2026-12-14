@@ -59,3 +59,66 @@ export function reconBillKind(
   }
   return "matched";
 }
+
+export type PlainSourceKey =
+  | "gstinCheck"
+  | "rateCheck"
+  | "numberMatch"
+  | "ruleCheck"
+  | "sampleRecord";
+
+/** Maps synthetic/research internal source strings to a plain-language key across 4 locales. */
+export function classifySourceLabel(raw: string | undefined): PlainSourceKey | null {
+  const s = (raw ?? "").trim();
+  if (!s) return "sampleRecord";
+  if (/GSTIN_CHECKSUM/i.test(s)) return "gstinCheck";
+  if (/TAX_RATE/i.test(s)) return "rateCheck";
+  if (/learning\s+pair/i.test(s)) return "numberMatch";
+  if (/expected\s+rule/i.test(s)) return "ruleCheck";
+  if (/(?:data\/synthetic\/|docs\/research\/|manifest\.json|worked\s+example|\bR\d+\s*§|\bP\d+\b)/i.test(s)) {
+    return "sampleRecord";
+  }
+  return null;
+}
+
+export type PlainLogEntry =
+  | { kind: "unknownDecided"; choice: "reject" | "mine" | "pending" }
+  | { kind: "text"; text: string };
+
+/** Replaces internal event tokens (`unknown_decided`, paths, rule-test notes) in CA case logs. */
+export function classifyCaLogEntry(raw: string): PlainLogEntry {
+  const match = /\bunknown[_ ]decided\s+(reject|mine|pending)\b/i.exec(raw);
+  if (match) {
+    const choice = match[1].toLowerCase() as "reject" | "mine" | "pending";
+    return { kind: "unknownDecided", choice };
+  }
+  const cleaned = raw
+    .replace(/\((?:expected\s+rule[^)]*|learning\s+pair|docs\/[^)]*)\)/gi, "")
+    .replace(/(?:via\s+)?(?:data\/synthetic\/|docs\/research\/)\S+/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s*[·:]\s*$/, "")
+    .trim();
+  return { kind: "text", text: cleaned || raw };
+}
+
+export type KnownUploadKind =
+  | "IMS_2A_VIEW"
+  | "GSTR_2B"
+  | "GSTR_1"
+  | "BILLS"
+  | "BANK_STATEMENT"
+  | "SALES_REGISTER"
+  | "other";
+
+const KNOWN_UPLOADS = new Set<string>([
+  "IMS_2A_VIEW",
+  "GSTR_2B",
+  "GSTR_1",
+  "BILLS",
+  "BANK_STATEMENT",
+  "SALES_REGISTER",
+]);
+
+export function uploadKindKey(kind: string): KnownUploadKind {
+  return KNOWN_UPLOADS.has(kind) ? (kind as KnownUploadKind) : "other";
+}

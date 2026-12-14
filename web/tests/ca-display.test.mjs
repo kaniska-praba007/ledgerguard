@@ -8,9 +8,12 @@ import { fileURLToPath } from "node:url";
 import { formatINR } from "../src/lib/format.ts";
 import {
   canSubmitCaDecision,
+  classifyCaLogEntry,
+  classifySourceLabel,
   formatReconAmounts,
   initialCaDecisionOption,
   reconBillKind,
+  uploadKindKey,
 } from "../src/lib/story/ca-display.ts";
 
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -76,4 +79,29 @@ test("4. A-117 shows GSTIN held + GSTR-2B status instead of plain matched", () =
     { chaseBillId: "hosur-013", rateBillId: "hosur-004", proposals: [] }
   );
   assert.equal(normal, "matched");
+});
+
+test("5. Internal paths, expected rule FAIL, learning pair, and unknown_decided map to plain keys", () => {
+  assert.equal(
+    classifySourceLabel("data/synthetic/d1-hosur/manifest.json · hosur-007 (expected rule GSTIN_CHECKSUM: FAIL)"),
+    "gstinCheck"
+  );
+  assert.equal(
+    classifySourceLabel("data/synthetic/sms-2026-11/manifest.json · sms-008 (learning pair)"),
+    "numberMatch"
+  );
+  assert.equal(
+    classifySourceLabel("R2 §9 worked example (docs/research/02-how-gst-money-moves.md)"),
+    "sampleRecord"
+  );
+  assert.equal(classifySourceLabel("WhatsApp bill photo"), null);
+
+  const log1 = classifyCaLogEntry("ramesh: unknown_decided reject");
+  assert.deepEqual(log1, { kind: "unknownDecided", choice: "reject" });
+
+  const log2 = classifyCaLogEntry("Matched SMS-008 (learning pair) via data/synthetic/sms.json");
+  assert.deepEqual(log2, { kind: "text", text: "Matched SMS-008" });
+
+  assert.equal(uploadKindKey("IMS_2A_VIEW"), "IMS_2A_VIEW");
+  assert.equal(uploadKindKey("CUSTOM_TYPE"), "other");
 });

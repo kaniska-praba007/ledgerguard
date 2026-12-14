@@ -15,7 +15,13 @@ import {
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { StatusIcon } from "@/components/icons/vocab";
 import { supplierMessage } from "@/lib/mock/story/supplier-messages";
-import { formatReconAmounts, reconBillKind } from "@/lib/story/ca-display";
+import {
+  classifyCaLogEntry,
+  classifySourceLabel,
+  formatReconAmounts,
+  reconBillKind,
+  uploadKindKey,
+} from "@/lib/story/ca-display";
 import { formatStoryDate, pct, rupees } from "@/lib/story/format";
 import {
   billById,
@@ -232,10 +238,15 @@ export function CaseLineageStrip({
 /** Tab 2: Secure 2-View Document Vault (Original vs Processed) driven strictly by story.bills & story.uploads. */
 export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
   const t = useTranslations("story.passport");
+  const tCommon = useTranslations("story.common");
   const locale = useLocale();
   const [selectedBillId, setSelectedBillId] = useState(story.bills[0]?.id ?? "");
   const [docMode, setDocMode] = useState<"original" | "processed">("original");
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
+  const plainSource = (raw?: string) => {
+    const k = classifySourceLabel(raw);
+    return k ? t(`plain.sourceKind.${k}`) : (raw ?? "");
+  };
   const selectedBill = story.bills.find((b) => b.id === selectedBillId) ?? story.bills[0];
 
   return (
@@ -266,7 +277,7 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                         {`#${b.invoiceNumber} · ${sup.name}`}
                       </p>
                       <p className={cn("text-xs", active ? "text-paper/75" : "text-ink-soft")}>
-                        {d(b.invoiceDate)} · {b.source}
+                        {d(b.invoiceDate)} · {plainSource(b.source)}
                       </p>
                     </div>
                     <span className="figures shrink-0 text-sm font-semibold">{rupees(b.total)}</span>
@@ -283,7 +294,7 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
             {story.uploads.map((u) => (
               <li key={u.id} className="rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5">
                 <p className="font-medium text-ink">{u.fileName ?? u.id}</p>
-                <p className="text-ink-soft">{`${u.at ? d(u.at) : "—"} · ${u.kind}`}</p>
+                <p className="text-ink-soft">{`${u.at ? d(u.at) : "—"} · ${t(`plain.uploadKinds.${uploadKindKey(u.kind)}`)}`}</p>
               </li>
             ))}
           </ul>
@@ -298,7 +309,8 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                   {selectedBill.invoiceNumber} · {supplierById(story, selectedBill.supplierId).name}
                 </h2>
                 <p className="text-xs text-ink-soft">
-                  {d(selectedBill.invoiceDate)} · POS {selectedBill.placeOfSupply} · {selectedBill.badge}
+                  {d(selectedBill.invoiceDate)} · {selectedBill.placeOfSupply} ·{" "}
+                  {selectedBill.badge === "SAMPLE" ? tCommon("sample") : tCommon("userUploaded")}
                 </p>
               </div>
               <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" role="tablist">
@@ -336,7 +348,10 @@ export function CaDocumentsPanel({ story }: { story: StorySnapshot }) {
                   <dl className="space-y-2 text-sm">
                     <div>
                       <dt className="text-xs text-ink-soft">{t("docs.sourceChannel")}</dt>
-                      <dd className="font-medium text-ink">{selectedBill.source} · {selectedBill.badge}</dd>
+                      <dd className="font-medium text-ink">
+                        {plainSource(selectedBill.source)} ·{" "}
+                        {selectedBill.badge === "SAMPLE" ? tCommon("sample") : tCommon("userUploaded")}
+                      </dd>
                     </div>
                     <div>
                       <dt className="text-xs text-ink-soft">{t("ev.sha")}</dt>
@@ -594,20 +609,27 @@ export function CaAuditAndCommsPanel({
           <span className="text-xs text-ink-soft tabular-nums">{log.length}</span>
         </div>
         <ol className="mt-2 max-h-[26rem] divide-y divide-slate-100 overflow-y-auto text-xs">
-          {log.map((e, i) => (
-            <li key={`${e.at}-${i}`} className="grid grid-cols-[4.75rem_1fr] gap-2 py-2">
-              <span className="tabular-nums text-ink-soft">
-                {d(e.at)}
-                {e.time && <span className="block text-[0.68rem]">{e.time}</span>}
-              </span>
-              <span lang="en" className="text-ink">
-                {e.text}
-                {e.by && (
-                  <span className="text-ink-soft"> · {personById(story, e.by)?.name ?? e.by}</span>
-                )}
-              </span>
-            </li>
-          ))}
+          {log.map((e, i) => {
+            const formatted = classifyCaLogEntry(e.text);
+            const label =
+              formatted.kind === "unknownDecided"
+                ? t(`plain.unknownDecided.${formatted.choice}`)
+                : formatted.text;
+            return (
+              <li key={`${e.at}-${i}`} className="grid grid-cols-[4.75rem_1fr] gap-2 py-2">
+                <span className="tabular-nums text-ink-soft">
+                  {d(e.at)}
+                  {e.time && <span className="block text-[0.68rem]">{e.time}</span>}
+                </span>
+                <span className="text-ink">
+                  {label}
+                  {e.by && (
+                    <span className="text-ink-soft"> · {personById(story, e.by)?.name ?? e.by}</span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </section>
     </div>
