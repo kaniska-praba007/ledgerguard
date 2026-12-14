@@ -165,6 +165,26 @@ export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnaps
   const asOf = clampToWindow(requested);
   const unknown = unknownAt(state, asOf);
   const chase = chaseAt(state, asOf);
+  const tilesDecision = state.caDecisions["p5-own-shop-tiles"];
+  const tilesKept = Boolean(
+    tilesDecision && tilesDecision.option === "not_blocked" && onOrAfter(asOf, tilesDecision.on)
+  );
+  const rateClosed = state.caseClosed?.[RATE_CASE.id];
+  const rateCase =
+    rateClosed && onOrAfter(asOf, rateClosed.on)
+      ? {
+          ...RATE_CASE,
+          status: "closed" as const,
+          passportClosed: { by: rateClosed.by, on: rateClosed.on, time: rateClosed.time },
+          caNotes: RATE_CASE_CA_NOTES,
+        }
+      : { ...RATE_CASE, caNotes: RATE_CASE_CA_NOTES };
+  const close = onOrAfter(asOf, MONTH_CLOSE.closedOn)
+    ? state.signedOff && onOrAfter(asOf, state.signedOff.on)
+      ? { ...MONTH_CLOSE, caSignedOff: { on: state.signedOff.on, by: state.signedOff.by } }
+      : MONTH_CLOSE
+    : null;
+
   return {
     ...agentLayerAt(state, asOf, chase, unknown),
     asOf,
@@ -178,11 +198,19 @@ export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnaps
     bills: [BILL_0457, BILL_CEMENT, BILL_TILES_A117],
     month: {
       ...MONTH_NOV,
+      ...(tilesKept
+        ? {
+            creditConfirmed: "62600.00",
+            toPay: "28000.00",
+            toPayIfFixed: "19000.00",
+            creditIfFixed: "71600.00",
+          }
+        : {}),
       basis: onOrAfter(asOf, D.firstCheckOn) ? "final_2b" : "estimate_ims",
     },
-    cases: [chase, ...(unknown ? [unknown] : []), { ...RATE_CASE, caNotes: RATE_CASE_CA_NOTES }],
+    cases: [chase, ...(unknown ? [unknown] : []), rateCase],
     caFlags: CA_FLAGS,
     uploads: UPLOADS.filter((u) => u.roadmap || !u.at || onOrAfter(asOf, u.at)),
-    close: onOrAfter(asOf, MONTH_CLOSE.closedOn) ? MONTH_CLOSE : null,
+    close,
   };
 }

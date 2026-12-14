@@ -169,7 +169,7 @@ export function UploadsScreen() {
             <p className={cn("mt-1", chase.stage === "closed" ? "text-settled" : "text-ink-soft")}>{chaseStatus}</p>
           </li>
           {rec && (
-            <li className="px-4 py-3">
+            <li data-tour="portal-action" className="px-4 py-3">
               <p>{t("imsItem", { amount: rupees(rec.tax) })}</p>
               {rec.decided && rec.decision ? (
                 <>

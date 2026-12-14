@@ -108,14 +108,14 @@ export function ActivityScreen() {
         )}
 
         {(story.learnedRules?.length ?? 0) > 0 && (
-          <section className="rounded-2xl border border-paper-edge bg-surface p-4">
+          <section data-tour="learned-rules" className="rounded-2xl border border-paper-edge bg-surface p-4">
             <h2 className="mb-1 text-sm font-semibold tracking-wide text-ink-soft uppercase">{t("remember")}</h2>
             <RuleList story={story} />
           </section>
         )}
       </div>
 
-      <div className="space-y-4 rounded-2xl border border-paper-edge bg-surface p-4 self-start">
+      <div data-tour="activity-feed" className="space-y-4 rounded-2xl border border-paper-edge bg-surface p-4 self-start">
         <div className="flex items-center justify-between gap-2 border-b border-paper-edge pb-2.5">
           <h2 className="text-base font-semibold text-ink">{t("did")}</h2>
           <span className="text-xs text-ink-soft tabular-nums">{t("stepCount", { count: feed.length + practiceItems.length })}</span>

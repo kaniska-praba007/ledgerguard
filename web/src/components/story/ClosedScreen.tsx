@@ -42,7 +42,7 @@ export function ClosedScreen({ caseId }: { caseId: string }) {
 
   return (
     <div className="mx-auto max-w-2xl pt-6 @3xl/app:pt-10">
-      <section className="px-5 text-center" aria-labelledby="closed-headline">
+      <section data-tour="closed-headline" className="px-5 text-center" aria-labelledby="closed-headline">
         <KaavalMascot variant="verified" size="lg" className="mx-auto mb-3" />
         {/* The ✓ of the headline draws itself; it is the only tick on the screen. */}
         <h1 id="closed-headline" className="text-[1.75rem] leading-tight font-bold text-balance text-settled">
