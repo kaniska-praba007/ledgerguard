@@ -27,7 +27,12 @@ import {
   type DocumentOut,
   type ResultsOut,
 } from "@/lib/api/documents";
-import { deriveBillStatus, type BillStatusKey } from "@/lib/bill-status";
+import {
+  deriveBillNeedsReason,
+  deriveBillStatus,
+  sortBillEntries,
+  type BillStatusKey,
+} from "@/lib/bill-status";
 import { ENV } from "@/lib/env";
 import {
   POLL_INTERVAL_MS,
@@ -50,6 +55,7 @@ interface BillEntry {
   doc: DocumentOut;
   results: ResultsOut | null;
   status: BillStatusKey;
+  reason: string | null;
 }
 
 export function BillListClient() {
@@ -147,13 +153,14 @@ export function BillListClient() {
   }, [readingIds, refreshTick]);
 
   const bills: BillEntry[] = useMemo(() => {
-    return [...entries]
-      .sort((a, b) => b.doc.id - a.doc.id)
-      .map(({ doc, results }) => ({
+    return sortBillEntries(
+      entries.map(({ doc, results }) => ({
         doc,
         results,
         status: deriveBillStatus({ results }),
-      }));
+        reason: deriveBillNeedsReason(results),
+      }))
+    );
   }, [entries]);
 
   const filtered = useMemo(() => {
@@ -280,17 +287,17 @@ export function BillListClient() {
 
       {filtered.length > 0 && (
         <div className="grid gap-3">
-          {filtered.map(({ doc, status }) => {
+          {filtered.map(({ doc, status, reason }) => {
             const isImage = doc.mime.startsWith("image/");
             const Icon = isImage ? ImageIcon : FileText;
             return (
               <Link
                 key={doc.id}
                 href={`/bills/${doc.id}`}
-                className="group block"
+                className="group block min-h-11 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brass"
               >
                 <Card className="transition-colors group-hover:border-primary/40 group-hover:bg-accent/20">
-                  <CardContent className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <CardContent className="flex min-h-11 flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
                       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                         <Icon className="size-5" />
@@ -313,6 +320,11 @@ export function BillListClient() {
                           <span>{formatFileSize(doc.size)}</span>
                           <span>{t("channel", { channel: doc.channel })}</span>
                         </div>
+                        {status === "needs_you" && reason && (
+                          <p className="truncate text-xs font-medium text-amber-900" title={reason}>
+                            {reason}
+                          </p>
+                        )}
                       </div>
                     </div>
 

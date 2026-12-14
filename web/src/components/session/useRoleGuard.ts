@@ -17,7 +17,7 @@ import { HOME_BY_ROLE, langFor, signInAs, useLangPrefs } from "@/lib/session/ses
  * - the page language differs from the person's language → the same page in theirs.
  * So no screen ever falls back to another language mid-flow.
  */
-export function useRoleGuard(roles: Role[]) {
+export function useRoleGuard(roles: Role[], enabled = true) {
   const hydrated = useHydrated();
   const { leaving } = useSession();
   const { story, me, loading } = useStoryStatus();
@@ -29,7 +29,7 @@ export function useRoleGuard(roles: Role[]) {
   const roleKey = roles.join(",");
 
   useEffect(() => {
-    if (leaving || !hydrated || !story || loading) return;
+    if (!enabled || leaving || !hydrated || !story || loading) return;
     if (!me) {
       if (demo.on) {
         const fallback = personByRole(story, roles[0]) ?? personByRole(story, "owner");
@@ -47,7 +47,7 @@ export function useRoleGuard(roles: Role[]) {
     if (want !== locale) router.replace(`${pathname}${window.location.search}`, { locale: want });
     // roles is compared through roleKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leaving, hydrated, me, loading, demo.on, prefs, locale, pathname, router, roleKey, story]);
+  }, [enabled, leaving, hydrated, me, loading, demo.on, prefs, locale, pathname, router, roleKey, story]);
 
-  return { me, ready: hydrated && !!story && !!me && roles.includes(me.role) };
+  return { me, ready: hydrated && !!story && (!enabled || (!!me && roles.includes(me.role))) };
 }

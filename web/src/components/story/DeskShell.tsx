@@ -16,17 +16,27 @@ import { MockGate } from "./MockGate";
 import { KillSwitchBanner } from "./StoryStates";
 
 /** The bookkeeper's and CA's frame: dense, plain, same ink. Works on a phone, made for a laptop. */
-export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper" | "ca">; children: React.ReactNode }) {
+export function DeskShell({
+  role,
+  guardRole = true,
+  children,
+}: {
+  role: Extract<Role, "bookkeeper" | "ca">;
+  guardRole?: boolean;
+  children: React.ReactNode;
+}) {
   const t = useTranslations("story.shell");
   const tApp = useTranslations("app");
   const pathname = usePathname();
-  const { story, killSwitch } = useStoryStatus();
-  const { me } = useRoleGuard([role]);
+  const { story, me: statusMe, killSwitch } = useStoryStatus();
+  const { me: guardedMe } = useRoleGuard([role], guardRole);
+  const me = guardRole ? guardedMe : statusMe;
 
+  const isOwner = me?.role === "owner" || me?.role === "family";
   const links =
     role === "bookkeeper"
       ? [
-          { href: "/desk", label: t("navUploads") },
+          { href: isOwner ? "/upload" : "/desk", label: t("navUploads") },
           { href: "/bills", label: t("navBills") },
         ]
       : [{ href: "/ca", label: t("navPassport") }];
@@ -38,12 +48,15 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
       {killSwitch && <KillSwitchBanner />}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5">
             <KaavalMascot variant="head" className="size-5 shrink-0" />
-            <span className="font-display text-lg font-semibold tracking-tight text-navy">{tApp("name")}</span>
+            <span className="font-display shrink-0 text-lg font-semibold tracking-tight text-navy">{tApp("name")}</span>
             {story && (
-              <span className="hidden truncate text-sm text-ink-soft sm:inline">
-                {story.business.name} · <span className="font-mono text-xs tabular-nums">{story.business.gstin}</span>
+              <span className="min-w-0 truncate text-xs text-ink-soft sm:text-sm">
+                {story.business.name}
+                <span className="hidden sm:inline">
+                  {" "}· <span className="font-mono text-xs tabular-nums">{story.business.gstin}</span>
+                </span>
               </span>
             )}
           </div>
@@ -73,10 +86,11 @@ export function DeskShell({ role, children }: { role: Extract<Role, "bookkeeper"
               <Link
                 href="/start"
                 title={t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/20 px-3 text-sm hover:bg-ink/5"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ink/20 px-2.5 text-xs hover:bg-ink/5 sm:px-3 sm:text-sm"
               >
-                <span className="max-sm:sr-only">{t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}</span>
-                <Users className="size-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{t("signedInAs", { name: me.name, role: t(`roles.${me.role}`) })}</span>
+                <span className="font-medium sm:hidden">{me.name}</span>
+                <Users className="size-4 shrink-0" aria-hidden="true" />
               </Link>
             )}
           </div>
