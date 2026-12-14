@@ -796,6 +796,20 @@ const ta: DeepStrings<typeof en> = {
       rateRuleLine: "TAX_RATE · HSN {hsn} விகிதம் {rate}",
       rateClosedDefault: "CA முடித்தார்; இந்த மாதக் கணக்கில் சேர்க்கப்பட்டது.",
       rateHeldDefault: "பில் விகிதம் சரிபார்க்கப்பட்டது. CA முடிவெடுக்கும் வரை கணக்கிற்கு வெளியே வைக்கப்பட்டுள்ளது.",
+      // NEEDS NATIVE REVIEW
+      totalBadge: "மொத்தம் {amount}",
+      taxBadge: "வரி {amount}",
+      invoiceTotal: "மொத்த பில் தொகை",
+      differenceHeading: "ஆய்வு செய்ய வேண்டிய வேறுபாடு",
+      gstinDiffDetail: "சப்ளையர் GSTIN சோதனை எழுத்து தோல்வியுற்றது ({gstin}). GSTR-2B-ல் உள்ளது; கணக்காளர் சப்ளையர் விவரங்களை உறுதி செய்ய வேண்டும்.",
+      tilesDiffDetail: "IMS / GSTR-2B-ல் ஏற்றுக்கொள்ளப்பட்டது. விற்பனைக்கா அல்லது கடைத் தரைக்கா என்பது CA முடிவிற்காக வைக்கப்பட்டுள்ளது.",
+      rateDiffDetail: "பில் விகிதம் {printedRate} ({printedTax}) vs விதி விகிதம் {ruleRate} ({ruleTax}).",
+      gstr2bStatus: "GSTR-2B பதிவு",
+      gstr2bMatched: "GSTR-2B-ல் உள்ளது",
+      zoomImage: "பில் படத்தைப் பெரிதாக்கு",
+      openOriginal: "புதிய தாவலில் முழு அளவில் திற",
+      detailsTitle: "விவரங்கள்",
+      noBillImage: "மாதிரி ஆஃப்லைன் நிலையில் அசல் படம் இல்லை; கணக்கு விவரங்கள் கீழே உள்ளன.",
     },
     // NEEDS NATIVE REVIEW
     release: {
@@ -810,11 +824,21 @@ const ta: DeepStrings<typeof en> = {
     traceSection: {
       title: "கணக்கு விவரம்",
       empty: "இன்னும் வரிகள் இல்லை.",
+      // NEEDS NATIVE REVIEW
+      collapsedHint: "வரி வரியான பில் குறிப்புகள், வரி வகைகள் மற்றும் விதிப் பதிப்புகளைப் பார்க்க எந்தக் குழுவையும் திறக்கவும்.",
     },
     empty: "முடிவுக்காக எதுவும் காத்திருக்கவில்லை",
     decision: {
       title: "ஆடிட்டர் முடிவு",
       note: "குறிப்பு (விருப்பம்)",
+      // NEEDS NATIVE REVIEW
+      noteRequiredLabel: "குறிப்பு (கட்டாயம்)",
+      notePlaceholder: "உங்கள் முடிவுக்கான காரணத்தை எழுதுங்கள்",
+      noteRequiredError: "சேமிக்கும் முன் ஒரு விருப்பத்தைத் தேர்ந்தெடுத்து குறிப்பு எழுதுங்கள்.",
+      heldNotCaTitle: "கணக்காளர் உறுதி செய்ய வேண்டும்",
+      heldNotCaBody: "GSTIN சரிபார்ப்பு தோல்வியடைந்ததால் நிறுத்தப்பட்டுள்ளது. கணக்காளர் சப்ளையர் விவரங்களை உறுதி செய்வார்; இங்கு CA முடிவு தேவையில்லை.",
+      ruleBoxHeading: "விதி & ஆதாரம்",
+      selectOptionFirst: "எதுவும் முன்-தேர்ந்தெடுக்கப்படவில்லை — ஒரு முடிவைத் தேர்ந்தெடுத்து குறிப்பு சேர்க்கவும்",
       record: "முடிவை பதிவு செய்",
       recorded: "{name} பதிவு செஞ்சாங்க, {date} {time}",
       none: "இந்த குறிப்புக்கு ஆடிட்டர் முடிவு தேவையில்ல.",
@@ -846,10 +870,40 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA பணியிடப் பார்வைகள்",
+      review: "ஆய்வு",
       exceptions: "விதிவிலக்குகள்",
       documents: "ஆவணங்கள்",
       reconciliation: "பொருத்த அட்டவணை",
-      audit: "தணிக்கை பதிவு",
+      trace: "கணக்கு விவரம்",
+      audit: "தணிக்கை",
+    },
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "தேதி {date} நிலவரம்",
+      payable: "செலுத்த வேண்டியது",
+      matched2b: "GSTR-2B-ல் பொருந்தியது",
+      creditWaiting: "காத்திருக்கும் கடன்",
+      held: "நிறுத்தம்",
+      awaitingYou: "உங்களுக்காக: {count}",
+      caPackLink: "CA தொகுப்பு",
+      signOff: "{month} கையெழுத்திடு",
+      signedBy: "{name} கையெழுத்திட்டார், {date}",
+      needsCount: "முதலில் {count} CA உருப்படிகளை முடிக்கவும்",
+      before2bShort: "GSTR-2B வந்த பிறகு ({date}) கிடைக்கும்",
+      signOffDialogTitle: "{month} கையெழுத்து",
+      signOffConfirm: "கையெழுத்தை உறுதி செய்",
+    },
+    // NEEDS NATIVE REVIEW
+    queue: {
+      queueTitle: "பணி வரிசை ({count})",
+      awaitingCa: "CA ஆய்வுக்காக",
+      heldNotCa: "நிறுத்தம் · கணக்காளர்",
+      decided: "முடிவானவை",
+      noDecidedYet: "இந்தப் பிரிவில் எதுவும் இல்லை",
+      tilesSupplierFallback: "டைல்ஸ் வியாபாரி, ஓசூர்",
+      taxAmount: "வரி {amount}",
+      bookkeeperToConfirm: "கணக்காளர் உறுதி செய்ய வேண்டும்",
+      rateMismatchChip: "{printed} vs {rule} · நிறுத்தம்",
     },
     // NEEDS NATIVE REVIEW
     kpi: {

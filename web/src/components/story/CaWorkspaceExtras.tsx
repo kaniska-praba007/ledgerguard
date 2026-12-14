@@ -5,13 +5,17 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   CheckCircle2,
   ClipboardList,
+  Download,
   FileSearch,
   FileText,
   GitCompareArrows,
+  ListChecks,
   MessageSquare,
+  Printer,
   Scale,
   ShieldCheck,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { LOCALE_NAMES } from "@/components/LanguageSwitcher";
 import { StatusIcon } from "@/components/icons/vocab";
 import { supplierMessage } from "@/lib/mock/story/supplier-messages";
@@ -40,7 +44,7 @@ import { cn } from "cn";
 import { BillImage } from "./BillImage";
 import { SampleMark } from "./SampleMark";
 
-export type CaWorkspaceView = "exceptions" | "documents" | "reconciliation" | "audit";
+export type CaWorkspaceView = "review" | "reconciliation" | "trace" | "audit";
 
 export interface CaLogEntry {
   at: string;
@@ -49,152 +53,185 @@ export interface CaLogEntry {
   by?: string;
 }
 
-/** Top Control Room tab bar + separated Financial / Workflow KPI summary strip for CA view. */
-export function CaControlRoomHeader({
+/** Slim single-row CA work desk header strip with business info, inline KPIs, /pack link, and Sign off. */
+export function CaDeskTopStrip({
   story,
-  activeView,
-  onSelectView,
-  openExceptionsCount,
-  pendingChasesCount,
-  closedDecisionsCount,
-  hasOpenRate,
-  openRateAmount,
-  hasOpenDecision,
-  openDecisionAmount,
+  monthLabel,
+  asOfLabel,
+  heldCount,
+  awaitingCaCount,
+  signed,
+  signOffLine,
+  canSignOff,
+  disabledReason,
+  acting,
+  onOpenSignOff,
 }: {
   story: StorySnapshot;
-  activeView: CaWorkspaceView;
-  onSelectView: (v: CaWorkspaceView) => void;
-  openExceptionsCount: number;
-  pendingChasesCount: number;
-  closedDecisionsCount: number;
-  hasOpenRate?: boolean;
-  openRateAmount?: string;
-  hasOpenDecision?: boolean;
-  openDecisionAmount?: string;
+  monthLabel: string;
+  asOfLabel: string;
+  heldCount: number;
+  awaitingCaCount: number;
+  signed: boolean;
+  signOffLine: string | null;
+  canSignOff: boolean;
+  disabledReason: string | null;
+  acting: boolean;
+  onOpenSignOff: () => void;
 }) {
   const t = useTranslations("story.passport");
-  const locale = useLocale();
-  const chase = stuckCase(story);
-  const closed = !!chase && isChaseClosed(chase);
-  const openRate = rateCases(story).find((r) => r.status === "held");
-  const unknownTiles = unknownCases(story)[0];
-  const showRate = hasOpenRate ?? !!openRate;
-  const rateAmt = openRateAmount ?? openRate?.printedTax;
-  const showDecision = hasOpenDecision ?? (!!unknownTiles && story.caFlags.length > 0);
-  const decisionAmt = openDecisionAmount ?? story.caFlags[0]?.amount ?? unknownTiles?.tax;
+  const tCommon = useTranslations("story.common");
 
+  return (
+    <section
+      aria-label={t("kpi.financialTitle")}
+      className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-xs"
+    >
+      <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-between xl:gap-3">
+        {/* Identity & period */}
+        <div className="min-w-0 xl:shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 xl:flex-nowrap">
+            <h1 className="font-display text-base font-semibold leading-tight text-navy sm:text-lg">
+              {story.business.name}
+            </h1>
+            {story.business.sample && (
+              <span className="shrink-0 rounded-sm border border-brass px-1.5 py-0.5 text-[0.65rem] font-semibold text-brass">
+                {tCommon("sample")}
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs text-ink-soft tabular-nums">
+            <span className="font-mono">{story.business.gstin}</span>
+            {" · "}
+            {monthLabel}
+            {" · "}
+            {t("strip.asOf", { date: asOfLabel })}
+          </p>
+        </div>
+
+        {/* Inline financial & queue counters (zero browser math) */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-slate-100 py-1.5 text-xs xl:flex-nowrap xl:border-y-0 xl:py-0">
+          <div className="whitespace-nowrap">
+            <span className="text-ink-soft">{t("strip.payable")}: </span>
+            <span className="figures font-semibold text-ink">{rupees(story.month.toPay)}</span>
+          </div>
+          <div className="whitespace-nowrap">
+            <span className="text-ink-soft">{t("strip.matched2b")}: </span>
+            <span className="figures font-semibold text-settled">{rupees(story.month.creditConfirmed)}</span>
+          </div>
+          <div className="whitespace-nowrap">
+            <span className="text-ink-soft">{t("strip.creditWaiting")}: </span>
+            <span className="figures font-semibold text-amber">{rupees(story.month.stuck)}</span>
+          </div>
+          <div className="whitespace-nowrap">
+            <span className="text-ink-soft">{t("strip.held")}: </span>
+            <span className="figures font-semibold text-ink">{heldCount}</span>
+          </div>
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums",
+              awaitingCaCount > 0
+                ? "border-amber/40 bg-amber-soft/70 text-amber"
+                : "border-settled/35 bg-settled/10 text-settled"
+            )}
+          >
+            {t("strip.awaitingYou", { count: awaitingCaCount })}
+          </span>
+        </div>
+
+        {/* CA pack link + Sign-off status & action */}
+        <div className="no-print flex flex-wrap items-center gap-2 xl:shrink-0">
+          <Link
+            href="/pack"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+          >
+            <FileText className="size-3.5 text-navy" aria-hidden="true" />
+            <span>{t("strip.caPackLink")}</span>
+          </Link>
+
+          {signed ? (
+            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-settled/35 bg-settled/10 px-3 text-xs font-semibold text-settled">
+              <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{signOffLine ?? t("statusSigned")}</span>
+            </span>
+          ) : (
+            <div className="flex flex-col items-start gap-0.5 xl:items-end">
+              <button
+                type="button"
+                disabled={acting || !canSignOff}
+                onClick={onOpenSignOff}
+                title={disabledReason ?? undefined}
+                className="inline-flex min-h-9 items-center rounded-lg bg-navy px-3 text-xs font-medium text-paper transition-colors hover:bg-navy/90 focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {t("strip.signOff", { month: monthLabel })}
+              </button>
+              {disabledReason && (
+                <span className="text-[0.68rem] leading-tight text-amber">{disabledReason}</span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Tabs placed directly above the desk workspace: Review (default) · Reconciliation · Figure trace · Audit. */
+export function CaDeskTabs({
+  activeView,
+  onSelectView,
+  awaitingCaCount,
+  billsCount,
+}: {
+  activeView: CaWorkspaceView;
+  onSelectView: (v: CaWorkspaceView) => void;
+  awaitingCaCount: number;
+  billsCount: number;
+}) {
+  const t = useTranslations("story.passport");
   const tabs: { id: CaWorkspaceView; label: string; Icon: typeof Scale; count?: number }[] = [
-    { id: "exceptions", label: t("tabs.exceptions"), Icon: Scale, count: openExceptionsCount },
-    { id: "documents", label: t("tabs.documents"), Icon: FileText, count: story.bills.length + story.uploads.length },
-    { id: "reconciliation", label: t("tabs.reconciliation"), Icon: GitCompareArrows, count: story.bills.length },
+    { id: "review", label: t("tabs.review"), Icon: Scale, count: awaitingCaCount },
+    { id: "reconciliation", label: t("tabs.reconciliation"), Icon: GitCompareArrows, count: billsCount },
+    { id: "trace", label: t("tabs.trace"), Icon: ListChecks },
     { id: "audit", label: t("tabs.audit"), Icon: ClipboardList },
   ];
 
   return (
-    <div className="space-y-3">
-      {/* Control Room View Switcher */}
-      <nav
-        aria-label={t("tabs.navLabel")}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2"
-      >
-        <div className="flex flex-wrap gap-1">
-          {tabs.map(({ id, label, Icon, count }) => {
-            const active = activeView === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onSelectView(id)}
-                aria-current={active ? "page" : undefined}
+    <nav
+      aria-label={t("tabs.navLabel")}
+      role="tablist"
+      className="no-print flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2"
+    >
+      {tabs.map(({ id, label, Icon, count }) => {
+        const active = activeView === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onSelectView(id)}
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none",
+              active ? "bg-navy text-paper" : "text-ink-soft hover:bg-slate-100 hover:text-ink"
+            )}
+          >
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span>{label}</span>
+            {typeof count === "number" && (
+              <span
                 className={cn(
-                  "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
-                  active ? "bg-navy text-paper" : "text-ink-soft hover:bg-slate-100 hover:text-ink"
+                  "rounded-full px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums",
+                  active ? "bg-brass text-navy" : "bg-slate-100 text-ink-soft"
                 )}
               >
-                <Icon className="size-4" aria-hidden="true" />
-                <span>{label}</span>
-                {typeof count === "number" && (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[0.68rem] font-semibold tabular-nums",
-                      active ? "bg-brass text-navy" : "bg-slate-100 text-ink-soft"
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        <span className="text-xs text-ink-soft">
-          {formatStoryDate(`${story.month.period}-01`, locale, "month")} · {t("cadenceMonthly")}
-        </span>
-      </nav>
-
-      {/* Separated Financial Position vs Workflow Position Strip (zero browser math) */}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <section
-          aria-label={t("kpi.financialTitle")}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-3"
-        >
-          <p className="text-[0.68rem] font-semibold tracking-wide text-ink-soft uppercase">
-            {t("kpi.financialTitle")}
-          </p>
-          <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.outputTax")}</p>
-              <p className="figures text-base font-semibold text-ink">{rupees(story.month.taxCollected)}</p>
-            </div>
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.matched2b")}</p>
-              <p className="figures text-base font-semibold text-settled">{rupees(story.month.creditConfirmed)}</p>
-            </div>
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.estPayable")}</p>
-              <p className="figures text-base font-semibold text-ink">{rupees(story.month.toPay)}</p>
-            </div>
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.excludedReview")}</p>
-              <p className="text-xs font-medium text-amber">
-                {(showRate && rateAmt) || (showDecision && decisionAmt) ? (
-                  <>
-                    {showRate && rateAmt && <span className="block figures">{`A-045: ${rupees(rateAmt)}`}</span>}
-                    {showDecision && decisionAmt && <span className="block figures">{`${t("kpi.tilesShort")}: ${rupees(decisionAmt)}`}</span>}
-                  </>
-                ) : (
-                  <span className="text-settled">{rupees("0.00")}</span>
-                )}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          aria-label={t("kpi.workflowTitle")}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-3"
-        >
-          <p className="text-[0.68rem] font-semibold tracking-wide text-ink-soft uppercase">
-            {t("kpi.workflowTitle")}
-          </p>
-          <div className="mt-2 grid grid-cols-3 gap-3">
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.awaitingCa")}</p>
-              <p className="figures text-base font-semibold text-stamp">{openExceptionsCount}</p>
-            </div>
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.supplierFollowUps")}</p>
-              <p className="figures text-base font-semibold text-amber">{closed ? 0 : pendingChasesCount}</p>
-            </div>
-            <div>
-              <p className="text-[0.72rem] text-ink-soft">{t("kpi.resolvedChecks")}</p>
-              <p className="figures text-base font-semibold text-settled">{closedDecisionsCount}</p>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
+                {count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -516,13 +553,17 @@ export function CaReconciliationPanel({ story }: { story: StorySnapshot }) {
   );
 }
 
-/** Tab 4: Chronological Audit Trail + Honest Supplier Messaging Pipeline. */
+/** Tab 4: Chronological Audit Trail + Honest Supplier Messaging Pipeline + Export/Print. */
 export function CaAuditAndCommsPanel({
   story,
   log,
+  onExportJson,
+  onPrint,
 }: {
   story: StorySnapshot;
   log: CaLogEntry[];
+  onExportJson?: () => void;
+  onPrint?: () => void;
 }) {
   const t = useTranslations("story.passport");
   const locale = useLocale();
@@ -567,7 +608,32 @@ export function CaAuditAndCommsPanel({
     : [];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="space-y-4">
+      {(onExportJson || onPrint) && (
+        <div className="no-print flex flex-wrap items-center justify-end gap-2">
+          {onExportJson && (
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+            >
+              <Download className="size-3.5" aria-hidden="true" />
+              <span>{t("export.json")}</span>
+            </button>
+          )}
+          {onPrint && (
+            <button
+              type="button"
+              onClick={onPrint}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-ink transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+            >
+              <Printer className="size-3.5" aria-hidden="true" />
+              <span>{t("export.print")}</span>
+            </button>
+          )}
+        </div>
+      )}
+      <div className="grid gap-4 lg:grid-cols-2">
       {/* Honest Messaging Lifecycle Panel */}
       <section className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -663,6 +729,7 @@ export function CaAuditAndCommsPanel({
           })}
         </ol>
       </section>
+      </div>
     </div>
   );
 }

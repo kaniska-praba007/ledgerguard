@@ -7,11 +7,14 @@ import { fileURLToPath } from "node:url";
 
 import { formatINR } from "../src/lib/format.ts";
 import {
+  allCaHeldItemsDecided,
   canSubmitCaDecision,
   classifyCaLogEntry,
   classifySourceLabel,
   formatReconAmounts,
   initialCaDecisionOption,
+  orderCaQueue,
+  pickNextQueueItemId,
   reconBillKind,
   resolveSupplierFollowUp,
   uploadKindKey,
@@ -157,4 +160,41 @@ test("6. Passed supplier deadline shows Expired unless a newer reminder exists",
     proposals: [],
   });
   assert.equal(closedCase.expired, false);
+});
+
+test("7. CA decision requires a non-empty note when note validation is enabled", () => {
+  assert.equal(canSubmitCaDecision("not_blocked", false, ""), false);
+  assert.equal(canSubmitCaDecision("not_blocked", false, "   "), false);
+  assert.equal(canSubmitCaDecision("", false, "Verified against ledger"), false);
+  assert.equal(canSubmitCaDecision("not_blocked", false, "Shop-floor stock confirmed"), true);
+});
+
+test("8. Queue orders awaiting-CA, then held-not-CA, then decided; auto-advance & sign-off gate both CA items", () => {
+  const queue = orderCaQueue([
+    { id: "decided-1", group: "decided" },
+    { id: "gstin-hosur-007", group: "heldNotCa" },
+    { id: "p5-own-shop-tiles", group: "awaitingCa" },
+    { id: "rate-hosur-004", group: "awaitingCa" },
+  ]);
+  assert.deepEqual(
+    queue.map((q) => q.id),
+    ["p5-own-shop-tiles", "rate-hosur-004", "gstin-hosur-007", "decided-1"]
+  );
+  assert.equal(allCaHeldItemsDecided(queue), false);
+  assert.equal(pickNextQueueItemId(queue, "p5-own-shop-tiles"), "rate-hosur-004");
+
+  const afterTiles = orderCaQueue([
+    { id: "p5-own-shop-tiles", group: "decided" },
+    { id: "rate-hosur-004", group: "awaitingCa" },
+    { id: "gstin-hosur-007", group: "heldNotCa" },
+  ]);
+  assert.equal(allCaHeldItemsDecided(afterTiles), false);
+  assert.equal(pickNextQueueItemId(afterTiles, "rate-hosur-004"), "gstin-hosur-007");
+
+  const afterBoth = orderCaQueue([
+    { id: "p5-own-shop-tiles", group: "decided" },
+    { id: "rate-hosur-004", group: "decided" },
+    { id: "gstin-hosur-007", group: "heldNotCa" },
+  ]);
+  assert.equal(allCaHeldItemsDecided(afterBoth), true);
 });

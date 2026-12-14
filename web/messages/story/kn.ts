@@ -796,6 +796,20 @@ const kn: DeepStrings<typeof en> = {
       rateRuleLine: "TAX_RATE · HSN {hsn} ದರ {rate}",
       rateClosedDefault: "CA ಮುಚ್ಚಿದ್ದಾರೆ; ತಿಂಗಳ ಲೆಕ್ಕದಲ್ಲಿ ಸೇರಿಸಲಾಗಿದೆ.",
       rateHeldDefault: "ಬಿಲ್ ದರ ಪರಿಶೀಲನೆ ನಡೆದಿದೆ. CA ನಿರ್ಧರಿಸುವವರೆಗೆ ತಿಂಗಳ ಲೆಕ್ಕದಿಂದ ಹೊರಗಿಡಲಾಗಿದೆ.",
+      // NEEDS NATIVE REVIEW
+      totalBadge: "ಒಟ್ಟು {amount}",
+      taxBadge: "ತೆರಿಗೆ {amount}",
+      invoiceTotal: "ಬಿಲ್ ಒಟ್ಟು ಮೊತ್ತ",
+      differenceHeading: "ಪರಿಶೀಲಿಸಬೇಕಾದ ವ್ಯತ್ಯಾಸ",
+      gstinDiffDetail: "ಪೂರೈಕೆದಾರರ GSTIN ಪರಿಶೀಲನಾ ಅಕ್ಷರ ವಿಫಲವಾಗಿದೆ ({gstin}). GSTR-2B ನಲ್ಲಿದೆ; ಅಕೌಂಟೆಂಟ್ ಪೂರೈಕೆದಾರರ ವಿವರ ದೃಢಪಡಿಸಬೇಕು.",
+      tilesDiffDetail: "IMS / GSTR-2B ನಲ್ಲಿ ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ಮಾರಾಟಕ್ಕೋ ಅಥವಾ ಅಂಗಡಿ ನೆಲಕ್ಕೋ ಎಂಬುದು CA ನಿರ್ಧಾರಕ್ಕಾಗಿ ಇರಿಸಲಾಗಿದೆ.",
+      rateDiffDetail: "ಬಿಲ್ ದರ {printedRate} ({printedTax}) vs ನಿಯಮ ದರ {ruleRate} ({ruleTax}).",
+      gstr2bStatus: "GSTR-2B ದಾಖಲೆ",
+      gstr2bMatched: "GSTR-2B ನಲ್ಲಿದೆ",
+      zoomImage: "ಬಿಲ್ ಚಿತ್ರ ದೊಡ್ಡದಾಗಿ ನೋಡಿ",
+      openOriginal: "ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಪೂರ್ಣ ಗಾತ್ರದಲ್ಲಿ ತೆರೆಯಿರಿ",
+      detailsTitle: "ವಿವರಗಳು",
+      noBillImage: "ಆಫ್‌ಲೈನ್ ಮಾದರಿ ಮೋಡ್‌ನಲ್ಲಿ ಮೂಲ ಚಿತ್ರ ಲಭ್ಯವಿಲ್ಲ; ಲೆಕ್ಕದ ವಿವರಗಳು ಕೆಳಗಿವೆ.",
     },
     // NEEDS NATIVE REVIEW
     release: {
@@ -810,11 +824,21 @@ const kn: DeepStrings<typeof en> = {
     traceSection: {
       title: "ಲೆಕ್ಕದ ಸಾಲುಗಳು",
       empty: "ಇನ್ನೂ ಸಾಲುಗಳಿಲ್ಲ.",
+      // NEEDS NATIVE REVIEW
+      collapsedHint: "ಸಾಲು-ಸಾಲಿನ ಬಿಲ್ ಉಲ್ಲೇಖಗಳು, ತೆರಿಗೆ ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ನಿಯಮ ಪ್ಯಾಕ್ ಆವೃತ್ತಿಗಳನ್ನು ನೋಡಲು ಯಾವುದೇ ಗುಂಪನ್ನು ತೆರೆಯಿರಿ.",
     },
     empty: "ಯಾವುದೇ ನಿರ್ಧಾರ ಬಾಕಿ ಇಲ್ಲ",
     decision: {
       title: "CA ನಿರ್ಧಾರ",
       note: "ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)",
+      // NEEDS NATIVE REVIEW
+      noteRequiredLabel: "ಟಿಪ್ಪಣಿ (ಕಡ್ಡಾಯ)",
+      notePlaceholder: "ನಿಮ್ಮ ನಿರ್ಧಾರಕ್ಕೆ ಕಾರಣ ಬರೆಯಿರಿ",
+      noteRequiredError: "ಉಳಿಸುವ ಮೊದಲು ಒಂದು ಆಯ್ಕೆಯನ್ನು ಆರಿಸಿ ಮತ್ತು ಟಿಪ್ಪಣಿ ಬರೆಯಿರಿ.",
+      heldNotCaTitle: "ಅಕೌಂಟೆಂಟ್ ದೃಢೀಕರಣ ಬಾಕಿ",
+      heldNotCaBody: "GSTIN ಪರಿಶೀಲನೆ ವಿಫಲವಾದ ಕಾರಣ ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ಅಕೌಂಟೆಂಟ್ ಪೂರೈಕೆದಾರರ ವಿವರ ದೃಢಪಡಿಸುತ್ತಾರೆ; ಇಲ್ಲಿ CA ನಿರ್ಧಾರ ಅಗತ್ಯವಿಲ್ಲ.",
+      ruleBoxHeading: "ನಿಯಮ ಮತ್ತು ಉಲ್ಲೇಖ",
+      selectOptionFirst: "ಯಾವುದೂ ಪೂರ್ವ-ಆಯ್ಕೆಯಾಗಿಲ್ಲ — ಒಂದು ಫಲಿತಾಂಶ ಆರಿಸಿ ಮತ್ತು ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ",
       record: "ನಿರ್ಧಾರ ದಾಖಲಿಸಿ",
       recorded: "{name} ದಾಖಲಿಸಿದರು, {date} {time}",
       none: "ಈ ಗುರುತಿಗೆ CA ನಿರ್ಧಾರ ಬೇಕಿಲ್ಲ.",
@@ -846,10 +870,40 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     tabs: {
       navLabel: "CA ಕಾರ್ಯಕ್ಷೇತ್ರದ ನೋಟಗಳು",
+      review: "ಪರಿಶೀಲನೆ",
       exceptions: "ಅಪವಾದಗಳು",
       documents: "ದಾಖಲೆಗಳು",
       reconciliation: "ಹೊಂದಾಣಿಕೆ ಪಟ್ಟಿ",
-      audit: "ಲೆಕ್ಕಪರಿಶೋಧನಾ ದಾಖಲೆ",
+      trace: "ಲೆಕ್ಕದ ಸಾಲುಗಳು",
+      audit: "ಲೆಕ್ಕಪರಿಶೋಧನೆ",
+    },
+    // NEEDS NATIVE REVIEW
+    strip: {
+      asOf: "{date} ರಂತೆ",
+      payable: "ಪಾವತಿಸಬೇಕಾದದ್ದು",
+      matched2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
+      creditWaiting: "ಕಾಯುತ್ತಿರುವ ಕ್ರೆಡಿಟ್",
+      held: "ತಡೆಹಿಡಿದದ್ದು",
+      awaitingYou: "ನಿಮಗಾಗಿ ಬಾಕಿ: {count}",
+      caPackLink: "CA ಪ್ಯಾಕ್",
+      signOff: "{month} ಗೆ ಸಹಿ ಮಾಡಿ",
+      signedBy: "{name} ಸಹಿ ಮಾಡಿದರು, {date}",
+      needsCount: "ಮೊದಲು {count} CA ಅಂಶಗಳನ್ನು ನಿರ್ಧರಿಸಿ",
+      before2bShort: "GSTR-2B ಬಂದ ನಂತರ ({date}) ಲಭ್ಯ",
+      signOffDialogTitle: "{month} ಗೆ ಸಹಿ ಮಾಡಿ",
+      signOffConfirm: "ಸಹಿ ದೃಢೀಕರಿಸಿ",
+    },
+    // NEEDS NATIVE REVIEW
+    queue: {
+      queueTitle: "ಕೆಲಸದ ಸರತಿ ({count})",
+      awaitingCa: "CA ಗಾಗಿ ಬಾಕಿ",
+      heldNotCa: "ತಡೆ · ಅಕೌಂಟೆಂಟ್",
+      decided: "ನಿರ್ಧರಿಸಲ್ಪಟ್ಟವು",
+      noDecidedYet: "ಈ ವಿಭಾಗದಲ್ಲಿ ಅಂಶಗಳಿಲ್ಲ",
+      tilesSupplierFallback: "ಟೈಲ್ಸ್ ವ್ಯಾಪಾರಿ, ಹೊಸೂರು",
+      taxAmount: "ತೆರಿಗೆ {amount}",
+      bookkeeperToConfirm: "ಅಕೌಂಟೆಂಟ್ ದೃಢಪಡಿಸಬೇಕು",
+      rateMismatchChip: "{printed} vs {rule} · ತಡೆ",
     },
     // NEEDS NATIVE REVIEW
     kpi: {
