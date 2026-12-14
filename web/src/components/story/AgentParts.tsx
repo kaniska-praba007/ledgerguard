@@ -21,6 +21,7 @@ import type { DecisionView, FeedItem, PlanItem, Proposal, StorySnapshot } from "
 import { cn } from "cn";
 import { FEED_ICONS, useAgentText } from "./agentText";
 import { AiWrittenBlock } from "./AiWrittenBlock";
+import { AgentTraceTrigger } from "./AgentTraceSheet";
 import { KaavalConfirmSheet } from "./KaavalSheet";
 import { Sheet } from "./Sheet";
 import { StoryButton, StoryLink } from "./StoryButton";
@@ -374,6 +375,9 @@ export function FeedRow({ story, item, approval, compact = false }: { story: Sto
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
           {badge && <span>{badge}</span>}
           {!compact && <WhyStep story={story} decisionId={item.decisionId} approval={approval} />}
+          {!compact && (item.decisionId || item.caseId) && (
+            <AgentTraceTrigger target={{ kind: "feed", feedId: item.id }} className="text-xs font-medium" />
+          )}
           {undoable && (
             <button
               type="button"

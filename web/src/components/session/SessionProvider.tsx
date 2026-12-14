@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { clearAgentTraceCache } from "@/components/story/AgentTraceSheet";
 import { clearDecisionCache } from "@/components/story/AgentParts";
 import { clearFigureTraceCache } from "@/components/story/FigureTraceSheet";
 import { clearTourSessionFlag } from "@/components/story/KaavalFeedbackProvider";
@@ -62,6 +63,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setLeftAtPath(null);
       clearFigureTraceCache();
       clearDecisionCache();
+      clearAgentTraceCache();
       clearDemoBusinessId();
       clearTourSessionFlag();
       setDemo(false);
@@ -80,6 +82,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setLeftAtPath(null);
       clearFigureTraceCache();
       clearDecisionCache();
+      clearAgentTraceCache();
       clearDemoBusinessId();
       setDemo(false);
       setStoryDate(DEFAULT_STORY_DATE);

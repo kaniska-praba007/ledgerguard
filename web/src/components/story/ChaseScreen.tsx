@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, ViewTransition } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Phone } from "lucide-react";
 import { StatusIcon, SupplierIcon } from "@/components/icons/vocab";
@@ -19,6 +19,7 @@ import {
 import { calendarDate } from "@/lib/story/calendar";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
+import { AgentTraceSheet } from "./AgentTraceSheet";
 import { CaseNotFound } from "./CaseNotFound";
 import { ChaseTimeline } from "./ChaseTimeline";
 import { CompareBars } from "./CompareBars";
@@ -46,6 +47,13 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
   const { story, state, acting, act } = useStory();
   const { month } = story;
   const [callOpen, setCallOpen] = useState(false);
+  const [traceOpen, setTraceOpen] = useState(false);
+  useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("trace") === "1") {
+      const id = window.setTimeout(() => setTraceOpen(true), 0);
+      return () => window.clearTimeout(id);
+    }
+  }, []);
   const found = caseById(story, caseId);
   if (found?.kind !== "supplier_chase") return <CaseNotFound />;
   const chase = found;
@@ -104,9 +112,18 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
             </div>
             <div className="mt-3 flex items-center justify-between gap-3 border-t border-dashed border-ink/20 pt-3">
               <div>
-                <p data-tour="agent-trace" className={cn("flex items-center gap-1 text-sm", closed ? "text-settled" : "text-red-ink")}>
-                  {t("stuck")}
+                <p className={cn("flex flex-wrap items-center gap-2 text-sm", closed ? "text-settled" : "text-red-ink")}>
+                  <span>{t("stuck")}</span>
                   <WhyButton caseId={chase.id} className="text-ink-soft" />
+                  <button
+                    type="button"
+                    data-tour="agent-trace"
+                    onClick={() => setTraceOpen(true)}
+                    aria-haspopup="dialog"
+                    className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+                  >
+                    {tCommon("seeTrace")}
+                  </button>
                 </p>
                 <Figure
                   id={`chase-${chase.id}`}
@@ -196,6 +213,7 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
           </StoryButton>
         )}
       </Sheet>
+      <AgentTraceSheet open={traceOpen} onClose={() => setTraceOpen(false)} target={{ kind: "case", caseId: chase.id }} />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type { OwnerImsChoice } from "@/lib/story/types";
 import { caseById, personByRole, useStory } from "@/lib/story/repo";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import { cn } from "cn";
+import { AgentTraceTrigger } from "./AgentTraceSheet";
 import { CaseNotFound } from "./CaseNotFound";
 import { CaseTimeline, type TimelineStep } from "./CaseTimeline";
 import { CountdownRing } from "./CountdownRing";
@@ -83,6 +84,10 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
           </div>
         </article>
       </ViewTransition>
+
+      <div className="mx-4">
+        <AgentTraceTrigger target={{ kind: "case", caseId: record.id }} />
+      </div>
 
       {awaiting ? (
         <section data-tour="reject-ims" className="mx-4 space-y-2">
