@@ -65,7 +65,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       clearDecisionCache();
       clearAgentTraceCache();
       clearDemoBusinessId();
+      clearTourSessionFlag();
       setDemo(false);
+      resetStory();
       setStoryDate(DEFAULT_STORY_DATE);
       chooseLang("ramesh", targetLocale);
       enterMockSession(targetLocale, "ramesh");

@@ -301,7 +301,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const resolvedTrace = mockActive ? buildMockFigureTrace(story) : trace;
 
   return (
-    <div className="space-y-3 text-sm">
+    <div data-tour="ca-workspace" className="space-y-3 text-sm">
       <p className="mb-3 hidden border border-ink px-2 py-1 font-semibold print:block">
         {tCommon("sampleData")} {"·"} {tApp("complianceBadge")}
       </p>

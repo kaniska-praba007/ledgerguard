@@ -539,7 +539,7 @@ function CaPackDocument() {
   return (
     <div className="space-y-4">
       {/* Action & Share bar (hidden on print) */}
-      <div className="no-print space-y-2">
+      <div data-tour="ca-pack-actions" className="no-print space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Share row */}
           <div className="flex flex-wrap items-center gap-1.5">

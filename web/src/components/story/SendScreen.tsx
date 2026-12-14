@@ -382,6 +382,7 @@ function MockSendScreen({ caseId, round, startEditing }: { caseId: string; round
 
       <div className={cn("grid grid-cols-[1fr_auto] items-center gap-2 px-4 @3xl/app:flex", stickyActionsClass)}>
         <a
+          data-tour="approve-chase"
           href={whatsappLink(text, supplier.waNumber)}
           target="_blank"
           rel="noopener noreferrer"

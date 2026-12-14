@@ -96,7 +96,7 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
 
         {/* The bill, as a torn slip pinned to the page; the same object as the khata chip. */}
         <ViewTransition name={`case-${chase.id}`} share="morph" default="none">
-          <article className="relative mx-4 border border-ink/15 bg-white px-4 pt-5 pb-4 shadow-[0_1px_0_var(--paper-edge)] [mask-image:radial-gradient(circle_at_6px_0,transparent_4px,black_4.5px)] [mask-size:12px_100%] [mask-repeat:repeat-x] @3xl/app:mx-0">
+          <article data-tour="chase-card" className="relative mx-4 border border-ink/15 bg-white px-4 pt-5 pb-4 shadow-[0_1px_0_var(--paper-edge)] [mask-image:radial-gradient(circle_at_6px_0,transparent_4px,black_4.5px)] [mask-size:12px_100%] [mask-repeat:repeat-x] @3xl/app:mx-0">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-sm text-ink-soft">

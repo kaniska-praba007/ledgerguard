@@ -267,7 +267,7 @@ export function UploadsScreen() {
                 </p>
                 <div className="divide-y divide-slate-100">
                   {rec && (
-                    <div className="space-y-2 px-4 py-3 text-xs">
+                    <div data-tour="portal-action" className="space-y-2 px-4 py-3 text-xs">
                       <p className="font-medium text-ink">{t("imsItem", { amount: rupees(rec.tax) })}</p>
                       {rec.decided && rec.decision ? (
                         <>

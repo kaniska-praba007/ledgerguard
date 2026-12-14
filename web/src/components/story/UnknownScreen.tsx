@@ -90,7 +90,7 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
       </div>
 
       {awaiting ? (
-        <section className="mx-4 space-y-2">
+        <section data-tour="reject-ims" className="mx-4 space-y-2">
           <StoryButton disabled={acting} onClick={() => choose("reject")} className="min-h-14 w-full justify-between px-5 text-lg">
             {t("reject")}
             <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs font-normal">{t("suggested")}</span>
@@ -104,7 +104,9 @@ export function UnknownScreen({ caseId }: { caseId: string }) {
         </section>
       ) : (
         <>
-          <CaseTimeline steps={steps()} className="mx-4" />
+          <div data-tour="reject-ims">
+            <CaseTimeline steps={steps()} className="mx-4" />
+          </div>
           {record.decision === "mine" && (
             <p className="mx-4">
               <StoryLink href={`/capture?want=${record.id}`} className="min-h-12 px-5">

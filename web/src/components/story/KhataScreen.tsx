@@ -156,6 +156,7 @@ export function KhataScreen() {
         {/* Payable Anchor Card */}
         <section
           aria-labelledby="payable-anchor-heading"
+          data-tour="khata-payable"
           className="relative overflow-hidden rounded-2xl border border-paper-edge bg-surface shadow-[0_2px_12px_-4px_rgb(15_30_54/0.07)]"
         >
           <div className="h-1 w-full bg-bahi" aria-hidden="true" />
@@ -329,7 +330,7 @@ export function KhataScreen() {
       </div>
 
       {/* Right column: Primary Kaaval Action Card + Remaining Needs + Open Items */}
-      <div className="space-y-4">
+      <div data-tour="open-items" className="space-y-4">
         {showChaseSpotlight && chase && supplier && bill ? (
           <section
             aria-labelledby="kaaval-action-title"

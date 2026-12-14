@@ -261,4 +261,14 @@
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
+  [data-tour-active="true"] { transition: none !important; }
+}
+
+[data-tour-active="true"] {
+  outline: 3px solid var(--brass);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+  scroll-margin-top: 6rem;
+  scroll-margin-bottom: 12rem;
+  transition: outline-color 180ms ease-out;
 }

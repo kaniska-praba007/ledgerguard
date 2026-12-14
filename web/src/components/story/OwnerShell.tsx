@@ -185,7 +185,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {story && (
-        <div className="no-print border-b border-paper-edge bg-surface/65 px-3 pt-1 pb-2">
+        <div data-tour="month-strip" className="no-print border-b border-paper-edge bg-surface/65 px-3 pt-1 pb-2">
           <MonthStrip calendar={story.calendar} today={story.asOf} className="mx-auto max-w-3xl" />
         </div>
       )}

@@ -2,15 +2,17 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "@/i18n/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/components/session/SessionProvider";
 import type { LiveCaFlag } from "@/lib/api/story";
 import { useHydrated } from "@/lib/browser-store";
 import { isMockActive } from "@/lib/env";
-import type { StoryState } from "@/lib/mock/story/store";
+import { resetStory, type StoryState } from "@/lib/mock/story/store";
+import { chooseLang, signInAs } from "@/lib/session/session";
+import { STORY_STEPS } from "@/lib/story/story-steps";
 import { formatStoryDate } from "@/lib/story/format";
 import { billById, caseById, personById, personByRole, supplierById, useStoryStatus } from "@/lib/story/repo";
-import type { Proposal, StorySnapshot } from "@/lib/story/types";
+import type { Lang, Proposal, StorySnapshot } from "@/lib/story/types";
 import { KaavalToast, type KaavalToastItem } from "./KaavalToast";
 import { KaavalTour } from "./KaavalTour";
 
@@ -27,6 +29,7 @@ interface KaavalFeedbackContextValue {
   notifyPracticeUpload: (fileName: string) => void;
   practiceItems: PracticeActivityItem[];
   registerOpenSheet: () => () => void;
+  restartStoryTour: () => void;
 }
 
 const KaavalFeedbackContext = createContext<KaavalFeedbackContextValue | null>(null);
@@ -161,8 +164,9 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   const tToasts = useTranslations("story.toasts");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
   const hydrated = useHydrated();
-  const { leaving } = useSession();
+  const { leaving, setDemoDate } = useSession();
   const { story, state, me, killSwitch, actionError, businessId, resetGeneration } = useStoryStatus();
   const mockActive = isMockActive();
 
@@ -170,6 +174,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   const [practiceItems, setPracticeItems] = useState<PracticeActivityItem[]>([]);
   const [openSheetCount, setOpenSheetCount] = useState(0);
   const [tourDismissed, setTourDismissed] = useState(false);
+  const [tourRunId, setTourRunId] = useState(0);
 
   const sheetOpen = openSheetCount > 0;
   const registerOpenSheet = useCallback(() => {
@@ -182,17 +187,29 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   const lastActionErrorRef = useRef<Error | null>(null);
 
   const ownerScreen = isOwnerRoute(pathname);
-  const isOwnerRole = me?.role === "owner" || me?.role === "family";
+  const isStoryRoute = pathname !== "/" && pathname !== "/start";
   const showTour =
     hydrated &&
     !leaving &&
-    ownerScreen &&
+    mockActive &&
+    isStoryRoute &&
     Boolean(story) &&
-    isOwnerRole &&
     !killSwitch &&
-    !sheetOpen &&
     !tourDismissed &&
     !readTourDismissed();
+
+  const restartStoryTour = useCallback(() => {
+    if (!mockActive) return;
+    const first = STORY_STEPS[0];
+    clearTourSessionFlag();
+    resetStory();
+    chooseLang(first.personId, locale as Lang);
+    signInAs(first.personId);
+    setDemoDate(first.demoDate);
+    setTourDismissed(false);
+    setTourRunId((n) => n + 1);
+    router.push(first.route, { locale });
+  }, [locale, mockActive, router, setDemoDate]);
 
   const enqueueToast = useCallback((item: KaavalToastItem) => {
     setQueue((prev) => {
@@ -399,8 +416,8 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   }, [activeToast, dismissCurrent]);
 
   const value = useMemo<KaavalFeedbackContextValue>(
-    () => ({ notifyPracticeUpload, practiceItems, registerOpenSheet }),
-    [notifyPracticeUpload, practiceItems, registerOpenSheet]
+    () => ({ notifyPracticeUpload, practiceItems, registerOpenSheet, restartStoryTour }),
+    [notifyPracticeUpload, practiceItems, registerOpenSheet, restartStoryTour]
   );
 
   return (
@@ -408,6 +425,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
       {children}
       <KaavalToast toast={activeToast} onDismiss={dismissCurrent} />
       <KaavalTour
+        key={tourRunId}
         open={showTour}
         onDone={() => {
           writeTourDismissed();
