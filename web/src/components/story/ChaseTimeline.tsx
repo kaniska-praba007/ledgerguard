@@ -25,14 +25,14 @@ export function ChaseTimeline({
 }) {
   const t = useTranslations("story.timeline");
   const locale = useLocale();
-  const { story, state } = useStory();
+  const { story, state, mockActive } = useStory();
   const supplier = supplierById(story, chase.supplierId);
   const bill = billById(story, chase.billId);
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
   const by = (iso: string) => t("by", { date: d(iso) });
 
-  const first = liveMessageStatus(story, state, chase.id, 1);
-  const second = liveMessageStatus(story, state, chase.id, 2);
+  const first = liveMessageStatus(story, state, chase.id, 1, mockActive);
+  const second = liveMessageStatus(story, state, chase.id, 2, mockActive);
   const supplierSaid = supplierSaidEvent(chase);
   const closed = isChaseClosed(chase);
   const firstCutoff = calendarDate(story, "supplier_cutoff");

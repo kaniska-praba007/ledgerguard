@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronRight, HelpCircle } from "lucide-react";
 import { fetchFigureTrace, type FigureTrace, StoryApiError, type TraceFigure, type TraceLine } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import { rupees } from "@/lib/story/format";
 import { useStory } from "@/lib/story/repo";
 import type { ChaseCase, Money, StorySnapshot } from "@/lib/story/types";
@@ -120,13 +119,12 @@ export function FigureWhyButton({
   const tCommon = useTranslations("story.common");
   const tTrace = useTranslations("story.trace");
   const tKhata = useTranslations("story.khata");
-  const { story, businessId, effectivePersonId, resetGeneration } = useStory();
+  const { story, businessId, effectivePersonId, resetGeneration, mockActive } = useStory();
   const [open, setOpen] = useState(false);
   const [reloadNonce, setReloadNonce] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data: FigureTrace } | null>(null);
   const [error, setError] = useState<StoryApiError | Error | null>(null);
 
-  const mockActive = isMockActive();
   const cacheKey = `${businessId}|${resetGeneration}|${effectivePersonId}|${story.month.period}|${story.asOf}`;
   const cached = loaded?.key === cacheKey ? loaded.data : traceCache.get(cacheKey) ?? null;
 

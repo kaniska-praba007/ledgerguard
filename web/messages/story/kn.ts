@@ -443,6 +443,8 @@ const kn: DeepStrings<typeof en> = {
     run: {
       ims_check: "ಪೂರೈಕೆದಾರರು ಸಲ್ಲಿಸಿದ್ದನ್ನು ಪರಿಶೀಲಿಸುವುದು",
       chase: "ನೆನಪಿನ ಕರಡು",
+      // NEEDS NATIVE REVIEW
+      cutoff_check: "ಪೂರೈಕೆದಾರರ ಕೊನೆಯ ದಿನಾಂಕ ಪರಿಶೀಲನೆ",
       gov_list: "ನಿಮ್ಮ ಸರ್ಕಾರಿ ಪಟ್ಟಿ ಓದುವುದು",
       deposit: "ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ ಸಿದ್ಧ",
       closure_check: "ತಡವಾದ ಬಿಲ್‌ಗಳ ಪರಿಶೀಲನೆ",

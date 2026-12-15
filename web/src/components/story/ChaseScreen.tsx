@@ -44,7 +44,7 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
   const tSend = useTranslations("story.send");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state, acting, act } = useStory();
+  const { story, state, acting, act, mockActive } = useStory();
   const { month } = story;
   const [callOpen, setCallOpen] = useState(false);
   const [traceOpen, setTraceOpen] = useState(false);
@@ -63,8 +63,8 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
 
   const amount = rupees(chase.amountAtStake);
   const round = chase.stage === "chase_now" ? 1 : 2;
-  const msg = liveMessageStatus(story, state, chase.id, round);
-  const callChosen = liveCallChosen(story, state, chase.id);
+  const msg = liveMessageStatus(story, state, chase.id, round, mockActive);
+  const callChosen = liveCallChosen(story, state, chase.id, mockActive);
   const supplierSaid = supplierSaidEvent(chase);
   const closed = isChaseClosed(chase);
   const daysLeft = Math.max(0, daysBetween(story.asOf, chase.fixBy));

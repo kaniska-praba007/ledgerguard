@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { postAsk } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
 import { askMockStory } from "@/lib/mock/story/ask";
 import { reconBillKind } from "@/lib/story/ca-display";
 import { deriveBookkeeperDeskSummary } from "@/lib/story/bookkeeper-desk";
@@ -107,7 +106,7 @@ export function BookkeeperVoiceAssistant({ className }: { className?: string }) 
   const t = useTranslations("story.bookkeeper.assistant");
   const tAssistant = useTranslations("story.assistant");
   const locale = useLocale() as Lang;
-  const { story, state, businessId, effectivePersonId, killSwitch } = useStoryStatus();
+  const { story, state, businessId, effectivePersonId, killSwitch, mockActive } = useStoryStatus();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
@@ -146,7 +145,6 @@ export function BookkeeperVoiceAssistant({ className }: { className?: string }) 
 
   if (!story || !summary) return null;
 
-  const mockActive = isMockActive();
   const chase = stuckCase(story);
   const chaseBill = chase ? billById(story, chase.billId) : undefined;
   const unknown = unknownCases(story)[0] ?? null;

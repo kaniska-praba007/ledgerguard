@@ -17,7 +17,7 @@ import { HeaderDate } from "./HeaderDate";
 import { AskKaavalDock } from "./KaavalAssistant";
 import { KaavalMascot } from "./KaavalMascot";
 import { MicButton } from "./MicButton";
-import { MockGate } from "./MockGate";
+import { LiveSnapshotBoundary } from "./LiveSnapshotBoundary";
 import { MonthStrip } from "./MonthStrip";
 import { KillSwitchBanner } from "./StoryStates";
 
@@ -191,7 +191,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 pb-24 @3xl/app:px-6 @3xl/app:pb-16">
-        <MockGate>{children}</MockGate>
+        <LiveSnapshotBoundary>{children}</LiveSnapshotBoundary>
       </main>
 
       <AskKaavalDock />

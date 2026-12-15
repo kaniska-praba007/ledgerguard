@@ -1,12 +1,23 @@
 import type { components } from "@/lib/api-types";
 import { ENV, isMockActive } from "@/lib/env";
 import {
+  buildDocumentApiUrl,
+  getLiveDocumentContext,
+  resolveDocumentClientId as resolveClientIdWithFallback,
+  resolveDocumentPersonId as resolvePersonIdWithFallback,
+  setLiveDocumentContext,
+  type LiveDocumentContext,
+} from "./document-context";
+import {
   offlineGetDocument,
   offlineGetResults,
   offlineListDocuments,
   offlineProcessDocument,
   offlineUploadDocuments,
 } from "@/lib/mock/offline-store";
+
+export type { LiveDocumentContext };
+export { getLiveDocumentContext, setLiveDocumentContext };
 
 export type DocumentOut = components["schemas"]["DocumentOut"];
 export type UploadResponse = components["schemas"]["UploadResponse"];
@@ -39,28 +50,25 @@ export class ApiError extends Error {
   }
 }
 
+export function resolveDocumentClientId(): string {
+  return resolveClientIdWithFallback(ENV.demoClientId);
+}
+
+export function resolveDocumentPersonId(): string {
+  return resolvePersonIdWithFallback(ENV.demoPersonId);
+}
+
 /** The API's own address (it allows our origin by CORS). Every request attaches `client_id`. */
 export function buildApiUrl(
   path: string,
   extraParams?: Record<string, string | number | undefined>
 ): string {
-  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const params = new URLSearchParams();
-  params.set("client_id", ENV.demoClientId);
-  if (extraParams) {
-    for (const [key, value] of Object.entries(extraParams)) {
-      if (value !== undefined) {
-        params.set(key, String(value));
-      }
-    }
-  }
-
-  return `${ENV.apiUrl}${normalizedPath}?${params.toString()}`;
+  return buildDocumentApiUrl(ENV.apiUrl, ENV.demoClientId, path, extraParams);
 }
 
-/** Every call carries the demo sign-in; without it the API refuses (401). */
+/** Every call carries the active sign-in person; without it the API refuses (401). */
 function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(url, { ...init, headers: { "X-Person-Id": ENV.demoPersonId } });
+  return fetch(url, { ...init, headers: { "X-Person-Id": resolveDocumentPersonId() } });
 }
 
 async function parseErrorDetail(res: Response): Promise<string> {
@@ -108,7 +116,7 @@ export async function uploadDocuments(
   files: File[]
 ): Promise<UploadBatchResponse> {
   if (isMockActive()) {
-    return offlineUploadDocuments(files, Number(ENV.demoClientId) || 1);
+    return offlineUploadDocuments(files, Number(resolveDocumentClientId()) || 1);
   }
   const formData = new FormData();
   for (const file of files) {

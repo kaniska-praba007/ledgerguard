@@ -14,9 +14,9 @@ import { StoryButton } from "./StoryButton";
 export function SentCheck({ caseId, round }: { caseId: string; round: 1 | 2 }) {
   const t = useTranslations("story.send");
   const locale = useLocale();
-  const { story, state, acting, act } = useStory();
+  const { story, state, acting, act, mockActive } = useStory();
   const [later, setLater] = useState(false);
-  const { opened, sent } = liveMessageStatus(story, state, caseId, round);
+  const { opened, sent } = liveMessageStatus(story, state, caseId, round, mockActive);
 
   if (sent) {
     return (

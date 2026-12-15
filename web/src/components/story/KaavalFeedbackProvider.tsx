@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/components/session/SessionProvider";
 import type { LiveCaFlag } from "@/lib/api/story";
 import { useHydrated } from "@/lib/browser-store";
-import { isMockActive } from "@/lib/env";
 import { resetStory, type StoryState } from "@/lib/mock/story/store";
 import { chooseLang, signInAs } from "@/lib/session/session";
 import { STORY_STEPS } from "@/lib/story/story-steps";
@@ -167,8 +166,7 @@ export function KaavalFeedbackProvider({ children }: { children: React.ReactNode
   const router = useRouter();
   const hydrated = useHydrated();
   const { leaving, setDemoDate } = useSession();
-  const { story, state, me, killSwitch, actionError, businessId, resetGeneration } = useStoryStatus();
-  const mockActive = isMockActive();
+  const { story, state, me, killSwitch, actionError, businessId, resetGeneration, mockActive } = useStoryStatus();
 
   const [queue, setQueue] = useState<KaavalToastItem[]>([]);
   const [practiceItems, setPracticeItems] = useState<PracticeActivityItem[]>([]);

@@ -443,6 +443,8 @@ const ta: DeepStrings<typeof en> = {
     run: {
       ims_check: "சப்ளையர்கள் போட்டதைப் பார்க்கிறேன்",
       chase: "நினைவூட்டல் வரைவு",
+      // NEEDS NATIVE REVIEW
+      cutoff_check: "சப்ளையர் கடைசி தேதி சோதனை",
       gov_list: "உங்க அரசாங்க லிஸ்ட் படிக்கிறேன்",
       deposit: "கட்ட வேண்டிய வரி ரெடி",
       closure_check: "தாமத பில்களைப் பார்க்கிறேன்",

@@ -8,7 +8,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SessionHeaderControls } from "@/components/session/SessionHeaderControls";
 import { useRoleGuard } from "@/components/session/useRoleGuard";
 import { createTelegramLink, disconnectChannel, fetchMyChannels, StoryApiError } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
+import { useIsMock } from "@/components/session/SessionProvider";
 import { formatDateTime } from "@/lib/format";
 import { HOME_BY_ROLE } from "@/lib/session/session";
 import { useStory, useStoryStatus } from "@/lib/story/repo";
@@ -16,7 +16,7 @@ import type { ChannelLinkCode, MyChannels } from "@/lib/story/types";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
 import { KaavalMascot } from "./KaavalMascot";
-import { MockGate } from "./MockGate";
+import { LiveSnapshotBoundary } from "./LiveSnapshotBoundary";
 import { SampleMark } from "./SampleMark";
 import { StoryButton, storyButtonClass } from "./StoryButton";
 import { KillSwitchBanner, StoryEmpty, StoryLoading, StoryStatusBanner } from "./StoryStates";
@@ -80,9 +80,9 @@ export function ConnectionsScreen() {
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-16">
-        <MockGate>
+        <LiveSnapshotBoundary>
           <ConnectionsContent />
-        </MockGate>
+        </LiveSnapshotBoundary>
       </main>
     </div>
   );
@@ -92,7 +92,7 @@ function ConnectionsContent() {
   const t = useTranslations("story.connections");
   const locale = useLocale();
   const { story, effectivePersonId, resetGeneration } = useStory();
-  const mockActive = isMockActive();
+  const mockActive = useIsMock();
 
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [loaded, setLoaded] = useState<{ key: string; data: MyChannels } | null>(null);

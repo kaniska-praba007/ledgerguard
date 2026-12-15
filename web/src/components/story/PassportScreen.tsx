@@ -14,7 +14,7 @@ import {
   type TraceFigure,
   type TraceLine,
 } from "@/lib/api/story";
-import { isMockActive } from "@/lib/env";
+import { useIsMock } from "@/components/session/SessionProvider";
 import { buildPassport, type PassportFlag } from "@/lib/mock/story/passport";
 import { calendarDate } from "@/lib/story/calendar";
 import {
@@ -118,8 +118,7 @@ export function PassportScreen({ passportId }: { passportId?: string }) {
   const tApp = useTranslations("app");
   const tCommon = useTranslations("story.common");
   const locale = useLocale();
-  const { story, state, act, acting, businessId, effectivePersonId, resetGeneration } = useStory();
-  const mockActive = isMockActive();
+  const { story, state, act, acting, businessId, effectivePersonId, resetGeneration, mockActive } = useStory();
 
   const [selectedId, setSelectedId] = useState<string>("");
   const [workspaceView, setWorkspaceView] = useState<CaWorkspaceView>("review");
@@ -595,7 +594,7 @@ function Evidence({
   resetGeneration: number;
 }) {
   const { story, t, tCommon, tTrace, d, plainSource } = usePassportHelpers();
-  const mockActive = isMockActive();
+  const mockActive = useIsMock();
   const decisionId = item.decisionId;
   const decisionKey = !mockActive && decisionId ? `${businessId}|${resetGeneration}|${effectivePersonId}|${decisionId}` : "";
   const [loadedDecision, setLoadedDecision] = useState<{ key: string; data: DecisionView } | null>(null);

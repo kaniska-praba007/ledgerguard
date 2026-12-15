@@ -167,3 +167,8 @@ export function useSession(): SessionContextValue {
   }
   return ctx;
 }
+
+/** Hydration-safe check for Prototype ("mock") mode backed by useSyncExternalStore. */
+export function useIsMock(): boolean {
+  return useSession().mode === "mock";
+}
