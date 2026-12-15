@@ -192,6 +192,23 @@ class TelegramAdapter:
             files={"voice": (filename, audio, mime)},
         )
 
+    def send_audio(
+        self,
+        chat_id: str,
+        audio: bytes,
+        caption: str = "",
+        filename: str = "kaaval.wav",
+        mime: str = "audio/wav",
+    ) -> None:
+        data = {"chat_id": chat_id}
+        if caption:
+            data["caption"] = caption[:MAX_CAPTION]
+        self._post(
+            "sendAudio",
+            data=data,
+            files={"audio": (filename, audio, mime)},
+        )
+
     def acknowledge(self, press_id: str) -> None:
         self._call("answerCallbackQuery", {"callback_query_id": press_id})
 

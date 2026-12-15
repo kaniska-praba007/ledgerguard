@@ -486,7 +486,13 @@ class Bot:
             return
         try:
             audio, mime = self.speech.synthesize(text, lang=lang, codec="opus")
-            send_voice(chat_id, audio, filename="kaaval.ogg", mime=mime)
+            if mime == "audio/ogg":
+                send_voice(chat_id, audio, filename="kaaval.ogg", mime=mime)
+            elif send_audio := getattr(self.adapter, "send_audio", None):
+                ext = "mp3" if mime == "audio/mpeg" else "wav"
+                send_audio(chat_id, audio, filename=f"kaaval.{ext}", mime=mime)
+            else:
+                send_voice(chat_id, audio, filename="kaaval.ogg", mime=mime)
         except (SpeechFailed, SendFailed):
             return
 

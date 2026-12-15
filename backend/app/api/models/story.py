@@ -904,3 +904,48 @@ class Answer(Contract):
     citations: list[str]  # refs in `ai_written.facts` that the answer rests on
     refused: Refusal | None = None
     ai_written: AiWritten
+
+
+class VoiceTranscribeOut(Contract):
+    """Verbatim speech-to-text transcript for user inspection before asking or acting."""
+
+    transcript: str
+    lang: Lang
+    provider: str
+    model: str
+    latency_ms: int
+
+
+class VoiceSynthesizeIn(Contract):
+    """Text-to-speech request for short spoken replies (audio/wav)."""
+
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2500)]
+    lang: Lang | None = None
+
+
+class AskTraceFact(Contract):
+    ref: str
+    label: str
+    value: str
+
+
+class AskTraceStep(Contract):
+    """Deterministic milestone streamed while Ask Kaaval checks books and drafts a reply."""
+
+    id: Literal["scope_guard", "retrieve_snapshot", "facts_retrieved", "draft_model", "verifier"]
+    status: Literal["running", "done"]
+    runtime: str | None = None
+    model: str | None = None
+    provider: str | None = None
+    fallback: bool | None = None
+    decision_id: str | None = None
+    card_hash: str | None = None
+    passed: bool | None = None
+    reason: RefusalReason | None = None
+    bills: int | None = None
+    cases: int | None = None
+    proposals: int | None = None
+    period: str | None = None
+    total_facts: int | None = None
+    facts: list[AskTraceFact] = []
+    checks: dict[str, bool] = {}

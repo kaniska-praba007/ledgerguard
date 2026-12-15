@@ -39,6 +39,9 @@ Routes that name no business answer `401` to a real business's person, because t
 | `POST /api/agent-runs/tick` | 401 | 401 | 401 | 401 | 401 | 401 | 401 | 200 | 401 |
 | `POST /api/businesses/{business_id}/actions` | 200 | 403 | 403 | 403 | 401 | 401 | 403 | 401 | 401 |
 | `POST /api/businesses/{business_id}/ask` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
+| `POST /api/businesses/{business_id}/ask/stream` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
+| `POST /api/voice/transcribe` | 200 | 200 | 200 | 200 | 401 | 401 | 401 | 401 | 401 |
+| `POST /api/voice/synthesize` | 200 | 200 | 200 | 200 | 401 | 401 | 401 | 401 | 401 |
 | `POST /api/businesses/{business_id}/demo/reset` | 200 | 200 | 200 | 200 | 401 | 401 | 403 | 401 | 401 |
 | `POST /api/businesses/{business_id}/imports` | 403 | 422 | 403 | 403 | 401 | 401 | 403 | 401 | 401 |
 | `POST /api/businesses/{business_id}/runs` | 401 | 401 | 401 | 401 | 401 | 401 | 401 | 200 | 401 |

@@ -15,6 +15,7 @@ It is L0. Nothing here changes a case, a proposal or a book.
 
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import cache
@@ -201,15 +202,46 @@ def answer(
     packs: PackRegistry,
     settings: AgentSettings,
     runtime: AgentRuntime,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
 ) -> m.Answer:
     """`client` and `snapshot` are the asking person's own business: the caller takes them from
     who is signed in, never from the question. Commits the Decision Card."""
+
+    def emit_step(**fields: Any) -> None:
+        if on_event is not None:
+            step = m.AskTraceStep(**fields).model_dump(
+                mode="json", by_alias=True, exclude_none=True
+            )
+            on_event({"event": "step", "data": step})
+
     today = packs.settings_date()
     pack = packs.resolve(ASK_PACK, today, evaluated_on=today)
+    emit_step(id="scope_guard", status="running")
     if reason := refusal_for(question, pack.value["refuse"]):
+        emit_step(id="scope_guard", status="done", reason=reason, passed=False)
         return _refused(lang, reason)
+    emit_step(id="scope_guard", status="done", passed=True)
+
+    emit_step(
+        id="retrieve_snapshot",
+        status="done",
+        period=snapshot.month.period,
+        bills=len(snapshot.bills),
+        cases=len(snapshot.cases),
+        proposals=len(snapshot.proposals or ()),
+    )
 
     facts, known = gather(snapshot, lang, pack.value["max_facts"])
+    relevant = _relevant(question, facts)
+    emit_step(
+        id="facts_retrieved",
+        status="done",
+        total_facts=len(facts),
+        facts=[
+            m.AskTraceFact(ref=f.ref, label=f.label, value=f.value) for f in relevant[:6]
+        ],
+    )
+
     slots = {f.slot: f.phrase for f in facts}
     slots[OUT_OF_SCOPE] = texts()[lang]["refusal"][OUT_OF_SCOPE]
     period = snapshot.month.period
@@ -227,10 +259,13 @@ def answer(
         slots=slots,
     )
     tokens, cost = usage_today(session)
+    decision_id = f"dc-{client.id}-{period}-ask-{uuid4().hex[:12]}"
+    runtime_name = getattr(runtime, "name", "local")
+    emit_step(id="draft_model", status="running", runtime=runtime_name)
     outcome = run_agent_step(
         runtime,
         task,
-        decision_id=f"dc-{client.id}-{period}-ask-{uuid4().hex[:12]}",
+        decision_id=decision_id,
         client_id=client.id,
         period=period,
         run_kind=RUN_KIND,
@@ -251,6 +286,27 @@ def answer(
     if written:
         text = outcome.output["text"]
         if text.strip().rstrip(".।") == slots[OUT_OF_SCOPE].rstrip(".।"):
+            ai_refusal = _ai(outcome, [])
+            emit_step(
+                id="draft_model",
+                status="done",
+                runtime=runtime_name,
+                model=ai_refusal.model,
+                provider=ai_refusal.provider,
+                fallback=ai_refusal.fallback,
+            )
+            emit_step(
+                id="verifier",
+                status="done",
+                decision_id=decision_id,
+                card_hash=str((outcome.card or {}).get("hash") or "")[:12] or None,
+                passed=False,
+                reason=OUT_OF_SCOPE,
+                checks={
+                    k: bool(v)
+                    for k, v in ((outcome.card or {}).get("verifier") or {}).items()
+                },
+            )
             return _refused(lang, OUT_OF_SCOPE, outcome)
         # the facts the sentence used: their phrases are in it, put there by code
         said = text.casefold()  # a phrase that opens a sentence gets a capital
@@ -258,9 +314,30 @@ def answer(
     else:
         text = load_library()[PROMPT].fallback[lang]["text"]
         shown = _relevant(question, facts)
+
+    ai_meta = _ai(outcome, shown)
+    emit_step(
+        id="draft_model",
+        status="done",
+        runtime=runtime_name,
+        model=ai_meta.model,
+        provider=ai_meta.provider,
+        fallback=ai_meta.fallback,
+    )
+    emit_step(
+        id="verifier",
+        status="done",
+        decision_id=decision_id,
+        card_hash=str((outcome.card or {}).get("hash") or "")[:12] or None,
+        passed=bool((outcome.card or {}).get("verifier", {}).get("schema_ok", True)),
+        checks={
+            k: bool(v)
+            for k, v in ((outcome.card or {}).get("verifier") or {}).items()
+        },
+    )
     return m.Answer(
         lang=lang,
         text=text,
         citations=[f.ref for f in shown],
-        ai_written=_ai(outcome, shown),
+        ai_written=ai_meta,
     )

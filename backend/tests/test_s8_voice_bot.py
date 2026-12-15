@@ -11,10 +11,18 @@ from sqlmodel import select
 
 from app.api.story_routes import get_loop_runtime
 from app.channels import bot
-from app.channels.deps import get_reader, get_speech, get_telegram
+from app.channels.deps import get_reader, get_speech, get_telegram, get_web_speech
 from app.channels.telegram import SECRET_HEADER, TelegramAdapter, TelegramConfig
 from app.channels.texts import say
-from app.channels.voice import MAX_VOICE_BYTES, SarvamSpeech, SpeechConfig, SpeechFailed
+from app.channels.voice import (
+    MAX_VOICE_BYTES,
+    GeminiSpeech,
+    GeminiSpeechConfig,
+    SarvamSpeech,
+    SpeechConfig,
+    SpeechFailed,
+    speech_from_env,
+)
 from app.db.models import AuditEvent
 from app.db.session import get_session
 from app.main import app
@@ -398,3 +406,161 @@ def test_s8_voice_texts_render_in_four_languages(lang):
         assert say(lang, key)
     assert "x" in say(lang, "voice_heard", what="x")
     assert "x" in say(lang, "voice_confirm_tap", what="x")
+
+
+# ---------- Gemini SpeechProvider + Web SSE / Voice endpoints ----------
+
+
+def test_s8_gemini_speech_stt_tts_and_kill_switch(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("AGENT_KILL_SWITCH", raising=False)
+    gemini_key = "test-gemini-key-never-logged"
+    cfg = GeminiSpeechConfig(
+        api_key=gemini_key,
+        stt_model="gemini-3.8-flash",
+        tts_model="gemini-3.8-flash-lite-tts",
+        voice_name="Aoede",
+    )
+    assert gemini_key not in repr(cfg)
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, *, model, contents, config):
+            calls.append({"model": model, "contents": contents, "config": config})
+            if model == "gemini-3.8-flash":
+                return SimpleNamespace(text="  Why is   9000 stuck on bill 0457?  ")
+            pcm = b"\x00\x01" * 160
+            return SimpleNamespace(
+                candidates=[
+                    SimpleNamespace(
+                        content=SimpleNamespace(
+                            parts=[
+                                SimpleNamespace(
+                                    inline_data=SimpleNamespace(
+                                        data=pcm,
+                                        mime_type="audio/L16;codec=pcm;rate=24000",
+                                    )
+                                )
+                            ]
+                        )
+                    )
+                ]
+            )
+
+    speech = GeminiSpeech(cfg, client=SimpleNamespace(models=FakeModels()))
+    transcript = speech.transcribe(
+        b"webm-audio", filename="q.webm", mime="audio/webm;codecs=opus", lang="ta"
+    )
+    assert transcript == "Why is 9000 stuck on bill 0457?"
+    assert calls[0]["model"] == "gemini-3.8-flash"
+
+    wav_bytes, mime = speech.synthesize("Tax to pay is ₹31,600.", lang="ta", codec="wav")
+    assert mime == "audio/wav"
+    assert wav_bytes[:4] == b"RIFF" and wav_bytes[8:12] == b"WAVE"
+    assert calls[1]["model"] == "gemini-3.8-flash-lite-tts"
+    assert calls[1]["config"].speech_config.language_code == "ta-IN"
+
+    monkeypatch.setenv("AGENT_KILL_SWITCH", "1")
+    with pytest.raises(SpeechFailed, match="paused"):
+        speech.transcribe(b"webm-audio", mime="audio/webm", lang="en")
+    with pytest.raises(SpeechFailed, match="paused"):
+        speech.synthesize("Hello", lang="en")
+
+
+def test_s8_speech_provider_env_selection(monkeypatch):
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("SPEECH_PROVIDER", raising=False)
+    assert speech_from_env() is None
+
+    monkeypatch.setenv("GEMINI_API_KEY", "k-gem")
+    assert isinstance(speech_from_env(), GeminiSpeech)
+    assert isinstance(speech_from_env(prefer_gemini=True), GeminiSpeech)
+
+    monkeypatch.setenv("SARVAM_API_KEY", "k-sar")
+    assert isinstance(speech_from_env(), SarvamSpeech)
+    assert isinstance(speech_from_env(prefer_gemini=True), GeminiSpeech)
+
+    monkeypatch.setenv("SPEECH_PROVIDER", "off")
+    assert speech_from_env(prefer_gemini=True) is None
+
+
+def test_s8_web_voice_transcribe_synthesize_and_ask_stream(api, monkeypatch):
+    client, state = api
+    state["speech"].transcript = "Why is 9000 stuck?"
+    app.dependency_overrides[get_web_speech] = lambda: state["speech"]
+    headers = {"X-Person-Id": "ramesh"}
+
+    # 1. Transcribe uploaded browser audio
+    tr = client.post(
+        "/api/voice/transcribe",
+        headers=headers,
+        data={"lang": "en"},
+        files={"file": ("query.webm", b"webm-bytes", "audio/webm")},
+    )
+    assert tr.status_code == 200
+    body = tr.json()
+    assert body["transcript"] == "Why is 9000 stuck?"
+    assert body["provider"] == "fake-sarvam"
+
+    # 2. Stream Ask Kaaval reasoning + retrieval SSE events
+    stream_resp = client.post(
+        "/api/businesses/sri-murugan/ask/stream?as_of=2026-12-14",
+        headers=headers,
+        json={"question": "Why is 9000 stuck?", "lang": "en"},
+    )
+    assert stream_resp.status_code == 200
+    assert stream_resp.headers["content-type"].startswith("text/event-stream")
+    parsed_events = []
+    for block in stream_resp.text.strip().split("\n\n"):
+        lines = block.splitlines()
+        ev = lines[0].removeprefix("event: ").strip()
+        data = json.loads(lines[1].removeprefix("data: "))
+        parsed_events.append((ev, data))
+
+    step_ids = [(d["id"], d["status"]) for ev, d in parsed_events if ev == "step"]
+    assert ("scope_guard", "done") in step_ids
+    assert ("retrieve_snapshot", "done") in step_ids
+    assert ("facts_retrieved", "done") in step_ids
+    assert ("draft_model", "running") in step_ids
+    assert ("draft_model", "done") in step_ids
+    assert ("verifier", "done") in step_ids
+    facts_step = next(
+        d for ev, d in parsed_events if ev == "step" and d.get("id") == "facts_retrieved"
+    )
+    assert facts_step["totalFacts"] > 0 and len(facts_step["facts"]) > 0
+    ans_ev = next(d for ev, d in parsed_events if ev == "answer")
+    assert ans_ev["text"]
+    assert ans_ev["aiWritten"]["promptId"] == "p-ask-02"
+
+    # 3. Scope guardrail refusal short-circuits before draft_model
+    refuse_resp = client.post(
+        "/api/businesses/sri-murugan/ask/stream?as_of=2026-12-14",
+        headers=headers,
+        json={"question": "Am I eligible for ITC?", "lang": "en"},
+    )
+    assert refuse_resp.status_code == 200
+    assert '"reason": "itc_eligibility"' in refuse_resp.text
+    assert '"draft_model"' not in refuse_resp.text
+
+    # 4. Synthesize audio response
+    syn = client.post(
+        "/api/voice/synthesize",
+        headers=headers,
+        json={"text": ans_ev["text"], "lang": "en"},
+    )
+    assert syn.status_code == 200
+    assert syn.headers["x-speech-provider"] == "fake-sarvam"
+
+    # 5. Kill switch blocks /api/voice endpoints with 503
+    monkeypatch.setenv("AGENT_KILL_SWITCH", "1")
+    assert (
+        client.post(
+            "/api/voice/synthesize",
+            headers=headers,
+            json={"text": "Hello", "lang": "en"},
+        ).status_code
+        == 503
+    )

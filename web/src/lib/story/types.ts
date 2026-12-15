@@ -653,3 +653,49 @@ export interface Answer {
   refused?: Refusal;
   aiWritten: AiWritten;
 }
+
+export interface VoiceTranscribeOut {
+  transcript: string;
+  lang: Lang;
+  provider: string;
+  model: string;
+  latencyMs: number;
+}
+
+export interface VoiceSynthesizeIn {
+  text: string;
+  lang?: Lang;
+}
+
+export interface AskTraceFact {
+  ref: string;
+  label: string;
+  value: string;
+}
+
+export type AskTraceStepId =
+  | "scope_guard"
+  | "retrieve_snapshot"
+  | "facts_retrieved"
+  | "draft_model"
+  | "verifier";
+
+export interface AskTraceStep {
+  id: AskTraceStepId;
+  status: "running" | "done";
+  runtime?: string;
+  model?: string;
+  provider?: string;
+  fallback?: boolean;
+  decisionId?: string;
+  cardHash?: string;
+  passed?: boolean;
+  reason?: RefusalReason;
+  bills?: number;
+  cases?: number;
+  proposals?: number;
+  period?: string;
+  totalFacts?: number;
+  facts?: AskTraceFact[];
+  checks?: Record<string, boolean>;
+}

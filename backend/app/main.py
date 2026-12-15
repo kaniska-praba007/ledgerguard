@@ -15,12 +15,14 @@ from app.api.gstin_routes import router as gstin_router
 from app.api.health_routes import router as health_router
 from app.api.routes import router
 from app.api.story_routes import router as story_router
+from app.api.voice_routes import router as voice_router
 from app.channels.telegram import link_ttl
 from app.ratelimit import (
     ASKS,
     DEMO_RESETS,
     LINK_CODES,
     PROCESSING,
+    SPEECH,
     SUPPLIER_REPLIES,
     UPLOADS,
     per_hour,
@@ -50,7 +52,12 @@ def add_cors(app: FastAPI) -> None:
         allow_origin_regex=allowed_origin_regex(),
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition", "X-Document-SHA256", "Retry-After"],
+        expose_headers=[
+            "Content-Disposition",
+            "X-Document-SHA256",
+            "Retry-After",
+            "X-Speech-Provider",
+        ],
     )
 
 
@@ -63,6 +70,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         per_hour(SUPPLIER_REPLIES),
         per_hour(DEMO_RESETS),
         per_hour(ASKS),
+        per_hour(SPEECH),
         per_hour(LINK_CODES),
         link_ttl(),
     )  # a non-numeric limit stops startup too
@@ -79,6 +87,7 @@ app.include_router(story_router)
 app.include_router(gstin_router)
 app.include_router(channel_router)
 app.include_router(ask_router)
+app.include_router(voice_router)
 app.include_router(audit_router)
 app.include_router(health_router)
 
