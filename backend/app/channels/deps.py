@@ -9,7 +9,7 @@ from sqlalchemy import Engine
 
 from app.channels.bot import push_after_run
 from app.channels.telegram import TelegramAdapter, TelegramConfig
-from app.channels.voice import SarvamSpeech, SpeechConfig, SpeechProvider
+from app.channels.voice import SpeechProvider, speech_from_env
 from app.rules.packs import PackRegistry
 from app.runtime.port import AgentRuntime
 
@@ -29,14 +29,30 @@ TelegramDep = Annotated[TelegramAdapter | None, Depends(get_telegram)]
 
 
 def get_speech(request: Request) -> SpeechProvider | None:
-    """None while SARVAM_API_KEY is unset. Tests override this with a fake."""
+    """None when no speech provider is set up or SPEECH_PROVIDER=off."""
     provider = getattr(request.app.state, "speech", None)
     if provider is None:
-        config = SpeechConfig.from_env()
-        if config is None:
+        provider = speech_from_env()
+        if provider is None:
             return None
-        provider = request.app.state.speech = SarvamSpeech(config)
+        request.app.state.speech = provider
     return provider
+
+
+def get_web_speech(request: Request) -> SpeechProvider | None:
+    """Speech provider for web routes; prefers Gemini under SPEECH_PROVIDER=auto."""
+    provider = getattr(request.app.state, "speech", None)
+    if provider is None:
+        provider = getattr(request.app.state, "web_speech", None)
+    if provider is None:
+        provider = speech_from_env(prefer_gemini=True)
+        if provider is None:
+            return None
+        request.app.state.web_speech = provider
+    return provider
+
+
+WebSpeechDep = Annotated[SpeechProvider | None, Depends(get_web_speech)]
 
 
 SpeechDep = Annotated[SpeechProvider | None, Depends(get_speech)]

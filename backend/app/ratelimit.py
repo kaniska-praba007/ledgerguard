@@ -34,6 +34,7 @@ PROCESSING = Limit("RATE_LIMIT_PROCESS_PER_HOUR", "processing runs")
 SUPPLIER_REPLIES = Limit("RATE_LIMIT_SUPPLIER_PER_HOUR", "supplier replies")
 DEMO_RESETS = Limit("RATE_LIMIT_RESETS_PER_HOUR", "demo resets")
 ASKS = Limit("RATE_LIMIT_ASK_PER_HOUR", "questions")
+SPEECH = Limit("RATE_LIMIT_SPEECH_PER_HOUR", "voice requests")
 LINK_CODES = Limit("RATE_LIMIT_LINK_CODES_PER_HOUR", "chat link codes")
 
 

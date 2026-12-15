@@ -7,6 +7,7 @@ import type {
   Action,
   Answer,
   AskIn,
+  AskTraceStep,
   CaFlag,
   CaseEvent,
   ChannelLinkCode,
@@ -21,7 +22,9 @@ import type {
   RateCase,
   StorySnapshot,
   SupplierLinkOut,
+  VoiceTranscribeOut,
 } from "@/lib/story/types";
+import { consumeSseChunk } from "@/lib/voice/ask-stream";
 
 export type TraceLineKind = "sale" | "return_record" | "bill" | "setoff_step" | "hold";
 
@@ -359,4 +362,126 @@ export function postAsk(
     personId,
     { method: "POST", body: JSON.stringify(body) }
   );
+}
+
+export async function postAskStream(
+  businessId: string,
+  personId: string,
+  body: AskIn,
+  asOf: IsoDate | undefined,
+  options: {
+    onStep?: (step: AskTraceStep) => void;
+    signal?: AbortSignal;
+  } = {}
+): Promise<Answer> {
+  const query = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
+  const res = await fetch(
+    `${ENV.apiUrl}/api/businesses/${encodeURIComponent(businessId)}/ask/stream${query}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Person-Id": personId,
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+      signal: options.signal,
+    }
+  );
+  if (!res.ok) {
+    const retryAfter =
+      res.status === 429 ? (parseRetryAfter(res.headers.get("Retry-After")) ?? 60) : undefined;
+    throw new StoryApiError(res.status, await parseErrorDetail(res), retryAfter);
+  }
+  if (!res.body) {
+    throw new Error("Streaming response unavailable");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalAnswer: Answer | null = null;
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+    const parsed = consumeSseChunk(buffer, chunk);
+    buffer = parsed.rest;
+    for (const ev of parsed.events) {
+      if (ev.event === "step") {
+        options.onStep?.(JSON.parse(ev.data) as AskTraceStep);
+      } else if (ev.event === "answer") {
+        finalAnswer = JSON.parse(ev.data) as Answer;
+      } else if (ev.event === "error") {
+        const err = JSON.parse(ev.data) as { detail?: string };
+        throw new StoryApiError(500, err.detail || "Ask stream error");
+      }
+    }
+  }
+
+  if (buffer.trim()) {
+    const trailing = consumeSseChunk(buffer, "\n\n");
+    for (const ev of trailing.events) {
+      if (ev.event === "step") {
+        options.onStep?.(JSON.parse(ev.data) as AskTraceStep);
+      } else if (ev.event === "answer") {
+        finalAnswer = JSON.parse(ev.data) as Answer;
+      }
+    }
+  }
+
+  if (!finalAnswer) {
+    throw new Error("Ask stream ended before an answer arrived");
+  }
+  return finalAnswer;
+}
+
+export async function transcribeVoice(
+  audio: Blob,
+  filename: string,
+  personId: string,
+  lang: Lang,
+  signal?: AbortSignal
+): Promise<VoiceTranscribeOut> {
+  const form = new FormData();
+  form.append("file", audio, filename);
+  form.append("lang", lang);
+  const res = await fetch(`${ENV.apiUrl}/api/voice/transcribe`, {
+    method: "POST",
+    headers: { "X-Person-Id": personId },
+    body: form,
+    cache: "no-store",
+    signal,
+  });
+  if (!res.ok) {
+    const retryAfter =
+      res.status === 429 ? (parseRetryAfter(res.headers.get("Retry-After")) ?? 60) : undefined;
+    throw new StoryApiError(res.status, await parseErrorDetail(res), retryAfter);
+  }
+  return (await res.json()) as VoiceTranscribeOut;
+}
+
+export async function synthesizeVoice(
+  text: string,
+  personId: string,
+  lang: Lang,
+  signal?: AbortSignal
+): Promise<Blob> {
+  const res = await fetch(`${ENV.apiUrl}/api/voice/synthesize`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Person-Id": personId,
+    },
+    body: JSON.stringify({ text, lang }),
+    cache: "no-store",
+    signal,
+  });
+  if (!res.ok) {
+    const retryAfter =
+      res.status === 429 ? (parseRetryAfter(res.headers.get("Retry-After")) ?? 60) : undefined;
+    throw new StoryApiError(res.status, await parseErrorDetail(res), retryAfter);
+  }
+  return await res.blob();
 }

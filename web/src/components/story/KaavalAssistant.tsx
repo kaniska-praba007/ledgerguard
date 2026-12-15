@@ -1,10 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight, MessageCircle, RotateCcw, SendHorizontal, ShieldAlert } from "lucide-react";
+import {
+  ArrowUpRight,
+  MessageCircle,
+  Mic,
+  MicOff,
+  RotateCcw,
+  SendHorizontal,
+  ShieldAlert,
+  Square,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { postAsk } from "@/lib/api/story";
+import { postAskStream } from "@/lib/api/story";
 import { askMockStory } from "@/lib/mock/story/ask";
 import { formatStoryDate, rupees } from "@/lib/story/format";
 import {
@@ -17,17 +28,22 @@ import {
   unknownCases,
   useStoryStatus,
 } from "@/lib/story/repo";
-import type { Answer, Lang, StorySnapshot } from "@/lib/story/types";
+import type { Answer, AskTraceStep, Lang, StorySnapshot } from "@/lib/story/types";
+import { buildMockTraceSteps, mergeTraceStep } from "@/lib/voice/ask-stream";
+import { useKaavalVoice } from "@/lib/voice/useKaavalVoice";
 import { cn } from "cn";
 import { AiWrittenBlock } from "./AiWrittenBlock";
 import { KaavalMascot, type KaavalVariant } from "./KaavalMascot";
 import { KaavalSheet } from "./KaavalSheet";
+import { LiveReasoningTrace } from "./LiveReasoningTrace";
 import { StoryStatusBanner } from "./StoryStates";
 
 interface Turn {
   id: string;
   question: string;
   answer: Answer;
+  traceSteps: AskTraceStep[];
+  elapsedMs?: number;
 }
 
 interface NextStepLink {
@@ -40,6 +56,13 @@ interface QuickChip {
   id: string;
   label: string;
   question: string;
+}
+
+function voiceHintKey(code: string): string {
+  if (code === "mic_denied") return "voiceHintMicDenied";
+  if (code === "unsupported") return "voiceHintUnsupported";
+  if (code === "empty") return "voiceHintEmpty";
+  return "voiceHintFailed";
 }
 
 function buildNextLinks(
@@ -134,9 +157,8 @@ function buildQuickChips(
 }
 
 /**
- * Interactive second-skin Kaaval helper embedded in the Owner Home and reusable inside the
- * floating dock sheet on secondary pages. Reads Business/Snapshot facts via `/ask` (live)
- * or `askMockStory` (mock) and surfaces direct `L2` confirmation / inspection links.
+ * Interactive second-skin Kaaval helper embedded in Owner Home and reusable inside the
+ * floating dock sheet. Streams live reasoning/retrieval traces and supports Gemini STT/TTS.
  */
 export function KaavalAssistant({
   variant = "card",
@@ -153,8 +175,96 @@ export function KaavalAssistant({
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  const [streamingSteps, setStreamingSteps] = useState<AskTraceStep[]>([]);
   const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
+  const askAbortRef = useRef<AbortController | null>(null);
+
+  const firstChipQuestion = story ? buildQuickChips(story, t)[0]?.question ?? "" : "";
+  const submitRef = useRef<(raw: string, autoSpeak?: boolean) => Promise<void>>(async () => {});
+
+  const voice = useKaavalVoice({
+    personId: effectivePersonId,
+    locale,
+    mockActive,
+    disabled: busy || killSwitch,
+    mockTranscript: () => firstChipQuestion,
+    onTranscript: (transcript) => {
+      setInput(transcript);
+      void submitRef.current(transcript, true);
+    },
+  });
+
+  const submitQuestion = useCallback(
+    async (raw: string, autoSpeak = false) => {
+      if (!story) return;
+      const question = raw.trim();
+      if (!question || busy || killSwitch) return;
+      askAbortRef.current?.abort();
+      const ac = new AbortController();
+      askAbortRef.current = ac;
+      const started = performance.now();
+
+      setBusy(true);
+      setError(null);
+      setLastFailedQuestion(null);
+      setPendingQuestion(question);
+      setStreamingSteps([]);
+
+      let collectedSteps: AskTraceStep[] = [];
+      try {
+        let answer: Answer;
+        if (mockActive) {
+          answer = askMockStory(story, question, locale);
+          collectedSteps = buildMockTraceSteps(story, answer, locale);
+          setStreamingSteps(collectedSteps);
+        } else {
+          answer = await postAskStream(
+            businessId,
+            effectivePersonId,
+            { question: question.slice(0, 500), lang: locale },
+            story.asOf,
+            {
+              signal: ac.signal,
+              onStep: (step) => {
+                collectedSteps = mergeTraceStep(collectedSteps, step);
+                setStreamingSteps(collectedSteps);
+              },
+            }
+          );
+        }
+        const elapsedMs = Math.round(performance.now() - started);
+        setTurns((prev) => [
+          ...prev.slice(-5),
+          {
+            id: `${Date.now()}-${prev.length}`,
+            question,
+            answer,
+            traceSteps: collectedSteps,
+            elapsedMs,
+          },
+        ]);
+        setInput("");
+        if (autoSpeak) {
+          void voice.speak(answer.text, answer.lang);
+        }
+      } catch (err) {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setError(err instanceof Error ? err : new Error(String(err)));
+        setLastFailedQuestion(question);
+      } finally {
+        setBusy(false);
+        setPendingQuestion(null);
+        setStreamingSteps([]);
+        if (askAbortRef.current === ac) askAbortRef.current = null;
+      }
+    },
+    [businessId, busy, effectivePersonId, killSwitch, locale, mockActive, story, voice]
+  );
+  useEffect(() => {
+    submitRef.current = submitQuestion;
+  }, [submitQuestion]);
 
   if (!story) return null;
 
@@ -191,37 +301,11 @@ export function KaavalAssistant({
 
   const chips = buildQuickChips(story, t);
 
-  const submitQuestion = async (raw: string) => {
-    const question = raw.trim();
-    if (!question || busy || killSwitch) return;
-    setBusy(true);
-    setError(null);
-    setLastFailedQuestion(null);
-    try {
-      const answer = mockActive
-        ? askMockStory(story, question, locale)
-        : await postAsk(
-            businessId,
-            effectivePersonId,
-            { question: question.slice(0, 500), lang: locale },
-            story.asOf
-          );
-      setTurns((prev) => [
-        ...prev.slice(-5),
-        { id: `${Date.now()}-${prev.length}`, question, answer },
-      ]);
-      setInput("");
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-      setLastFailedQuestion(question);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    void submitQuestion(input);
+    voice.unlockAudio();
+    voice.stopSpeaking();
+    void submitQuestion(input, false);
   };
 
   const body = (
@@ -229,7 +313,26 @@ export function KaavalAssistant({
       {/* Proactive Kaaval opening brief */}
       <div className="flex items-start gap-3 rounded-xl border border-paper-edge bg-paper/75 px-3 py-2.5">
         <KaavalMascot variant={pose} size="sm" className="mt-0.5 shrink-0" />
-        <p className="min-w-0 text-sm leading-snug text-ink">{proactiveLine}</p>
+        <p className="min-w-0 flex-1 text-sm leading-snug text-ink">{proactiveLine}</p>
+        <button
+          type="button"
+          onClick={() => voice.setReadAloud(!voice.readAloud)}
+          aria-pressed={voice.readAloud}
+          aria-label={voice.readAloud ? t("readAloudOn") : t("readAloudOff")}
+          title={voice.readAloud ? t("readAloudOn") : t("readAloudOff")}
+          className={cn(
+            "inline-flex size-8 shrink-0 items-center justify-center rounded-lg border transition-colors focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none",
+            voice.readAloud
+              ? "border-navy/25 bg-white text-navy"
+              : "border-paper-edge bg-transparent text-ink-soft"
+          )}
+        >
+          {voice.readAloud ? (
+            <Volume2 className="size-4" aria-hidden="true" />
+          ) : (
+            <VolumeX className="size-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
       {/* Quick context-aware prompt pills */}
@@ -239,7 +342,11 @@ export function KaavalAssistant({
             key={chip.id}
             type="button"
             disabled={busy || killSwitch}
-            onClick={() => void submitQuestion(chip.question)}
+            onClick={() => {
+              voice.unlockAudio();
+              voice.stopSpeaking();
+              void submitQuestion(chip.question, false);
+            }}
             className="inline-flex min-h-8 items-center rounded-full border border-navy/20 bg-paper px-3 py-1 text-left text-xs font-medium text-navy transition hover:border-navy/45 hover:bg-navy/5 disabled:opacity-50"
           >
             {chip.label}
@@ -247,23 +354,26 @@ export function KaavalAssistant({
         ))}
       </div>
 
-      {/* Conversation turns */}
-      {turns.length > 0 && (
+      {/* Conversation turns + active SSE live trace */}
+      {(turns.length > 0 || busy) && (
         <div className="space-y-2.5 border-t border-paper-edge pt-2.5">
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                setTurns([]);
-                setError(null);
-              }}
-              className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft hover:text-ink"
-            >
-              <RotateCcw className="size-3" aria-hidden="true" />
-              <span>{t("clear")}</span>
-            </button>
-          </div>
-          <ul className="max-h-80 space-y-3 overflow-y-auto pr-0.5">
+          {turns.length > 0 && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  voice.stopSpeaking();
+                  setTurns([]);
+                  setError(null);
+                }}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink-soft hover:text-ink"
+              >
+                <RotateCcw className="size-3" aria-hidden="true" />
+                <span>{t("clear")}</span>
+              </button>
+            </div>
+          )}
+          <ul className="max-h-96 space-y-3 overflow-y-auto pr-0.5">
             {turns.map((turn) => {
               const nextLinks = buildNextLinks(story, turn.answer, locale, t);
               const replyPose: KaavalVariant = turn.answer.refused ? "watch" : "review";
@@ -277,6 +387,12 @@ export function KaavalAssistant({
                   <div className="flex items-start gap-2.5">
                     <KaavalMascot variant={replyPose} size="xs" className="mt-1 shrink-0" />
                     <div className="min-w-0 flex-1 space-y-2 rounded-2xl rounded-tl-sm border border-paper-edge bg-paper/70 px-3 py-2.5">
+                      <LiveReasoningTrace
+                        steps={turn.traceSteps}
+                        streaming={false}
+                        elapsedMs={turn.elapsedMs}
+                        compact
+                      />
                       {turn.answer.refused && (
                         <p className="inline-flex items-center gap-1 text-[0.7rem] font-semibold tracking-wide text-amber uppercase">
                           <ShieldAlert className="size-3.5" aria-hidden="true" />
@@ -286,7 +402,21 @@ export function KaavalAssistant({
                       <p className="text-sm leading-relaxed text-ink" lang={turn.answer.lang}>
                         {turn.answer.text}
                       </p>
-                      <AiWrittenBlock aiWritten={turn.answer.aiWritten} />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <AiWrittenBlock aiWritten={turn.answer.aiWritten} />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            voice.unlockAudio();
+                            void voice.speak(turn.answer.text, turn.answer.lang);
+                          }}
+                          aria-label={t("readAloudOn")}
+                          className="inline-flex items-center gap-1 rounded-md border border-paper-edge bg-white px-2 py-0.5 text-[0.7rem] font-medium text-navy hover:bg-paper"
+                        >
+                          <Volume2 className="size-3" aria-hidden="true" />
+                          <span>{t("micStart")}</span>
+                        </button>
+                      </div>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {nextLinks.map((lnk) => (
                           <Link
@@ -305,8 +435,53 @@ export function KaavalAssistant({
                 </li>
               );
             })}
+            {busy && pendingQuestion && (
+              <li className="space-y-2">
+                <div className="flex justify-end">
+                  <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-navy px-3 py-2 text-xs font-medium text-paper">
+                    {pendingQuestion}
+                  </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <KaavalMascot variant="analyze" size="xs" className="mt-1 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <LiveReasoningTrace steps={streamingSteps} streaming compact />
+                  </div>
+                </div>
+              </li>
+            )}
           </ul>
         </div>
+      )}
+
+      {/* Voice / speech status */}
+      {voice.phase === "recording" && (
+        <p role="status" className="rounded-lg border border-brass/50 bg-brass-soft/45 px-2.5 py-1.5 text-xs font-medium text-ink tabular-nums">
+          {t("recordingStatus", { seconds: voice.recordingSeconds })}
+        </p>
+      )}
+      {voice.phase === "transcribing" && (
+        <p role="status" className="rounded-lg border border-navy/20 bg-paper px-2.5 py-1.5 text-xs font-medium text-navy">
+          {t("transcribingStatus")}
+        </p>
+      )}
+      {voice.speaking && (
+        <div role="status" className="flex items-center justify-between gap-2 rounded-lg border border-settled/35 bg-settled/10 px-2.5 py-1.5 text-xs text-ink">
+          <span className="font-medium">{t("speakingStatus")}</span>
+          <button
+            type="button"
+            onClick={voice.stopSpeaking}
+            className="inline-flex items-center gap-1 rounded-md border border-ink/20 bg-white px-2 py-0.5 font-medium text-ink hover:bg-paper"
+          >
+            <Square className="size-3 fill-current" aria-hidden="true" />
+            <span>{t("stopSpeaking")}</span>
+          </button>
+        </div>
+      )}
+      {voice.voiceError && (
+        <p role="status" className="rounded-lg border border-paper-edge bg-paper px-2.5 py-1.5 text-xs text-ink-soft">
+          {t(voiceHintKey(voice.voiceError))}
+        </p>
       )}
 
       {/* Error / 429 Countdown */}
@@ -314,12 +489,32 @@ export function KaavalAssistant({
         <StoryStatusBanner
           error={error}
           compact
-          onRetry={lastFailedQuestion ? () => void submitQuestion(lastFailedQuestion) : undefined}
+          onRetry={lastFailedQuestion ? () => void submitQuestion(lastFailedQuestion, false) : undefined}
         />
       )}
 
-      {/* Question input bar */}
+      {/* Question input bar with responsive Gemini voice capture */}
       <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
+        <button
+          type="button"
+          disabled={busy || killSwitch || voice.phase === "transcribing"}
+          onClick={voice.toggleRecording}
+          aria-pressed={voice.phase === "recording"}
+          aria-label={voice.phase === "recording" ? t("micStop") : t("micStart")}
+          title={voice.phase === "recording" ? t("micStop") : t("micStart")}
+          className={cn(
+            "inline-flex size-10 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none disabled:opacity-45",
+            voice.phase === "recording"
+              ? "border-bahi bg-bahi text-paper"
+              : "border-brass/50 bg-brass text-navy hover:bg-brass/90"
+          )}
+        >
+          {voice.phase === "recording" ? (
+            <MicOff className="size-4" aria-hidden="true" />
+          ) : (
+            <Mic className="size-4" aria-hidden="true" />
+          )}
+        </button>
         <input
           type="text"
           value={input}

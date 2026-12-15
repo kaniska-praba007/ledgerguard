@@ -23,7 +23,7 @@ from app.agents.loop import run_up_to
 from app.api.health_routes import get_model_probe
 from app.api.routes import get_runtime
 from app.api.story_routes import get_loop_runtime
-from app.channels.deps import get_telegram
+from app.channels.deps import get_telegram, get_web_speech
 from app.channels.telegram import SECRET_HEADER, TelegramAdapter, TelegramConfig
 from app.db.models import Client, DecisionCard, Passport, User
 from app.db.session import get_session
@@ -163,6 +163,25 @@ def world(template, monkeypatch):
     app.dependency_overrides[get_runtime] = lambda: _NoReader()
     app.dependency_overrides[get_telegram] = lambda: telegram
     app.dependency_overrides[get_model_probe] = lambda: lambda key, model: True
+    class _FakeWebSpeech:
+        name = "fake-gemini"
+
+        def transcribe(
+            self,
+            audio: bytes,
+            *,
+            filename: str = "voice.ogg",
+            mime: str = "audio/ogg",
+            lang: str = "en",
+        ) -> str:
+            return "How much do I pay?"
+
+        def synthesize(
+            self, text: str, *, lang: str = "en", codec: str = "wav"
+        ) -> tuple[bytes, str]:
+            return b"RIFF\x00\x00\x00\x00WAVEfmt ", "audio/wav"
+
+    app.dependency_overrides[get_web_speech] = lambda: _FakeWebSpeech()
     yield TestClient(app, raise_server_exceptions=False), fresh, sample, real
     app.dependency_overrides.clear()
     for engine in engines:
@@ -237,6 +256,17 @@ def _request(route: str, b: dict, column: str) -> dict:
             "url": f"{business}/ask",
             "json": {"question": "How much do I have to pay?"},
             **day,
+        },
+        "POST /api/businesses/{business_id}/ask/stream": {
+            "url": f"{business}/ask/stream",
+            "json": {"question": "How much do I have to pay?"},
+            **day,
+        },
+        "POST /api/voice/transcribe": {
+            "files": {"file": ("q.ogg", io.BytesIO(b"OggS\x00\x02test"), "audio/ogg")},
+        },
+        "POST /api/voice/synthesize": {
+            "json": {"text": "Tax to pay is ₹31,600.", "lang": "en"},
         },
         "POST /api/channels/telegram/webhook": {"json": {"update_id": 1}},
         "GET /api/audit/verify": {"params": {"chain": f"period:{b['client']}:2026-11"}},

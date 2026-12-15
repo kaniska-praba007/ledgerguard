@@ -120,6 +120,10 @@ MIRRORS = {
     "DecisionModel": m.DecisionModel,
     "PromptRef": m.PromptRef,
     "AgentInfo": m.AgentInfo,
+    "VoiceTranscribeOut": m.VoiceTranscribeOut,
+    "VoiceSynthesizeIn": m.VoiceSynthesizeIn,
+    "AskTraceFact": m.AskTraceFact,
+    "AskTraceStep": m.AskTraceStep,
 }
 
 # String unions in types.ts whose values must match exactly.
