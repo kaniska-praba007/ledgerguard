@@ -15,7 +15,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { useSession } from "@/components/session/SessionProvider";
 import { postAskStream } from "@/lib/api/story";
 import { askMockStory } from "@/lib/mock/story/ask";
 import { formatStoryDate, rupees } from "@/lib/story/format";
@@ -172,9 +171,7 @@ export function KaavalAssistant({
 }) {
   const t = useTranslations("story.assistant");
   const locale = useLocale() as Lang;
-  const { mode } = useSession();
-  const mockActive = mode === "mock";
-  const { story, me, businessId, effectivePersonId, killSwitch } = useStoryStatus();
+  const { story, me, businessId, effectivePersonId, killSwitch, mockActive } = useStoryStatus();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);

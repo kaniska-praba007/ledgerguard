@@ -4,7 +4,6 @@ import { useState, ViewTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Camera, ChevronDown, Mic } from "lucide-react";
 import { StatusIcon, SupplierIcon } from "@/components/icons/vocab";
-import { isMockActive } from "@/lib/env";
 import { voiceScriptFor } from "@/lib/mock/story/voice-scripts";
 import type { Lang } from "@/lib/story/types";
 import { billById, caseHref, liveCaptureSaved, liveMessageStatus, personByRole, rateCases, supplierById, useStory } from "@/lib/story/repo";
@@ -31,7 +30,7 @@ function ReadBack({ billId }: { billId?: string }) {
   const t = useTranslations("story.capture");
   const tCommon = useTranslations("story.common");
   const locale = useLocale() as Lang;
-  const { story, state, acting, act } = useStory();
+  const { story, state, acting, act, mockActive } = useStory();
   const bill = billById(story, billId ?? story.latestCapture?.billId ?? story.bills[0].id);
   const rateCase = rateCases(story).find((c) => c.billId === bill.id);
   const supplier = supplierById(story, bill.supplierId);
@@ -39,10 +38,10 @@ function ReadBack({ billId }: { billId?: string }) {
   const line = bill.lines[0];
   const [fixing, setFixing] = useState(false);
   const [zoom, setZoom] = useState(false);
-  const voice = isMockActive() ? voiceScriptFor("/capture", story) : null;
+  const voice = mockActive ? voiceScriptFor("/capture", story) : null;
   const d = (iso: string) => formatStoryDate(iso, locale, "day");
-  const saved = liveCaptureSaved(story, state);
-  const asked = rateCase ? liveMessageStatus(story, state, rateCase.id, 1) : {};
+  const saved = liveCaptureSaved(story, state, mockActive);
+  const asked = rateCase ? liveMessageStatus(story, state, rateCase.id, 1, mockActive) : {};
 
   const say = asked.sent
     ? t("sayAsked")

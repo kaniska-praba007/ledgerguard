@@ -24,6 +24,7 @@ import {
   RuleResultsList,
   extractFlaggedLines,
 } from "@/components/RuleResultsList";
+import { useOptionalLiveStoryContext } from "@/components/story/StoryProvider";
 import {
   downloadDocumentFile,
   getDocument,
@@ -42,6 +43,9 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
   const t = useTranslations("billDetail");
   const tReading = useTranslations("reading");
   const locale = useLocale();
+  const live = useOptionalLiveStoryContext();
+  const liveResetGeneration = live?.resetGeneration ?? 0;
+  const livePersonId = live?.effectivePersonId ?? "";
 
   const [doc, setDoc] = useState<DocumentOut | null>(null);
   const [results, setResults] = useState<ResultsOut | null>(null);
@@ -75,7 +79,7 @@ export function BillDetailClient({ documentId }: { documentId: number }) {
     return () => {
       active = false;
     };
-  }, [documentId, t]);
+  }, [documentId, t, liveResetGeneration, livePersonId]);
 
   const pollState = useResultsPolling(documentId, run, setResults);
   const processing = starting || pollState === "polling";

@@ -379,6 +379,7 @@ const en = {
     run: {
       ims_check: "Check what suppliers filed",
       chase: "Draft reminders",
+      cutoff_check: "Check supplier cut-off",
       gov_list: "Read your government list",
       deposit: "Tax to pay ready",
       closure_check: "Check late bills",

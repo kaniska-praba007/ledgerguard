@@ -96,6 +96,8 @@ export interface StoryStatusView {
   retry: () => void;
   act: (action: Action) => Promise<boolean>;
   canWrite: boolean;
+  /** Hydration-safe Prototype ("mock") mode flag backed by SessionProvider. */
+  mockActive: boolean;
 }
 
 export interface StoryView extends StoryStatusView {
@@ -153,6 +155,7 @@ export function useStoryStatus(): StoryStatusView {
       retry: NOOP,
       act,
       canWrite: true,
+      mockActive: true,
     };
   }
 
@@ -186,13 +189,14 @@ export function useStoryStatus(): StoryStatusView {
     retry: live.retry,
     act: live.performAction,
     canWrite: true,
+    mockActive: false,
   };
 }
 
 export function useStory(): StoryView {
   const status = useStoryStatus();
   if (!status.story) {
-    throw new Error("useStory() called before story snapshot finished loading; render inside MockGate or use useStoryStatus().");
+    throw new Error("useStory() called before story snapshot finished loading; render inside LiveSnapshotBoundary or use useStoryStatus().");
   }
   return status as StoryView;
 }
@@ -289,9 +293,10 @@ export function liveMessageStatus(
   story: StorySnapshot,
   state: StoryState,
   caseId: string,
-  round: 1 | 2
+  round: 1 | 2,
+  mockActive?: boolean
 ): { approved?: Stamp; opened?: Stamp; sent?: Stamp } {
-  if (isMockActive()) {
+  if (mockActive ?? isMockActive()) {
     return messageStatus(state, caseId, round);
   }
   const proposal = findSendProposal(story, caseId, round);
@@ -332,24 +337,37 @@ export function liveMessageStatus(
   return { approved, opened, sent };
 }
 
-export function liveCallChosen(story: StorySnapshot, state: StoryState, caseId: string): Stamp | undefined {
-  if (isMockActive()) return state.callChosen;
+export function liveCallChosen(
+  story: StorySnapshot,
+  state: StoryState,
+  caseId: string,
+  mockActive?: boolean
+): Stamp | undefined {
+  if (mockActive ?? isMockActive()) return state.callChosen;
   const ev = [...(story.feed ?? [])]
     .reverse()
     .find((f) => f.kind === "person_acted" && f.caseId === caseId && f.evidenceRefs[0] === "call_chosen");
   return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
 }
 
-export function liveCaptureSaved(story: StorySnapshot, state: StoryState): Stamp | undefined {
-  if (isMockActive()) return state.captureConfirmed;
+export function liveCaptureSaved(
+  story: StorySnapshot,
+  state: StoryState,
+  mockActive?: boolean
+): Stamp | undefined {
+  if (mockActive ?? isMockActive()) return state.captureConfirmed;
   const ev = [...(story.feed ?? [])]
     .reverse()
     .find((f) => f.kind === "person_acted" && f.evidenceRefs[0] === "capture_confirmed");
   return ev ? { by: ev.actor.id, on: ev.at, time: ev.time ?? "" } : undefined;
 }
 
-export function liveDepositConfirmed(story: StorySnapshot, state: StoryState): Stamp | undefined {
-  if (isMockActive()) return state.depositConfirmed;
+export function liveDepositConfirmed(
+  story: StorySnapshot,
+  state: StoryState,
+  mockActive?: boolean
+): Stamp | undefined {
+  if (mockActive ?? isMockActive()) return state.depositConfirmed;
   const ev = [...(story.feed ?? [])]
     .reverse()
     .find((f) => f.kind === "person_acted" && f.evidenceRefs[0] === "deposit_confirmed");

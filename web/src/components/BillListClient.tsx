@@ -21,9 +21,11 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { BillStatusChip } from "@/components/BillStatusChip";
+import { useOptionalLiveStoryContext } from "@/components/story/StoryProvider";
 import {
   getDocumentResults,
   listDocuments,
+  resolveDocumentClientId,
   type DocumentOut,
   type ResultsOut,
 } from "@/lib/api/documents";
@@ -63,6 +65,11 @@ export function BillListClient() {
   const tStatus = useTranslations("status");
   const tReading = useTranslations("reading");
   const locale = useLocale();
+  const live = useOptionalLiveStoryContext();
+  const liveBusinessId = live?.businessId ?? "";
+  const livePersonId = live?.effectivePersonId ?? "";
+  const liveResetGeneration = live?.resetGeneration ?? 0;
+  const activeClientId = resolveDocumentClientId();
 
   const [entries, setEntries] = useState<Array<{ doc: DocumentOut; results: ResultsOut | null }>>([]);
   const [loading, setLoading] = useState(true);
@@ -108,7 +115,7 @@ export function BillListClient() {
     return () => {
       active = false;
     };
-  }, [refreshTick]);
+  }, [refreshTick, liveBusinessId, livePersonId, liveResetGeneration]);
 
   // Rows still being read are re-checked until they finish or the time limit passes.
   const readingIds = entries
@@ -244,7 +251,7 @@ export function BillListClient() {
             <p className="text-xs opacity-90">
               {t("errorHint", {
                 apiUrl: ENV.apiUrl,
-                clientId: ENV.demoClientId,
+                clientId: activeClientId,
               })}
             </p>
           </AlertDescription>

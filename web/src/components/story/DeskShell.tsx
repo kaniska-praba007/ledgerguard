@@ -12,7 +12,7 @@ import { cn } from "cn";
 import { ComplianceLine } from "./ComplianceLine";
 import { HeaderDate } from "./HeaderDate";
 import { KaavalMascot, MascotSurface } from "./KaavalMascot";
-import { MockGate } from "./MockGate";
+import { LiveSnapshotBoundary } from "./LiveSnapshotBoundary";
 import { KillSwitchBanner } from "./StoryStates";
 
 /** The bookkeeper's and CA's frame: dense, plain, same ink. Works on a phone, made for a laptop. */
@@ -97,7 +97,7 @@ export function DeskShell({
         </div>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-16">
-        <MockGate>{children}</MockGate>
+        <LiveSnapshotBoundary>{children}</LiveSnapshotBoundary>
       </main>
     </div>
     </MascotSurface>

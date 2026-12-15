@@ -14,7 +14,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { useSession } from "@/components/session/SessionProvider";
 import { postAskStream } from "@/lib/api/story";
 import { askMockStory } from "@/lib/mock/story/ask";
 import { reconBillKind } from "@/lib/story/ca-display";
@@ -66,9 +65,7 @@ export function BookkeeperVoiceAssistant({ className }: { className?: string }) 
   const t = useTranslations("story.bookkeeper.assistant");
   const tAssistant = useTranslations("story.assistant");
   const locale = useLocale() as Lang;
-  const { mode } = useSession();
-  const mockActive = mode === "mock";
-  const { story, state, businessId, effectivePersonId, killSwitch } = useStoryStatus();
+  const { story, state, businessId, effectivePersonId, killSwitch, mockActive } = useStoryStatus();
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
