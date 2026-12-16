@@ -293,10 +293,11 @@ function feedVisualState(f: FeedItem, approval?: FeedItem["undone"]): StatusStat
   return "done";
 }
 
-function proposalCauseKey(p: Proposal): string {
+function proposalCauseKey(p: Proposal, story: StorySnapshot): string {
   switch (p.kind) {
     case "send_chase":
-      return "missing2b";
+      // A corrected-bill request for a rate case is not a GSTR-2B gap.
+      return story.cases.find((c) => c.id === p.caseId)?.kind === "rate_mismatch" ? "rateCheck" : "missing2b";
     case "ims_action":
       return "unexpectedIms";
     case "confirm_reading":
@@ -558,7 +559,7 @@ export function ProposalCard({ story, p }: { story: StorySnapshot; p: Proposal }
     );
   }
   const whyText = x.proposalWhy(p);
-  const causeKey = proposalCauseKey(p);
+  const causeKey = proposalCauseKey(p, story);
   const escalated = p.kind === "remember_rule";
   return (
     <article className="pop-in rounded-xl border border-paper-edge bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgb(15_30_54/0.05)]">

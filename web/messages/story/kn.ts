@@ -482,6 +482,7 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     causes: {
       missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+      rateCheck: "ದರ ಪರಿಶೀಲನೆ",
       unexpectedIms: "ಅನಿರೀಕ್ಷಿತ IMS ದಾಖಲೆ",
       verifyField: "ಓದುವಿಕೆ ಖಚಿತಪಡಿಸಿ",
       verifyMatch: "ಹೊಂದಾಣಿಕೆ ಖಚಿತಪಡಿಸಿ",
@@ -613,6 +614,7 @@ const kn: DeepStrings<typeof en> = {
       closeCase: "ಬಿಲ್ {billNo} ಪ್ರಕರಣ ಮುಚ್ಚಲೇ?",
       // NEEDS NATIVE REVIEW
       whyChase: "ಇನ್ನೂ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ ಬಂದಿಲ್ಲ",
+      whyRate: "ಬಿಲ್‌ನಲ್ಲಿ {printed}; ದರ ಪಟ್ಟಿಯಲ್ಲಿ {rule}",
       whyIms: "ನಿಮ್ಮ ಲೆಕ್ಕದಲ್ಲಿ ಬಿಲ್ ಇಲ್ಲ",
       whyRule: "ಮುಂದಿನ ಸಲ ಕೇಳದೆ {name} ಪಟ್ಟಿಗೆ ಸೇರಿಸುತ್ತೇನೆ",
       // NEEDS NATIVE REVIEW

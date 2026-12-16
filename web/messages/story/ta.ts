@@ -482,6 +482,7 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     causes: {
       missing2b: "GSTR-2B-ல் இல்லை",
+      rateCheck: "வரி விகித சரிபார்ப்பு",
       unexpectedIms: "எதிர்பாராத IMS பதிவு",
       verifyField: "படிப்பை உறுதி செய்",
       verifyMatch: "பொருத்தத்தை உறுதி செய்",
@@ -613,6 +614,7 @@ const ta: DeepStrings<typeof en> = {
       closeCase: "பில் {billNo} வழக்கை முடிக்கவா?",
       // NEEDS NATIVE REVIEW
       whyChase: "இன்னும் உங்கள் GSTR-2B-ல் வரவில்லை",
+      whyRate: "பில்லில் {printed}; விகிதப் பட்டியலில் {rule}",
       whyIms: "உங்க கணக்குல பில் இல்ல",
       whyRule: "அடுத்த தடவை கேட்காமலே {name} பட்டியல்ல வைப்பேன்",
       // NEEDS NATIVE REVIEW

@@ -484,6 +484,7 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     causes: {
       missing2b: "GSTR-2B में नहीं",
+      rateCheck: "दर जाँच",
       unexpectedIms: "अनचाही IMS प्रविष्टि",
       verifyField: "पाठन की पुष्टि करें",
       verifyMatch: "मिलान की पुष्टि करें",
@@ -615,6 +616,7 @@ const hi: DeepStrings<typeof en> = {
       closeCase: "बिल {billNo} का मामला बंद करें?",
       // NEEDS NATIVE REVIEW
       whyChase: "अभी आपके GSTR-2B में नहीं आया",
+      whyRate: "बिल में {printed}; दर सूची में {rule}",
       whyIms: "आपके खाते में बिल नहीं",
       whyRule: "अगली बार बिना पूछे {name} की सूची में रखूँगा",
       // NEEDS NATIVE REVIEW
