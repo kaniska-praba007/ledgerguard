@@ -499,7 +499,8 @@ function CaPackDocument() {
     },
     {
       key: "stuck",
-      label: t("figures.stuck"),
+      // After the late bill shows in a later GSTR-2B it is no longer "waiting".
+      label: chaseClosed ? t("figures.stuckMoved") : t("figures.stuck"),
       value: effectiveTrace ? effectiveTrace.stuck.value : month.stuck,
       lines: effectiveTrace ? effectiveTrace.stuck.lines.filter((l) => l.included) : [],
       toneClass: "text-amber",
@@ -526,7 +527,7 @@ function CaPackDocument() {
     ? t("shareBusinessSample", { business: story.business.name })
     : story.business.name;
   const shareSummary = chase && chaseBill
-    ? t("shareMessage", {
+    ? t(chaseClosed ? "shareMessageMoved" : "shareMessage", {
         month: monthLabel,
         business: businessWithTag,
         toPay: rupees(month.toPay),
@@ -735,7 +736,7 @@ function CaPackDocument() {
         {chase && chaseBill && chaseSupplier && (
           <section aria-labelledby="pack-waiting-heading" className="space-y-2 border-t border-paper-edge pt-4 print:break-inside-avoid">
             <h2 id="pack-waiting-heading" className="text-sm font-semibold tracking-wide text-ink-soft uppercase">
-              {t("creditWaitingHeading")}
+              {chaseClosed ? t("creditMovedHeading") : t("creditWaitingHeading")}
             </h2>
             <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-paper-edge bg-paper/45 p-3 print:bg-white">
               <div className="space-y-0.5 text-sm">
