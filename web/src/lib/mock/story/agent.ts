@@ -129,7 +129,7 @@ export function agentLayerAt(
     const assumedSent = chase.stage !== "chase_now" ? { status: "approved" as const, decided: { by: OWNER.id, on: D.chaseOn, time: "" } } : null;
     const status = opened1 ? { status: "approved" as const, decided: decided(opened1) } : (recorded("prop-0457-1") ?? assumedSent);
     if (status || chase.stage === "chase_now") {
-      proposals.push({ id: "prop-0457-1", at: D.chaseOn, agent: "RESOLUTION", kind: "send_chase", caseId: CHASE_CASE_ID, why: "Bill 0457 missing from Nandi's filing; cut-off 11 Dec", decisionId: "d-0457-draft-1", draft: { lang: "kn", text: kn1.body, factLine: kn1.factLine, templateId: "p-chase-01.kn" }, approverRoles: ["owner"], status: "pending", ...status });
+      proposals.push({ id: "prop-0457-1", at: D.chaseOn, agent: "RESOLUTION", kind: "send_chase", caseId: CHASE_CASE_ID, why: "Bill 0457 not in GSTR-2B yet; cut-off 11 Dec", decisionId: "d-0457-draft-1", draft: { lang: "kn", text: kn1.body, factLine: kn1.factLine, templateId: "p-chase-01.kn" }, approverRoles: ["owner"], status: "pending", ...status });
     }
   }
   if (chase.stage !== "chase_now") {

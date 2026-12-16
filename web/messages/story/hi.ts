@@ -121,7 +121,7 @@ const hi: DeepStrings<typeof en> = {
       ca: "CA",
     },
     roleBody: {
-      owner: "आपका महीना चार आँकड़ों में। जो अटका है, उसके पीछे मैं लगूँगा।",
+      owner: "आपका महीना चार आँकड़ों में। जो प्रतीक्षा में है, उसके पीछे मैं लगूँगा।",
       bookkeeper: "हर क्लाइंट के अपलोड, जाँचने वाले बिल और महीने की फ़ाइलें।",
       ca: "हर क्लाइंट के अपवाद, सबूत के साथ, आपके साइन-ऑफ़ के लिए।",
     },
@@ -156,7 +156,7 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     basisFinalShort: "GSTR-2B के अनुसार ({date})",
     // NEEDS NATIVE REVIEW
-    settledLine: "कोई छूटा 2B बिल नहीं",
+    settledLine: "हर बिल GSTR-2B में है",
     // NEEDS NATIVE REVIEW
     matchingNotEligibility: "मिलान केवल GSTR-2B में प्रविष्टि की पुष्टि करता है; अंतिम ITC पात्रता आपके CA तय करते हैं।",
     // NEEDS NATIVE REVIEW
@@ -166,7 +166,7 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifAdded: "बिल 0457 जुड़ने पर {amount} भरना होगा",
     // NEEDS NATIVE REVIEW
-    ifFixedLabel: "छूटा बिल जुड़ने पर अनुमानित देय राशि",
+    ifFixedLabel: "प्रतीक्षा वाला बिल जुड़ने पर अनुमानित देय राशि",
     // NEEDS NATIVE REVIEW
     payBarSummary: "अभी भरने योग्य {toPay} · बिल {billNo} आने पर {ifFixed}",
     // NEEDS NATIVE REVIEW
@@ -192,7 +192,7 @@ const hi: DeepStrings<typeof en> = {
       creditLabel: "GSTR-2B में लाया गया क्रेडिट",
       creditNote: "बिल {billNo} के {amount} अब आपके GSTR-2B में हैं। इसका उपयोग आपके CA तय करेंगे।",
       recordTitle: "साफ़ बहीखाता रिकॉर्ड: {total} में से {done}",
-      itemChase: "छूटा बिल GSTR-2B में आने तक ट्रैक किया गया",
+      itemChase: "प्रतीक्षा वाला बिल GSTR-2B में आने तक ट्रैक किया गया",
       itemIms: "अनजान सरकारी-सूची रिकॉर्ड अपने-आप स्वीकार होने से पहले अस्वीकार किया गया",
       itemRate: "टैक्स दर की गलती आपके CA के साथ सुलझाई गई",
       itemCa: "महीने के खाते पर आपके CA का साइन-ऑफ़",
@@ -209,7 +209,7 @@ const hi: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepSavedBill: "ख़रीद बिल {billNo} सहेजा ({date})",
     // NEEDS NATIVE REVIEW
-    stepChecked2b: "GSTR-2B और IMS की जाँच की: रिकॉर्ड नहीं मिला",
+    stepChecked2b: "GSTR-2B और IMS की जाँच की: अभी GSTR-2B में नहीं",
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} संदेश तैयार · आपकी मंज़ूरी की प्रतीक्षा",
     // NEEDS NATIVE REVIEW
@@ -247,7 +247,7 @@ const hi: DeepStrings<typeof en> = {
     minutes: "इस महीने आपका समय {minutes} मिनट",
     openItems: "बाकी काम",
     say: {
-      chase: "एक बिल में {amount} अटका है। आज ही {supplier} को याद दिलाइए।",
+      chase: "एक बिल पर {amount} प्रतीक्षा में है। आज ही {supplier} को याद दिलाइए।",
       unknown: "आपके GST नंबर पर {amount} टैक्स का एक बिल है। आपका है?",
       missed: "{supplier} आख़िरी तारीख चूक गए। {amount} जनवरी में वापस आएगा।",
       khata: "{toPay} भरिए, आख़िरी तारीख {date}। {amount} जनवरी में वापस आएगा।",
@@ -370,7 +370,7 @@ const hi: DeepStrings<typeof en> = {
   },
   why: {
     title: "{amount} क्यों?",
-    supplierMissing: "{supplier} ने बिल {billNo} अभी अपने रिटर्न में नहीं जोड़ा",
+    supplierMissing: "{supplier} का बिल {billNo} अभी GSTR-2B में नहीं",
     supplierAdded: "{supplier} ने {date} को जोड़ दिया",
     govWaiting: "इसलिए यह अभी आपकी सरकारी सूची में नहीं है",
     govMissing: "{date} की सरकारी सूची में नहीं",
@@ -720,10 +720,10 @@ const hi: DeepStrings<typeof en> = {
     findings: {
       billsSet: "D1-HOSUR सेट में 13 नमूना बिल",
       billsRate: "बिल A-045 (Kaveri Agencies): सीमेंट पर 28%, नियम 18% कहता है। रोका गया",
-      imsMissing: "बिल 0457 (Nandi Paint Distributors, IGST {amount}) अभी सप्लायर के रिटर्न में नहीं",
+      imsMissing: "बिल 0457 (Nandi Paint Distributors, IGST {amount}) अभी GSTR-2B में नहीं",
       imsUnknown: "1 रिकॉर्ड किसी बिल से नहीं मिलता: सिरेमिक टाइल्स, टैक्स {amount}",
       nov2bCredit: "पक्का क्रेडिट {amount}",
-      nov2bMissing: "बिल 0457 नहीं है: {amount} दिसंबर में गया",
+      nov2bMissing: "बिल 0457 अभी GSTR-2B में नहीं: {amount} दिसंबर में गया",
       dec2bPresent: "बिल 0457 आ गया: {amount} पक्का",
     },
     addTitle: "फ़ाइल जोड़ें",
@@ -1044,7 +1044,7 @@ const hi: DeepStrings<typeof en> = {
     comms: {
       title: "सप्लायर फ़ॉलो-अप पाइपलाइन",
       boundaryTag: "मानवीय मंज़ूरी सहित",
-      stepDetected: "1. GSTR-2B में छूटा बिल मिला",
+      stepDetected: "1. अभी GSTR-2B में न आया बिल मिला",
       stepDrafted: "2. सप्लायर संदेश तैयार",
       stepApproved: "3. मालिक की समीक्षा और मंज़ूरी",
       stepDispatched: "4. प्रेषण दर्ज",
@@ -1207,7 +1207,7 @@ const hi: DeepStrings<typeof en> = {
       ch3Title: "अहम तारीख़ें",
       ch3Body: "तीन तारीख़ें महीने को चलाती हैं: सप्लायर समय-सीमा {cutoffDate}, GSTR-2B {govListDate}, और भुगतान तिथि {payByDate}।",
       ch4FoundTitle: "कावल को क्या मिला",
-      ch4FoundBody: "{supplier0457} का बिल {bill0457} ({stuck}) IMS में नहीं है; {billA045} पर {printedRate} बनाम {ruleRate} है; {billA117} में GSTIN त्रुटि है।",
+      ch4FoundBody: "{supplier0457} का बिल {bill0457} ({stuck}) अभी GSTR-2B में नहीं है; {billA045} पर {printedRate} बनाम {ruleRate} है; {billA117} में GSTIN त्रुटि है।",
       ch4TraceTitle: "कावल ने बिल {bill0457} को कैसे सँभाला",
       ch4TraceBody: "{supplier0457} के बिल {bill0457} के हर चरण और नियम जाँच को देखें — मानवीय मंज़ूरी हमेशा पहले आती है।",
       ch5ApproveTitle: "{bill0457} के लिए मंज़ूरी दें",

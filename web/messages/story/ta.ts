@@ -119,7 +119,7 @@ const ta: DeepStrings<typeof en> = {
       ca: "ஆடிட்டர் (CA)",
     },
     roleBody: {
-      owner: "உங்க மாசம் நாலு எண்ணுல. மாட்டினதை நான் துரத்துவேன்.",
+      owner: "உங்க மாசம் நாலு எண்ணுல. காத்திருப்பதை நான் துரத்துவேன்.",
       bookkeeper: "ஒவ்வொரு வாடிக்கையாளருக்கும் ஏற்றம், சரிபார்க்க பில்கள், மாச ஃபைல்கள்.",
       ca: "எல்லா வாடிக்கையாளரோட விதிவிலக்குகளும், ஆதாரத்தோட, உங்க கையெழுத்துக்கு.",
     },
@@ -154,7 +154,7 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     basisFinalShort: "GSTR-2B படி ({date})",
     // NEEDS NATIVE REVIEW
-    settledLine: "விடுபட்ட 2B பில் இல்லை",
+    settledLine: "எல்லா பில்களும் GSTR-2B-ல் உள்ளன",
     // NEEDS NATIVE REVIEW
     matchingNotEligibility: "பொருத்தம் GSTR-2B பதிவை மட்டுமே உறுதி செய்கிறது; இறுதி ITC தகுதியை உங்கள் CA முடிவு செய்வார்.",
     // NEEDS NATIVE REVIEW
@@ -164,7 +164,7 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifAdded: "பில் 0457 சேர்ந்தால் {amount} செலுத்த வேண்டும்",
     // NEEDS NATIVE REVIEW
-    ifFixedLabel: "விடுபட்ட பில் சேர்ந்தால் செலுத்த வேண்டிய தொகை",
+    ifFixedLabel: "காத்திருக்கும் பில் சேர்ந்தால் செலுத்த வேண்டிய தொகை",
     // NEEDS NATIVE REVIEW
     payBarSummary: "இப்போது செலுத்த வேண்டியது {toPay} · பில் {billNo} வந்தால் {ifFixed}",
     // NEEDS NATIVE REVIEW
@@ -190,7 +190,7 @@ const ta: DeepStrings<typeof en> = {
       creditLabel: "GSTR-2B-க்குக் கொண்டுவந்த கிரெடிட்",
       creditNote: "பில் {billNo}-ன் {amount} இப்போது உங்கள் GSTR-2B-ல் உள்ளது. அதை எப்படிப் பயன்படுத்துவது என்பதை உங்கள் CA உறுதி செய்வார்.",
       recordTitle: "சுத்தமான கணக்குப் பதிவு: {total}-ல் {done}",
-      itemChase: "விடுபட்ட பில் GSTR-2B-ல் வரும் வரை பின்தொடரப்பட்டது",
+      itemChase: "காத்திருந்த பில் GSTR-2B-ல் வரும் வரை பின்தொடரப்பட்டது",
       itemIms: "தெரியாத அரசுப் பட்டியல் பதிவு தானாக ஏற்கப்படும் முன் நிராகரிக்கப்பட்டது",
       itemRate: "வரி விகிதப் பிழை உங்கள் CA-வுடன் தீர்க்கப்பட்டது",
       itemCa: "மாதக் கணக்கில் உங்கள் CA கையொப்பம்",
@@ -207,7 +207,7 @@ const ta: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepSavedBill: "பில் {billNo} சேமிக்கப்பட்டது ({date})",
     // NEEDS NATIVE REVIEW
-    stepChecked2b: "GSTR-2B & IMS சரிபார்க்கப்பட்டது: பதிவு இல்லை",
+    stepChecked2b: "GSTR-2B & IMS சரிபார்க்கப்பட்டது: இன்னும் GSTR-2B-ல் இல்லை",
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} நினைவூட்டல் தயார் · உங்கள் ஒப்புதலுக்கு காத்திருப்பு",
     // NEEDS NATIVE REVIEW
@@ -245,7 +245,7 @@ const ta: DeepStrings<typeof en> = {
     minutes: "இந்த மாசம் உங்க நேரம் {minutes} நிமிஷம்",
     openItems: "முடியாத விஷயங்கள்",
     say: {
-      chase: "{amount} ஒரு பில்லுல மாட்டியிருக்கு. இன்னைக்கே {supplier}-க்கு நினைவூட்டுங்க.",
+      chase: "{amount} ஒரு பில்லில் காத்திருக்கிறது. இன்னைக்கே {supplier}-க்கு நினைவூட்டுங்க.",
       unknown: "உங்க GST நம்பர்ல {amount} வரியோட ஒரு பில் இருக்கு. உங்களோடதா?",
       missed: "{supplier} கடைசி நாளை விட்டுட்டாங்க. {amount} ஜனவரில திரும்ப வரும்.",
       khata: "{toPay} கட்டுங்க, கடைசி நாள் {date}. {amount} ஜனவரில திரும்ப வரும்.",
@@ -368,7 +368,7 @@ const ta: DeepStrings<typeof en> = {
   },
   why: {
     title: "ஏன் {amount}?",
-    supplierMissing: "{supplier} பில் {billNo}-ஐ இன்னும் ரிட்டர்ன்ல சேர்க்கல",
+    supplierMissing: "{supplier}-ன் பில் {billNo} இன்னும் GSTR-2B-ல் இல்லை",
     supplierAdded: "{supplier} {date} அன்னைக்கு சேர்த்தாங்க",
     govWaiting: "அதனால இன்னும் உங்க அரசாங்க லிஸ்ட்ல இல்ல",
     govMissing: "{date} அரசாங்க லிஸ்ட்ல இல்ல",
@@ -718,10 +718,10 @@ const ta: DeepStrings<typeof en> = {
     findings: {
       billsSet: "D1-HOSUR தொகுப்புல 13 மாதிரி பில்கள்",
       billsRate: "பில் A-045 (Kaveri Agencies): சிமெண்டுக்கு 28%, விதிப்படி 18%. நிறுத்தி வெச்சிருக்கு",
-      imsMissing: "பில் 0457 (Nandi Paint Distributors, IGST {amount}) இன்னும் சப்ளையர் ரிட்டர்ன்ல இல்ல",
+      imsMissing: "பில் 0457 (Nandi Paint Distributors, IGST {amount}) இன்னும் GSTR-2B-ல் இல்லை",
       imsUnknown: "1 பதிவு எந்த பில்லோடயும் பொருந்தல: செராமிக் டைல்ஸ், வரி {amount}",
       nov2bCredit: "உறுதியான கிரெடிட் {amount}",
-      nov2bMissing: "பில் 0457 இல்ல: {amount} டிசம்பருக்கு போகுது",
+      nov2bMissing: "பில் 0457 இன்னும் GSTR-2B-ல் இல்லை: {amount} டிசம்பருக்கு போகுது",
       dec2bPresent: "பில் 0457 வந்துடுச்சு: {amount} உறுதி",
     },
     addTitle: "கோப்பு சேர்க்க",
@@ -1042,7 +1042,7 @@ const ta: DeepStrings<typeof en> = {
     comms: {
       title: "சப்ளையர் தொடர்புப் பாதை",
       boundaryTag: "மனித ஒப்புதலுடன் அனுப்புதல்",
-      stepDetected: "1. GSTR-2B-ல் இல்லாத பில் கண்டறிதல்",
+      stepDetected: "1. இன்னும் GSTR-2B-ல் இல்லாத பில் கண்டறியப்பட்டது",
       stepDrafted: "2. சப்ளையர் செய்தி தயாரிப்பு",
       stepApproved: "3. உரிமையாளர் ஒப்புதல்",
       stepDispatched: "4. அனுப்புதல் பதிவு",
@@ -1205,7 +1205,7 @@ const ta: DeepStrings<typeof en> = {
       ch3Title: "முக்கிய தேதிகள்",
       ch3Body: "மூன்று முக்கிய தேதிகள்: சப்ளையர் காலக்கெடு {cutoffDate}, GSTR-2B {govListDate}, கட்ட வேண்டிய தேதி {payByDate}.",
       ch4FoundTitle: "காவல் கண்டறிந்தவை",
-      ch4FoundBody: "{supplier0457} பில் {bill0457} ({stuck}) IMS-இல் இல்லை; {billA045} பில் {printedRate} vs {ruleRate}; {billA117}-இல் GSTIN சோதனை சிக்கல்.",
+      ch4FoundBody: "{supplier0457} பில் {bill0457} ({stuck}) இன்னும் GSTR-2B-ல் இல்லை; {billA045} பில் {printedRate} vs {ruleRate}; {billA117}-இல் GSTIN சோதனை சிக்கல்.",
       ch4TraceTitle: "பில் {bill0457}-ஐ காவல் கையாண்ட விதம்",
       ch4TraceBody: "{supplier0457} பில் {bill0457}-க்கான ஒவ்வொரு படியையும் விதிச் சோதனையையும் பாருங்கள்; மனித ஒப்புதல் எப்போதும் முதலில் வருகிறது.",
       ch5ApproveTitle: "{bill0457} நினைவூட்டலுக்கு ஒப்புதல் அளிக்கவும்",

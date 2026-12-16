@@ -10,7 +10,7 @@ import type { DecisionView, IsoDate, RunKind } from "@/lib/story/types";
 /** The month's plan (S2 RunKind): when each scheduled run happens. */
 export const PLAN_RUNS: { id: string; runKind: RunKind; dueOn: IsoDate; summary: string; decisionIds: string[] }[] = [
   { id: "run-ims-8", runKind: "ims_check", dueOn: "2026-12-08", summary: "Check suppliers' filings (IMS) against your bills", decisionIds: ["d-ims-08"] },
-  { id: "run-chase-9", runKind: "chase", dueOn: "2026-12-09", summary: "Draft reminders for bills missing from suppliers' returns", decisionIds: ["d-0457-draft-1"] },
+  { id: "run-chase-9", runKind: "chase", dueOn: "2026-12-09", summary: "Draft reminders for bills not in GSTR-2B yet", decisionIds: ["d-0457-draft-1"] },
   { id: "run-2b-14", runKind: "gov_list", dueOn: "2026-12-14", summary: "Read the November GSTR-2B and finalise the figures", decisionIds: ["d-2b-14"] },
   { id: "run-deposit-20", runKind: "deposit", dueOn: "2026-12-20", summary: "Tax to pay ready for the 20th", decisionIds: [] },
   { id: "run-closure-14", runKind: "closure_check", dueOn: "2027-01-14", summary: "Check the December GSTR-2B for late bills", decisionIds: ["d-0457-verified"] },
