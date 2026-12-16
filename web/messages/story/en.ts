@@ -1042,6 +1042,18 @@ const en = {
       badge: "Coming next",
       body: "Sign in with OTP and upload your own GST bills into a private shop ledger.",
     },
+    telegram: {
+      eyebrow: "Also on Telegram",
+      title: "Try Kaaval on Telegram",
+      body: "Tap a command to see how the bot answers. Change the chat language with /lang or the buttons below: Kaaval replies in English, Tamil, Kannada or Hindi, and writes to each supplier in their own language.",
+      langsLabel: "Chat language",
+      simulated: "Simulated preview · nothing is sent or saved",
+      simulatedShort: "simulated",
+      openBot: "Open @LedgerGuardAI_bot",
+      linkNote: "The real bot replies once your chat is linked: open the sample shop, go to Connections and choose Connect Telegram.",
+      phoneLabel: "Simulated Telegram chat with Kaaval",
+      inputHint: "Tap a command",
+    },
   },
   toasts: {
     approved: "Done. {name} approved, {date}. I'll watch for {supplier}'s reply.",

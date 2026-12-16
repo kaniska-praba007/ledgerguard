@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useSession } from "@/components/session/SessionProvider";
 import { ComplianceLine } from "@/components/story/ComplianceLine";
 import { KaavalMascot } from "@/components/story/KaavalMascot";
+import { TelegramDemo } from "@/components/session/TelegramDemo";
 import { HOME_BY_ROLE, useSessionState } from "@/lib/session/session";
 import type { AppLocale } from "@/i18n/routing";
 import { cn } from "cn";
@@ -174,6 +175,8 @@ export function LandingScreen() {
             </button>
           </div>
         </section>
+
+        <TelegramDemo />
       </main>
     </div>
   );
