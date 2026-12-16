@@ -15,7 +15,7 @@
       "id": "run-chase-9",
       "runKind": "chase",
       "dueOn": "2026-12-09",
-      "summary": "Draft reminders for bills missing from suppliers' returns",
+      "summary": "Draft reminders for bills not in GSTR-2B yet",
       "decisionIds": [
         "d-0457-draft-1"
       ],

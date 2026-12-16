@@ -119,7 +119,7 @@ const kn: DeepStrings<typeof en> = {
       ca: "CA",
     },
     roleBody: {
-      owner: "ನಿಮ್ಮ ತಿಂಗಳು ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳಲ್ಲಿ. ಸಿಕ್ಕಿಕೊಂಡದ್ದನ್ನು ನಾನು ಬೆನ್ನಟ್ಟುತ್ತೇನೆ.",
+      owner: "ನಿಮ್ಮ ತಿಂಗಳು ನಾಲ್ಕು ಸಂಖ್ಯೆಗಳಲ್ಲಿ. ಕಾಯುತ್ತಿರುವುದನ್ನು ನಾನು ಬೆನ್ನಟ್ಟುತ್ತೇನೆ.",
       bookkeeper: "ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೆ ಅಪ್‌ಲೋಡ್‌ಗಳು, ಪರಿಶೀಲಿಸಬೇಕಾದ ಬಿಲ್‌ಗಳು, ತಿಂಗಳ ಫೈಲ್‌ಗಳು.",
       ca: "ಎಲ್ಲಾ ಗ್ರಾಹಕರ ಅಪವಾದಗಳು, ಸಾಕ್ಷ್ಯದೊಂದಿಗೆ, ನಿಮ್ಮ ಸಹಿಗಾಗಿ.",
     },
@@ -154,7 +154,7 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     basisFinalShort: "GSTR-2B ಪ್ರಕಾರ ({date})",
     // NEEDS NATIVE REVIEW
-    settledLine: "ಬಾಕಿ 2B ಬಿಲ್ ಇಲ್ಲ",
+    settledLine: "ಎಲ್ಲಾ ಬಿಲ್‌ಗಳು GSTR-2B ನಲ್ಲಿವೆ",
     // NEEDS NATIVE REVIEW
     matchingNotEligibility: "ಹೊಂದಾಣಿಕೆಯು GSTR-2B ದಾಖಲೆಯನ್ನು ಮಾತ್ರ ಖಚಿತಪಡಿಸುತ್ತದೆ; ಅಂತಿಮ ITC ಅರ್ಹತೆಯನ್ನು ನಿಮ್ಮ CA ಪರಿಶೀಲಿಸುತ್ತಾರೆ.",
     // NEEDS NATIVE REVIEW
@@ -164,7 +164,7 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     ifAdded: "ಬಿಲ್ 0457 ಸೇರಿಸಿದರೆ {amount} ಪಾವತಿಸಬೇಕು",
     // NEEDS NATIVE REVIEW
-    ifFixedLabel: "ಬಾಕಿ ಬಿಲ್ ಸೇರಿಸಿದರೆ ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
+    ifFixedLabel: "ಕಾಯುತ್ತಿರುವ ಬಿಲ್ ಸೇರಿಸಿದರೆ ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ",
     // NEEDS NATIVE REVIEW
     payBarSummary: "ಈಗ ಪಾವತಿಸಬೇಕಾದದ್ದು {toPay} · ಬಿಲ್ {billNo} ಬಂದರೆ {ifFixed}",
     // NEEDS NATIVE REVIEW
@@ -190,7 +190,7 @@ const kn: DeepStrings<typeof en> = {
       creditLabel: "GSTR-2B ಗೆ ತಂದ ಕ್ರೆಡಿಟ್",
       creditNote: "ಬಿಲ್ {billNo} ರ {amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿದೆ. ಅದರ ಬಳಕೆಯನ್ನು ನಿಮ್ಮ CA ದೃಢಪಡಿಸುತ್ತಾರೆ.",
       recordTitle: "ಸ್ವಚ್ಛ ಲೆಕ್ಕ ದಾಖಲೆ: {total} ರಲ್ಲಿ {done}",
-      itemChase: "ಕಾಣೆಯಾದ ಬಿಲ್ GSTR-2B ಗೆ ಬರುವವರೆಗೆ ಹಿಂಬಾಲಿಸಲಾಯಿತು",
+      itemChase: "ಕಾಯುತ್ತಿದ್ದ ಬಿಲ್ GSTR-2B ಗೆ ಬರುವವರೆಗೆ ಹಿಂಬಾಲಿಸಲಾಯಿತು",
       itemIms: "ಅಪರಿಚಿತ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯ ದಾಖಲೆಯನ್ನು ಸ್ವಯಂ ಸ್ವೀಕಾರಕ್ಕೆ ಮೊದಲು ತಿರಸ್ಕರಿಸಲಾಯಿತು",
       itemRate: "ತೆರಿಗೆ ದರ ದೋಷವನ್ನು ನಿಮ್ಮ CA ಜೊತೆ ಬಗೆಹರಿಸಲಾಯಿತು",
       itemCa: "ತಿಂಗಳ ಲೆಕ್ಕಕ್ಕೆ ನಿಮ್ಮ CA ಸಹಿ",
@@ -207,7 +207,7 @@ const kn: DeepStrings<typeof en> = {
     // NEEDS NATIVE REVIEW
     stepSavedBill: "ಖರೀದಿ ಬಿಲ್ {billNo} ಉಳಿಸಲಾಗಿದೆ ({date})",
     // NEEDS NATIVE REVIEW
-    stepChecked2b: "GSTR-2B & IMS ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ದಾಖಲೆ ಕಾಣಿಸಿಲ್ಲ",
+    stepChecked2b: "GSTR-2B & IMS ಪರಿಶೀಲಿಸಲಾಗಿದೆ: ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
     // NEEDS NATIVE REVIEW
     stepDraftedWaiting: "{lang} ನೆನಪು ಸಿದ್ಧವಾಗಿದೆ · ನಿಮ್ಮ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿದೆ",
     // NEEDS NATIVE REVIEW
@@ -245,7 +245,7 @@ const kn: DeepStrings<typeof en> = {
     minutes: "ಈ ತಿಂಗಳು ನಿಮ್ಮ ಸಮಯ {minutes} ನಿಮಿಷ",
     openItems: "ಬಾಕಿ ವಿಷಯಗಳು",
     say: {
-      chase: "ಒಂದು ಬಿಲ್‌ನಲ್ಲಿ {amount} ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ. ಇಂದೇ {supplier} ಅವರಿಗೆ ನೆನಪಿಸಿ.",
+      chase: "ಒಂದು ಬಿಲ್‌ನಲ್ಲಿ {amount} ಕಾಯುತ್ತಿದೆ. ಇಂದೇ {supplier} ಅವರಿಗೆ ನೆನಪಿಸಿ.",
       unknown: "ನಿಮ್ಮ GST ಸಂಖ್ಯೆಯಲ್ಲಿ {amount} ತೆರಿಗೆಯ ಒಂದು ಬಿಲ್ ಇದೆ. ನಿಮ್ಮದೇ?",
       missed: "{supplier} ಅವರು ಕೊನೆಯ ದಿನ ತಪ್ಪಿಸಿದರು. {amount} ಜನವರಿಯಲ್ಲಿ ವಾಪಸ್ ಬರುತ್ತದೆ.",
       khata: "{toPay} ಪಾವತಿಸಿ, ಕೊನೆಯ ದಿನ {date}. {amount} ಜನವರಿಯಲ್ಲಿ ವಾಪಸ್ ಬರುತ್ತದೆ.",
@@ -368,7 +368,7 @@ const kn: DeepStrings<typeof en> = {
   },
   why: {
     title: "ಏಕೆ {amount}?",
-    supplierMissing: "{supplier} ಅವರು ಬಿಲ್ {billNo} ಅನ್ನು ಇನ್ನೂ ರಿಟರ್ನ್‌ಗೆ ಸೇರಿಸಿಲ್ಲ",
+    supplierMissing: "{supplier} ಅವರ ಬಿಲ್ {billNo} ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
     supplierAdded: "{supplier} ಅವರು {date} ರಂದು ಸೇರಿಸಿದರು",
     govWaiting: "ಹಾಗಾಗಿ ಇನ್ನೂ ನಿಮ್ಮ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ",
     govMissing: "{date} ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ",
@@ -718,10 +718,10 @@ const kn: DeepStrings<typeof en> = {
     findings: {
       billsSet: "D1-HOSUR ಸಂಗ್ರಹದಲ್ಲಿ 13 ಮಾದರಿ ಬಿಲ್‌ಗಳು",
       billsRate: "ಬಿಲ್ A-045 (Kaveri Agencies): ಸಿಮೆಂಟ್‌ಗೆ 28%, ನಿಯಮದ ಪ್ರಕಾರ 18%. ತಡೆಹಿಡಿಯಲಾಗಿದೆ",
-      imsMissing: "ಬಿಲ್ 0457 (Nandi Paint Distributors, IGST {amount}) ಇನ್ನೂ ಪೂರೈಕೆದಾರರ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
+      imsMissing: "ಬಿಲ್ 0457 (Nandi Paint Distributors, IGST {amount}) ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       imsUnknown: "1 ದಾಖಲೆ ಯಾವ ಬಿಲ್‌ಗೂ ಹೊಂದುತ್ತಿಲ್ಲ: ಸೆರಾಮಿಕ್ ಟೈಲ್ಸ್, ತೆರಿಗೆ {amount}",
       nov2bCredit: "ಖಚಿತ ಕ್ರೆಡಿಟ್ {amount}",
-      nov2bMissing: "ಬಿಲ್ 0457 ಇಲ್ಲ: {amount} ಡಿಸೆಂಬರ್‌ಗೆ ಮುಂದೂಡಲಾಗಿದೆ",
+      nov2bMissing: "ಬಿಲ್ 0457 ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ: {amount} ಡಿಸೆಂಬರ್‌ಗೆ ಮುಂದೂಡಲಾಗಿದೆ",
       dec2bPresent: "ಬಿಲ್ 0457 ಬಂದಿದೆ: {amount} ಖಚಿತ",
     },
     addTitle: "ಫೈಲ್ ಸೇರಿಸಿ",
@@ -1042,7 +1042,7 @@ const kn: DeepStrings<typeof en> = {
     comms: {
       title: "ಪೂರೈಕೆದಾರರ ಸಂಪರ್ಕ ಹಾದಿ",
       boundaryTag: "ಮಾನವ ಅನುಮೋದನೆಯೊಂದಿಗೆ",
-      stepDetected: "1. GSTR-2B ನಲ್ಲಿ ಇಲ್ಲದ ಬಿಲ್ ಪತ್ತೆ",
+      stepDetected: "1. ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲದ ಬಿಲ್ ಪತ್ತೆ",
       stepDrafted: "2. ಪೂರೈಕೆದಾರರ ಸಂದೇಶ ಸಿದ್ಧ",
       stepApproved: "3. ಮಾಲೀಕರ ಅನುಮೋದನೆ",
       stepDispatched: "4. ಕಳುಹಿಸುವಿಕೆ ದಾಖಲೆ",
@@ -1205,7 +1205,7 @@ const kn: DeepStrings<typeof en> = {
       ch3Title: "ಮುಖ್ಯ ದಿನಾಂಕಗಳು",
       ch3Body: "ಮೂರು ಮುಖ್ಯ ದಿನಾಂಕಗಳು: ಪೂರೈಕೆದಾರರ ಗಡುವು {cutoffDate}, GSTR-2B {govListDate}, ಮತ್ತು ಪಾವತಿ ದಿನಾಂಕ {payByDate}.",
       ch4FoundTitle: "ಕಾವಲು ಕಂಡುಕೊಂಡದ್ದು",
-      ch4FoundBody: "{supplier0457} ಬಿಲ್ {bill0457} ({stuck}) IMS ನಲ್ಲಿ ಇಲ್ಲ; {billA045} ಬಿಲ್ {printedRate} vs {ruleRate}; {billA117} GSTIN ದೋಷ.",
+      ch4FoundBody: "{supplier0457} ಬಿಲ್ {bill0457} ({stuck}) ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ; {billA045} ಬಿಲ್ {printedRate} vs {ruleRate}; {billA117} GSTIN ದೋಷ.",
       ch4TraceTitle: "ಬಿಲ್ {bill0457} ಅನ್ನು ಕಾವಲು ನಿರ್ವಹಿಸಿದ ಬಗೆ",
       ch4TraceBody: "{supplier0457} ಬಿಲ್ {bill0457} ನ ಪ್ರತಿಯೊಂದು ಹಂತ ಮತ್ತು ನಿಯಮವನ್ನು ನೋಡಿ — ಮಾನವ ಅನುಮೋದನೆ ಯಾವಾಗಲೂ ಮೊದಲು ಬರುತ್ತದೆ.",
       ch5ApproveTitle: "{bill0457} ನೆನಪಿಗೆ ಅನುಮೋದಿಸಿ",

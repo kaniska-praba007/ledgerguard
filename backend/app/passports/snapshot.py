@@ -61,7 +61,7 @@ CASE_TYPES = (
 LANGS = ("ta", "kn", "hi", "en")
 PLAN_SUMMARIES = {
     "IMS_CHECK": "Check suppliers' filings (IMS) against your bills",
-    "CHASE": "Draft reminders for bills missing from suppliers' returns",
+    "CHASE": "Draft reminders for bills not in GSTR-2B yet",
     "CUTOFF_CHECK": "Check what suppliers filed by their cut-off",
     "GOV_LIST": "Read the GSTR-2B and finalise the figures",
     "DEPOSIT": "Tax to pay ready for the due date",
