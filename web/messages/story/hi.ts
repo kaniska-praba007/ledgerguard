@@ -1176,6 +1176,18 @@ const hi: DeepStrings<typeof en> = {
       badge: "जल्द आ रहा है",
       body: "OTP से साइन इन करें और अपने GST बिल निजी खाते में अपलोड करें।",
     },
+    telegram: {
+      eyebrow: "Telegram पर भी",
+      title: "Telegram पर कावल आज़माएँ",
+      body: "कोई कमांड दबाएँ और देखें कि बॉट कैसे जवाब देता है। /lang या नीचे के बटन से चैट की भाषा बदलें: कावल अंग्रेज़ी, तमिल, कन्नड़ या हिन्दी में जवाब देता है और हर सप्लायर को उनकी अपनी भाषा में लिखता है।",
+      langsLabel: "चैट की भाषा",
+      simulated: "नमूना प्रीव्यू · कुछ भी भेजा या सेव नहीं होता",
+      simulatedShort: "नमूना",
+      openBot: "@LedgerGuardAI_bot खोलें",
+      linkNote: "असली बॉट तभी जवाब देता है जब आपकी चैट जुड़ी हो: सैंपल दुकान खोलें, कनेक्शन में जाएँ और Connect Telegram चुनें।",
+      phoneLabel: "कावल के साथ नमूना Telegram चैट",
+      inputHint: "कोई कमांड दबाएँ",
+    },
   },
   // NEEDS NATIVE REVIEW: S3-mascot toasts and tour
   toasts: {
