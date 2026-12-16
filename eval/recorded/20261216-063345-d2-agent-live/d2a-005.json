@@ -1,0 +1,308 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice detailing items sold, buyer and seller details, and applicable taxes."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Kaveri Polymers",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "Plot 23, Attibele Industrial Area, Anekal Taluk, Bengaluru 562107,\nKarnataka",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "29AAJFK3098B1Z7",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "KP/26-27/2093",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-10",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "60660.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "5459.40",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "5459.40",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "10918.80",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "71578.80",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "391723",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "PVC pipe 110 mm (4 inch) 6 kg/cm2, 6 m length",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "40",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "845.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "33800.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "3042.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "3042.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "391723",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "PVC pipe 32 mm (1 inch) 10 kg/cm2, 6 m length",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "182.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "18200.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "1638.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "1638.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "391740",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "PVC elbow 110 mm",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "80",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "64.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5120.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "460.80",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "460.80",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "350691",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "PVC solvent cement 250 ml",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "30",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "118.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "3540.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "318.60",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "318.60",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is explicitly titled Tax Invoice and contains complete GST billing details including buyer, seller, itemized goods, and tax breakdown."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Vaigai Wires & Cables",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "12 Kamarajar Salai, Madurai 625009, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "33AAVFV7731N1Z",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.98
+        },
+        "invoice_number": {
+          "value": "VWC/26/1407",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2026-11-17",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 0.98
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.98
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "description": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "unit": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "taxable_value": {
+          "value": "61795.00",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "cgst_amount": {
+          "value": "5561.55",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "5561.55",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 0.99
+        },
+        "tax_amount": {
+          "value": "11123.10",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "72918.10",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 0.99
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.99
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "854449",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "FR house wire 2.5 sq mm, 90 m coil",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "15",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "1985.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "29775.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "2679.75",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "2679.75",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "854449",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "FR house wire 4 sq mm, 90 m coil",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "8",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "3140.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "25120.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "2260.80",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "2260.80",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "391723",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "PVC rigid conduit pipe 20 mm, 3 m",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "200",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "34.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "6900.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "621.00",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "621.00",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "supplier_gstin",
+          "value": "33AAVFV7731N1Z",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

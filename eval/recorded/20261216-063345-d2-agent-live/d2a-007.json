@@ -1,0 +1,322 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "The document is a standard GST tax invoice complete with supplier, buyer, line items, HSN codes, and tax breakdown."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Chennai Bond & Sealants",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "9 Thiru Vi Ka Industrial Estate, Guindy, Chennai 600032, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "33AAQFC2716L1ZB",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "CBS/2611-088",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-13",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "37366.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "3362.94",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "3362.94",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "6725.88",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "44091.88",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "350691",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Synthetic resin adhesive (PVA), 1 kg",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "48",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "212.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "10176.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "915.84",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "915.84",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "350691",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Synthetic resin adhesive (PVA), 5 kg",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "12",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "950.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "11650.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "1048.50",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "1048.50",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "321410",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Silicone sealant 280 ml, clear",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "60",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "168.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "10080.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "907.20",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "907.20",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "350699",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Epoxy putty 100 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "54.60",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5460.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "491.40",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "491.40",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "line_items[2].unit_price",
+          "value": "950.00",
+          "confidence": 1.0
+        },
+        {
+          "path": "line_items[2].taxable_value",
+          "value": "11650.00",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

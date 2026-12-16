@@ -1,0 +1,10 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "NOT_INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a restaurant menu listing dishes and prices."
+    }
+  }
+}

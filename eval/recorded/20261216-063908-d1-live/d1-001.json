@@ -1,0 +1,262 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "The document is a standard GST tax invoice containing invoice details, line items, and tax calculations."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Orchid Agencies",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "151, Lake View Road, Telangana",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "36YNDMQ2297F7Z5",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Ganesh Enterprises",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66, Lake View Road, Telangana",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "36LTRON4545V3Z3",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Telangana",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "INV/25-26/0045",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2025-11-24",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Telangana (36)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "6034.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "150.85",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "150.85",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "301.70",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "6335.70",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3305",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Hair oil 200 ml",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "27",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "148.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "3996.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "99.90",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "99.90",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3401",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Toilet soap bar 100 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "28",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "20.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "574.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "14.35",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "14.35",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3306",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Toothpaste 150 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "12",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "122.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "1464.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "36.60",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "36.60",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

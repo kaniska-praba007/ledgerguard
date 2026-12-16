@@ -1,0 +1,262 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is clearly titled TAX INVOICE and contains complete details including buyer/seller GSTINs, itemized taxable values, and IGST amounts."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Mango Grove Wholesale Mart",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "194, Lake View Road, West Bengal",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "19BWCJI0931J9ZP",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Banyan Builders Supply",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "62, Market Road, Karnataka",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "29WWORI6109T9ZL",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Karnataka",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "45",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2025-09-11",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Karnataka (29)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "19037.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "4402.46",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "4402.46",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "23439.46",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "2523",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Cement 50 kg bag",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "28",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "348.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "9758.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "2732.24",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "28",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "7318",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Hex bolts M10, box of 100",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "7",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "237.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "1659.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "298.62",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "8205",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Claw hammer 500 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "24",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "317.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "7620.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1371.60",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

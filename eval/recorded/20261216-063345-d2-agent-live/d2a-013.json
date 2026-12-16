@@ -1,0 +1,262 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard tax invoice featuring seller and buyer GST details, line items, and a tax breakdown."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Marina Sanitary Mart",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "72 Poonamallee High Road, Kilpauk, Chennai 600010, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "33AAMFM6821R1ZN",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "MSM/1178",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-22",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu",
+          "confidence": 0.95
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "61240.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "11023.20",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "11023.20",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "72263.20",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "691010",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "European water closet (EWC), ceramic, white",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "8",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "3850.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "30800.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "5544.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "691010",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Wash basin with pedestal, ceramic",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "10",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "1640.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "16400.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "2952.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "848180",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "CP brass pillar cock 15 mm",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "24",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "585.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "14040.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "2527.20",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

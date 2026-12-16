@@ -1,0 +1,262 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice containing supplier, recipient, itemized tax details, and total amount."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Kaveri Delta Distributors",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "supplier_gstin": {
+          "value": "33AAFFK8834T1ZJ",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "KDD/0782",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-26",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "17890.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "824.25",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "824.25",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "1648.50",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "19538.50",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "330590",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Herbal hair oil, 200 ml bottle",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "48",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "112.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5376.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "134.40",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "134.40",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "330510",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Shampoo, 340 ml bottle",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "36",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "186.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "6714.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "167.85",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "167.85",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3402",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Liquid detergent, 1 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "40",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "145.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5800.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "522.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "522.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

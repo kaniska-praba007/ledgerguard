@@ -1,0 +1,308 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice containing seller, buyer, itemized products, and tax details."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Kongu Paints Distributors",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "14/2 Avinashi Road, Peelamedu, Coimbatore 641004, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "33AAKFK4821M1Z5",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.99
+        },
+        "invoice_number": {
+          "value": "KPD/2026-27/1184",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2026-11-03",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu",
+          "confidence": 0.95
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "44122.00",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "3970.98",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "3970.98",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "7941.96",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "52063.96",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "320910",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Interior Acrylic Emulsion - White, 20 L pail",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "6",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "3150.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "18900.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "1701.00",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "1701.00",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "320910",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Exterior Weathercoat Emulsion - Ivory, 10 L pail",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "4",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "2480.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "9920.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "892.80",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "892.80",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "321490",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Wall Putty (white cement based), 40 kg bag",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "10",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "845.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "8450.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "760.50",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "760.50",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "320890",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Synthetic Enamel Paint - Black, 1 L tin",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "24",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "285.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "6852.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "616.68",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "616.68",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

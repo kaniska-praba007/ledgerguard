@@ -1,0 +1,281 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice showing buyer and seller details, itemized goods, and IGST amounts."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Narmada Plast Industries",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "Plot 76, Phase II, GIDC Vatva, Ahmedabad 382445, Gujarat",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "24AAKFN5162D1ZG",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "NPI/2627/1381",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-18",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "94570.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "17022.60",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "17022.60",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "111792.60",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "392510",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Triple-layer water storage tank, 1000 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "10",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "5640.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "56400.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "10152.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "392510",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Triple-layer water storage tank, 500 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "12",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "2915.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "34980.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "6296.40",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "391740",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Tank connector and fittings set",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "22",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "145.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "3190.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "574.20",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "taxable_value",
+          "value": "94570.00",
+          "confidence": 1.0
+        },
+        {
+          "path": "tax_amount",
+          "value": "17022.60",
+          "confidence": 1.0
+        },
+        {
+          "path": "total_value",
+          "value": "111792.60",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}
