@@ -46,7 +46,7 @@ export function DeskShell({
     <div className="desk-paper flex min-h-dvh flex-1 flex-col text-ink">
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="relative z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5">
             <KaavalMascot variant="head" className="size-5 shrink-0" />
