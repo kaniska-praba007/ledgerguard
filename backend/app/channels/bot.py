@@ -34,6 +34,7 @@ from app.api.models import story as m
 from app.api.routes import IST
 from app.channels import links
 from app.channels.bill_checks import latest_extraction, result_text, why_text
+from app.channels.lines import localize
 from app.channels.port import (
     Button,
     ChannelAdapter,
@@ -63,7 +64,7 @@ from app.passports import practice
 from app.passports.actions import Doer, Refused, perform
 from app.passports.ask import answer, texts
 from app.passports.month import data_window
-from app.passports.people import choose_language, language_of
+from app.passports.people import choose_language, chosen_language
 from app.passports.snapshot import NoData, build_snapshot, business_id
 from app.passports.why import card_event, decision_view
 from app.ratelimit import ASKS, PROCESSING, UPLOADS, limiter
@@ -163,7 +164,7 @@ class Bot:
         if who is None:  # an unlinked chat learns nothing and can do nothing
             self.send(event.chat_id, say("en", "link_first"))
             return
-        lang = language_of(self.session, who.user)
+        lang = chat_language(self.session, who.user)
         if event.kind == "button":
             self._press(who, lang, event.button)
         elif event.kind == "file":
@@ -193,7 +194,7 @@ class Bot:
         if who is None:
             self.send(chat_id, say("en", "bad_code"))
             return
-        lang = language_of(self.session, who.user)
+        lang = chat_language(self.session, who.user)
         hello = say(lang, "linked", name=who.user.name, business=who.client.name)
         self.send(chat_id, f"{hello}\n\n{say(lang, 'help')}")
 
@@ -350,9 +351,11 @@ class Bot:
                 title = "q_use"
             elif p.kind == "confirm_reading":
                 title = "q_gstin"
-        lines = [f"{n}. {say(lang, title)}", self._facts(snapshot, p), p.why]
+        lines = [f"{n}. {say(lang, title)}", self._facts(snapshot, p), localize(p.why, lang)]
         if p.draft:
-            lines += ["", p.draft.text]
+            # a supplier message stays in the supplier's language; Kaaval's own questions don't
+            draft = p.draft.text if p.kind == "send_chase" else localize(p.draft.text, lang)
+            lines += ["", draft]
             if meaning := _meaning(snapshot, p, lang):
                 lines += ["", meaning]
         day = snapshot.as_of
@@ -819,7 +822,7 @@ class Bot:
                 return
 
     def _push_to(self, who: links.Identity, snapshot: m.StorySnapshot) -> None:
-        lang = language_of(self.session, who.user)
+        lang = chat_language(self.session, who.user)
         new = [
             p
             for p in self._mine(who, snapshot)
@@ -829,10 +832,15 @@ class Bot:
             return
         heading = say(lang, "header", business=who.client.name, date=nice(snapshot.as_of))
         shown = new[:MAX_PUSHED]
-        self._chat(who.chat_id).listed = [p.decision_id for p in shown]
+        # number on from the list this chat already has, so two cards never share a number
+        # and "/why 3" still means the third one
+        chat = self._chat(who.chat_id)
+        pending = {p.decision_id for p in self._mine(who, snapshot)}
+        kept = [d for d in (chat.listed or []) if d in pending]
+        chat.listed = kept + [p.decision_id for p in shown]
         self.session.commit()
         self.send(who.chat_id, heading)
-        for n, p in enumerate(shown, 1):
+        for n, p in enumerate(shown, len(kept) + 1):
             card = self._card(who, lang, snapshot, p, n)
             sent = ChannelOutbox(channel=self.channel, chat_id=who.chat_id, dedupe_key=p.id)
             self.session.add(sent)  # claimed first, so two pushes can't both send it
@@ -850,6 +858,11 @@ class Bot:
                 raise
         if len(new) > len(shown):
             self.send(who.chat_id, say(lang, "more", count=len(new) - len(shown)))
+
+
+def chat_language(session: Session, user) -> str:
+    """The bot speaks English unless the person picked a language themselves (/lang or the web)."""
+    return chosen_language(session, user) or "en"
 
 
 def _meaning(snapshot: m.StorySnapshot, p: m.Proposal, lang: str) -> str | None:
