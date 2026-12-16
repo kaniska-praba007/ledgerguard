@@ -139,9 +139,9 @@ const ta: DeepStrings<typeof en> = {
     creditConfirmed: "உறுதியான கிரெடிட்",
     // NEEDS NATIVE REVIEW
     matchedIn2b: "GSTR-2B-ல் பொருந்தியது",
-    stuck: "மாட்டியது",
+    stuck: "காத்திருக்கிறது",
     // NEEDS NATIVE REVIEW
-    missingFrom2b: "GSTR-2B-ல் இல்லை",
+    missingFrom2b: "இன்னும் GSTR-2B-ல் இல்லை",
     toPay: "கட்ட வேண்டியது",
     // NEEDS NATIVE REVIEW
     estGstPayable: "மதிப்பிடப்பட்ட GST செலுத்த வேண்டியது",
@@ -198,7 +198,7 @@ const ta: DeepStrings<typeof en> = {
       lenderNote: "சிறு வணிகக் கடன்களை முடிவு செய்யும்போது கடன் வழங்குநர்கள் பொதுவாக இத்தகைய GST பதிவுகளைப் பார்க்கிறார்கள். இது கடன் மதிப்பெண்ணோ கடன் வாய்ப்போ அல்ல.",
     },
     // NEEDS NATIVE REVIEW
-    billMissingTag: "பில் {billNo} · GSTR-2B-ல் இல்லை",
+    billMissingTag: "பில் {billNo} · இன்னும் GSTR-2B-ல் இல்லை",
     // NEEDS NATIVE REVIEW
     fixByLabel: "சப்ளையர் கடைசி நாள் {date}",
     // NEEDS NATIVE REVIEW
@@ -249,7 +249,7 @@ const ta: DeepStrings<typeof en> = {
       missed: "{supplier} கடைசி நாளை விட்டுட்டாங்க. {amount} ஜனவரில திரும்ப வரும்.",
       khata: "{toPay} கட்டுங்க, கடைசி நாள் {date}. {amount} ஜனவரில திரும்ப வரும்.",
       closed: "கணக்கு முடிஞ்சது. இந்த மாசம் உங்க நேரம் {minutes} நிமிஷம்.",
-      back: "{amount} கிரெடிட் திரும்ப வந்தது. {supplier} சரி பண்ணிட்டாங்க.",
+      back: "{amount} இப்போது உங்கள் GSTR-2B-ல் உள்ளது. {supplier} பில்லைச் சேர்த்தார்கள்.",
       // NEEDS NATIVE REVIEW
       heldForCa: "இதைப் பற்றி எனக்கு உறுதி இல்லாததால் {name}-கிட்ட கேட்டேன்.",
     },
@@ -306,7 +306,7 @@ const ta: DeepStrings<typeof en> = {
   chase: {
     title: "பில் {billNo}",
     billTotal: "{date} · வரியோட பில் மொத்தம் {total}",
-    stuck: "மாட்டியது",
+    stuck: "காத்திருக்கிறது",
     daysLeft: "{days, plural, =0 {கடைசி நாள்} one {இன்னும் # நாள்} other {இன்னும் # நாள்}}",
     compareTitle: "இந்த மாசம் நீங்க கட்டுவது",
     ifAdded: "{date}-க்குள்ள சேர்த்தா",
@@ -373,7 +373,7 @@ const ta: DeepStrings<typeof en> = {
     govMissing: "{date} அரசாங்க லிஸ்ட்ல இல்ல",
     govPresent: "{date} அரசாங்க லிஸ்ட்ல இருக்கு",
     moneyWaiting: "உங்க {amount} கிரெடிட் காத்திருக்கு",
-    moneyBack: "{amount} கிரெடிட் திரும்ப வந்தது",
+    moneyBack: "{amount} இப்போது உங்கள் GSTR-2B-ல்",
     now: "இப்போ",
     withBill: "பில் {billNo} சேர்ந்தா",
     tax: "வரி",
@@ -495,7 +495,7 @@ const ta: DeepStrings<typeof en> = {
     },
     // NEEDS NATIVE REVIEW
     causes: {
-      missing2b: "GSTR-2B-ல் இல்லை",
+      missing2b: "இன்னும் GSTR-2B-ல் இல்லை",
       rateCheck: "வரி விகித சரிபார்ப்பு",
       unexpectedIms: "எதிர்பாராத IMS பதிவு",
       verifyField: "படிப்பை உறுதி செய்",
@@ -528,7 +528,7 @@ const ta: DeepStrings<typeof en> = {
       missedCutoff: "{supplier} கடைசி நாளைத் தவறவிட்டார்: {amount} அடுத்த மாதத்திற்கு",
       depositReady: "{date}-க்குள் கட்ட வேண்டிய வரி: {amount}",
       final: "அரசாங்க லிஸ்ட் படி கணக்கு உறுதி",
-      verified: "{amount} கிரெடிட் திரும்ப வந்தது",
+      verified: "{amount} இப்போது உங்கள் GSTR-2B-ல்",
       learned: "நினைவு வெச்சேன்: {rule}",
       applied: "உங்க விதிப்படி: பில் {billNo} {name} சரிபார்க்கும் பட்டியல்ல",
       // NEEDS NATIVE REVIEW
@@ -688,7 +688,7 @@ const ta: DeepStrings<typeof en> = {
     },
   },
   closed: {
-    headline: "{amount} கிரெடிட் திரும்ப வந்தது",
+    headline: "{amount} இப்போது உங்கள் GSTR-2B-ல்",
     sub: "ஜனவரில {amount} குறைவா கட்டுவீங்க.",
     how: "எப்படி நடந்தது",
     proof: "ஆதாரம்: {date} அரசாங்க லிஸ்ட்",
@@ -733,7 +733,7 @@ const ta: DeepStrings<typeof en> = {
     chaseNotYet: "முதலாளி இன்னும் நினைவூட்டல. கடைசி நாள் {date}.",
     chaseOpened: "முதலாளி {date} அன்னைக்கு WhatsApp மெசேஜ் திறந்தாரு.",
     chaseMissed: "{date} கடைசி நாள் போயிடுச்சு; ஜனவரிக்கு போகுது.",
-    chaseClosed: "{date} அன்னைக்கு முடிஞ்சது: கிரெடிட் திரும்ப வந்தது.",
+    chaseClosed: "{date} அன்று முடிந்தது: பில் இப்போது உங்கள் GSTR-2B-ல் உள்ளது.",
     imsItem: "டைல்ஸ் பதிவு, வரி {amount}: எந்த பில்லோடயும் பொருந்தல.",
     imsAwaiting: "முதலாளி பதிலுக்கு காத்திருக்கு. யாரும் எதுவும் பண்ணலைன்னா {date} அன்னைக்கு ஏத்துக்கிட்டதா ஆயிடும்.",
     imsDeemed: "யாரும் எதுவும் பண்ணாததால {date} அன்னைக்கு ஏத்துக்கிட்டதா ஆயிடுச்சு. ரிட்டர்ன் போடறதுக்கு முன்னாடி இன்னும் reject பண்ணலாம்.",
@@ -1027,7 +1027,7 @@ const ta: DeepStrings<typeof en> = {
       gstnStatus: "GSTR-2B / IMS நிலை",
       taxAmount: "வரி / மொத்தம்",
       matchedRecovered: "அடுத்த 2B-ல் வந்தது",
-      missing2b: "GSTR-2B-ல் இல்லை",
+      missing2b: "இன்னும் GSTR-2B-ல் இல்லை",
       caClosed: "CA முடித்தார்",
       heldRate: "{printed} பில் vs {rule} விதி (நிறுத்தம்)",
       // NEEDS NATIVE REVIEW
@@ -1428,7 +1428,7 @@ const ta: DeepStrings<typeof en> = {
       unknown_in_2b: "உங்க கணக்கில் கொள்முதல் பில் இல்லை",
     },
     exceptionKinds: {
-      supplier_chase: "சப்ளையர் தாக்கலில் இல்லை",
+      supplier_chase: "இன்னும் GSTR-2B-ல் இல்லை",
       rate_mismatch: "வரி விகிதம் விதிப் பட்டியலிலிருந்து வேறுபடுகிறது",
       unknown_record: "அரசு பட்டியலில் அறிமுகமில்லாத பதிவு",
     },

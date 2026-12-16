@@ -141,9 +141,9 @@ const hi: DeepStrings<typeof en> = {
     creditConfirmed: "पक्का क्रेडिट",
     // NEEDS NATIVE REVIEW
     matchedIn2b: "GSTR-2B में मिलान",
-    stuck: "अटका हुआ",
+    stuck: "प्रतीक्षा में",
     // NEEDS NATIVE REVIEW
-    missingFrom2b: "GSTR-2B में नहीं मिला",
+    missingFrom2b: "अभी GSTR-2B में नहीं",
     toPay: "भरना है",
     // NEEDS NATIVE REVIEW
     estGstPayable: "अनुमानित देय GST",
@@ -200,7 +200,7 @@ const hi: DeepStrings<typeof en> = {
       lenderNote: "छोटे व्यवसायों के लोन तय करते समय ऋणदाता अक्सर ऐसे GST रिकॉर्ड देखते हैं। यह क्रेडिट स्कोर या लोन ऑफ़र नहीं है।",
     },
     // NEEDS NATIVE REVIEW
-    billMissingTag: "बिल {billNo} · GSTR-2B में नहीं",
+    billMissingTag: "बिल {billNo} · अभी GSTR-2B में नहीं",
     // NEEDS NATIVE REVIEW
     fixByLabel: "सप्लायर कट-ऑफ़ {date}",
     // NEEDS NATIVE REVIEW
@@ -251,7 +251,7 @@ const hi: DeepStrings<typeof en> = {
       missed: "{supplier} आख़िरी तारीख चूक गए। {amount} जनवरी में वापस आएगा।",
       khata: "{toPay} भरिए, आख़िरी तारीख {date}। {amount} जनवरी में वापस आएगा।",
       closed: "हिसाब बंद। इस महीने आपका समय {minutes} मिनट।",
-      back: "{amount} का क्रेडिट वापस आ गया। {supplier} ने ठीक कर दिया।",
+      back: "{amount} अब आपके GSTR-2B में है। {supplier} ने बिल जोड़ दिया।",
       // NEEDS NATIVE REVIEW
       heldForCa: "मुझे इस पर पक्का भरोसा नहीं था, इसलिए {name} से पूछा है।",
     },
@@ -308,7 +308,7 @@ const hi: DeepStrings<typeof en> = {
   chase: {
     title: "बिल {billNo}",
     billTotal: "{date} · टैक्स सहित बिल कुल {total}",
-    stuck: "अटका हुआ",
+    stuck: "प्रतीक्षा में",
     daysLeft: "{days, plural, =0 {आख़िरी दिन} one {# दिन बाकी} other {# दिन बाकी}}",
     compareTitle: "इस महीने आप भरेंगे",
     ifAdded: "{date} तक जुड़ा तो",
@@ -375,7 +375,7 @@ const hi: DeepStrings<typeof en> = {
     govMissing: "{date} की सरकारी सूची में नहीं",
     govPresent: "{date} की सरकारी सूची में है",
     moneyWaiting: "आपका {amount} क्रेडिट रुका है",
-    moneyBack: "{amount} का क्रेडिट वापस आ गया",
+    moneyBack: "{amount} अब आपके GSTR-2B में",
     now: "अभी",
     withBill: "बिल {billNo} जुड़ने पर",
     tax: "टैक्स",
@@ -497,7 +497,7 @@ const hi: DeepStrings<typeof en> = {
     },
     // NEEDS NATIVE REVIEW
     causes: {
-      missing2b: "GSTR-2B में नहीं",
+      missing2b: "अभी GSTR-2B में नहीं",
       rateCheck: "दर जाँच",
       unexpectedIms: "अनचाही IMS प्रविष्टि",
       verifyField: "पाठन की पुष्टि करें",
@@ -530,7 +530,7 @@ const hi: DeepStrings<typeof en> = {
       missedCutoff: "{supplier} आख़िरी तारीख चूके: {amount} अगले महीने में गया",
       depositReady: "{date} तक भरने वाला टैक्स: {amount}",
       final: "सरकारी सूची से हिसाब पक्का",
-      verified: "{amount} का क्रेडिट वापस",
+      verified: "{amount} अब आपके GSTR-2B में",
       learned: "याद रखा: {rule}",
       applied: "आपके नियम से: बिल {billNo} {name} की जाँच सूची में",
       // NEEDS NATIVE REVIEW
@@ -690,7 +690,7 @@ const hi: DeepStrings<typeof en> = {
     },
   },
   closed: {
-    headline: "{amount} का क्रेडिट वापस",
+    headline: "{amount} अब आपके GSTR-2B में",
     sub: "जनवरी में {amount} कम भरना होगा।",
     how: "कैसे हुआ",
     proof: "सबूत: {date} की सरकारी सूची",
@@ -735,7 +735,7 @@ const hi: DeepStrings<typeof en> = {
     chaseNotYet: "मालिक ने अभी याद नहीं दिलाया। आख़िरी तारीख {date}।",
     chaseOpened: "मालिक ने {date} को WhatsApp संदेश खोला।",
     chaseMissed: "{date} की आख़िरी तारीख निकल गई; जनवरी में गया।",
-    chaseClosed: "{date} को बंद: क्रेडिट वापस आया।",
+    chaseClosed: "{date} को बंद: बिल अब आपके GSTR-2B में है।",
     imsItem: "टाइल्स रिकॉर्ड, टैक्स {amount}: किसी बिल से नहीं मिलता।",
     imsAwaiting: "मालिक के जवाब का इंतज़ार। कोई कुछ न करे तो {date} को मान लिया जाएगा।",
     imsDeemed: "किसी ने कुछ नहीं किया, इसलिए {date} को मान लिया गया। रिटर्न भरने से पहले अब भी reject किया जा सकता है।",
@@ -1029,7 +1029,7 @@ const hi: DeepStrings<typeof en> = {
       gstnStatus: "GSTR-2B / IMS स्थिति",
       taxAmount: "टैक्स / कुल",
       matchedRecovered: "अगले 2B में प्राप्त",
-      missing2b: "GSTR-2B में नहीं",
+      missing2b: "अभी GSTR-2B में नहीं",
       caClosed: "CA ने बंद किया",
       heldRate: "{printed} बिल बनाम {rule} दर (रोका गया)",
       // NEEDS NATIVE REVIEW
@@ -1430,7 +1430,7 @@ const hi: DeepStrings<typeof en> = {
       unknown_in_2b: "खाते में कोई ख़रीद बिल नहीं",
     },
     exceptionKinds: {
-      supplier_chase: "सप्लायर रिटर्न में छूटा",
+      supplier_chase: "अभी GSTR-2B में नहीं",
       rate_mismatch: "टैक्स दर नियम सूची से अलग है",
       unknown_record: "सरकारी सूची में अपरिचित प्रविष्टि",
     },

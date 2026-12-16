@@ -139,9 +139,9 @@ const kn: DeepStrings<typeof en> = {
     creditConfirmed: "ಖಚಿತ ಕ್ರೆಡಿಟ್",
     // NEEDS NATIVE REVIEW
     matchedIn2b: "GSTR-2B ನಲ್ಲಿ ಹೊಂದಾಣಿಕೆ",
-    stuck: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ",
+    stuck: "ಕಾಯುತ್ತಿದೆ",
     // NEEDS NATIVE REVIEW
-    missingFrom2b: "GSTR-2B ನಲ್ಲಿ ಕಾಣಿಸಿಲ್ಲ",
+    missingFrom2b: "ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
     toPay: "ಪಾವತಿಸಬೇಕಾದದ್ದು",
     // NEEDS NATIVE REVIEW
     estGstPayable: "ಅಂದಾಜು ಪಾವತಿಸಬೇಕಾದ GST",
@@ -198,7 +198,7 @@ const kn: DeepStrings<typeof en> = {
       lenderNote: "ಸಣ್ಣ ಉದ್ಯಮಗಳಿಗೆ ಸಾಲ ನಿರ್ಧರಿಸುವಾಗ ಸಾಲದಾತರು ಸಾಮಾನ್ಯವಾಗಿ ಇಂತಹ GST ದಾಖಲೆಗಳನ್ನು ನೋಡುತ್ತಾರೆ. ಇದು ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಅಥವಾ ಸಾಲದ ಆಫರ್ ಅಲ್ಲ.",
     },
     // NEEDS NATIVE REVIEW
-    billMissingTag: "ಬಿಲ್ {billNo} · GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+    billMissingTag: "ಬಿಲ್ {billNo} · ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
     // NEEDS NATIVE REVIEW
     fixByLabel: "ಪೂರೈಕೆದಾರರ ಗಡುವು {date}",
     // NEEDS NATIVE REVIEW
@@ -249,7 +249,7 @@ const kn: DeepStrings<typeof en> = {
       missed: "{supplier} ಅವರು ಕೊನೆಯ ದಿನ ತಪ್ಪಿಸಿದರು. {amount} ಜನವರಿಯಲ್ಲಿ ವಾಪಸ್ ಬರುತ್ತದೆ.",
       khata: "{toPay} ಪಾವತಿಸಿ, ಕೊನೆಯ ದಿನ {date}. {amount} ಜನವರಿಯಲ್ಲಿ ವಾಪಸ್ ಬರುತ್ತದೆ.",
       closed: "ಲೆಕ್ಕ ಮುಗಿಯಿತು. ಈ ತಿಂಗಳು ನಿಮ್ಮ ಸಮಯ {minutes} ನಿಮಿಷ.",
-      back: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು. {supplier} ಸರಿಪಡಿಸಿದರು.",
+      back: "{amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿದೆ. {supplier} ಬಿಲ್ ಸೇರಿಸಿದ್ದಾರೆ.",
       // NEEDS NATIVE REVIEW
       heldForCa: "ಈ ಬಗ್ಗೆ ನನಗೆ ಖಚಿತವಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ {name} ಅವರನ್ನು ಕೇಳಿದ್ದೇನೆ.",
     },
@@ -306,7 +306,7 @@ const kn: DeepStrings<typeof en> = {
   chase: {
     title: "ಬಿಲ್ {billNo}",
     billTotal: "{date} · ತೆರಿಗೆ ಸೇರಿ ಬಿಲ್ ಒಟ್ಟು {total}",
-    stuck: "ಸಿಕ್ಕಿಹಾಕಿಕೊಂಡಿದೆ",
+    stuck: "ಕಾಯುತ್ತಿದೆ",
     daysLeft: "{days, plural, =0 {ಕೊನೆಯ ದಿನ} one {ಇನ್ನು # ದಿನ} other {ಇನ್ನು # ದಿನ}}",
     compareTitle: "ಈ ತಿಂಗಳು ನೀವು ಪಾವತಿಸುವುದು",
     ifAdded: "{date} ರೊಳಗೆ ಸೇರಿಸಿದರೆ",
@@ -373,7 +373,7 @@ const kn: DeepStrings<typeof en> = {
     govMissing: "{date} ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ",
     govPresent: "{date} ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಇದೆ",
     moneyWaiting: "ನಿಮ್ಮ {amount} ಕ್ರೆಡಿಟ್ ಕಾಯುತ್ತಿದೆ",
-    moneyBack: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು",
+    moneyBack: "{amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ",
     now: "ಈಗ",
     withBill: "ಬಿಲ್ {billNo} ಸೇರಿದರೆ",
     tax: "ತೆರಿಗೆ",
@@ -495,7 +495,7 @@ const kn: DeepStrings<typeof en> = {
     },
     // NEEDS NATIVE REVIEW
     causes: {
-      missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+      missing2b: "ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       rateCheck: "ದರ ಪರಿಶೀಲನೆ",
       unexpectedIms: "ಅನಿರೀಕ್ಷಿತ IMS ದಾಖಲೆ",
       verifyField: "ಓದುವಿಕೆ ಖಚಿತಪಡಿಸಿ",
@@ -528,7 +528,7 @@ const kn: DeepStrings<typeof en> = {
       missedCutoff: "{supplier} ಕೊನೆಯ ದಿನ ತಪ್ಪಿಸಿದರು: {amount} ಮುಂದಿನ ತಿಂಗಳಿಗೆ",
       depositReady: "{date} ರೊಳಗೆ ಕಟ್ಟಬೇಕಾದ ತೆರಿಗೆ: {amount}",
       final: "ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಿಂದ ಲೆಕ್ಕ ಖಚಿತ",
-      verified: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು",
+      verified: "{amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ",
       learned: "ನೆನಪಿಟ್ಟುಕೊಂಡೆ: {rule}",
       applied: "ನಿಮ್ಮ ನಿಯಮದಂತೆ: ಬಿಲ್ {billNo} {name} ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯಲ್ಲಿ",
       // NEEDS NATIVE REVIEW
@@ -688,7 +688,7 @@ const kn: DeepStrings<typeof en> = {
     },
   },
   closed: {
-    headline: "{amount} ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು",
+    headline: "{amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿ",
     sub: "ಜನವರಿಯಲ್ಲಿ {amount} ಕಡಿಮೆ ಕಟ್ಟುತ್ತೀರಿ.",
     how: "ಹೇಗೆ ಆಯಿತು",
     proof: "ಪುರಾವೆ: {date} ಸರ್ಕಾರಿ ಪಟ್ಟಿ",
@@ -733,7 +733,7 @@ const kn: DeepStrings<typeof en> = {
     chaseNotYet: "ಮಾಲೀಕರು ಇನ್ನೂ ನೆನಪಿಸಿಲ್ಲ. ಕೊನೆಯ ದಿನ {date}.",
     chaseOpened: "ಮಾಲೀಕರು {date} ರಂದು WhatsApp ಸಂದೇಶ ತೆರೆದರು.",
     chaseMissed: "{date} ರ ಕೊನೆಯ ದಿನ ಕಳೆಯಿತು; ಜನವರಿಗೆ ಮುಂದೂಡಲಾಗಿದೆ.",
-    chaseClosed: "{date} ರಂದು ಮುಗಿಯಿತು: ಕ್ರೆಡಿಟ್ ವಾಪಸ್ ಬಂತು.",
+    chaseClosed: "{date} ರಂದು ಮುಚ್ಚಲಾಗಿದೆ: ಬಿಲ್ ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿದೆ.",
     imsItem: "ಟೈಲ್ಸ್ ದಾಖಲೆ, ತೆರಿಗೆ {amount}: ಯಾವ ಬಿಲ್‌ಗೂ ಹೊಂದುತ್ತಿಲ್ಲ.",
     imsAwaiting: "ಮಾಲೀಕರ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ. ಯಾರೂ ಏನೂ ಮಾಡದಿದ್ದರೆ {date} ರಂದು ಸ್ವೀಕೃತವೆಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.",
     imsDeemed: "ಯಾರೂ ಏನೂ ಮಾಡದ ಕಾರಣ {date} ರಂದು ಸ್ವೀಕೃತವೆಂದು ಪರಿಗಣಿಸಲಾಯಿತು. ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವ ಮೊದಲು ಇನ್ನೂ reject ಮಾಡಬಹುದು.",
@@ -1027,7 +1027,7 @@ const kn: DeepStrings<typeof en> = {
       gstnStatus: "GSTR-2B / IMS ಸ್ಥಿತಿ",
       taxAmount: "ತೆರಿಗೆ / ಒಟ್ಟು",
       matchedRecovered: "ಮುಂದಿನ 2B ಯಲ್ಲಿ ಬಂದಿದೆ",
-      missing2b: "GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
+      missing2b: "ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       caClosed: "CA ಮುಕ್ತಾಯಗೊಳಿಸಿದರು",
       heldRate: "{printed} ಬಿಲ್ vs {rule} ನಿಯಮ (ತಡೆ)",
       // NEEDS NATIVE REVIEW
@@ -1428,7 +1428,7 @@ const kn: DeepStrings<typeof en> = {
       unknown_in_2b: "ನಿಮ್ಮ ಪುಸ್ತಕದಲ್ಲಿ ಖರೀದಿ ಬಿಲ್ ಇಲ್ಲ",
     },
     exceptionKinds: {
-      supplier_chase: "ಪೂರೈಕೆದಾರರ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಇಲ್ಲ",
+      supplier_chase: "ಇನ್ನೂ GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
       rate_mismatch: "ತೆರಿಗೆ ದರ ನಿಯಮ ಪಟ್ಟಿಗಿಂತ ಭಿನ್ನವಾಗಿದೆ",
       unknown_record: "ಸರ್ಕಾರಿ ಪಟ್ಟಿಯಲ್ಲಿ ಅಪರಿಚಿತ ದಾಖಲೆ",
     },
