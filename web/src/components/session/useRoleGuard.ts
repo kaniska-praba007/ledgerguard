@@ -8,7 +8,15 @@ import { useDemo } from "@/lib/demo/demo";
 import { personByRole, useStoryStatus } from "@/lib/story/repo";
 import type { Role } from "@/lib/story/types";
 import { useSession } from "@/components/session/SessionProvider";
-import { HOME_BY_ROLE, langFor, signInAs, useLangPrefs } from "@/lib/session/session";
+import { chooseLang, HOME_BY_ROLE, langFor, signInAs, useLangPrefs } from "@/lib/session/session";
+
+/**
+ * True until the first language decision after a full page load. A link opened from outside the
+ * app (/ta/khata shared on WhatsApp) carries the language the sender meant, so on that first
+ * load the URL wins and becomes the person's choice. In-app moves (a person switch in Story
+ * mode) still follow each person's own language.
+ */
+let firstLoad = true;
 
 /**
  * Keeps each screen with its owner and in that person's language:
@@ -44,6 +52,13 @@ export function useRoleGuard(roles: Role[], enabled = true) {
       return;
     }
     const want = langFor(me, prefs);
+    if (firstLoad) {
+      firstLoad = false;
+      if (want !== locale) {
+        chooseLang(me.id, locale as typeof want);
+        return;
+      }
+    }
     if (want !== locale) router.replace(`${pathname}${window.location.search}`, { locale: want });
     // roles is compared through roleKey
     // eslint-disable-next-line react-hooks/exhaustive-deps
