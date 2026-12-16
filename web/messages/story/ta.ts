@@ -183,6 +183,20 @@ const ta: DeepStrings<typeof en> = {
     viewAllBills: "பில்கள் பார்",
     // NEEDS NATIVE REVIEW
     needsApprovalBadge: "உங்கள் ஒப்புதல் தேவை",
+    cleanBooks: {
+      title: "{month}-ல் காவல் காத்தவை",
+      sample: "மாதிரி",
+      creditLabel: "GSTR-2B-க்குக் கொண்டுவந்த கிரெடிட்",
+      creditNote: "பில் {billNo}-ன் {amount} இப்போது உங்கள் GSTR-2B-ல் உள்ளது. அதை எப்படிப் பயன்படுத்துவது என்பதை உங்கள் CA உறுதி செய்வார்.",
+      recordTitle: "சுத்தமான கணக்குப் பதிவு: {total}-ல் {done}",
+      itemChase: "விடுபட்ட பில் GSTR-2B-ல் வரும் வரை பின்தொடரப்பட்டது",
+      itemIms: "தெரியாத அரசுப் பட்டியல் பதிவு தானாக ஏற்கப்படும் முன் நிராகரிக்கப்பட்டது",
+      itemRate: "வரி விகிதப் பிழை உங்கள் CA-வுடன் தீர்க்கப்பட்டது",
+      itemCa: "மாதக் கணக்கில் உங்கள் CA கையொப்பம்",
+      doneSr: "முடிந்தது:",
+      notDoneSr: "இன்னும் இல்லை:",
+      lenderNote: "சிறு வணிகக் கடன்களை முடிவு செய்யும்போது கடன் வழங்குநர்கள் பொதுவாக இத்தகைய GST பதிவுகளைப் பார்க்கிறார்கள். இது கடன் மதிப்பெண்ணோ கடன் வாய்ப்போ அல்ல.",
+    },
     // NEEDS NATIVE REVIEW
     billMissingTag: "பில் {billNo} · GSTR-2B-ல் இல்லை",
     // NEEDS NATIVE REVIEW

@@ -43,6 +43,7 @@ import { cn } from "cn";
 import { ClosedStamp } from "./ClosedStamp";
 import { Figure } from "./Figure";
 import { FigureWhyButton } from "./FigureTraceSheet";
+import { CleanBooksCard } from "./CleanBooksCard";
 import { KaavalAssistant } from "./KaavalAssistant";
 import { KaavalMascot } from "./KaavalMascot";
 import { KaavalSays } from "./KaavalSays";
@@ -324,6 +325,9 @@ export function KhataScreen() {
             </Link>
           </div>
         </section>
+
+        {/* Prototype: what the month's compliance work protected (the growth beat) */}
+        <CleanBooksCard />
 
         {/* Second-skin Ask Kaaval dashboard assistant */}
         <KaavalAssistant />

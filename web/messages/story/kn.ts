@@ -183,6 +183,20 @@ const kn: DeepStrings<typeof en> = {
     viewAllBills: "ಬಿಲ್ ನೋಡಿ",
     // NEEDS NATIVE REVIEW
     needsApprovalBadge: "ನಿಮ್ಮ ಅನುಮೋದನೆ ಬೇಕು",
+    cleanBooks: {
+      title: "{month} ರಲ್ಲಿ ಕಾವಲ್ ಕಾಪಾಡಿದ್ದು",
+      sample: "ಮಾದರಿ",
+      creditLabel: "GSTR-2B ಗೆ ತಂದ ಕ್ರೆಡಿಟ್",
+      creditNote: "ಬಿಲ್ {billNo} ರ {amount} ಈಗ ನಿಮ್ಮ GSTR-2B ನಲ್ಲಿದೆ. ಅದರ ಬಳಕೆಯನ್ನು ನಿಮ್ಮ CA ದೃಢಪಡಿಸುತ್ತಾರೆ.",
+      recordTitle: "ಸ್ವಚ್ಛ ಲೆಕ್ಕ ದಾಖಲೆ: {total} ರಲ್ಲಿ {done}",
+      itemChase: "ಕಾಣೆಯಾದ ಬಿಲ್ GSTR-2B ಗೆ ಬರುವವರೆಗೆ ಹಿಂಬಾಲಿಸಲಾಯಿತು",
+      itemIms: "ಅಪರಿಚಿತ ಸರ್ಕಾರಿ ಪಟ್ಟಿಯ ದಾಖಲೆಯನ್ನು ಸ್ವಯಂ ಸ್ವೀಕಾರಕ್ಕೆ ಮೊದಲು ತಿರಸ್ಕರಿಸಲಾಯಿತು",
+      itemRate: "ತೆರಿಗೆ ದರ ದೋಷವನ್ನು ನಿಮ್ಮ CA ಜೊತೆ ಬಗೆಹರಿಸಲಾಯಿತು",
+      itemCa: "ತಿಂಗಳ ಲೆಕ್ಕಕ್ಕೆ ನಿಮ್ಮ CA ಸಹಿ",
+      doneSr: "ಮುಗಿದಿದೆ:",
+      notDoneSr: "ಇನ್ನೂ ಇಲ್ಲ:",
+      lenderNote: "ಸಣ್ಣ ಉದ್ಯಮಗಳಿಗೆ ಸಾಲ ನಿರ್ಧರಿಸುವಾಗ ಸಾಲದಾತರು ಸಾಮಾನ್ಯವಾಗಿ ಇಂತಹ GST ದಾಖಲೆಗಳನ್ನು ನೋಡುತ್ತಾರೆ. ಇದು ಕ್ರೆಡಿಟ್ ಸ್ಕೋರ್ ಅಥವಾ ಸಾಲದ ಆಫರ್ ಅಲ್ಲ.",
+    },
     // NEEDS NATIVE REVIEW
     billMissingTag: "ಬಿಲ್ {billNo} · GSTR-2B ನಲ್ಲಿ ಇಲ್ಲ",
     // NEEDS NATIVE REVIEW
