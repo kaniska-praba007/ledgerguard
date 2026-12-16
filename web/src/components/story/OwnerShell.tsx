@@ -85,7 +85,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
 
-      <header className="border-b border-paper-edge bg-surface/95 backdrop-blur">
+      <header className="relative z-30 border-b border-paper-edge bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 @3xl/app:px-5">
           <div className="flex shrink-0 items-center gap-2">
             <Link href="/khata" className="flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-brass">

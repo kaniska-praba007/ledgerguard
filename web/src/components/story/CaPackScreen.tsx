@@ -219,7 +219,7 @@ export function CaPackScreen() {
       <ComplianceLine />
       {killSwitch && <KillSwitchBanner />}
 
-      <header className="no-print border-b border-paper-edge bg-surface/95 backdrop-blur">
+      <header className="no-print relative z-30 border-b border-paper-edge bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <Link

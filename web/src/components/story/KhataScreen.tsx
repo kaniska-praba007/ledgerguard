@@ -262,8 +262,9 @@ export function KhataScreen() {
             )}
 
             {close && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-stamp/25 bg-stamp/5 px-3.5 py-2.5">
-                <div className="min-w-0 space-y-0.5 text-xs text-ink-soft">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-stamp/25 bg-stamp/5 px-3.5 py-2.5">
+                {/* wraps under the text when narrow (Tamil/Kannada run longer), so the tilted stamp never covers it */}
+                <div className="min-w-[11rem] flex-1 space-y-0.5 text-xs text-ink-soft">
                   <p className="font-medium text-ink">{t("monthFinalNote")}</p>
                   <p>{t("matchingNotEligibility")}</p>
                 </div>
