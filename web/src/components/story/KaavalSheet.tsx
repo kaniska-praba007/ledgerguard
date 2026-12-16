@@ -14,17 +14,20 @@ export function KaavalSheet({
   title,
   pose = "head",
   children,
+  modal = true,
 }: {
   open: boolean;
   onClose: () => void;
   title: React.ReactNode;
   pose?: KaavalVariant;
   children: React.ReactNode;
+  modal?: boolean;
 }) {
   return (
     <Sheet
       open={open}
       onClose={onClose}
+      modal={modal}
       title={
         <span className="flex items-center gap-2.5">
           <KaavalMascot variant={pose} size={pose === "head" ? "sm" : "md"} />

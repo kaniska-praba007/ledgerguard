@@ -61,10 +61,12 @@ export function AgentTraceSheet({
   open,
   onClose,
   target,
+  modal = true,
 }: {
   open: boolean;
   onClose: () => void;
   target: TraceTarget;
+  modal?: boolean;
 }) {
   const t = useTranslations("story.agentTrace");
   const tCommon = useTranslations("story.common");
@@ -298,6 +300,7 @@ export function AgentTraceSheet({
   return (
     <KaavalSheet
       open={open}
+      modal={modal}
       onClose={() => {
         stopReplay();
         onClose();
