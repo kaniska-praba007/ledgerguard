@@ -191,7 +191,16 @@ export function useAgentText(story: StorySnapshot) {
   function proposalWhy(p: Proposal): string {
     const b = caseBill(p.caseId) ?? bill(p.params?.billId ?? p.question?.billId);
     const supplier = b ? supplierName(b.supplierId) : supplierName(p.params?.supplierId);
-    if (p.kind === "send_chase") return t("proposal.whyChase", { supplier });
+    if (p.kind === "send_chase") {
+      const c = story.cases.find((x) => x.id === p.caseId);
+      if (c?.kind === "rate_mismatch") {
+        return t("proposal.whyRate", {
+          printed: `${c.printedRate.replace(/\.0+$/, "")}%`,
+          rule: `${c.ruleRate.replace(/\.0+$/, "")}%`,
+        });
+      }
+      return t("proposal.whyChase", { supplier });
+    }
     if (p.kind === "ims_action") return t("proposal.whyIms");
     if (p.kind === "remember_rule") {
       const rule = ruleOf(p.ruleId);

@@ -422,6 +422,7 @@ const en = {
     },
     causes: {
       missing2b: "Missing from GSTR-2B",
+      rateCheck: "Rate check",
       unexpectedIms: "Unexpected IMS record",
       verifyField: "Confirm reading",
       verifyMatch: "Confirm match",
@@ -536,6 +537,7 @@ const en = {
       uploadNeeded: "Upload the next government list",
       closeCase: "Close case for bill {billNo}",
       whyChase: "Not in your GSTR-2B yet",
+      whyRate: "Bill charges {printed}; the rate list says {rule}",
       whyIms: "No bill in your books",
       whyRule: "Next time I'll put it in {name}'s list without asking",
       whyRuleMatch: "Next time I'll match similar bill numbers by myself",
