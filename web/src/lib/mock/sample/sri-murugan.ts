@@ -227,6 +227,14 @@ export const MONTH_NOV: Omit<MonthFigures, "basis"> = {
   source: R2_WORKED,
 };
 
+/** November figures once the CA keeps the shop-floor tiles credit (story oracle, 14 Dec). */
+export const MONTH_NOV_TILES_KEPT = {
+  creditConfirmed: "62600.00",
+  toPay: "28000.00",
+  toPayIfFixed: "19000.00",
+  creditIfFixed: "71600.00",
+} as const;
+
 /** Chase case dates for bill 0457 (R8 §5.1 steps 4–15). */
 export const CHASE_DATES = {
   flaggedOn: "2026-12-08",
