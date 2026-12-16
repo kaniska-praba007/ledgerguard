@@ -53,10 +53,10 @@ _T: dict[str, tuple[str, str, str, str]] = {
         "Kaaval ने इस तारीख तक की जाँच अभी नहीं की है। उन्हें देखने के लिए वेब डेमो में यह तारीख खोलें।",
     ),
     "numbers": (
-        "Month {period}\nTax collected on sales: {collected}\nCredit confirmed: {credit}\nStuck: {stuck}\nTo pay by {pay_by}: {to_pay}\n{basis}",
-        "மாதம் {period}\nவிற்பனையில் வசூலித்த வரி: {collected}\nஉறுதியான கிரெடிட்: {credit}\nசிக்கியுள்ளது: {stuck}\n{pay_by}-க்குள் செலுத்த வேண்டியது: {to_pay}\n{basis}",
-        "ತಿಂಗಳು {period}\nಮಾರಾಟದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ: {collected}\nದೃಢಪಟ್ಟ ಕ್ರೆಡಿಟ್: {credit}\nಸಿಲುಕಿರುವುದು: {stuck}\n{pay_by} ಒಳಗೆ ಪಾವತಿಸಬೇಕಾದದ್ದು: {to_pay}\n{basis}",
-        "महीना {period}\nबिक्री पर लिया गया टैक्स: {collected}\nपक्का क्रेडिट: {credit}\nअटका हुआ: {stuck}\n{pay_by} तक देना है: {to_pay}\n{basis}",
+        "Month {period}\nTax collected on sales: {collected}\nCredit confirmed: {credit}\nCredit waiting: {stuck}\nTo pay by {pay_by}: {to_pay}\n{basis}",
+        "மாதம் {period}\nவிற்பனையில் வசூலித்த வரி: {collected}\nஉறுதியான கிரெடிட்: {credit}\nகாத்திருக்கும் கிரெடிட்: {stuck}\n{pay_by}-க்குள் செலுத்த வேண்டியது: {to_pay}\n{basis}",
+        "ತಿಂಗಳು {period}\nಮಾರಾಟದಲ್ಲಿ ಸಂಗ್ರಹಿಸಿದ ತೆರಿಗೆ: {collected}\nದೃಢಪಟ್ಟ ಕ್ರೆಡಿಟ್: {credit}\nಕಾಯುತ್ತಿರುವ ಕ್ರೆಡಿಟ್: {stuck}\n{pay_by} ಒಳಗೆ ಪಾವತಿಸಬೇಕಾದದ್ದು: {to_pay}\n{basis}",
+        "महीना {period}\nबिक्री पर लिया गया टैक्स: {collected}\nपक्का क्रेडिट: {credit}\nप्रतीक्षारत क्रेडिट: {stuck}\n{pay_by} तक देना है: {to_pay}\n{basis}",
     ),
     "basis_estimate": (
         "Estimate: the final government list (GSTR-2B) is not in yet.",
