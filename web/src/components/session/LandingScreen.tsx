@@ -84,8 +84,9 @@ export function LandingScreen() {
               {t("trustLine")}
             </p>
             <h1 id="landing-title" className="font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl">
-              {tApp("name")}
+              {t("title")}
             </h1>
+            <p className="font-display text-lg font-medium leading-snug text-bahi sm:text-xl">{t("tagline")}</p>
             <p className="text-lg leading-relaxed text-ink-soft sm:text-xl">
               {t("promise")}
             </p>

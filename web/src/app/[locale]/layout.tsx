@@ -69,7 +69,7 @@ const kalam = Kalam({
 });
 
 export const metadata: Metadata = {
-  title: "LedgerGuard",
+  title: "LedgerGuard AI",
   description:
     "Your GST credit, chased and closed, in your language. Synthetic data, simulated filing, not advice.",
 };

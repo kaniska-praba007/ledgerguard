@@ -1020,6 +1020,8 @@ const en = {
     leaveSession: "Leave session",
   },
   landing: {
+    title: "LedgerGuard AI",
+    tagline: "An agentic compliance resolution network for India’s micro-enterprises",
     promise: "Turns small businesses' bills into accountant-ready records and follows every GST discrepancy through to human sign-off.",
     trustLine: "Never files · Asks your OK · Sends tax-rule questions to your CA",
     doorsHeading: "Choose how to explore LedgerGuard",

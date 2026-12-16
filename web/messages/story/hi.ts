@@ -1154,6 +1154,8 @@ const hi: DeepStrings<typeof en> = {
   },
   // NEEDS NATIVE REVIEW
   landing: {
+    title: "LedgerGuard AI",
+    tagline: "भारत के सूक्ष्म उद्यमों के लिए एजेंटिक अनुपालन समाधान नेटवर्क",
     promise: "छोटे व्यापारों के बिलों को मुनीम-तैयार रिकॉर्ड में बदलता है और हर GST अंतर को मानवीय मंज़ूरी तक आगे बढ़ाता है।",
     trustLine: "कभी फ़ाइल नहीं करता · आपकी मंज़ूरी माँगता है · टैक्स-नियम सवाल आपके CA को भेजता है",
     doorsHeading: "LedgerGuard देखने का तरीक़ा चुनें",
