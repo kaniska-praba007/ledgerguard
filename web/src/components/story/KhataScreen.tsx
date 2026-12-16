@@ -71,6 +71,7 @@ export function KhataScreen() {
   const t = useTranslations("story.khata");
   const tNeeds = useTranslations("story.needs");
   const tShell = useTranslations("story.shell");
+  const tSend = useTranslations("story.send");
   const locale = useLocale() as Lang;
   const { story, state, me, mockActive } = useStory();
   const { month, close } = story;
@@ -124,6 +125,15 @@ export function KhataScreen() {
   const showUnknownSpotlight = !showChaseSpotlight && unknown?.status === "awaiting_owner";
   const remainingNeeds = pendingNeeds.filter((p) => !(showChaseSpotlight && p.kind === "send_chase" && p.caseId === chase?.id));
 
+  // Live and mock: once the owner approved the reminder, the hero card says so instead of "Needs your approval".
+  const heroMsg = chase ? liveMessageStatus(story, state, chase.id, 1, mockActive) : {};
+  const heroApprovedLabel = heroMsg.approved
+    ? tSend("approvedBy", {
+        name: personById(story, heroMsg.approved.by)?.name ?? heroMsg.approved.by,
+        date: formatStoryDate(heroMsg.approved.on, locale, "day"),
+        time: heroMsg.approved.time ?? "",
+      }).replace(/,\s*$/, "")
+    : null;
   const msgId = chase ? messageIdFor(chase, 1) : null;
   const sendProposal = chase ? findSendProposal(story, chase.id, 1) : undefined;
   const draftLang: Lang = sendProposal?.draft?.lang ?? supplier?.lang ?? "kn";
@@ -342,10 +352,17 @@ export function KhataScreen() {
                 <KaavalMascot variant="head" size="xs" />
                 <span className="text-sm font-semibold">{tShell("kaavalName")}</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
-                <StatusIcon state="approval" className="size-4" />
-                {t("needsApprovalBadge")}
-              </span>
+              {heroApprovedLabel ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-settled/15 px-2.5 py-0.5 text-xs font-semibold text-paper">
+                  <StatusIcon state="done" className="size-4" />
+                  {heroApprovedLabel}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
+                  <StatusIcon state="approval" className="size-4" />
+                  {t("needsApprovalBadge")}
+                </span>
+              )}
             </div>
 
             <div className="space-y-2.5 p-3.5 sm:p-4">
