@@ -185,6 +185,20 @@ const hi: DeepStrings<typeof en> = {
     viewAllBills: "बिल देखें",
     // NEEDS NATIVE REVIEW
     needsApprovalBadge: "आपकी मंज़ूरी चाहिए",
+    cleanBooks: {
+      title: "{month} में कावल ने क्या बचाया",
+      sample: "नमूना",
+      creditLabel: "GSTR-2B में लाया गया क्रेडिट",
+      creditNote: "बिल {billNo} के {amount} अब आपके GSTR-2B में हैं। इसका उपयोग आपके CA तय करेंगे।",
+      recordTitle: "साफ़ बहीखाता रिकॉर्ड: {total} में से {done}",
+      itemChase: "छूटा बिल GSTR-2B में आने तक ट्रैक किया गया",
+      itemIms: "अनजान सरकारी-सूची रिकॉर्ड अपने-आप स्वीकार होने से पहले अस्वीकार किया गया",
+      itemRate: "टैक्स दर की गलती आपके CA के साथ सुलझाई गई",
+      itemCa: "महीने के खाते पर आपके CA का साइन-ऑफ़",
+      doneSr: "हो गया:",
+      notDoneSr: "अभी नहीं:",
+      lenderNote: "छोटे व्यवसायों के लोन तय करते समय ऋणदाता अक्सर ऐसे GST रिकॉर्ड देखते हैं। यह क्रेडिट स्कोर या लोन ऑफ़र नहीं है।",
+    },
     // NEEDS NATIVE REVIEW
     billMissingTag: "बिल {billNo} · GSTR-2B में नहीं",
     // NEEDS NATIVE REVIEW
