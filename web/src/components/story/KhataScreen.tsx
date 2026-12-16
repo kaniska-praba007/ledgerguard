@@ -11,6 +11,7 @@ import {
   FileText,
   Send,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { GovListIcon, StatusIcon, SupplierIcon, type StatusState } from "@/components/icons/vocab";
@@ -341,6 +342,12 @@ export function KhataScreen() {
 
         {/* Second-skin Ask Kaaval dashboard assistant */}
         <KaavalAssistant />
+
+        {/* Problem statement: an assisted path wherever a person needs help (JanAI Café) */}
+        <p className="flex items-start gap-2 rounded-xl border border-dashed border-paper-edge px-3 py-2.5 text-sm text-ink-soft">
+          <Users className="mt-0.5 size-4 shrink-0 text-navy" aria-hidden="true" />
+          <span>{t("assistedPath")}</span>
+        </p>
       </div>
 
       {/* Right column: Primary Kaaval Action Card + Remaining Needs + Open Items */}
