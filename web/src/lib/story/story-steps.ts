@@ -320,6 +320,9 @@ export interface StoryStepParamExtras {
   novToPay?: string;
   novIfFixed?: string;
   portalExpectedOn?: string;
+  /** Credit and payable the month moves to if the CA keeps the tiles credit (shown before the tap). */
+  creditIfTilesKept?: string;
+  toPayIfTilesKept?: string;
 }
 
 export function storyStepParams(
@@ -383,5 +386,7 @@ export function storyStepParams(
         ? d(extras.portalExpectedOn)
         : "",
     tilesRuleTitle: learnedRule?.title ?? "",
+    creditIfTilesKept: formatRupees(extras.creditIfTilesKept ?? story.month.creditConfirmed),
+    toPayIfTilesKept: formatRupees(extras.toPayIfTilesKept ?? story.month.toPay),
   };
 }

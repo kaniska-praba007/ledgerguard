@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { StatusIcon } from "@/components/icons/vocab";
 import { useSession } from "@/components/session/SessionProvider";
-import { MONTH_NOV, UNKNOWN_RECORD_PORTAL_ON } from "@/lib/mock/sample/sri-murugan";
+import { MONTH_NOV, MONTH_NOV_TILES_KEPT, UNKNOWN_RECORD_PORTAL_ON } from "@/lib/mock/sample/sri-murugan";
 import { storyStore } from "@/lib/mock/story/store";
 import { chooseLang, signInAs } from "@/lib/session/session";
 import { formatStoryDate } from "@/lib/story/format";
@@ -173,6 +173,8 @@ export function KaavalTour({
     novToPay: MONTH_NOV.toPay,
     novIfFixed: MONTH_NOV.toPayIfFixed,
     portalExpectedOn: UNKNOWN_RECORD_PORTAL_ON,
+    creditIfTilesKept: MONTH_NOV_TILES_KEPT.creditConfirmed,
+    toPayIfTilesKept: MONTH_NOV_TILES_KEPT.toPay,
   });
   const stepDateLabel = formatStoryDate(step.demoDate, locale, "day");
   const isOwnerBottomNavRoute =

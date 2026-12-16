@@ -19,6 +19,7 @@ import {
   LATEST_CAPTURE,
   MONTH_CLOSE,
   MONTH_NOV,
+  MONTH_NOV_TILES_KEPT,
   PASSPORT_ID,
   PEOPLE,
   RATE_CASE,
@@ -198,14 +199,7 @@ export function buildSnapshot(state: StoryState, requested: IsoDate): StorySnaps
     bills: [BILL_0457, BILL_CEMENT, BILL_TILES_A117],
     month: {
       ...MONTH_NOV,
-      ...(tilesKept
-        ? {
-            creditConfirmed: "62600.00",
-            toPay: "28000.00",
-            toPayIfFixed: "19000.00",
-            creditIfFixed: "71600.00",
-          }
-        : {}),
+      ...(tilesKept ? MONTH_NOV_TILES_KEPT : {}),
       basis: onOrAfter(asOf, D.firstCheckOn) ? "final_2b" : "estimate_ims",
     },
     cases: [chase, ...(unknown ? [unknown] : []), rateCase],
