@@ -1,0 +1,216 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "The document is clearly titled TAX INVOICE and contains standard invoice details including seller, buyer, GSTINs, itemized taxable values, and GST amounts."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Sri Ganesh Agencies",
+          "confidence": 0.95
+        },
+        "supplier_address": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "supplier_gstin": {
+          "value": "32RIXEE4422Z1ZH",
+          "confidence": 0.95
+        },
+        "recipient_name": {
+          "value": "Kaveri Wholesale Mart",
+          "confidence": 0.95
+        },
+        "recipient_address": {
+          "value": "114, Market Road, Kerala",
+          "confidence": 0.95
+        },
+        "recipient_gstin": {
+          "value": "32GHSFL2154W8ZP",
+          "confidence": 0.95
+        },
+        "recipient_state": {
+          "value": "Kerala",
+          "confidence": 0.9
+        },
+        "invoice_number": {
+          "value": "INV/25-26/0361",
+          "confidence": 0.95
+        },
+        "invoice_date": {
+          "value": "2025-11-23",
+          "confidence": 0.95
+        },
+        "place_of_supply": {
+          "value": "Kerala (32)",
+          "confidence": 0.95
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "description": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "unit": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "taxable_value": {
+          "value": "9439.00",
+          "confidence": 0.95
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "cgst_amount": {
+          "value": "235.98",
+          "confidence": 0.95
+        },
+        "sgst_amount": {
+          "value": "235.98",
+          "confidence": 0.95
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 0.95
+        },
+        "tax_amount": {
+          "value": "471.96",
+          "confidence": 0.95
+        },
+        "total_value": {
+          "value": "9910.96",
+          "confidence": 0.95
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.95
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 0.95
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.95
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.95
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "33061010",
+            "confidence": 0.95
+          },
+          "description": {
+            "value": "Tooth powder 100 g",
+            "confidence": 0.95
+          },
+          "quantity": {
+            "value": "70",
+            "confidence": 0.95
+          },
+          "unit_price": {
+            "value": "113.50",
+            "confidence": 0.95
+          },
+          "taxable_value": {
+            "value": "7945.00",
+            "confidence": 0.95
+          },
+          "cgst_amount": {
+            "value": "198.63",
+            "confidence": 0.95
+          },
+          "sgst_amount": {
+            "value": "198.63",
+            "confidence": 0.95
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.95
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.95
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.95
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.95
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3401",
+            "confidence": 0.95
+          },
+          "description": {
+            "value": "Toilet soap bar 100 g",
+            "confidence": 0.95
+          },
+          "quantity": {
+            "value": "36",
+            "confidence": 0.95
+          },
+          "unit_price": {
+            "value": "41.50",
+            "confidence": 0.95
+          },
+          "taxable_value": {
+            "value": "1494.00",
+            "confidence": 0.95
+          },
+          "cgst_amount": {
+            "value": "37.35",
+            "confidence": 0.95
+          },
+          "sgst_amount": {
+            "value": "37.35",
+            "confidence": 0.95
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.95
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.95
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.95
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.95
+          }
+        }
+      ]
+    }
+  }
+}

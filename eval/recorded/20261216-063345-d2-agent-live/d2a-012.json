@@ -1,0 +1,262 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice displaying supplier details, recipient details, line items with tax breakdown, and total amount."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Ponni Traders",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "8 Mettur Road, Erode 638011, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "33AAPFP3357H1Z1",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "PT/26-27/0961",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-20",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "Sri Murugan Stores & Hardwares\n66 Lake View Road, Hosur, Tamil Nadu\nState: Tamil Nadu, Code: 33",
+          "confidence": 0.95
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "62595.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "5633.55",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "5633.55",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "11267.10",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "73862.10",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "252329",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "PPC cement, 50 kg bag",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "150",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "322.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "48300.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "4347.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "4347.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "721710",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Black annealed binding wire 18 gauge",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "86.40",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "8640.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "777.60",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "777.60",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "731700",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Wire nails 3 inch",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "60",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "94.25",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5655.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "508.95",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "508.95",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

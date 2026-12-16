@@ -1,0 +1,308 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice detailing items sold, buyer and seller details, and IGST breakdown."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Sahyadri Coatings Pvt Ltd",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "Gat No. 412, Chakan MIDC Phase II, Pune 410501, Maharashtra",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "27AAHCS8462E1Z3",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "SCPL/TN/0457",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-12",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "70010.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "12601.80",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "12601.80",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "82611.80",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "320890",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Synthetic enamel gloss - Brilliant White, 4 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "30",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "1095.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "32850.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "5913.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "320890",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Red oxide metal primer, 4 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "20",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "642.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "12840.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "2311.20",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "321000",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Acrylic distemper, 10 kg",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "25",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "718.40",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "17960.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "3232.80",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "381400",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "General purpose paint thinner, 1 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "48",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "132.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "6360.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1144.80",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

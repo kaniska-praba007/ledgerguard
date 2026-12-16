@@ -1,0 +1,276 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a clearly structured tax invoice containing seller/buyer GSTINs, itemized products, and applicable GST charges."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Blue Lotus General Stores",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "42, Station Road, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "33MPGTF3385B4ZP",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Mango Grove Paints and Tools",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "66, Station Road, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "33VLJZS5687G7ZA",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "INV/25-26/0071",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2025-09-16",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 0.99
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "description": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "unit": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "taxable_value": {
+          "value": "12745.50",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "cgst_amount": {
+          "value": "1147.10",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "1147.10",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 0.99
+        },
+        "tax_amount": {
+          "value": "2294.20",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "15039.70",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 0.99
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 0.99
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 0.99
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3209",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Emulsion paint 20 L",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "1",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "5033.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "5033.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "452.97",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "452.97",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "7318",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Hex bolts M10, box of 100",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "8",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "207.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "1840.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "165.60",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "165.60",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "8205",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Claw hammer 500 g",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "15",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "391.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "5872.50",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "528.53",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "528.53",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "line_items[2].unit_price",
+          "value": "207.00",
+          "confidence": 1.0
+        },
+        {
+          "path": "line_items[2].taxable_value",
+          "value": "1840.00",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

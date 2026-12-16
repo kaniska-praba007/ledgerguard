@@ -1,0 +1,235 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is clearly titled Tax Invoice with seller and buyer GST details, line items, and tax calculations."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Kaveri General Stores",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "148, Temple Street, Maharashtra",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "27XCPDR1255M3ZZ",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sunrise Hardware Traders",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "13, Market Road, West Bengal",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "19PWBEO5814B6ZT",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "West Bengal",
+          "confidence": 0.9
+        },
+        "invoice_number": {
+          "value": "INV/25-26/0195",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2025-09-11",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "West Bengal (19)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "14035.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "2526.30",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "2526.30",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "16719.30",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3209",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Emulsion paint 20 L",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "2",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "5258.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "10516.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1892.88",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3305",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Hair oil 200 ml",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "18",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "195.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "3519.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "633.42",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "taxable_value",
+          "value": "14035.00",
+          "confidence": 1.0
+        },
+        {
+          "path": "tax_amount",
+          "value": "2526.30",
+          "confidence": 1.0
+        },
+        {
+          "path": "total_value",
+          "value": "16719.30",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

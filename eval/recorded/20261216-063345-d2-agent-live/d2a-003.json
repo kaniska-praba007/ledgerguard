@@ -1,0 +1,308 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "The document is a GST tax invoice issued by Sri Lakshmi Agencies detailing line items, tax breakdown, and total amounts."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Sri Lakshmi Agencies",
+          "confidence": 0.99
+        },
+        "supplier_address": {
+          "value": "27 Cherry Road, Salem 636007, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "supplier_gstin": {
+          "value": "33AAMFS6274Q1ZC",
+          "confidence": 0.99
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 0.99
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 0.99
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.98
+        },
+        "invoice_number": {
+          "value": "SLA/1546",
+          "confidence": 0.99
+        },
+        "invoice_date": {
+          "value": "2026-11-06",
+          "confidence": 0.99
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 0.98
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.99
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "25864.00",
+          "confidence": 0.99
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "1160.10",
+          "confidence": 0.99
+        },
+        "sgst_amount": {
+          "value": "1160.10",
+          "confidence": 0.99
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 0.99
+        },
+        "tax_amount": {
+          "value": "2320.20",
+          "confidence": 0.99
+        },
+        "total_value": {
+          "value": "28184.20",
+          "confidence": 0.99
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 0.99
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "tax_invoice",
+          "confidence": 0.99
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "340111",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Toilet soap 100 g (pack of 4)",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "60",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "136.00",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "8160.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "204.00",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "204.00",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "330610",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Toothpaste 150 g tube",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "72",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "88.50",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "6372.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "159.30",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "159.30",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3402",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Detergent washing powder 1 kg pouch",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "80",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "98.75",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "7900.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "711.00",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "711.00",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "190531",
+            "confidence": 0.99
+          },
+          "description": {
+            "value": "Glucose biscuits 250 g pack",
+            "confidence": 0.99
+          },
+          "quantity": {
+            "value": "120",
+            "confidence": 0.99
+          },
+          "unit_price": {
+            "value": "28.60",
+            "confidence": 0.99
+          },
+          "taxable_value": {
+            "value": "3432.00",
+            "confidence": 0.99
+          },
+          "cgst_amount": {
+            "value": "85.80",
+            "confidence": 0.99
+          },
+          "sgst_amount": {
+            "value": "85.80",
+            "confidence": 0.99
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 0.99
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 0.99
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 0.99
+          }
+        }
+      ]
+    }
+  }
+}

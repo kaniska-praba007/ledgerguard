@@ -1,0 +1,216 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "BILL_OF_SUPPLY",
+      "confidence": 1.0,
+      "reason": "The document is explicitly titled 'BILL OF SUPPLY' and specifies that tax is not collected as a composition taxable person."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Banyan General Stores",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "64, Station Road, Gujarat",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "24MIMII1786S9ZA",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Mango Grove Agencies",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "232, Industrial Estate, Gujarat",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "24IHPYD1099N6Z2",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "A-346",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2025-11-13",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Gujarat (24)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "13143.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "13143.00",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "BILL OF SUPPLY",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3306",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Toothpaste 150 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "64",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "124.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "7968.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "3401",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Toilet soap bar 100 g",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "115",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "45.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "5175.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

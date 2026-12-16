@@ -1,0 +1,170 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "CREDIT_NOTE",
+      "confidence": 1.0,
+      "reason": "The document is clearly titled Credit Note and references an original invoice number for returned goods."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Orchid Agencies",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "151, Lake View Road, Telangana",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "36YNDMQ2297F7Z5",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Ganesh Enterprises",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66, Lake View Road, Telangana",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "36LTRON4545V3Z3",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Telangana",
+          "confidence": 0.9
+        },
+        "invoice_number": {
+          "value": "CN/25-26/0062",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2025-12-05",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Telangana (36)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": "3305",
+          "confidence": 1.0
+        },
+        "description": {
+          "value": "Hair oil 200 ml",
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": "7",
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": "NOS",
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "1872.50",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "46.81",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "46.81",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "93.62",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "1966.12",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "CREDIT NOTE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": "INV/25-26/0045",
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": "2025-11-24",
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "3305",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Hair oil 200 ml",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "7",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "267.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "1872.50",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "46.81",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "46.81",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "2.5",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

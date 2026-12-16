@@ -1,0 +1,308 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "Standard Indian GST tax invoice with supplier, recipient, itemized goods, and IGST details."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Nandi Electro Fittings Pvt Ltd",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "No. 42, 3rd Cross, SP Road, Bengaluru 560002, Karnataka",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "29AAGCN7315H1Z9",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "NEF/KA/26-27/0732",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-05",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.95
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "47905.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "8622.90",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "8622.90",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "56527.90",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "854449",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "FR PVC insulated copper wire 1.5 sq mm, 90 m coil",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "20",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "1260.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "25200.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "4536.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "853650",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Modular switch 6A one-way, white",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "200",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "38.40",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "7680.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1382.40",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "853620",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "MCB single pole 16A C-curve",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "50",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "172.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "8600.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1548.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "853669",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Modular socket 6A 3-pin",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "64.25",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "6425.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1156.50",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

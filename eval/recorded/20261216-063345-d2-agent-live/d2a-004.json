@@ -1,0 +1,317 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 0.99,
+      "reason": "The document is a standard GST tax invoice displaying seller and buyer GSTINs, itemized hardware goods, and IGST calculations."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Tunga Hardware Traders",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "118 Ashoka Road, Mysuru 570001, Karnataka",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "29AAEFT5590K1Z7",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 1.0
+        },
+        "invoice_number": {
+          "value": "THT/2611/0219",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-07",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 0.95
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "26170.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "4710.60",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "4710.60",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "30880.60",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "731700",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Wire nails 2 inch",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "50",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "92.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "4600.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "828.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "830210",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "SS butt hinges 4 inch (pair)",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "150",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "46.80",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "7020.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1263.60",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "830110",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Brass padlock 50 mm",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "40",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "265.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "10600.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "1908.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "830241",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Tower bolt 6 inch, aluminium",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "100",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "39.50",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "3950.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "711.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "18",
+            "confidence": 1.0
+          }
+        }
+      ]
+    },
+    "escalate": {
+      "fields": [
+        {
+          "path": "supplier_gstin",
+          "value": "29AAEFT5590K1Z7",
+          "confidence": 1.0
+        }
+      ]
+    }
+  }
+}

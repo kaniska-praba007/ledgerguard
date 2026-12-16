@@ -1,0 +1,216 @@
+{
+  "model": "gemini-3.8-flash",
+  "steps": {
+    "classify": {
+      "doc_type": "INVOICE",
+      "confidence": 1.0,
+      "reason": "It is a standard tax invoice showing seller and buyer details, itemized goods, GST breakdown, and total amount."
+    },
+    "extract": {
+      "fields": {
+        "supplier_name": {
+          "value": "Thenpennai Building Materials",
+          "confidence": 1.0
+        },
+        "supplier_address": {
+          "value": "45 Rayakottai Road, Krishnagiri 635001, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "supplier_gstin": {
+          "value": "33AAUFT4409G1ZZ",
+          "confidence": 1.0
+        },
+        "recipient_name": {
+          "value": "Sri Murugan Stores & Hardwares",
+          "confidence": 1.0
+        },
+        "recipient_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "recipient_gstin": {
+          "value": "33EXNLE3604R2ZA",
+          "confidence": 1.0
+        },
+        "recipient_state": {
+          "value": "Tamil Nadu",
+          "confidence": 0.95
+        },
+        "invoice_number": {
+          "value": "TBM/1123",
+          "confidence": 1.0
+        },
+        "invoice_date": {
+          "value": "2026-11-14",
+          "confidence": 1.0
+        },
+        "place_of_supply": {
+          "value": "Tamil Nadu (33)",
+          "confidence": 1.0
+        },
+        "delivery_address": {
+          "value": "66 Lake View Road, Hosur, Tamil Nadu",
+          "confidence": 1.0
+        },
+        "hsn_code": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "description": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "quantity": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "unit": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "taxable_value": {
+          "value": "71300.00",
+          "confidence": 1.0
+        },
+        "tax_rate": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "cgst_amount": {
+          "value": "9767.00",
+          "confidence": 1.0
+        },
+        "sgst_amount": {
+          "value": "9767.00",
+          "confidence": 1.0
+        },
+        "igst_amount": {
+          "value": "0.00",
+          "confidence": 1.0
+        },
+        "tax_amount": {
+          "value": "19534.00",
+          "confidence": 1.0
+        },
+        "total_value": {
+          "value": "90834.00",
+          "confidence": 1.0
+        },
+        "reverse_charge": {
+          "value": "N",
+          "confidence": 1.0
+        },
+        "irn": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "document_nature": {
+          "value": "TAX INVOICE",
+          "confidence": 1.0
+        },
+        "original_invoice_number": {
+          "value": null,
+          "confidence": 1.0
+        },
+        "original_invoice_date": {
+          "value": null,
+          "confidence": 1.0
+        }
+      },
+      "line_items": [
+        {
+          "hsn_code": {
+            "value": "252329",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "OPC 53 grade cement, 50 kg bag",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "200",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "335.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "67000.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "9380.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "9380.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "14",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "14",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        },
+        {
+          "hsn_code": {
+            "value": "721710",
+            "confidence": 1.0
+          },
+          "description": {
+            "value": "Black annealed binding wire 18 gauge",
+            "confidence": 1.0
+          },
+          "quantity": {
+            "value": "50",
+            "confidence": 1.0
+          },
+          "unit_price": {
+            "value": "86.00",
+            "confidence": 1.0
+          },
+          "taxable_value": {
+            "value": "4300.00",
+            "confidence": 1.0
+          },
+          "cgst_amount": {
+            "value": "387.00",
+            "confidence": 1.0
+          },
+          "sgst_amount": {
+            "value": "387.00",
+            "confidence": 1.0
+          },
+          "igst_amount": {
+            "value": "0.00",
+            "confidence": 1.0
+          },
+          "cgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "sgst_rate": {
+            "value": "9",
+            "confidence": 1.0
+          },
+          "igst_rate": {
+            "value": "0.00",
+            "confidence": 1.0
+          }
+        }
+      ]
+    }
+  }
+}
