@@ -17,11 +17,14 @@ export function Sheet({
   onClose,
   title,
   children,
+  modal = true,
 }: {
   open: boolean;
   onClose: () => void;
   title: React.ReactNode;
   children: React.ReactNode;
+  /** false: opens without blocking the page (used when the Story tour opens the sheet, so its Next stays tappable). */
+  modal?: boolean;
 }) {
   const t = useTranslations("story.common");
   const hydrated = useHydrated();
@@ -32,9 +35,12 @@ export function Sheet({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      if (modal) dialog.showModal();
+      else dialog.show();
+    }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, modal]);
 
   useEffect(() => {
     if (!open || !feedback) return;
@@ -50,7 +56,7 @@ export function Sheet({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="sheet-up fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-paper p-0 text-ink backdrop:bg-ink/45"
+      className={`sheet-up fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-paper p-0 text-ink backdrop:bg-ink/45${modal ? "" : " z-30 shadow-[0_-12px_40px_-12px_rgb(15_30_54/0.45)]"}`}
     >
       {open && (
         <div className="px-5 pt-3 pb-8">

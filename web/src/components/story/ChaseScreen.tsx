@@ -48,9 +48,14 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
   const { month } = story;
   const [callOpen, setCallOpen] = useState(false);
   const [traceOpen, setTraceOpen] = useState(false);
+  // Opened from a Story mode link (?trace=1): keep the page usable so the tour's Next still works.
+  const [traceFromLink, setTraceFromLink] = useState(false);
   useEffect(() => {
     if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("trace") === "1") {
-      const id = window.setTimeout(() => setTraceOpen(true), 0);
+      const id = window.setTimeout(() => {
+        setTraceFromLink(true);
+        setTraceOpen(true);
+      }, 0);
       return () => window.clearTimeout(id);
     }
   }, []);
@@ -118,7 +123,10 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
                   <button
                     type="button"
                     data-tour="agent-trace"
-                    onClick={() => setTraceOpen(true)}
+                    onClick={() => {
+                      setTraceFromLink(false);
+                      setTraceOpen(true);
+                    }}
                     aria-haspopup="dialog"
                     className="inline-flex min-h-8 items-center gap-1 text-xs font-medium text-navy underline decoration-navy/35 underline-offset-4 hover:decoration-navy focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
                   >
@@ -213,7 +221,15 @@ export function ChaseScreen({ caseId }: { caseId: string }) {
           </StoryButton>
         )}
       </Sheet>
-      <AgentTraceSheet open={traceOpen} onClose={() => setTraceOpen(false)} target={{ kind: "case", caseId: chase.id }} />
+      <AgentTraceSheet
+        open={traceOpen}
+        modal={!traceFromLink}
+        onClose={() => {
+          setTraceOpen(false);
+          setTraceFromLink(false);
+        }}
+        target={{ kind: "case", caseId: chase.id }}
+      />
     </div>
   );
 }
