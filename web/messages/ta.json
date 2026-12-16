@@ -28,6 +28,8 @@
     "errorTitle": "பில்களை ஏற்ற முடியல",
     "errorHint": "LedgerGuard சர்வர் {apiUrl}-ல client ID {clientId}-உடன் ஓடுதான்னு பாருங்க.",
     "uploadedOn": "சேர்த்தது {date}",
+    "billNumber": "பில் {number}",
+    "billDated": "பில் தேதி {date}",
     "channel": "{channel} வழியா",
     "openBill": "பில்லை பாருங்க"
   },

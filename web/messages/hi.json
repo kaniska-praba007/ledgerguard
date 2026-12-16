@@ -28,6 +28,8 @@
     "errorTitle": "बिल लोड नहीं हो सके",
     "errorHint": "सुनिश्चित करें कि सर्वर {apiUrl} पर चल रहा है (client ID {clientId})।",
     "uploadedOn": "{date} को जोड़ा गया",
+    "billNumber": "बिल {number}",
+    "billDated": "बिल की तारीख {date}",
     "channel": "{channel} से",
     "openBill": "बिल देखें"
   },
