@@ -206,7 +206,7 @@ export const STORY_STEPS: StoryStepConfig[] = [
           type: "ca_decided",
           flagId: "p5-own-shop-tiles",
           option: "not_blocked",
-          note: "Verified in shop records; eligible business input tiles kept.",
+          note: "Tiles replaced as shop repairs, expensed and not capitalised, so s.17(5)(d) doesn't apply. Credit kept.",
         });
         const rate = story.cases.find((c): c is RateCase => c.kind === "rate_mismatch");
         const ok2 = rate
