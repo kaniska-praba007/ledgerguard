@@ -28,6 +28,8 @@
     "errorTitle": "ಬಿಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
     "errorHint": "ಸರ್ವರ್ {apiUrl} ನಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ (client ID {clientId}).",
     "uploadedOn": "{date} ರಂದು ಸೇರಿಸಲಾಗಿದೆ",
+    "billNumber": "ಬಿಲ್ {number}",
+    "billDated": "ಬಿಲ್ ದಿನಾಂಕ {date}",
     "channel": "{channel} ಮೂಲಕ",
     "openBill": "ಬಿಲ್ ನೋಡಿ"
   },

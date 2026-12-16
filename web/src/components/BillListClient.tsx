@@ -40,7 +40,10 @@ import {
   POLL_INTERVAL_MS,
   POLL_LIMIT_MS,
 } from "@/lib/use-results-polling";
-import { formatDateTime, formatFileSize } from "@/lib/format";
+import { formatDateTime, formatFileSize, formatINR } from "@/lib/format";
+import { formatStoryDate } from "@/lib/story/format";
+import { isChaseClosed } from "@/lib/story/repo";
+import type { Bill as StoryBill, StorySnapshot } from "@/lib/story/types";
 import { cn } from "cn";
 
 type FilterValue = "all" | BillStatusKey;
@@ -58,6 +61,17 @@ interface BillEntry {
   results: ResultsOut | null;
   status: BillStatusKey;
   reason: string | null;
+  storyBill?: StoryBill;
+}
+
+/** A bill the snapshot already checked: "needs you" while any case on it is open, else "checked". */
+function storyBillStatus(story: StorySnapshot, bill: StoryBill): BillStatusKey {
+  const open = story.cases.some((c) => {
+    if (!("billId" in c) || c.billId !== bill.id) return false;
+    if (c.kind === "supplier_chase") return !isChaseClosed(c);
+    return (c as { status?: string }).status !== "closed";
+  });
+  return open ? "needs_you" : "checked";
 }
 
 export function BillListClient() {
@@ -159,16 +173,29 @@ export function BillListClient() {
     };
   }, [readingIds, refreshTick]);
 
+  // Sample shop: the snapshot already knows each stored bill (same SHA-256), so the owner sees
+  // supplier, bill number, bill date and amount instead of a file name and the seeding time.
+  const story = live?.story ?? null;
+  const storyBillBySha = useMemo(
+    () => new Map<string, StoryBill>((story?.bills ?? []).map((b) => [b.sha256, b])),
+    [story]
+  );
+
   const bills: BillEntry[] = useMemo(() => {
     return sortBillEntries(
-      entries.map(({ doc, results }) => ({
-        doc,
-        results,
-        status: deriveBillStatus({ results }),
-        reason: deriveBillNeedsReason(results),
-      }))
+      entries.map(({ doc, results }) => {
+        const storyBill = storyBillBySha.get(doc.sha256);
+        const derived = deriveBillStatus({ results });
+        return {
+          doc,
+          results,
+          storyBill,
+          status: !results && storyBill && story ? storyBillStatus(story, storyBill) : derived,
+          reason: deriveBillNeedsReason(results),
+        };
+      })
     );
-  }, [entries]);
+  }, [entries, storyBillBySha, story]);
 
   const filtered = useMemo(() => {
     if (filter === "all") return bills;
@@ -294,7 +321,10 @@ export function BillListClient() {
 
       {filtered.length > 0 && (
         <div className="grid gap-3">
-          {filtered.map(({ doc, status, reason }) => {
+          {filtered.map(({ doc, status, reason, storyBill }) => {
+            const supplierName = storyBill
+              ? (story?.suppliers.find((sp) => sp.id === storyBill.supplierId)?.name ?? null)
+              : null;
             const isImage = doc.mime.startsWith("image/");
             const Icon = isImage ? ImageIcon : FileText;
             return (
@@ -312,20 +342,39 @@ export function BillListClient() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="truncate font-medium text-foreground">
-                            {doc.original_filename}
+                            {storyBill
+                              ? [supplierName, t("billNumber", { number: storyBill.invoiceNumber })]
+                                  .filter(Boolean)
+                                  .join(" · ")
+                              : doc.original_filename}
                           </span>
                           <span className="text-xs text-muted-foreground">
                             #{doc.id}
                           </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span>
-                            {t("uploadedOn", {
-                              date: formatDateTime(doc.uploaded_at, locale),
-                            })}
-                          </span>
-                          <span>{formatFileSize(doc.size)}</span>
-                          <span>{t("channel", { channel: doc.channel })}</span>
+                          {storyBill ? (
+                            <>
+                              <span>
+                                {t("billDated", {
+                                  date: formatStoryDate(storyBill.invoiceDate, locale, "day"),
+                                })}
+                              </span>
+                              <span className="font-medium text-foreground">
+                                {formatINR(storyBill.total)}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span>
+                                {t("uploadedOn", {
+                                  date: formatDateTime(doc.uploaded_at, locale),
+                                })}
+                              </span>
+                              <span>{formatFileSize(doc.size)}</span>
+                              <span>{t("channel", { channel: doc.channel })}</span>
+                            </>
+                          )}
                         </div>
                         {status === "needs_you" && reason && (
                           <p className="truncate text-xs font-medium text-amber-900" title={reason}>

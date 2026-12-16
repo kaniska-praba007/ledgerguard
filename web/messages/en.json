@@ -27,6 +27,8 @@
     "errorTitle": "Could not load bills",
     "errorHint": "Make sure the LedgerGuard server is running at {apiUrl} with client ID {clientId}.",
     "uploadedOn": "Added {date}",
+    "billNumber": "Bill {number}",
+    "billDated": "Bill date {date}",
     "channel": "Via {channel}",
     "openBill": "View bill"
   },
