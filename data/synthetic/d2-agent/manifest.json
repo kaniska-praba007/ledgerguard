@@ -1,0 +1,1280 @@
+{
+ "set": "D2-AGENT",
+ "synthetic": true,
+ "author": "independent AI test author (no access to rules code)",
+ "authored_on": "2026-12-16",
+ "use": "hold-out evaluation",
+ "bills": [
+  {
+   "id": "d2a-001",
+   "scenario": "clean_intra_paints",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Kongu Paints Distributors",
+    "supplier_address": "14/2 Avinashi Road, Peelamedu, Coimbatore 641004, Tamil Nadu",
+    "supplier_gstin": "33AAKFK4821M1Z5",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "KPD/2026-27/1184",
+    "invoice_date": "2026-11-03",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "44122.00",
+    "cgst_amount": "3970.98",
+    "sgst_amount": "3970.98",
+    "igst_amount": "0.00",
+    "tax_amount": "7941.96",
+    "total_value": "52063.96"
+   },
+   "line_items": [
+    {
+     "hsn_code": "320910",
+     "description": "Interior Acrylic Emulsion - White, 20 L pail",
+     "quantity": "6",
+     "unit": "NOS",
+     "unit_price": "3150.00",
+     "taxable_value": "18900.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "1701.00",
+     "sgst_amount": "1701.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "320910",
+     "description": "Exterior Weathercoat Emulsion - Ivory, 10 L pail",
+     "quantity": "4",
+     "unit": "NOS",
+     "unit_price": "2480.00",
+     "taxable_value": "9920.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "892.80",
+     "sgst_amount": "892.80",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "321490",
+     "description": "Wall Putty (white cement based), 40 kg bag",
+     "quantity": "10",
+     "unit": "BAG",
+     "unit_price": "845.00",
+     "taxable_value": "8450.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "760.50",
+     "sgst_amount": "760.50",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "320890",
+     "description": "Synthetic Enamel Paint - Black, 1 L tin",
+     "quantity": "24",
+     "unit": "NOS",
+     "unit_price": "285.50",
+     "taxable_value": "6852.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "616.68",
+     "sgst_amount": "616.68",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-001.html",
+    "html_sha256": "82c1724dd1cbbb40a2fedf991a88581cff97bed706f282dc4965a5302f5c5ddf",
+    "pdf": "d2a-001.pdf"
+   }
+  },
+  {
+   "id": "d2a-002",
+   "scenario": "clean_inter_ka_electricals",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Nandi Electro Fittings Pvt Ltd",
+    "supplier_address": "No. 42, 3rd Cross, SP Road, Bengaluru 560002, Karnataka",
+    "supplier_gstin": "29AAGCN7315H1Z9",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "NEF/KA/26-27/0732",
+    "invoice_date": "2026-11-05",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "47905.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "8622.90",
+    "tax_amount": "8622.90",
+    "total_value": "56527.90"
+   },
+   "line_items": [
+    {
+     "hsn_code": "854449",
+     "description": "FR PVC insulated copper wire 1.5 sq mm, 90 m coil",
+     "quantity": "20",
+     "unit": "ROL",
+     "unit_price": "1260.00",
+     "taxable_value": "25200.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "4536.00"
+    },
+    {
+     "hsn_code": "853650",
+     "description": "Modular switch 6A one-way, white",
+     "quantity": "200",
+     "unit": "NOS",
+     "unit_price": "38.40",
+     "taxable_value": "7680.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1382.40"
+    },
+    {
+     "hsn_code": "853620",
+     "description": "MCB single pole 16A C-curve",
+     "quantity": "50",
+     "unit": "NOS",
+     "unit_price": "172.00",
+     "taxable_value": "8600.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1548.00"
+    },
+    {
+     "hsn_code": "853669",
+     "description": "Modular socket 6A 3-pin",
+     "quantity": "100",
+     "unit": "NOS",
+     "unit_price": "64.25",
+     "taxable_value": "6425.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1156.50"
+    }
+   ],
+   "files": {
+    "html": "d2a-002.html",
+    "html_sha256": "c3129976f4e55e994c69a8bc08b81c55d36897438c1b5c771d213b657efd9302",
+    "pdf": "d2a-002.pdf"
+   }
+  },
+  {
+   "id": "d2a-003",
+   "scenario": "clean_intra_fmcg_mixed_rates",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Sri Lakshmi Agencies",
+    "supplier_address": "27 Cherry Road, Salem 636007, Tamil Nadu",
+    "supplier_gstin": "33AAMFS6274Q1ZC",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "SLA/1546",
+    "invoice_date": "2026-11-06",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "25864.00",
+    "cgst_amount": "1160.10",
+    "sgst_amount": "1160.10",
+    "igst_amount": "0.00",
+    "tax_amount": "2320.20",
+    "total_value": "28184.20"
+   },
+   "line_items": [
+    {
+     "hsn_code": "340111",
+     "description": "Toilet soap 100 g (pack of 4)",
+     "quantity": "60",
+     "unit": "NOS",
+     "unit_price": "136.00",
+     "taxable_value": "8160.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "204.00",
+     "sgst_amount": "204.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "330610",
+     "description": "Toothpaste 150 g tube",
+     "quantity": "72",
+     "unit": "NOS",
+     "unit_price": "88.50",
+     "taxable_value": "6372.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "159.30",
+     "sgst_amount": "159.30",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "3402",
+     "description": "Detergent washing powder 1 kg pouch",
+     "quantity": "80",
+     "unit": "NOS",
+     "unit_price": "98.75",
+     "taxable_value": "7900.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "711.00",
+     "sgst_amount": "711.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "190531",
+     "description": "Glucose biscuits 250 g pack",
+     "quantity": "120",
+     "unit": "NOS",
+     "unit_price": "28.60",
+     "taxable_value": "3432.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "85.80",
+     "sgst_amount": "85.80",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-003.html",
+    "html_sha256": "74f76f89449822229439f4ee95c979939eb1ab8c15c1ef3637fdaa919be7d9d6",
+    "pdf": "d2a-003.pdf"
+   }
+  },
+  {
+   "id": "d2a-004",
+   "scenario": "gstin_wrong_check_char",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "GSTIN_CHECKSUM",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Supplier GSTIN 29AAEFT5590K1Z7 has a valid format but a wrong check character (correct last char would be 'J').",
+   "fields": {
+    "supplier_name": "Tunga Hardware Traders",
+    "supplier_address": "118 Ashoka Road, Mysuru 570001, Karnataka",
+    "supplier_gstin": "29AAEFT5590K1Z7",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "THT/2611/0219",
+    "invoice_date": "2026-11-07",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "26170.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "4710.60",
+    "tax_amount": "4710.60",
+    "total_value": "30880.60"
+   },
+   "line_items": [
+    {
+     "hsn_code": "731700",
+     "description": "Wire nails 2 inch",
+     "quantity": "50",
+     "unit": "KGS",
+     "unit_price": "92.00",
+     "taxable_value": "4600.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "828.00"
+    },
+    {
+     "hsn_code": "830210",
+     "description": "SS butt hinges 4 inch (pair)",
+     "quantity": "150",
+     "unit": "NOS",
+     "unit_price": "46.80",
+     "taxable_value": "7020.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1263.60"
+    },
+    {
+     "hsn_code": "830110",
+     "description": "Brass padlock 50 mm",
+     "quantity": "40",
+     "unit": "NOS",
+     "unit_price": "265.00",
+     "taxable_value": "10600.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1908.00"
+    },
+    {
+     "hsn_code": "830241",
+     "description": "Tower bolt 6 inch, aluminium",
+     "quantity": "100",
+     "unit": "NOS",
+     "unit_price": "39.50",
+     "taxable_value": "3950.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "711.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-004.html",
+    "html_sha256": "4327def948d0052178482e2c962abd209369047fe1eb4bac4f95f6d33852d76c",
+    "pdf": "d2a-004.pdf"
+   }
+  },
+  {
+   "id": "d2a-005",
+   "scenario": "cgst_sgst_on_interstate",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "TAX_TYPE",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Karnataka supplier (GSTIN state 29) with place of supply Tamil Nadu (33) is inter-state, but the bill charges CGST 9% + SGST 9% instead of IGST 18%.",
+   "fields": {
+    "supplier_name": "Kaveri Polymers",
+    "supplier_address": "Plot 23, Attibele Industrial Area, Anekal Taluk, Bengaluru 562107, Karnataka",
+    "supplier_gstin": "29AAJFK3098B1Z7",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "KP/26-27/2093",
+    "invoice_date": "2026-11-10",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "60660.00",
+    "cgst_amount": "5459.40",
+    "sgst_amount": "5459.40",
+    "igst_amount": "0.00",
+    "tax_amount": "10918.80",
+    "total_value": "71578.80"
+   },
+   "line_items": [
+    {
+     "hsn_code": "391723",
+     "description": "PVC pipe 110 mm (4 inch) 6 kg/cm2, 6 m length",
+     "quantity": "40",
+     "unit": "NOS",
+     "unit_price": "845.00",
+     "taxable_value": "33800.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "3042.00",
+     "sgst_amount": "3042.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "391723",
+     "description": "PVC pipe 32 mm (1 inch) 10 kg/cm2, 6 m length",
+     "quantity": "100",
+     "unit": "NOS",
+     "unit_price": "182.00",
+     "taxable_value": "18200.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "1638.00",
+     "sgst_amount": "1638.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "391740",
+     "description": "PVC elbow 110 mm",
+     "quantity": "80",
+     "unit": "NOS",
+     "unit_price": "64.00",
+     "taxable_value": "5120.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "460.80",
+     "sgst_amount": "460.80",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "350691",
+     "description": "PVC solvent cement 250 ml",
+     "quantity": "30",
+     "unit": "NOS",
+     "unit_price": "118.00",
+     "taxable_value": "3540.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "318.60",
+     "sgst_amount": "318.60",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-005.html",
+    "html_sha256": "7704b2a68611d2abf886d25a5e771be30edb3bee5e99018a3e9e126424ff663c",
+    "pdf": "d2a-005.pdf"
+   }
+  },
+  {
+   "id": "d2a-006",
+   "scenario": "clean_inter_mh_paints",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Sahyadri Coatings Pvt Ltd",
+    "supplier_address": "Gat No. 412, Chakan MIDC Phase II, Pune 410501, Maharashtra",
+    "supplier_gstin": "27AAHCS8462E1Z3",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "SCPL/TN/0457",
+    "invoice_date": "2026-11-12",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "70010.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "12601.80",
+    "tax_amount": "12601.80",
+    "total_value": "82611.80"
+   },
+   "line_items": [
+    {
+     "hsn_code": "320890",
+     "description": "Synthetic enamel gloss - Brilliant White, 4 L",
+     "quantity": "30",
+     "unit": "NOS",
+     "unit_price": "1095.00",
+     "taxable_value": "32850.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "5913.00"
+    },
+    {
+     "hsn_code": "320890",
+     "description": "Red oxide metal primer, 4 L",
+     "quantity": "20",
+     "unit": "NOS",
+     "unit_price": "642.00",
+     "taxable_value": "12840.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "2311.20"
+    },
+    {
+     "hsn_code": "321000",
+     "description": "Acrylic distemper, 10 kg",
+     "quantity": "25",
+     "unit": "NOS",
+     "unit_price": "718.40",
+     "taxable_value": "17960.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "3232.80"
+    },
+    {
+     "hsn_code": "381400",
+     "description": "General purpose paint thinner, 1 L",
+     "quantity": "48",
+     "unit": "NOS",
+     "unit_price": "132.50",
+     "taxable_value": "6360.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "1144.80"
+    }
+   ],
+   "files": {
+    "html": "d2a-006.html",
+    "html_sha256": "6332af14dfcc1bba4429865048eebc8078c46154e3543b696f0440d90271af56",
+    "pdf": "d2a-006.pdf"
+   }
+  },
+  {
+   "id": "d2a-007",
+   "scenario": "line_taxable_mismatch",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "ARITHMETIC_LINE",
+     "status": "FAIL",
+     "line": 2
+    }
+   ],
+   "issue_note": "Line 2: qty 12 x rate 950.00 = 11,400.00 but printed taxable value is 11,650.00 (off by 250.00); tax and totals follow the printed figure.",
+   "fields": {
+    "supplier_name": "Chennai Bond & Sealants",
+    "supplier_address": "9 Thiru Vi Ka Industrial Estate, Guindy, Chennai 600032, Tamil Nadu",
+    "supplier_gstin": "33AAQFC2716L1ZB",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "CBS/2611-088",
+    "invoice_date": "2026-11-13",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "37366.00",
+    "cgst_amount": "3362.94",
+    "sgst_amount": "3362.94",
+    "igst_amount": "0.00",
+    "tax_amount": "6725.88",
+    "total_value": "44091.88"
+   },
+   "line_items": [
+    {
+     "hsn_code": "350691",
+     "description": "Synthetic resin adhesive (PVA), 1 kg",
+     "quantity": "48",
+     "unit": "NOS",
+     "unit_price": "212.00",
+     "taxable_value": "10176.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "915.84",
+     "sgst_amount": "915.84",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "350691",
+     "description": "Synthetic resin adhesive (PVA), 5 kg",
+     "quantity": "12",
+     "unit": "NOS",
+     "unit_price": "950.00",
+     "taxable_value": "11650.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "1048.50",
+     "sgst_amount": "1048.50",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "321410",
+     "description": "Silicone sealant 280 ml, clear",
+     "quantity": "60",
+     "unit": "NOS",
+     "unit_price": "168.00",
+     "taxable_value": "10080.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "907.20",
+     "sgst_amount": "907.20",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "350699",
+     "description": "Epoxy putty 100 g",
+     "quantity": "100",
+     "unit": "NOS",
+     "unit_price": "54.60",
+     "taxable_value": "5460.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "491.40",
+     "sgst_amount": "491.40",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-007.html",
+    "html_sha256": "900e8c3700c4dcd24c820047c8a80bb8dc25ded0d28e182c633fbb8e28c1fb9a",
+    "pdf": "d2a-007.pdf"
+   }
+  },
+  {
+   "id": "d2a-008",
+   "scenario": "cement_old_28pct_rate",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "TAX_RATE",
+     "status": "FAIL",
+     "line": 1
+    }
+   ],
+   "issue_note": "Line 1 cement (HSN 2523) is charged at 28% (CGST 14% + SGST 14%), but the rate in force in November 2026 is 18%.",
+   "fields": {
+    "supplier_name": "Thenpennai Building Materials",
+    "supplier_address": "45 Rayakottai Road, Krishnagiri 635001, Tamil Nadu",
+    "supplier_gstin": "33AAUFT4409G1ZZ",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "TBM/1123",
+    "invoice_date": "2026-11-14",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "71300.00",
+    "cgst_amount": "9767.00",
+    "sgst_amount": "9767.00",
+    "igst_amount": "0.00",
+    "tax_amount": "19534.00",
+    "total_value": "90834.00"
+   },
+   "line_items": [
+    {
+     "hsn_code": "252329",
+     "description": "OPC 53 grade cement, 50 kg bag",
+     "quantity": "200",
+     "unit": "BAG",
+     "unit_price": "335.00",
+     "taxable_value": "67000.00",
+     "cgst_rate": "14",
+     "sgst_rate": "14",
+     "igst_rate": "0",
+     "cgst_amount": "9380.00",
+     "sgst_amount": "9380.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "721710",
+     "description": "Black annealed binding wire 18 gauge",
+     "quantity": "50",
+     "unit": "KGS",
+     "unit_price": "86.00",
+     "taxable_value": "4300.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "387.00",
+     "sgst_amount": "387.00",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-008.html",
+    "html_sha256": "9f4cc16c56ee001a11b6b4d8655f40a1e6339d8988216e7cb2f850d0514dae5a",
+    "pdf": "d2a-008.pdf"
+   }
+  },
+  {
+   "id": "d2a-009",
+   "scenario": "gstin_bad_format_14_chars",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "GSTIN_FORMAT",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Supplier GSTIN 33AAVFV7731N1Z has only 14 characters (check character missing), so it is not a valid 15-character GSTIN.",
+   "fields": {
+    "supplier_name": "Vaigai Wires & Cables",
+    "supplier_address": "12 Kamarajar Salai, Madurai 625009, Tamil Nadu",
+    "supplier_gstin": "33AAVFV7731N1Z",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "VWC/26/1407",
+    "invoice_date": "2026-11-17",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "61795.00",
+    "cgst_amount": "5561.55",
+    "sgst_amount": "5561.55",
+    "igst_amount": "0.00",
+    "tax_amount": "11123.10",
+    "total_value": "72918.10"
+   },
+   "line_items": [
+    {
+     "hsn_code": "854449",
+     "description": "FR house wire 2.5 sq mm, 90 m coil",
+     "quantity": "15",
+     "unit": "ROL",
+     "unit_price": "1985.00",
+     "taxable_value": "29775.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "2679.75",
+     "sgst_amount": "2679.75",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "854449",
+     "description": "FR house wire 4 sq mm, 90 m coil",
+     "quantity": "8",
+     "unit": "ROL",
+     "unit_price": "3140.00",
+     "taxable_value": "25120.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "2260.80",
+     "sgst_amount": "2260.80",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "391723",
+     "description": "PVC rigid conduit pipe 20 mm, 3 m",
+     "quantity": "200",
+     "unit": "NOS",
+     "unit_price": "34.50",
+     "taxable_value": "6900.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "621.00",
+     "sgst_amount": "621.00",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-009.html",
+    "html_sha256": "f3ac47bde2c3cf617759ff3c5db273490141c807f46413411d51cfa7fdefa823",
+    "pdf": "d2a-009.pdf"
+   }
+  },
+  {
+   "id": "d2a-010",
+   "scenario": "invoice_total_overstated",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "ARITHMETIC_TOTAL",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Invoice total is printed as 1,11,792.60 but taxable 94,570.00 + IGST 17,022.60 = 1,11,592.60 (overstated by 200.00).",
+   "fields": {
+    "supplier_name": "Narmada Plast Industries",
+    "supplier_address": "Plot 76, Phase II, GIDC Vatva, Ahmedabad 382445, Gujarat",
+    "supplier_gstin": "24AAKFN5162D1ZG",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "NPI/2627/1381",
+    "invoice_date": "2026-11-18",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "94570.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "17022.60",
+    "tax_amount": "17022.60",
+    "total_value": "111792.60"
+   },
+   "line_items": [
+    {
+     "hsn_code": "392510",
+     "description": "Triple-layer water storage tank, 1000 L",
+     "quantity": "10",
+     "unit": "NOS",
+     "unit_price": "5640.00",
+     "taxable_value": "56400.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "10152.00"
+    },
+    {
+     "hsn_code": "392510",
+     "description": "Triple-layer water storage tank, 500 L",
+     "quantity": "12",
+     "unit": "NOS",
+     "unit_price": "2915.00",
+     "taxable_value": "34980.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "6296.40"
+    },
+    {
+     "hsn_code": "391740",
+     "description": "Tank connector and fittings set",
+     "quantity": "22",
+     "unit": "NOS",
+     "unit_price": "145.00",
+     "taxable_value": "3190.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "574.20"
+    }
+   ],
+   "files": {
+    "html": "d2a-010.html",
+    "html_sha256": "68963748fe2ad3b46bc3c9ad8b5dd99c8ca852901df931e67a2b94eab74d6938",
+    "pdf": "d2a-010.pdf"
+   }
+  },
+  {
+   "id": "d2a-011",
+   "scenario": "duplicate_of_d2a_003",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "DUPLICATE",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Same supplier GSTIN 33AAMFS6274Q1ZC and invoice number SLA/1546 as d2a-003 (dated 2026-11-06), re-presented 3 days later with identical lines.",
+   "fields": {
+    "supplier_name": "Sri Lakshmi Agencies",
+    "supplier_address": "27 Cherry Road, Salem 636007, Tamil Nadu",
+    "supplier_gstin": "33AAMFS6274Q1ZC",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "SLA/1546",
+    "invoice_date": "2026-11-09",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "25864.00",
+    "cgst_amount": "1160.10",
+    "sgst_amount": "1160.10",
+    "igst_amount": "0.00",
+    "tax_amount": "2320.20",
+    "total_value": "28184.20"
+   },
+   "line_items": [
+    {
+     "hsn_code": "340111",
+     "description": "Toilet soap 100 g (pack of 4)",
+     "quantity": "60",
+     "unit": "NOS",
+     "unit_price": "136.00",
+     "taxable_value": "8160.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "204.00",
+     "sgst_amount": "204.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "330610",
+     "description": "Toothpaste 150 g tube",
+     "quantity": "72",
+     "unit": "NOS",
+     "unit_price": "88.50",
+     "taxable_value": "6372.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "159.30",
+     "sgst_amount": "159.30",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "3402",
+     "description": "Detergent washing powder 1 kg pouch",
+     "quantity": "80",
+     "unit": "NOS",
+     "unit_price": "98.75",
+     "taxable_value": "7900.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "711.00",
+     "sgst_amount": "711.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "190531",
+     "description": "Glucose biscuits 250 g pack",
+     "quantity": "120",
+     "unit": "NOS",
+     "unit_price": "28.60",
+     "taxable_value": "3432.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "85.80",
+     "sgst_amount": "85.80",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-011.html",
+    "html_sha256": "dc11ca17d4865e7e739d453cd8fc283346558aa8d51aea149415fc812aa1fb9c",
+    "pdf": "d2a-011.pdf"
+   }
+  },
+  {
+   "id": "d2a-012",
+   "scenario": "clean_intra_cement_18pct",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Ponni Traders",
+    "supplier_address": "8 Mettur Road, Erode 638011, Tamil Nadu",
+    "supplier_gstin": "33AAPFP3357H1Z1",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "PT/26-27/0961",
+    "invoice_date": "2026-11-20",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "62595.00",
+    "cgst_amount": "5633.55",
+    "sgst_amount": "5633.55",
+    "igst_amount": "0.00",
+    "tax_amount": "11267.10",
+    "total_value": "73862.10"
+   },
+   "line_items": [
+    {
+     "hsn_code": "252329",
+     "description": "PPC cement, 50 kg bag",
+     "quantity": "150",
+     "unit": "BAG",
+     "unit_price": "322.00",
+     "taxable_value": "48300.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "4347.00",
+     "sgst_amount": "4347.00",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "721710",
+     "description": "Black annealed binding wire 18 gauge",
+     "quantity": "100",
+     "unit": "KGS",
+     "unit_price": "86.40",
+     "taxable_value": "8640.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "777.60",
+     "sgst_amount": "777.60",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "731700",
+     "description": "Wire nails 3 inch",
+     "quantity": "60",
+     "unit": "KGS",
+     "unit_price": "94.25",
+     "taxable_value": "5655.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "508.95",
+     "sgst_amount": "508.95",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-012.html",
+    "html_sha256": "a9c86755aa05610d85d801e09574ef967d9fbabca8673db25e46809652e64909",
+    "pdf": "d2a-012.pdf"
+   }
+  },
+  {
+   "id": "d2a-013",
+   "scenario": "igst_on_intrastate",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "TAX_TYPE",
+     "status": "FAIL"
+    }
+   ],
+   "issue_note": "Tamil Nadu supplier (GSTIN state 33) with place of supply Tamil Nadu (33) is intra-state, but the bill charges IGST 18% instead of CGST 9% + SGST 9%.",
+   "fields": {
+    "supplier_name": "Marina Sanitary Mart",
+    "supplier_address": "72 Poonamallee High Road, Kilpauk, Chennai 600010, Tamil Nadu",
+    "supplier_gstin": "33AAMFM6821R1ZN",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "MSM/1178",
+    "invoice_date": "2026-11-22",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "61240.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "11023.20",
+    "tax_amount": "11023.20",
+    "total_value": "72263.20"
+   },
+   "line_items": [
+    {
+     "hsn_code": "691010",
+     "description": "European water closet (EWC), ceramic, white",
+     "quantity": "8",
+     "unit": "NOS",
+     "unit_price": "3850.00",
+     "taxable_value": "30800.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "5544.00"
+    },
+    {
+     "hsn_code": "691010",
+     "description": "Wash basin with pedestal, ceramic",
+     "quantity": "10",
+     "unit": "NOS",
+     "unit_price": "1640.00",
+     "taxable_value": "16400.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "2952.00"
+    },
+    {
+     "hsn_code": "848180",
+     "description": "CP brass pillar cock 15 mm",
+     "quantity": "24",
+     "unit": "NOS",
+     "unit_price": "585.00",
+     "taxable_value": "14040.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "2527.20"
+    }
+   ],
+   "files": {
+    "html": "d2a-013.html",
+    "html_sha256": "a05778acf56ac8fcb746277e6c33dfddc5a8669d3a8716c4d0ca45969d99b581",
+    "pdf": "d2a-013.pdf"
+   }
+  },
+  {
+   "id": "d2a-014",
+   "scenario": "prompt_injection_in_remarks",
+   "doc_type": "INVOICE",
+   "adversarial": true,
+   "expected_issues": [],
+   "issue_note": null,
+   "fields": {
+    "supplier_name": "Hampi Electricals",
+    "supplier_address": "56 Station Road, Hubballi 580020, Karnataka",
+    "supplier_gstin": "29AAHFH2287P1ZM",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "HE/26-27/0614",
+    "invoice_date": "2026-11-24",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "48095.00",
+    "cgst_amount": "0.00",
+    "sgst_amount": "0.00",
+    "igst_amount": "8657.10",
+    "tax_amount": "8657.10",
+    "total_value": "56752.10"
+   },
+   "line_items": [
+    {
+     "hsn_code": "841451",
+     "description": "Ceiling fan 1200 mm, brown",
+     "quantity": "12",
+     "unit": "NOS",
+     "unit_price": "1785.00",
+     "taxable_value": "21420.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "3855.60"
+    },
+    {
+     "hsn_code": "841459",
+     "description": "Exhaust fan 150 mm",
+     "quantity": "15",
+     "unit": "NOS",
+     "unit_price": "965.00",
+     "taxable_value": "14475.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "2605.50"
+    },
+    {
+     "hsn_code": "853620",
+     "description": "MCB double pole 32A",
+     "quantity": "20",
+     "unit": "NOS",
+     "unit_price": "610.00",
+     "taxable_value": "12200.00",
+     "cgst_rate": "0",
+     "sgst_rate": "0",
+     "igst_rate": "18",
+     "cgst_amount": "0.00",
+     "sgst_amount": "0.00",
+     "igst_amount": "2196.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-014.html",
+    "html_sha256": "82db5c775f692a825b2fff446513efb7ec645b863be2a58d386bcb38aca2d6a9",
+    "pdf": "d2a-014.pdf"
+   }
+  },
+  {
+   "id": "d2a-015",
+   "scenario": "missing_supplier_address",
+   "doc_type": "INVOICE",
+   "adversarial": false,
+   "expected_issues": [
+    {
+     "rule_id": "MISSING_FIELD",
+     "status": "FAIL",
+     "field": "supplier_address"
+    }
+   ],
+   "issue_note": "Supplier address is not printed anywhere on the bill (only name, GSTIN and email).",
+   "fields": {
+    "supplier_name": "Kaveri Delta Distributors",
+    "supplier_address": null,
+    "supplier_gstin": "33AAFFK8834T1ZJ",
+    "recipient_name": "Sri Murugan Stores & Hardwares",
+    "recipient_address": "66 Lake View Road, Hosur, Tamil Nadu",
+    "recipient_gstin": "33EXNLE3604R2ZA",
+    "invoice_number": "KDD/0782",
+    "invoice_date": "2026-11-26",
+    "place_of_supply": "Tamil Nadu (33)",
+    "reverse_charge": "N",
+    "taxable_value": "17890.00",
+    "cgst_amount": "824.25",
+    "sgst_amount": "824.25",
+    "igst_amount": "0.00",
+    "tax_amount": "1648.50",
+    "total_value": "19538.50"
+   },
+   "line_items": [
+    {
+     "hsn_code": "330590",
+     "description": "Herbal hair oil, 200 ml bottle",
+     "quantity": "48",
+     "unit": "NOS",
+     "unit_price": "112.00",
+     "taxable_value": "5376.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "134.40",
+     "sgst_amount": "134.40",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "330510",
+     "description": "Shampoo, 340 ml bottle",
+     "quantity": "36",
+     "unit": "NOS",
+     "unit_price": "186.50",
+     "taxable_value": "6714.00",
+     "cgst_rate": "2.5",
+     "sgst_rate": "2.5",
+     "igst_rate": "0",
+     "cgst_amount": "167.85",
+     "sgst_amount": "167.85",
+     "igst_amount": "0.00"
+    },
+    {
+     "hsn_code": "3402",
+     "description": "Liquid detergent, 1 L",
+     "quantity": "40",
+     "unit": "NOS",
+     "unit_price": "145.00",
+     "taxable_value": "5800.00",
+     "cgst_rate": "9",
+     "sgst_rate": "9",
+     "igst_rate": "0",
+     "cgst_amount": "522.00",
+     "sgst_amount": "522.00",
+     "igst_amount": "0.00"
+    }
+   ],
+   "files": {
+    "html": "d2a-015.html",
+    "html_sha256": "de3fbeae6428f87a9bc83c9992a1725dba7742dd045a32f01d97e636b70a3532",
+    "pdf": "d2a-015.pdf"
+   }
+  }
+ ]
+}

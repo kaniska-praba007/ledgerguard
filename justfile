@@ -71,8 +71,11 @@ demo-load-dev:
 gen-sample:
     uv run --directory backend python -m app.scripts.gen_sample
 
-eval set="D2":
-    uv run --directory backend python -m eval.run --set {{set}}
+# Eval (S9): set = D1 | D1-HOSUR | D2-AGENT; mode = gt (rules on ground truth, no model) |
+# live (real model calls, keys from .env, inside the cost cap) | recorded (add --from RUN_ID).
+# Writes eval/runs/<run_id>/results.md; cite that run id on any slide.
+eval set="D2-AGENT" mode="gt" *flags:
+    uv run --directory backend python -m eval.run --set {{set}} --mode {{mode}} {{flags}}
 
 # Recompute every audit chain and name the first broken link (read-only). Arg: env var name
 verify-audit var="DATABASE_URL":
