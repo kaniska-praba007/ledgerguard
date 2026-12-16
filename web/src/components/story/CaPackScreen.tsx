@@ -49,8 +49,16 @@ import { LiveSnapshotBoundary } from "./LiveSnapshotBoundary";
 import { SampleMark } from "./SampleMark";
 import { KillSwitchBanner, StoryLoading, StoryStatusBanner } from "./StoryStates";
 
+/** Removes repo-internal references (P5 tags, research section refs, file paths) from pack text. */
 function stripInternalCodes(text: string): string {
-  return text.replace(/\s*\(P\d+\)\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+  return text
+    .replace(/\s*\(P\d+\)\s*/g, " ")
+    .replace(/\s*\([^)]*\.(?:md|json|ts|tsx|py)\)/gi, "")
+    .replace(/\bR\d+\s*§\s*[\d.]+(?:,\s*P\d+)?(?:\s*step\s*\d+)?\s*(?:worked example)?/g, "")
+    .replace(/\b([a-z]+)_([a-z_]+)\b/g, (m) => m.replace(/_/g, " "))
+    .replace(/^[\s·,:;-]+|[\s·,:;-]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 function nonZeroTaxParts(line: TraceLine): { label: "IGST" | "CGST" | "SGST"; amount: Money }[] {
@@ -354,10 +362,12 @@ function CaPackDocument() {
       null;
     const title = bill ? `${tPassport("tilesBillTitle")} (${bill.invoiceNumber})` : stripInternalCodes(flag.title);
     if (decision) {
+      const optionLabel = flag.options?.find((o) => o.id === decision.option)?.label;
       caDecisions.push({
         id: flag.id,
         title,
-        option: decision.option,
+        // "Not blocked: keep the credit" -> "Not blocked"; never show the raw option id.
+        option: optionLabel ? optionLabel.split(":")[0].trim() : decision.option.replace(/_/g, " "),
         note: decision.note,
         by: personName(decision.by),
         on: d(decision.on),
@@ -669,7 +679,7 @@ function CaPackDocument() {
                         <li key={`${line.ref}-${idx}`} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
                           <div className="min-w-0 flex-1">
                             <span className="font-medium text-ink">{stripInternalCodes(line.label)}</span>
-                            {line.reason && (
+                            {line.reason && stripInternalCodes(line.reason) && (
                               <span className="ml-1.5 text-ink-soft">· {stripInternalCodes(line.reason)}</span>
                             )}
                           </div>
@@ -702,7 +712,7 @@ function CaPackDocument() {
                     <li key={`${line.ref}-kept-${idx}`} className="flex flex-wrap items-baseline justify-between gap-2 py-1.5">
                       <div className="min-w-0 flex-1">
                         <span className="font-semibold text-ink">{stripInternalCodes(line.label)}</span>
-                        {line.reason && (
+                        {line.reason && stripInternalCodes(line.reason) && (
                           <span className="ml-1.5 text-ink-soft">· {stripInternalCodes(line.reason)}</span>
                         )}
                       </div>
