@@ -22,8 +22,8 @@ def user_chain_id(user_id: int) -> str:
     return f"user:{user_id}"
 
 
-def language_of(session: Session, user: User) -> str:
-    """The language the person chose, or the one their role starts with."""
+def chosen_language(session: Session, user: User) -> str | None:
+    """The language the person picked themselves (web or chat), or None if they never did."""
     stmt = (
         select(AuditEvent)
         .where(
@@ -33,7 +33,12 @@ def language_of(session: Session, user: User) -> str:
         .order_by(AuditEvent.seq.desc())
     )
     chosen = session.exec(stmt).first()
-    return chosen.payload["lang"] if chosen else user.lang or "en"
+    return chosen.payload["lang"] if chosen else None
+
+
+def language_of(session: Session, user: User) -> str:
+    """The language the person chose, or the one their role starts with."""
+    return chosen_language(session, user) or user.lang or "en"
 
 
 def choose_language(session: Session, client: Client, user: User, lang: str) -> None:
