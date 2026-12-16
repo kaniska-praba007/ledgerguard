@@ -59,7 +59,7 @@ export function agentLayerAt(
   const person = (id: string) => ({ type: "person" as const, id });
   const feed: FeedItem[] = [
     { id: "f-ims-08", at: "2026-12-08", time: "09:05", kind: "returns_matched", actor: agent("EXCEPTION"), summary: "Matched November bills with suppliers' IMS filings", decisionId: "d-ims-08", evidenceRefs: ["upload-ims-nov"], level: "L0" },
-    { id: "f-0457-flag", at: "2026-12-08", time: "09:06", kind: "mismatch_found", actor: agent("EXCEPTION"), summary: "Bill 0457 (Nandi Paint) missing from the supplier's filing", caseId: CHASE_CASE_ID, decisionId: "d-0457-flag", evidenceRefs: ["hosur-013"], level: "L0" },
+    { id: "f-0457-flag", at: "2026-12-08", time: "09:06", kind: "mismatch_found", actor: agent("EXCEPTION"), summary: "Bill 0457 (Nandi Paint) not in GSTR-2B yet", caseId: CHASE_CASE_ID, decisionId: "d-0457-flag", evidenceRefs: ["hosur-013"], level: "L0" },
     { id: "f-a117-gstin", at: "2026-12-08", time: "09:06", kind: "mismatch_found", actor: agent("EXCEPTION"), summary: "Bill A-117 (Kaveri): supplier GSTIN fails its check character", decisionId: "d-a117-gstin", evidenceRefs: [A117], level: "L0" },
     { id: "f-0457-draft-1", at: D.chaseOn, time: "08:00", kind: "message_drafted", actor: agent("RESOLUTION"), summary: "Drafted a Kannada reminder to Nandi Paint for bill 0457", caseId: CHASE_CASE_ID, decisionId: "d-0457-draft-1", evidenceRefs: ["round-1"], level: "L2" },
     { id: "f-cement-read", at: D.chaseOn, time: "11:20", kind: "bill_read", actor: agent("DOCUMENT"), summary: "Read Kaveri bill A-045 from Karthik's photo", decisionId: "d-cement-read", evidenceRefs: [RATE_CASE.billId], level: "L0" },
